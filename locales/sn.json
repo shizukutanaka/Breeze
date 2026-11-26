@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Simbisa kuzivikanwa kwangu kwemusiki se admin",
   "gpSelfConfirm": "Ichi chishandiso chinoratidza kuti iwe wakagadzira boka iri. Simbisa yako yemunharaunda yakasimbiswa kusaina kuzivikanwa semutungamiri? Encryption kuzivikanwa: {0}. Kusaina kiyi: {1}. Dzimwe nhengo dzinofanirwa kuzvimiririra kuongorora uye kukusimbisa iwe.",
   "gpAnchorConfirm": "Unosimbisa {0} ({1}) semutungamiri weboka iri? Chete iyi pinned kusaina kiyi ichabvumidzwa kubvumidza kuderedzwa kwemunyori kudzivirirwa.",

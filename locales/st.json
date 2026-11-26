@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Netefatsa boitsebahatso ba ka ba 'mōpi e le admin",
   "gpSelfConfirm": "Rekoto ea lehae ea sesebelisoa sena e re u thehile sehlopha sena. Netefatsa boitsebahatso ba hau ba ho saena bo netefalitsoeng sebakeng sa hau e le motsamaisi? Boitsebahatso ba encryption: {0}. Senotlolo sa ho saena: {1}. Litho tse ling li tlameha ho u netefatsa le ho u netefatsa ka boikemelo.",
   "gpAnchorConfirm": "Na {0} ({1}) ke motsamaisi oa sehlopha sena? Ke senotlolo sena feela sa ho saena se tla lumelloa ho lumella ts'ireletso e fokotsehileng ea mongoli.",

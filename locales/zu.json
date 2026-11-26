@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Qinisekisa ubunikazi bomdali wami njengomphathi",
   "gpSelfConfirm": "Irekhodi lendawo lalesi sisetshenziswa lithi wena udale leli qembu. Qinisekisa isazisi sakho sokusayina esiqinisekisiwe sendawo njengomphathi? Ubunikazi bokubethela: {0}. Ukhiye wokusayina: {1}. Amanye amalungu kufanele aqinisekise ngokuzimela futhi aqinisekise.",
   "gpAnchorConfirm": "Qinisekisa {0} ({1}) njengomphathi waleli qembu? Yilo khiye wokusayina kuphela ozovunyelwa ukugunyaza ukuvikelwa kombhali okuncishisiwe.",

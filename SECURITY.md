@@ -251,6 +251,23 @@ and changes that passphrase; `/vault disable` authenticates before removing prot
 Disable must finish before `/wipe`, account deletion or reset can erase protected keys.
 The `/lock` action uses the vault lock when the vault is enabled.
 
+Vault-only installations auto-lock after **10 minutes of inactivity** without a
+legacy `/lock` password. Settings → Privacy → Vault auto-lock changes the shared
+timeout (or explicitly turns it off). This non-sensitive plaintext preference
+applies to every account and tab on this origin. Pointer, keyboard,
+touch, wheel and mouse activity in any unlocked tab reset the shared deadline.
+Expiry uses the same origin-wide vault freeze: transports/crypto stop, pending
+work is cancelled, decrypted caches are cleared, and tabs reload into the existing
+pre-boot vault unlock gate. Account switching disposes the previous idle tracker.
+The legacy `/lock idle` and `/lock auto` settings remain separate and opt-in when
+the vault is off; they do not disable the vault default.
+
+Idle checks follow power-mode timer floors (one minute in saver, ten in emergency),
+so locking can be delayed by that floor. Browser/OS suspension can delay timers
+indefinitely; focus, visibility restoration and overdue local input also check
+the deadline on resume. This is not an OS screen lock and cannot erase already
+displayed pixels or protect a suspended process before it resumes.
+
 Every record in each account's `identity`, `contacts`, `messages`, `settings`,
 `audit` and `calls` stores is encrypted, including file bodies, previews, contact
 and message identifiers, timestamps, verification records and the legacy `msgkey`.
@@ -263,7 +280,7 @@ message record always remain inside the vault envelope while enabled.
 
 Drafts and all application `localStorage` / `sessionStorage` values are encrypted
 as separate authenticated local/tab snapshots. The only plaintext exceptions are
-`brz-theme`, `brz-consent` and `brz-lang`; account names, active-account IDs, lock
+`brz-theme`, `brz-consent`, `brz-lang` and the idle timeout `brz-vault-idle-lock`; account names, active-account IDs, lock
 hashes, retry queues, shared text, diagnostic counters and future private settings
 are not exceptions. Synchronous application storage calls use an unlocked memory
 view and queue encrypted writes, serialized across tabs with Web Locks. Pending
@@ -322,13 +339,13 @@ on a fresh installation to recover the identity; **old sessions cannot be recove
 Authentication cannot be bypassed by `/lock reset`.
 
 Plaintext origin metadata still reveals database names/schema, store/record counts,
-ciphertext sizes and the three appearance/consent exceptions. This is not full-device
+ciphertext sizes and the appearance/consent/idle-timeout exceptions. This is not full-device
 encryption: it cannot erase old plaintext from browser backups, storage free pages,
 previous exports, the clipboard or OS notifications already delivered. Vault-off
 behavior is unchanged. Large accounts use memory for decrypted indexed reads; the
 10k-message browser regression records migration, scan and cold-read timings.
 
-Deferred: platform keystores/biometrics, automatic idle locking, encrypted cloud
+Deferred: platform keystores/biometrics, encrypted cloud
 vault synchronization, rollback-resistant external checkpoints and in-place backup merging.
 There is no protection against an attacker executing JavaScript while unlocked,
 nor a guarantee that a garbage-collected browser erases every old key copy from RAM.

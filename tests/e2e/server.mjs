@@ -35,7 +35,7 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const API_LINE_RE = /^const API = location\.hostname === 'localhost' \|\| location\.hostname === '127\.0\.0\.1' \? '' : location\.origin \+ '\/api';$/m;
+const API_LINE_RE = /^const API = globalThis\.__BREEZE_NO_DEFAULT_SERVER__ === true \? '' : \(location\.hostname === 'localhost' \|\| location\.hostname === '127\.0\.0\.1' \? '' : location\.origin \+ '\/api'\);$/m;
 
 // Apply the REAL production CSP (from _headers' `/*` block) as an actual HTTP header,
 // not just the <meta> tag already in index.html. Production (Cloudflare Pages) sends
@@ -66,7 +66,7 @@ async function serveStatic(req, res, pathname) {
       if (!API_LINE_RE.test(body)) {
         throw new Error('E2E server: index.html\'s API-detection line moved/changed — update server.mjs\'s API_LINE_RE to match, or this test harness will silently run with no backend.');
       }
-      body = body.replace(API_LINE_RE, "const API = '/api';");
+      body = body.replace(API_LINE_RE, "const API = globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? '' : '/api';");
       // script-src is hash-pinned in _headers (no 'unsafe-inline'), and the patch above changed
       // the script bytes — so the shipped hash no longer matches what we are about to serve.
       // Recompute it for THIS body, exactly as production's hash matches production's file.

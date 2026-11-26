@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "ການຮ້ອງຂໍ",
   "mrIntro": "ຂໍ້ຄວາມຈາກຄົນທີ່ຢູ່ນອກລາຍຊື່ຜູ້ຕິດຕໍ່ຂອງເຈົ້າຈະຢູ່ທີ່ນີ້ຈົນກວ່າເຈົ້າຈະຍອມຮັບ. ຊື່ ແລະບັດປະຈຳຕົວບໍ່ໄດ້ຖືກຢືນຢັນ; ປຽບທຽບລາຍນິ້ວມືກ່ອນທີ່ຈະເຊື່ອໃຜຜູ້ໜຶ່ງ.",
   "mrPolicy": "ເກັບຮັກສາໄວ້ໃນອຸປະກອນນີ້ໃນທົ່ວການໂຫຼດຄືນໃໝ່ເປັນເວລາສູງສຸດ 7 ມື້: ຜູ້ສົ່ງ 20 ຄົນ, ແຕ່ລະຊອງ 20, ທັງໝົດ 100 ຄົນ, ທັງໝົດ 2 MiB (128 KiB ຕໍ່ຊອງ). ຂໍ້​ຄວາມ​ເກີນ​ແລະ​ການ​ໂທ​ທີ່​ບໍ່​ໄດ້​ຮັບ​ການ​ຮ້ອງ​ຂໍ​ແມ່ນ​ຫຼຸດ​ລົງ​. ບໍ່ມີຫຍັງຖືກຖອດລະຫັດ ຫຼືເບິ່ງຕົວຢ່າງກ່ອນການຍອມຮັບ.",

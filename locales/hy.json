@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Հաստատել իմ ստեղծողի ինքնությունը որպես ադմինիստրատոր",
   "gpSelfConfirm": "Այս սարքի տեղական գրառումը ցույց է տալիս, որ դուք ստեղծել եք այս խումբը։ Հաստատե՞լ ձեր տեղական հաստատված ստորագրության ինքնությունը որպես ադմինիստրատոր։ Կոդավորման նույնականացում՝ {0}։ Ստորագրության բանալին՝ {1}։ Այլ անդամները պետք է ինքնուրույն հաստատեն եւ հաստատեն ձեզ։",
   "gpAnchorConfirm": "Հաստատե՞լ {0} ({1}) որպես այս խմբի ադմինիստրատոր։ Միայն այս ամրացված ստորագրման բանալին թույլատրվում է թույլատրել հեղինակների պաշտպանության նվազեցում։",

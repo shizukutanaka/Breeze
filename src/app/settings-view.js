@@ -45,7 +45,7 @@ export function createSettingsView(deps) {
       hideTyping: deps.privacyHideTyping(), relayOnly: settings.relayOnly, ktBlock: settings.ktBlockOnTamper,
       showPeerName: settings.showPeerName !== false, callHistoryLog: settings.callHistoryLog !== false,
       notifSound: localStorage.getItem('brz-notif-sound') !== '0', sendSound: localStorage.getItem('brz-send-sound') !== '0',
-      focus: deps._focusActive(), focusStrict: settings.focusStrict, autoLock: localStorage.getItem('brz-autolock') === '1',
+      focus: deps._focusActive(), focusStrict: settings.focusStrict, autoLock: localStorage.getItem('brz-autolock') === '1', vaultIdleMinutes: deps.idleLock?.minutes(),
       notifPerm: typeof Notification !== 'undefined' && Notification.permission === 'granted', autoBackup: settings.autoBackup !== false,
       fanout: deps._fanoutCount(), powerMode: ['auto', 'normal', 'saver', 'emergency'].includes(settings.powerMode) ? settings.powerMode : 'auto',
       relays: deps.homeRelays().map(r => ({ label: r.label || r.url, url: r.url, origin: deps.isOriginRelay(r), blocked: deps._relayBlockedUrls.has(r.url), status: typeof deps._relayStatusText === 'function' ? deps._relayStatusText(r) : '' })),
@@ -144,6 +144,7 @@ export function createSettingsView(deps) {
       deps.haptic.tap();
       // One sensible default each — a menu of durations was a requirement nobody asked for.
       // `/focus N` still exists for anyone who wants an exact number of minutes.
+      if (s === 'vault-idle-lock') { try { deps.idleLock.setMinutes(Number(cb.value)); } catch (e) { deps._dbg(e, 'idle-setting'); deps.showToast(deps.t('vaultFailed'), 'error'); } return; }
       if (s === 'auto-backup') { deps.settings().autoBackup = cb.checked; deps.saveSettings(); return; }
       if (s === 'show-peer-name') { deps.settings().showPeerName = cb.checked; deps.saveSettings(); deps.renderContacts(); const current = deps.activeContact(); if (current) deps._setConvName(current); return; } if (s === 'call-history-log') { deps.settings().callHistoryLog = cb.checked; deps.saveSettings(); return; }
       if (s.startsWith('tab-vis-')) { const k = s.slice(8); deps.settings()[{ calls: 'tabCalls', contacts: 'tabContacts', self: 'tabSelf', settings: 'tabSettings' }[k]] = cb.checked; deps.saveSettings(); deps._applyTabVisibility(); if (!cb.checked && k === 'contacts' && deps.listTab() === 'contacts') deps._showChatsTab(); if (!cb.checked && k === 'calls' && deps.listTab() === 'calls') deps._showChatsTab(); if (!cb.checked && k === 'settings') deps.closeSettingsView(); return; }
