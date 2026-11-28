@@ -53,6 +53,21 @@ if (fs.existsSync(LOCALE_DIR)) {
 // A no-default package needs the same flag script the web package injects
 // (tools/package-release.sh): without it the app never shows the server gate
 // and an empty API would fail silently against the virtual host.
+// index.html imports ./src/crypto/*.js and ./src/app/*.js as external
+// modules (tools/package-release.sh copies the same directories for the web
+// package). Without them the packaged app cannot boot at all: the vault
+// module never loads and the first screen is the crash page. Globbed like
+// locales above, so a future module can't be left out by an edit to the
+// table at the top.
+for (const dir of ['src/crypto', 'src/app']) {
+  const full = path.join(ROOT, dir);
+  if (fs.existsSync(full)) {
+    for (const f of fs.readdirSync(full).filter(f => f.endsWith('.js')).sort()) {
+      ASSETS.push([`${dir}/${f}`, `${dir}/${f}`, true]);
+    }
+  }
+}
+
 if (!API_ORIGIN) ASSETS.push(['no-default-server-flag.js', 'no-default-server-flag.js', true]);
 
 // ── Validate ────────────────────────────────────────────────
