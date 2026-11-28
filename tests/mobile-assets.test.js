@@ -33,6 +33,16 @@ describe('mobile/prepare.js copies everything the app fetches', () => {
     }
   });
 
+  it('ships every src module index.html imports — a missing one leaves the packaged app on the crash screen', () => {
+    for (const dir of ['src/crypto', 'src/app']) {
+      const shipped = readdirSync(join(root, dir)).filter(f => f.endsWith('.js'));
+      expect(shipped.length).toBeGreaterThan(0);
+      for (const f of shipped) {
+        expect(existsSync(join(www, dir, f)), `${dir}/${f} missing from www/`).toBe(true);
+      }
+    }
+  });
+
   it('ships the app shell', () => {
     for (const f of ['index.html', 'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png']) {
       expect(existsSync(join(www, f)), `${f} missing from www/`).toBe(true);
