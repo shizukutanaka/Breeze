@@ -236,7 +236,7 @@
   "backupFailed": "بیک اپ ناکام",
   "backupRelayDisabled": "یہ ریلے بیک اپ محفوظ نہیں کرتا۔ اس کے بجائے بیک اپ فائل محفوظ کریں، یا اپنا چلایا ہوا ریلے استعمال کریں۔",
   "toastRecoveryNoneBackup": "یہ شناخت عارضی ہے (بحالی نہیں)، اس لیے بیک اپ نہیں بنایا جا سکتا۔",
-  "backupRestored": "بحالی مکمل! دوبارہ لوڈ ہو رہا ہے۔",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "غلط پاس فریز یا خراب بیک اپ۔",
   "backupPassPrompt": "بیک اپ پاس فریز درج کریں:",
   "backupPassMin": "پاس فریز کم از کم 6 حروف کا ہونا چاہیے۔",

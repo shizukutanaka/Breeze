@@ -236,7 +236,7 @@
   "backupFailed": "Zosunga zobwezeretsera zinalephera",
   "backupRelayDisabled": "Kulandirana uku sikusunga zosunga zobwezeretsera. Sungani fayilo yosunga zobwezeretsera m'malo mwake, kapena gwiritsani ntchito kulandirana komwe mumayendetsa.",
   "toastRecoveryNoneBackup": "Chizindikiritso ichi chimatayidwa (palibe kuchira), kotero zosunga zobwezeretsera sizingapangidwe.",
-  "backupRestored": "Bwezerani wathunthu! Kubwezeretsanso.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Mawu olakwika kapena zosunga zobwezeretsera zowonongeka.",
   "backupPassPrompt": "Lowetsani mawu osunga zobwezeretsedwa:",
   "backupPassMin": "Passphrase iyenera kukhala ndi zilembo zosachepera 6.",

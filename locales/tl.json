@@ -236,7 +236,7 @@
   "backupFailed": "Nabigo ang backup",
   "backupRelayDisabled": "Hindi nag-iimbak ng mga backup ang relay na ito. Mag-save na lang ng backup file, o gumamit ng relay na ikaw ang nagpapatakbo.",
   "toastRecoveryNoneBackup": "Disposable ang identity na ito (walang recovery), kaya hindi makakagawa ng mga backup.",
-  "backupRestored": "Tapos na ang restore! Nagre-reload.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Maling passphrase o sirang backup.",
   "backupPassPrompt": "Ilagay ang backup passphrase:",
   "backupPassMin": "Dapat ay hindi bababa sa 6 na character ang passphrase.",

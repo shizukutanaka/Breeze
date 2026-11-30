@@ -236,7 +236,7 @@
   "backupFailed": "A biztonsági mentés sikertelen",
   "backupRelayDisabled": "Ez a közvetítő nem tárol biztonsági mentéseket. Ments inkább mentésfájlt, vagy használj saját közvetítőt.",
   "toastRecoveryNoneBackup": "Ez az azonosító eldobható (nincs helyreállítás), ezért nem készíthető biztonsági mentés.",
-  "backupRestored": "A visszaállítás kész! Újratöltés.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Hibás jelmondat vagy sérült biztonsági mentés.",
   "backupPassPrompt": "Add meg a mentés jelmondatát:",
   "backupPassMin": "A jelmondatnak legalább 6 karakterből kell állnia.",

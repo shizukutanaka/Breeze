@@ -202,7 +202,7 @@
   "backupFailed": "Неуспешно резервиране",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Обновяване завършена! Презареждане.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Неправилна фраза или унищожена резерва.",
   "backupPassPrompt": "Въведете парола за резервиране:",
   "backupPassMin": "Паролата трябва да бъде поне 6 знаци.",

@@ -336,7 +336,8 @@ describe('backup key material — wiring pins', () => {
     // NOT move: the post-recovery auto-restore consumes through
     // _applySimplePayload, the existing fourth consumer.
     expect(backupMod.match(/_collectBackupKeyMaterial\(\)/g)).toHaveLength(6); // def + file + cloud + recovery kit + simple + auto cloud
-    expect(backupMod.match(/_restoreBackupKeyMaterial\(data\.keyMaterial\)/g)).toHaveLength(4);
+    expect(backupMod.match(/_restoreBackupKeyMaterial\(data\.keyMaterial/g)).toHaveLength(1); // shared file/simple/cloud/kit importer
+    expect(backupMod.match(/const result = await _applySimplePayload\(data/g)).toHaveLength(4); // file, simple, cloud, auto
     expect(backupMod.match(/backupV: BACKUP_FORMAT_V/g)).toHaveLength(6); // file + cloud + kit + simple + contacts-only (step 6, no keyMaterial) + auto cloud
   });
 });

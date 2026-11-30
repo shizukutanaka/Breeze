@@ -235,7 +235,7 @@
   "backupFailed": "Oanmeitsjen fan reservekopy fan% 1 is mislearre.",
   "backupRelayDisabled": "Dizze opslach sil gjin backups meitsje. Bewarje in reservekopytriem ynstee fan in nije reservekopy of brûk in nije laach.",
   "toastRecoveryNoneBackup": "Dizze identiteit kin net wiske wurde (gjin werstelde kopy), sadat der gjin reservekopyen makke wurde kinne.",
-  "backupRestored": "Opnij bouwe fan% 1",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Ferkeard wachtwurd of skansearre reservekopy.",
   "backupPassPrompt": "Fier in reservekopy wachtwurd yn:",
   "backupPassMin": "Wachtwurd (passphrase) moat teminsten 6 tekens lang wêze.",

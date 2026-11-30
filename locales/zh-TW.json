@@ -776,7 +776,7 @@
   "uiUsagePoll": "用法:/poll 問題? | 選項 1 | 選項 2 | 選項 3",
   "statusActive": "使用中",
   "statusNoSession": "無工作階段",
-  "backupRestored": "還原完成！重新載入中。",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "密語錯誤或備份已損壞。",
   "backupPassPrompt": "輸入備份密語：",
   "backupPassMin": "密語至少需要 6 個字元。",

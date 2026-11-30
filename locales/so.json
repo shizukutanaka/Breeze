@@ -236,7 +236,7 @@
   "backupFailed": "Kaydinta ayaa fashilantay",
   "backupRelayDisabled": "Relay-gan ma kaydiyo kaydinta. Kaydi fayl kayd ah beddelkeeda, ama isticmaal relay aad socodsiiso.",
   "toastRecoveryNoneBackup": "Aqoonsigan waa mid la tuuri karo (ma jiro soo kabasho), sidaas darteed kayd lama abuuri karo.",
-  "backupRestored": "Soo celinta waa dhameystiran! Dib u buuxinaya.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Erayga sirta ah ee khaldan ama kayd xumaaday.",
   "backupPassPrompt": "Geli erayga sirta ah ee kaydka:",
   "backupPassMin": "Erayga sirta ah waa inuu ahaadaa ugu yaraan 6 xaraf.",

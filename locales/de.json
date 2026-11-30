@@ -236,7 +236,7 @@
   "backupFailed": "Sicherung fehlgeschlagen",
   "backupRelayDisabled": "Dieses Relay speichert keine Sicherungen. Speichern Sie stattdessen eine Sicherungsdatei oder verwenden Sie ein Relay, das Sie betreiben.",
   "toastRecoveryNoneBackup": "Diese Identität ist eine Wegwerf-Identität (keine Wiederherstellung), daher können keine Sicherungen erstellt werden.",
-  "backupRestored": "Wiederherstellung abgeschlossen! Wird neu geladen.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Falsche Passphrase oder beschädigte Sicherung.",
   "backupPassPrompt": "Sicherungs-Passphrase eingeben:",
   "backupPassMin": "Die Passphrase muss mindestens 6 Zeichen lang sein.",

@@ -237,7 +237,7 @@
   "backupFailed": "Kopiranje ni uspelo",
   "backupRelayDisabled": "Ta relej ne shranjuje varnostnih kopij. Namesto tega shranite varnostno kopijo ali uporabite relej, ki ga zaženete.",
   "toastRecoveryNoneBackup": "Ta identiteta je enkratna (brez okrevanja), zato varnostnih kopij ni mogoče ustvariti.",
-  "backupRestored": "Obnovka končana!",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Napačna gesla ali pokvarjena varnostna kopija.",
   "backupPassPrompt": "Vnesite varnostno geslo:",
   "backupPassMin": "Metoda mora biti vsaj 6 znakov.",

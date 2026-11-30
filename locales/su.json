@@ -201,7 +201,7 @@
   "backupFailed": "Nyadangkeun gagal",
   "backupRelayDisabled": "Relay ieu henteu nyimpen cadangan. Simpen file cadangan, atanapi nganggo relay anu anjeun jalankeun.",
   "toastRecoveryNoneBackup": "Identitas ieu disposable (euweuh recovery), jadi cadangan teu bisa dijieun.",
-  "backupRestored": "Pamulihan lengkep! Ngamuat deui.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Kecap aksés salah atanapi cadangan rusak.",
   "backupPassPrompt": "Lebetkeun frasa sandi cadangan:",
   "backupPassMin": "Passphrase sahenteuna sahenteuna 6 karakter.",

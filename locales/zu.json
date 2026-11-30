@@ -236,7 +236,7 @@
   "backupFailed": "Ukusekela ngokulondoloza kwehlulekile",
   "backupRelayDisabled": "Le relays ayigcini izisekelo. Londoloza ifayela lokusekela ngokulondoloza esikhundleni, noma sebenzisa i-relay oyisebenzisayo.",
   "toastRecoveryNoneBackup": "Lesi sazisi siyalahlwa (akukho ukutakula), ngakho-ke izipele azikwazi ukwakheka.",
-  "backupRestored": "Buyisela esimeni sekuphelele! Ukulayisha kabusha.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Isisho sokungena esingalungile noma ukusekela ngokulondoloza okonakele.",
   "backupPassPrompt": "Faka isisho sokungena sokusekela ngokulondoloza:",
   "backupPassMin": "Isisho sokungena kufanele sibe nezinhlamvu okungenani eziyi-6.",

@@ -237,7 +237,7 @@
   "backupFailed": "Copierea de rezervă a eșuat",
   "backupRelayDisabled": "Acest releu nu stochează copii de rezervă. Salvează în schimb un fișier de rezervă sau folosește un releu administrat de tine.",
   "toastRecoveryNoneBackup": "Această identitate este de unică folosință (fără recuperare), deci nu se pot crea copii de rezervă.",
-  "backupRestored": "Restaurare completă! Se reîncarcă.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Frază secretă greșită sau copie de rezervă coruptă.",
   "backupPassPrompt": "Introdu fraza secretă a copiei de rezervă:",
   "backupPassMin": "Fraza secretă trebuie să aibă cel puțin 6 caractere.",

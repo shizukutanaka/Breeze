@@ -236,7 +236,7 @@
   "backupFailed": "Falha na cópia de segurança",
   "backupRelayDisabled": "Este relé não armazena backups. Guarde um ficheiro de backup em vez disso, ou use um relé que utilize.",
   "toastRecoveryNoneBackup": "Esta identidade é descartável (sem recuperação), pelo que não podem ser criados backups.",
-  "backupRestored": "Restauração concluída! Recarregando.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Frase de passe errada ou backup corrompido.",
   "backupPassPrompt": "Introduza a palavra-passe de backup:",
   "backupPassMin": "A frase de acesso deve ter pelo menos 6 caracteres.",

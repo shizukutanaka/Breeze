@@ -236,7 +236,7 @@
   "backupFailed": "بيڪ اپ ناڪام ٿيو",
   "backupRelayDisabled": "هي رلي بيڪ اپ محفوظ نٿو ڪري. ان جي بدران بيڪ اپ فائل محفوظ ڪريو، يا ڪنهن رلي کي استعمال ڪريو جيڪو توهان هلائي رهيا آهيو.",
   "toastRecoveryNoneBackup": "هي سڃاڻپ استعمال لائق آهي (بحالي ناهي)، تنهنڪري بيڪ اپ ٺاهي نٿا سگهجن.",
-  "backupRestored": "بحالي مڪمل! ري لوڊ ڪري رهيو آهيان.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "غلط پاس فريز يا خراب ٿيل بيڪ اپ.",
   "backupPassPrompt": "بيڪ اپ پاس فريز داخل ڪريو:",
   "backupPassMin": "پاس فريز گهٽ ۾ گهٽ 6 اکرن تي مشتمل هجڻ گهرجي.",

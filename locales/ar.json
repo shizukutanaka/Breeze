@@ -240,7 +240,7 @@
   "backupFailed": "فشلت النسخة الاحتياطية",
   "backupRelayDisabled": "هذا المرحّل لا يخزن النسخ الاحتياطية. احفظ ملف نسخة احتياطية بدلًا من ذلك، أو استخدم مرحّلًا تديره بنفسك.",
   "toastRecoveryNoneBackup": "هذه الهوية مؤقتة (لا استرداد)، لذا لا يمكن إنشاء نسخ احتياطية.",
-  "backupRestored": "اكتملت الاستعادة! جارٍ إعادة التحميل.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "عبارة مرور خاطئة أو نسخة احتياطية تالفة.",
   "backupPassPrompt": "أدخل عبارة مرور النسخة الاحتياطية:",
   "backupPassMin": "يجب أن تكون عبارة المرور 6 أحرف على الأقل.",

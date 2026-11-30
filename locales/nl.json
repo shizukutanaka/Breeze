@@ -236,7 +236,7 @@
   "backupFailed": "Back-up mislukt",
   "backupRelayDisabled": "Deze relay slaat geen back-ups op. Bewaar in plaats daarvan een back-upbestand, of gebruik een relay die je zelf beheert.",
   "toastRecoveryNoneBackup": "Deze identiteit is wegwerp (geen herstel), dus er kunnen geen back-ups worden gemaakt.",
-  "backupRestored": "Herstel voltooid! Opnieuw laden.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Verkeerde wachtwoordzin of beschadigde back-up.",
   "backupPassPrompt": "Voer back-upwachtwoordzin in:",
   "backupPassMin": "Wachtwoordzin moet minimaal 6 tekens zijn.",

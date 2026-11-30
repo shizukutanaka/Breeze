@@ -236,7 +236,7 @@
   "backupFailed": "ব্যাকআপ ব্যর্থ হয়েছে",
   "backupRelayDisabled": "এই রিলে ব্যাকআপ রাখে না। বদলে একটি ব্যাকআপ ফাইল সংরক্ষণ করুন, অথবা নিজের চালানো রিলে ব্যবহার করুন।",
   "toastRecoveryNoneBackup": "এই পরিচয়টি একবারের (পুনরুদ্ধার নেই), তাই ব্যাকআপ তৈরি করা যায় না।",
-  "backupRestored": "পুনরুদ্ধার সম্পূর্ণ! আবার লোড হচ্ছে।",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ভুল পাসফ্রেজ বা নষ্ট ব্যাকআপ।",
   "backupPassPrompt": "ব্যাকআপের পাসফ্রেজ দিন:",
   "backupPassMin": "পাসফ্রেজ কমপক্ষে 6 অক্ষরের হতে হবে।",

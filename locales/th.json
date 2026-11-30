@@ -776,7 +776,7 @@
   "uiUsagePoll": "วิธีใช้: /poll คำถาม? | ตัวเลือก 1 | ตัวเลือก 2 | ตัวเลือก 3",
   "statusActive": "ใช้งานอยู่",
   "statusNoSession": "ไม่มีเซสชัน",
-  "backupRestored": "กู้คืนเสร็จแล้ว! กำลังโหลดใหม่",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "วลีรหัสผ่านผิดหรือข้อมูลสำรองเสียหาย",
   "backupPassPrompt": "กรอกวลีรหัสผ่านของข้อมูลสำรอง:",
   "backupPassMin": "วลีรหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร",

@@ -235,7 +235,7 @@
   "backupFailed": "Ndabere dara",
   "backupRelayDisabled": "Relay a anaghị echekwa ndabere. Chekwaa faịlụ ndabere kama, ma ọ bụ jiri relay ị na-arụ.",
   "toastRecoveryNoneBackup": "Njirimara a bụ nke a na-atụfu (enweghị mgbake), yabụ enweghị ike ịmepụta ndabere.",
-  "backupRestored": "Mgbake zuru! Na-ebugharị.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Ahịrị nzuzo ezighi ezi ma ọ bụ ndabere mebiri emebi.",
   "backupPassPrompt": "Tinye ahịrị nzuzo ndabere:",
   "backupPassMin": "Ahịrị nzuzo ga-abụrịrị opekata mpe mkpụrụedemede 6.",

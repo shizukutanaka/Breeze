@@ -236,7 +236,7 @@
   "backupFailed": "Backup-i dështoi",
   "backupRelayDisabled": "Ky relé nuk ruan kopje rezervë. Ruaj një skedar rezervë në vend të kësaj, ose përdor një relé që përdor.",
   "toastRecoveryNoneBackup": "Ky identitet është i zëvendësueshëm (pa rikuperim), kështu që nuk mund të krijohen kopje rezervë.",
-  "backupRestored": "Rikthimi përfundoi! Rimbushje.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Fjalëkalim i gabuar ose kopje rezervë e korruptuar.",
   "backupPassPrompt": "Fut frazën rezervë:",
   "backupPassMin": "Fraza e kalimit duhet të ketë të paktën 6 karaktere.",

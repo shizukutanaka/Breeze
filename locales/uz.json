@@ -236,7 +236,7 @@
   "backupFailed": "Zaxira muvaffaqiyatsiz tugadi",
   "backupRelayDisabled": "Bu relay zaxiralarni saqlamaydi. Buning o'rniga zaxira faylini saqlang yoki o'zingiz ishlatadigan relaydan foydalaning.",
   "toastRecoveryNoneBackup": "Bu shaxs bir martalik (tiklash yo'q), shuning uchun zaxiralar yaratib bo'lmaydi.",
-  "backupRestored": "Tiklash yakunlandi! Qayta yuklanmoqda.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Noto'g'ri maxfiy ibora yoki buzilgan zaxira.",
   "backupPassPrompt": "Zaxira maxfiy iborasini kiriting:",
   "backupPassMin": "Maxfiy ibora kamida 6 belgidan iborat bo'lishi kerak.",

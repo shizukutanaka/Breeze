@@ -236,7 +236,7 @@
   "backupFailed": "پشتیبان‌گیری ناموفق بود",
   "backupRelayDisabled": "این رله پشتیبان ذخیره نمی‌کند. به‌جای آن فایل پشتیبان ذخیره کنید یا از رله‌ای که خودتان اجرا می‌کنید استفاده کنید.",
   "toastRecoveryNoneBackup": "این هویت یک‌بارمصرف است (بدون بازیابی)، پس پشتیبان ساخته نمی‌شود.",
-  "backupRestored": "بازیابی کامل شد! در حال بارگذاری مجدد.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "گذرواژه اشتباه یا پشتیبان خراب است.",
   "backupPassPrompt": "گذرواژه پشتیبان را وارد کنید:",
   "backupPassMin": "گذرواژه باید دست‌کم ۶ نویسه باشد.",

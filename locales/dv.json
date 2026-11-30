@@ -236,7 +236,7 @@
   "backupFailed": "ބެކަޕް ނާކާމިޔާބުވެއްޖެ",
   "backupRelayDisabled": "މި ރިލޭގައި ބެކަޕް ރައްކާ ނުކުރެވެ އެވެ. އޭގެ ބަދަލުގައި ބެކަޕް ފައިލެއް ސޭވް ކުރާށެވެ.",
   "toastRecoveryNoneBackup": "މި އައިޑެންޓިޓީއަކީ ޑިސްޕޯސަބަލް (ރިކަވަރީއެއް ނެތް) ކަމުން ބެކަޕް ނުހެދޭނެއެވެ.",
-  "backupRestored": "ރިސްޓޯ ކޮމްޕްލީޓް! ރީލޯޑް ކުރުން.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ގޯސް ޕާސްފްރޭޒް ނުވަތަ ކޮރަޕްޓެޑް ބެކަޕް.",
   "backupPassPrompt": "ބެކަޕް ޕާސްފްރޭޒް ޖަހާ:",
   "backupPassMin": "ޕާސްފްރޭޒް ވާންވާނީ މަދުވެގެން 6 އަކުރު",

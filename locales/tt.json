@@ -202,7 +202,7 @@
   "backupFailed": "Резервлау уңышсыз",
   "backupRelayDisabled": "Бу эстафета резервларны сакламый. Аның урынына резерв файлны саклагыз, яисә сез эшләгән эстафетаны кулланыгыз.",
   "toastRecoveryNoneBackup": "Бу үзенчәлек бер тапкыр кулланыла (торгызу юк), шуңа күрә резервлар булдырып булмый.",
-  "backupRestored": "Тулы торгыз! Йөкләү.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Ялгыш парфраз яки бозылган резерв.",
   "backupPassPrompt": "Резерв парфразны кертегез:",
   "backupPassMin": "Парфраз ким дигәндә 6 символ булырга тиеш.",

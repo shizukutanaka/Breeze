@@ -235,7 +235,7 @@
   "backupFailed": "Sandaran gagal",
   "backupRelayDisabled": "Geganti ini tidak menyimpan sandaran. Simpan fail sandaran sebaliknya, atau gunakan geganti yang anda kendalikan.",
   "toastRecoveryNoneBackup": "Identiti ini ialah pakai buang (tiada pemulihan), jadi sandaran tidak boleh dicipta.",
-  "backupRestored": "Pemulihan selesai! Memuat semula.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Frasa laluan salah atau sandaran rosak.",
   "backupPassPrompt": "Masukkan frasa laluan sandaran:",
   "backupPassMin": "Frasa laluan mesti sekurang-kurangnya 6 aksara.",

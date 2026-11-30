@@ -236,7 +236,7 @@
   "backupFailed": "बैकअप विफल",
   "backupRelayDisabled": "यह रिले बैकअप नहीं रखता। इसके बजाय बैकअप फ़ाइल सहेजें, या अपना रिले उपयोग करें।",
   "toastRecoveryNoneBackup": "यह पहचान डिस्पोज़ेबल है (कोई पुनर्प्राप्ति नहीं), इसलिए बैकअप नहीं बन सकता।",
-  "backupRestored": "पुनर्स्थापना पूरी! फिर लोड हो रहा है।",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ग़लत पासफ़्रेज़ या ख़राब बैकअप।",
   "backupPassPrompt": "बैकअप पासफ़्रेज़ डालें:",
   "backupPassMin": "पासफ़्रेज़ कम से कम 6 अक्षरों का होना चाहिए।",

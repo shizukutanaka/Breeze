@@ -202,7 +202,7 @@
   "backupFailed": "Tsy nahomby ny backup",
   "backupRelayDisabled": "Ity relay ity dia tsy mitahiry backups. Tehirizo fisie backup kosa, na ampiasao ny fampitaovana ataonao.",
   "toastRecoveryNoneBackup": "Ity identité ity dia azo ampiasaina (tsy misy fanarenana), ka tsy azo atao ny backup.",
-  "backupRestored": "Vita ny famerenana! Reloading.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Sandphrase diso na backup simba.",
   "backupPassPrompt": "Ampidiro fehezanteny backup:",
   "backupPassMin": "Ny fehezan-teny dia tokony ho 6 farafahakeliny.",

@@ -202,7 +202,7 @@
   "backupFailed": "ʻAʻole i hoʻopaʻa ʻia",
   "backupRelayDisabled": "ʻAʻole mālama kēia relay i nā waihona. E mālama i kahi waihona waihona, a i ʻole e hoʻohana i kahi relay āu e holo ai.",
   "toastRecoveryNoneBackup": "Hoʻohana ʻia kēia ʻike (ʻaʻohe hoʻihoʻi), no laila ʻaʻole hiki ke hana ʻia nā backup.",
-  "backupRestored": "Hoʻopau piha! Hoʻouka hou.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ʻO ka ʻōlelo kuhi hewa a i ʻole ka hoʻihoʻi ʻia ʻana.",
   "backupPassPrompt": "E hoʻokomo i ka ʻōlelo huna:",
   "backupPassMin": "Pono ka ʻōlelo huna ma kahi o 6 mau huaʻōlelo.",

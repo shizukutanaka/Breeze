@@ -11,10 +11,10 @@
 // (the remote-wipe handler, the IDB-connection-lost handler) for the exact same
 // toast-then-reload sequence.
 import { test, expect } from '@playwright/test';
-import { submitSetup } from './helpers.mjs';
+import { submitSetup, readMessages } from './helpers.mjs';
 import fs from 'fs';
 
-test('restoring a backup shows its confirmation toast for a real interval before reloading, not a fraction of a second', async ({ page }) => {
+test('restoring a backup shows its confirmation toast for a real interval before reloading, not a fraction of a second', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   await page.addInitScript(() => { try { localStorage.setItem('brz-consent', String(Date.now())); } catch {} });
   await page.goto('/');
@@ -33,7 +33,28 @@ test('restoring a backup shows its confirmation toast for a real interval before
   await backupPrompt.locator('[value="ok"]').click();
   const download = await downloadPromise;
   const backupPath = await download.path();
-  const backupBase64 = fs.readFileSync(backupPath).toString('base64');
+  const originalBase64 = fs.readFileSync(backupPath).toString('base64');
+  const backupBase64 = await page.evaluate(async b64 => {
+    const data = JSON.parse(await decrypt('testpass123', JSON.parse(atob(b64))));
+    const req = indexedDB.open('breeze-messenger');
+    const db = await new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+    const peer = { id: 'restore-peer', name: 'Local nickname', pubB64: 'cGVlcg==', blocked: true, verified: true };
+    const edited = { msgId: 'restore-edit', contactId: peer.id, ts: Date.now(), text: 'New edit', edited: true };
+    const deleted = { ...edited, msgId: 'restore-delete', text: '', deleted: true };
+    const missing = { ...edited, msgId: 'restore-missing', text: 'Missing history' };
+    const expired = { ...edited, msgId: 'restore-expired', disappearAt: Date.now() - 1, text: 'Expired history' };
+    const tx = db.transaction(['contacts', 'messages', 'identity'], 'readwrite');
+    tx.objectStore('contacts').put(peer);
+    tx.objectStore('messages').put(edited); tx.objectStore('messages').put(deleted);
+    tx.objectStore('identity').put({ currentRatchet: 7 }, 'sess:cGVlcg==');
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = () => reject(tx.error); });
+    db.close();
+    data.identity.name = 'Stale name';
+    data.contacts = [{ ...peer, name: 'Old name', blocked: false, verified: false }];
+    data.messages = [{ ...edited, text: 'Old edit' }, { ...deleted, deleted: false, text: 'Resurrected' }, missing, expired];
+    data.keyMaterial.gsk = { stale: { key: 'must not import' } };
+    return btoa(JSON.stringify(await encrypt('testpass123', JSON.stringify(data))));
+  }, originalBase64);
 
   // Drag-drop restore: the exact backup file just downloaded, dropped onto the sidebar.
   await page.evaluate(async (b64) => {
@@ -52,6 +73,9 @@ test('restoring a backup shows its confirmation toast for a real interval before
   const t0 = Date.now();
   await restorePrompt.locator('.modal-input').fill('testpass123');
   await restorePrompt.locator('[value="ok"]').click();
+  const summary = page.locator('.toast').filter({ hasText: 'Contacts/messages: 1 added, 4 skipped.' });
+  await expect(summary).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('safe-restore-summary.png') });
   await navPromise;
   const elapsed = Date.now() - t0;
 
@@ -59,4 +83,26 @@ test('restoring a backup shows its confirmation toast for a real interval before
   // fixed build honors the intended ~1.5s delay. 1000ms comfortably separates the two while
   // leaving margin for CI slowness on the "real delay happened" side.
   expect(elapsed, 'the reload should wait for the full toast delay, not fire near-instantly').toBeGreaterThan(1000);
+  await expect(page.locator('#msg-main')).toBeVisible();
+  const stored = await page.evaluate(async () => {
+    const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const db = await request(indexedDB.open('breeze-messenger'));
+    const tx = db.transaction(['contacts', 'messages', 'identity']);
+    const [peer, messages, identity, session, staleKey] = await Promise.all([
+      request(tx.objectStore('contacts').get('restore-peer')), request(tx.objectStore('messages').getAll()),
+      request(tx.objectStore('identity').get('keys')), request(tx.objectStore('identity').get('sess:cGVlcg==')),
+      request(tx.objectStore('identity').get('gsk:stale')),
+    ]);
+    db.close();
+    return { peer, messages, name: identity.name, session, staleKey };
+  });
+  expect(stored.peer).toMatchObject({ name: 'Local nickname', blocked: true, verified: true });
+  const messages = await readMessages(page);
+  expect(messages.find(m => m.msgId === 'restore-edit')).toMatchObject({ text: 'New edit', edited: true });
+  expect(messages.find(m => m.msgId === 'restore-delete')).toMatchObject({ text: '', deleted: true });
+  expect(stored.messages.find(m => m.msgId === 'restore-missing')).toMatchObject({ text: '', enc: { v: 1 } });
+  expect(stored.messages.some(m => m.msgId === 'restore-expired')).toBe(false);
+  expect(stored.name).toBe('Restore Timing');
+  expect(stored.session).toEqual({ currentRatchet: 7 });
+  expect(stored.staleKey).toBeUndefined();
 });

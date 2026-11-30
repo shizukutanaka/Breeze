@@ -237,7 +237,7 @@
   "backupFailed": "Izrada rezervne kopije nije uspela",
   "backupRelayDisabled": "Ovaj relej ne čuva rezervne kopije. Umesto toga sačuvajte datoteku rezervne kopije ili koristite relej koji sami pokrećete.",
   "toastRecoveryNoneBackup": "Ovaj identitet je jednokratan (bez oporavka), pa se rezervne kopije ne mogu praviti.",
-  "backupRestored": "Vraćanje je završeno! Ponovno učitavanje.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Pogrešna lozinka-fraza ili oštećena rezervna kopija.",
   "backupPassPrompt": "Unesite lozinku-frazu rezervne kopije:",
   "backupPassMin": "Lozinka-fraza mora imati najmanje 6 znakova.",

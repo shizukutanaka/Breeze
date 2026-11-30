@@ -236,7 +236,7 @@
   "backupFailed": "Backup non riuscito",
   "backupRelayDisabled": "Questo relay non conserva i backup. Salva invece un file di backup, o usa un relay gestito da te.",
   "toastRecoveryNoneBackup": "Questa identità è usa e getta (nessun recupero), quindi non è possibile creare backup.",
-  "backupRestored": "Ripristino completato! Ricaricamento.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Passphrase errata o backup corrotto.",
   "backupPassPrompt": "Inserisci la passphrase del backup:",
   "backupPassMin": "La passphrase deve avere almeno 6 caratteri.",

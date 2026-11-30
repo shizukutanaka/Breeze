@@ -236,7 +236,7 @@
   "backupFailed": "Varmuuskopiointi epäonnistui",
   "backupRelayDisabled": "Tämä välittäjä ei tallenna varmuuskopioita. Tallenna sen sijaan varmuuskopiotiedosto tai käytä omaa välittäjääsi.",
   "toastRecoveryNoneBackup": "Tämä henkilöllisyys on kertakäyttöinen (ei palautusta), joten varmuuskopioita ei voi luoda.",
-  "backupRestored": "Palautus valmis! Ladataan uudelleen.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Väärä tunnuslause tai vioittunut varmuuskopio.",
   "backupPassPrompt": "Anna varmuuskopion tunnuslause:",
   "backupPassMin": "Tunnuslauseen on oltava vähintään 6 merkkiä.",

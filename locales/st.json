@@ -236,7 +236,7 @@
   "backupFailed": "Backup e hlolehile",
   "backupRelayDisabled": "Sesebelisoa sena ha se boloke li-backups. Boloka faele ea backup ho e-na le hoo, kapa sebelisa relay eo u e tsamaisang.",
   "toastRecoveryNoneBackup": "Boitsebahatso bona ha bo lahloe (ha ho hlaphoheloe), ka hona li-backups li ke ke tsa bōptjoa.",
-  "backupRestored": "Khutlisa e felletseng! Ho kenya bocha.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Passphrase e fosahetseng kapa backup e senyehileng.",
   "backupPassPrompt": "Kenya phasewete ea backup:",
   "backupPassMin": "Lengolo le tlameha ho ba le bonyane litlhaku tse 6.",

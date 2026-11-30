@@ -202,7 +202,7 @@
   "backupFailed": "Napakyas ang pag-backup",
   "backupRelayDisabled": "Kini nga relay wala magtipig og mga backup. I-save hinuon ang backup file, o gamita ang relay nga imong gipadagan.",
   "toastRecoveryNoneBackup": "Kini nga identidad kay disposable (walay pagbawi), mao nga dili mahimo ang mga backup.",
-  "backupRestored": "Iuli kompleto! Pag-reload.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Sayop nga passphrase o dunot nga backup.",
   "backupPassPrompt": "Pagsulod sa backup nga passphrase:",
   "backupPassMin": "Ang passphrase kinahanglang labing menos 6 ka karakter.",

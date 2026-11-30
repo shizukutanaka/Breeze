@@ -236,7 +236,7 @@
   "backupFailed": "Copia de seguridad mana atisqachu",
   "backupRelayDisabled": "Kay reléqa manam waqaychasqakunata waqaychanchu. Chaypa rantinpi huk waqaychasqa willañiqita waqaychay, icha purichisqa relé nisqawan llamk'achiy.",
   "toastRecoveryNoneBackup": "Kay identidadqa huk kutilla llamk'achinapaqmi (mana kutichiy atiy), chayrayku mana waqaychasqakuna ruwayta atikunmanchu.",
-  "backupRestored": "¡Restaurar completo! Recargando.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Pantasqa yaykuna rimay icha waqllisqa waqaychasqa.",
   "backupPassPrompt": "Waqaychasqa yaykuna rimayta qillqay:",
   "backupPassMin": "Yaykuna rimayqa 6 qillqayuqlla kanan tiyan.",
