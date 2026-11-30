@@ -35,6 +35,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createNameTools } from '../src/app/lookalike-names.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 const names = readFileSync(new URL('../src/app/lookalike-names.js', import.meta.url), 'utf8');
 const settingsPanelSrc = readFileSync(new URL('../src/app/settings-panel.js', import.meta.url), 'utf8');
 const settingsViewSrc = readFileSync(new URL('../src/app/settings-view.js', import.meta.url), 'utf8');
@@ -139,7 +140,7 @@ describe('setContactNickname — the one write path', () => {
 
 describe('wiring — one shared path, no parallel store', () => {
   it('the contact list renders through the shared resolution', () => {
-    expect(html).toContain('esc(contactDisplayName(c))}${contactPeerNameHtml(c)}');
+    expect(contactListSrc).toContain('esc(contactDisplayName(c))}${contactPeerNameHtml(c)}');
   });
 
   it('the chat header renders through _setConvName at open, profile update, unblock and group rename', () => {
@@ -149,7 +150,7 @@ describe('wiring — one shared path, no parallel store', () => {
   });
 
   it('search matches BOTH the nickname and the contact’s own name', () => {
-    expect(html).toContain("(c.name || ''), (c.profileName || '')");
+    expect(contactListSrc).toContain("(c.name || ''), (c.profileName || '')");
   });
 
   it('there is no second nickname store on the contact record', () => {

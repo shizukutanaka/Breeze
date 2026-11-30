@@ -13,6 +13,7 @@ import { createCallManager } from '../src/app/call.js';
 // list; unseen missed calls drive its badge.
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const callJs = readFileSync(new URL('../src/app/call.js', import.meta.url), 'utf8');
 const backupJs = readFileSync(new URL('../src/app/backup.js', import.meta.url), 'utf8');
@@ -302,7 +303,7 @@ describe('call history wiring (index.html / sw.js / backup scope)', () => {
     expect(html).toContain('onCallEvent: (e) => globalThis.__breezeCallHistoryUI?.onCallEvent(e)');
     expect(html).toContain("globalThis.__breezeCallHistory?.createCallHistory({");
     expect(html).toContain("loggingEnabled: () => _settings.callHistoryLog !== false");
-    expect(html).toContain("if (_listTab === 'calls') { await globalThis.__breezeCallHistoryUI?.render(); return; }");
+    expect(contactListSrc).toContain("if (_listTab === 'calls') { await globalThis.__breezeCallHistoryUI?.render(); return; }");
   });
   it('call.js reports exactly the four lifecycle points', () => {
     expect(callJs).toContain("_hist('start', { dir: 'out'");

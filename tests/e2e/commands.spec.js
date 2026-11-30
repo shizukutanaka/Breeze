@@ -48,7 +48,7 @@ test('clicking send on a slash command runs it instead of messaging it to the co
   await A.locator('#b-msg-send').click();
 
   // The command ran: /help renders its panel into the message list.
-  await expect(A.locator('.cmd-panel, .cmd-panel-mono').first()).toBeVisible();
+  await expect(A.locator('.cmd-panel:visible, .cmd-panel-mono:visible').first()).toBeVisible();
   await expect(A.locator('#msg-input')).toHaveValue('');
 
   // And nothing went out. Poll the receiver for longer than a delivery would take, then

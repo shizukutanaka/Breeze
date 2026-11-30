@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 // one HTML file plus runtime ESM modules, so the class contract lives in
 // those sources rather than in a browser-only component tree.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 const accountTabsSrc = readFileSync(new URL('../src/app/account-tabs.js', import.meta.url), 'utf8');
 
 const SRC_DIR = fileURLToPath(new URL('../src', import.meta.url));
@@ -58,7 +59,7 @@ describe('unified badge component', () => {
     for (const modifier of ['bdg-row', 'bdg-count', 'bdg-acc']) {
       expect(deployedClassLists.some(({ tokens }) => tokens.includes(modifier)), `${modifier} is used`).toBe(true);
     }
-    expect(html).toContain('class="bdg bdg-row"');
+    expect(contactListSrc).toContain('class="bdg bdg-row"');
     // the account tab bar lives in src/app/account-tabs.js (modularization)
     expect(accountTabsSrc).toContain("badge.className = 'bdg bdg-acc';");
   });

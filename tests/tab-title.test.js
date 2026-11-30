@@ -2,14 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 
 function renderContactsBlock() {
-  const startMarker = '  async function renderContacts() {';
-  const endMarker = '\n\n  function updateFaviconBadge(count) {';
-  const start = html.indexOf(startMarker);
-  const end = html.indexOf(endMarker, start);
-  if (start < 0 || end < 0) throw Error('renderContacts markers moved');
-  return html.slice(start, end);
+  return contactListSrc;
 }
 
 function electronBlock() {
