@@ -104,6 +104,14 @@ export function createBackupTools(D) {
     return restored;
   }
 
+  function _backupContactOk(c) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
+    if (typeof c.id !== 'string' || !c.id || c.id.length > 64) return false;
+    if (c.isGroup === true) return Array.isArray(c.members);
+    return typeof c.pubB64 === 'string' && !!c.pubB64 && c.pubB64.length <= 128 &&
+      /^[A-Za-z0-9+/=]+$/.test(c.pubB64);
+  }
+
   async function backupToFile() {
     if (D.vault?.enabled()) {
       try { const data = await D.vault.backup(); downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'breeze-vault-backup.json', { vault: true }); }
@@ -170,9 +178,7 @@ export function createBackupTools(D) {
       await dbPut('identity', data.identity, 'keys');
       for (const c of (data.contacts || [])) {
         // Validate required fields before storing — a malformed backup entry could corrupt the DB
-        if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-            typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-            !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+        if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
       // Format v2 only: the key material (signing/account/prekey privates/gsk/pq).
@@ -352,9 +358,7 @@ export function createBackupTools(D) {
       if (!data.identity?.pubB64) { showToast(t('toastRecoveryInvalidKit'), 'error'); return; }
       await dbPut('identity', data.identity, 'keys');
       for (const c of (data.contacts || [])) {
-        if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-            typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-            !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+        if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
       await _restoreBackupKeyMaterial(data.keyMaterial);
@@ -588,9 +592,7 @@ export function createBackupTools(D) {
     if (data.identity) await dbPut('identity', data.identity, 'keys');
     await _restoreBackupKeyMaterial(data.keyMaterial);
     if (data.contacts) for (const c of data.contacts) {
-      if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-          typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-          !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+      if (!_backupContactOk(c)) continue;
       await dbPut('contacts', c);
     }
     if (data.messages) for (const m of data.messages) await dbPut('messages', m);
@@ -806,9 +808,7 @@ export function createBackupTools(D) {
       await _restoreBackupKeyMaterial(data.keyMaterial);
       if (data.contacts) for (const c of data.contacts) {
         // Validate required fields before storing — a malformed backup entry could corrupt the DB
-        if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-            typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-            !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+        if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
       if (data.messages) for (const m of data.messages) await dbPut('messages', m);
