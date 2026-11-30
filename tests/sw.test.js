@@ -227,6 +227,13 @@ describe('sw.js fetch — method guard (only GET is intercepted/cached)', () => 
     expect(fireFetch(ctx, { method: 'GET' })).toBe(true);
   });
 
+  it('does NOT intercept /api/*, /server/*, or cross-origin GET requests', () => {
+    expect(fireFetch(ctx, { url: `${ORIGIN}/api/health`, method: 'GET' })).toBe(false);
+    expect(fireFetch(ctx, { url: `${ORIGIN}/server/breeze-worker.js`, method: 'GET' })).toBe(false);
+    expect(fireFetch(ctx, { url: 'https://breeze.example.workers.dev/api/health', method: 'GET' })).toBe(false);
+    expect(fireFetch(ctx, { url: 'https://other.example/x.js', method: 'GET' })).toBe(false);
+  });
+
   for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
     it(`does NOT intercept a ${method} request (passes through to the network)`, () => {
       // Cache.put() throws on non-GET and a cached 200 must never satisfy a mutating

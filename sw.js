@@ -35,6 +35,7 @@ self.addEventListener('install', (e) => {
     try {
       e.addRoutes([
         { condition: { urlPattern: { pathname: '/api/*' } }, source: 'network' },
+        { condition: { urlPattern: { pathname: '/server/*' } }, source: 'network' },
       ]);
     } catch (err) { /* Static Routing not supported */ }
   }
@@ -90,8 +91,9 @@ self.addEventListener('fetch', (e) => {
   // the browser's default network handling.
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  // Skip API calls (never cache)
-  if (url.pathname.startsWith('/api/')) return;
+  // Skip cross-origin requests, API calls, and server provisioning bundles (never cache)
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/server/')) return;
   // Navigation: network-first with cache fallback
   if (e.request.mode === 'navigate') {
     e.respondWith(

@@ -85,6 +85,7 @@ function makeLink(fetchImpl) {
       calls.fetch.push({ url, opts });
       return fetchImpl(url, opts);
     },
+    healthRetryDelayMs: 0,
     dbg: (...args) => calls.dbg.push(args),
   };
   const link = createCloudflareLink(deps);
@@ -314,11 +315,31 @@ describe('cloudflare server provisioning', () => {
     expect(upload.url).toBe(CF + `/accounts/${ACCOUNT}/workers/scripts/breeze`);
     expect(upload.opts.headers).toEqual({ Authorization: 'Bearer ' + TOKEN });
     const metadata = JSON.parse(upload.opts.body.get('metadata'));
-    expect(metadata).toEqual({
-      main_module: 'worker.js',
-      bindings: [{ type: 'kv_namespace', name: 'KV', namespace_id: 'kv-existing' }],
-      compatibility_date: '2024-12-01',
-    });
+    expect(metadata.main_module).toBe('worker.js');
+    expect(metadata.compatibility_date).toBe('2024-12-01');
+    expect(metadata.bindings[0]).toEqual({ type: 'kv_namespace', name: 'KV', namespace_id: 'kv-existing' });
+    const pubBinding = metadata.bindings.find((b) => b.name === 'RELAY_PUBLIC_KEY');
+    const privBinding = metadata.bindings.find((b) => b.name === 'RELAY_PRIVATE_KEY');
+    expect(pubBinding).toMatchObject({ type: 'plain_text', name: 'RELAY_PUBLIC_KEY' });
+    expect(privBinding).toMatchObject({ type: 'secret_text', name: 'RELAY_PRIVATE_KEY' });
+    expect(typeof pubBinding.text).toBe('string');
+    expect(pubBinding.text.length).toBeGreaterThan(30);
+    expect(typeof privBinding.text).toBe('string');
+    expect(privBinding.text.length).toBeGreaterThan(30);
+    // Verify the generated Ed25519 keypair actually passes _worker.js /api/relay/attest
+    const attestResp = await worker.fetch(new Request('https://breeze.example.workers.dev/api/relay/attest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nonce: 'testnonce123456' }),
+    }), { KV: { get: async () => null, put: async () => {} }, RELAY_PUBLIC_KEY: pubBinding.text, RELAY_PRIVATE_KEY: privBinding.text });
+    expect(attestResp.status).toBe(200);
+    const attestData = await attestResp.json();
+    expect(attestData.ok).toBe(true);
+    expect(attestData.relayKey).toBe(pubBinding.text);
+    // Private key must never be stored in IndexedDB or exposed in snapshot/UI
+    expect(JSON.stringify(store.get(CLOUDFLARE_LINK_KEY))).not.toContain(privBinding.text);
+    expect(JSON.stringify(link.snapshot())).not.toContain(privBinding.text);
+    expect(store.get(CLOUDFLARE_LINK_KEY).deployment.relayKey).toBe(pubBinding.text);
     const workerPart = upload.opts.body.get('worker.js');
     expect(workerPart.type).toBe('application/javascript+module');
     expect(await workerPart.text()).toBe(WORKER_SOURCE);
@@ -434,6 +455,47 @@ describe('cloudflare server provisioning', () => {
       expect(call.opts?.headers?.Authorization).toBeUndefined();
       expect(JSON.stringify(call.opts?.headers || {})).not.toContain(TOKEN);
     }
+  });
+
+  it('preserves existing RELAY_PRIVATE_KEY via keep_bindings on update without rotating RELAY_PUBLIC_KEY', async () => {
+    const existingKey = 'existing-relay-pub-key-b64';
+    const { link, store, calls } = makeLink(happyProvisionFetch());
+    await seedVerified(link, store, {
+      serverUrl: 'https://breeze.example.workers.dev',
+      accountId: ACCOUNT,
+      scriptName: 'breeze',
+      kvNamespaceId: 'kv-existing',
+      relayKey: existingKey,
+      deployedAt: 100,
+      verified: true,
+    });
+    const res = await link.setupServer();
+    expect(res.ok).toBe(true);
+    const upload = calls.fetch.find((c) => c.opts.method === 'PUT');
+    const metadata = JSON.parse(upload.opts.body.get('metadata'));
+    expect(metadata.keep_bindings).toEqual(['secret_text']);
+    expect(metadata.bindings).toEqual([
+      { type: 'kv_namespace', name: 'KV', namespace_id: 'kv-existing' },
+      { type: 'plain_text', name: 'RELAY_PUBLIC_KEY', text: existingKey },
+    ]);
+  });
+
+  it('retries transient workers.dev propagation failures during health check before succeeding', async () => {
+    let healthCalls = 0;
+    const baseFetch = happyProvisionFetch();
+    const { link, store } = makeLink(async (url, opts) => {
+      if (url === 'https://breeze.example.workers.dev/api/health') {
+        healthCalls++;
+        if (healthCalls === 1) throw new TypeError('dns propagating');
+        if (healthCalls === 2) return cfResponse({}, { ok: false, status: 404 });
+        return cfResponse({ ok: true, relayKey: 'rk-1' });
+      }
+      return baseFetch(url, opts);
+    });
+    await seedVerified(link, store);
+    const res = await link.setupServer();
+    expect(res.ok).toBe(true);
+    expect(healthCalls).toBe(3);
   });
 
   it('restores a saved deployment, switches the action label to update, and never exposes the token', async () => {
