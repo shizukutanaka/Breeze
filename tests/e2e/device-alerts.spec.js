@@ -37,7 +37,7 @@ test('a restored identity alerts an existing device persistently, with review an
   await A.screenshot({ path: '/Users/devin/new-device-alert.png', fullPage: true });
   await banner.getByRole('button', { name: 'Review devices' }).click();
   const modal = A.locator('.overlay.overlay-dark .modal');
-  await expect(modal).toContainText('Account devices'); await expect(modal).toContainText('cannot be remotely revoked');
+  await expect(modal).toContainText('Account devices'); await expect(modal).toContainText('A copied identity cannot be remotely invalidated');
   await modal.getByRole('button', { name: 'Close', exact: true }).click();
   await banner.getByRole('button', { name: 'Acknowledge', exact: true }).click();
   await expect(banner).toHaveCount(0);
