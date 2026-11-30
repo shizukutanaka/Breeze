@@ -4,12 +4,14 @@
 // server-blindness audit. Follows tests/stickers.test.js conventions.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { encodeExpiry, decodeExpiry } from '../src/app/disappearing.js';
 import {
   GROUP_FILE_DATA_MAX, GROUP_FILE_RAW_MAX, GROUP_FILE_TEXT_MAX,
   sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile,
 } from '../src/app/group-file.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const fileTransfer = readFileSync(new URL('../src/app/file-transfer.js', import.meta.url), 'utf8');
 const worker = readFileSync(new URL('../_worker.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const LOCALES = ['es', 'id', 'ja', 'ko', 'pt-BR', 'th', 'zh-TW'];
@@ -33,16 +35,22 @@ describe('group file record sanitizer', () => {
     expect(sanitizeGroupFile({ ...FILE, data: '' })).toBeNull();
     expect(sanitizeGroupFile({ ...FILE, data: 'AB C' })).toBeNull();
     expect(sanitizeGroupFile({ ...FILE, data: 'ABC' })).toBeNull(); // not a multiple of 4
-    expect(sanitizeGroupFile({ ...FILE, data: B64(GROUP_FILE_RAW_MAX + 3) })).toBeNull();
+    expect(sanitizeGroupFile({ ...FILE, data: 'A'.repeat(GROUP_FILE_DATA_MAX + 4) })).toBeNull();
     expect(sanitizeGroupFile(null)).toBeNull();
     expect(sanitizeGroupFile('x')).toBeNull();
   });
 
   it('the caps are mutually consistent (raw <-> base64 <-> wire text)', () => {
     expect(GROUP_FILE_DATA_MAX % 4).toBe(0);
-    expect(GROUP_FILE_RAW_MAX).toBe(GROUP_FILE_DATA_MAX * 3 / 4);
+    expect(GROUP_FILE_RAW_MAX).toBeLessThanOrEqual(GROUP_FILE_DATA_MAX * 3 / 4);
     // Worst-case wire: 55 fixed JSON chars + 128-char name + 64-char mime + data.
     expect(GROUP_FILE_TEXT_MAX).toBeGreaterThanOrEqual(55 + 128 + 64 + GROUP_FILE_DATA_MAX);
+  });
+  it('still receives legacy-sized files while new sends reserve space for expiry', () => {
+    const legacy = { ...FILE, data: B64(GROUP_FILE_RAW_MAX + 3) };
+    expect(sanitizeGroupFile(legacy)).not.toBeNull();
+    expect(parseGroupFileText(JSON.stringify({ gfile: legacy }))).not.toBeNull();
+    expect(groupTextForFile(legacy)).toBeNull();
   });
 });
 
@@ -63,7 +71,6 @@ describe('group file wire text', () => {
   });
 });
 
-describe('encryptGroupMsg expansion (the measurement the caps rest on)', () => {
   // Length-faithful replica of the inline encryptGroupMsg: same padding
   // buckets, same arr() JSON encoding, same field set. Key derivation
   // does not affect length, so a zero key stands in for the HKDF output.
@@ -79,6 +86,7 @@ describe('encryptGroupMsg expansion (the measurement the caps rest on)', () => {
     return JSON.stringify({ v: 5, g: true, i: Array.from(iv), d: Array.from(ct), c: 1, ep: 0, cm: Array.from(new Uint8Array(32)) }).length;
   }
 
+describe('encryptGroupMsg expansion (the measurement the caps rest on)', () => {
   it('a max-size group file stays inside the 256 KB relay payload cap', async () => {
     const wire = groupTextForFile({ name: 'big.bin', mime: 'application/octet-stream', data: B64(GROUP_FILE_RAW_MAX) });
     expect(wire).not.toBeNull();
@@ -135,6 +143,23 @@ describe('sendGroupFile (fake deps)', () => {
     expect(calls.toasts).toEqual([['groupFileTooLarge', 'error']]);
   });
 
+  it('authenticates a group attachment with the original send deadline', async () => {
+    const { D, calls } = fakeDeps(), ts = Date.now();
+    D.correctedNow = () => ts;
+    D.prepare = async () => ({ meta: { authenticated: true, msgId: 'me:' + ts, ts, disappearAt: ts + 30000 } });
+    await sendGroupFile(D, { ...contact }, mkFile([1, 2, 3]));
+    const opened = decodeExpiry(calls.wires[0], { ts }, ts);
+    expect(parseGroupFileText(opened.body)).toMatchObject({ data: 'AQID' });
+    expect(opened.disappearAt).toBe(ts + 30000);
+    expect(calls.stored.find(([store]) => store === 'messages')[1].disappearAt).toBe(ts + 30000);
+  });
+
+  it('fits maximum-sized authenticated content in the plaintext length field and relay cap', async () => {
+    const ts = Date.now(), wire = encodeExpiry(groupTextForFile({ name: 'file.bin', mime: 'application/octet-stream', data: B64(GROUP_FILE_RAW_MAX) }), { authenticated: true, ts, msgId: 'me:' + ts, disappearAt: ts + 30000 }, 'file');
+    expect(new TextEncoder().encode(wire).length).toBeLessThan(65536);
+    expect(await ciphertextLength(wire)).toBeLessThan(256 * 1024);
+  });
+
   it('has no secondary-device refusal of its own (the transport is relay-capable)', () => {
     const src = readFileSync(new URL('../src/app/group-file.js', import.meta.url), 'utf8');
     expect(src).not.toContain('groupPrimaryOnly');
@@ -149,9 +174,9 @@ describe('wiring', () => {
   });
 
   it('_sendFile routes groups to the module instead of refusing them', () => {
-    const sendFile = html.slice(html.indexOf('async function _sendFile'));
-    expect(sendFile).toContain('await GF.sendGroupFile({');
-    expect(sendFile.indexOf('await GF.sendGroupFile({')).toBeLessThan(sendFile.indexOf('await _compressImage(file); // v3.6'));
+    expect(html).toContain('async function _sendFile(file) { return _files?.send(file); }');
+    expect(fileTransfer).toContain('if (snapshot.isGroup) return await D.group(snapshot, file, ts);');
+    expect(html).toContain('globalThis.__breezeGroupFile?.sendGroupFile({');
     expect(html).not.toContain('groupNoFileVoice');
   });
 

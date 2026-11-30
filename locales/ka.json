@@ -589,7 +589,7 @@
   "p2pDirect": "პირდაპირი",
   "addAccountBtn": "ანგარიშის დამატება",
   "groupNoVoice": "ხმოვანი შეტყობინებები ჯერ ვერ იგზავნება ჯგუფურ ჩატებში",
-  "groupFileTooLarge": "ეს ფაილი ძალიან დიდია ჯგუფური ჩატისთვის (ლიმიტი დაახლოებით 50 KB)",
+  "groupFileTooLarge": "ეს ფაილი ძალიან დიდია ჯგუფური ჩატისთვის (ლიმიტი დაახლოებით 44 KB)",
   "nrnAria": "ამ შეტყობინების მონიშვნა, როგორც პასუხის არმოთხოვნი",
   "nrnBadge": "პასუხი არ არის საჭირო",
   "nrnOn": "შემდეგი შეტყობინება: პასუხი არ არის საჭირო",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "ხსნის აპლიკაციის ერთწკაპიანი დაყენებას, როდესაც ბრაუზერი მას სთავაზობს. თუ ეს მოთხოვნა მიუწვდომელია, გამოჩნდება დაყენების ინსტრუქციები ან დესკტოპის ჩამოტვირთვის ბანერი.",
   "notifAskTitle": "ჩაირთოს შეტყობინებები?",
   "notifAskDesc": "ახალი შეტყობინების ან ზარის მისვლისას Breeze შეგატყობინებთ, მაშინაც კი, როცა სხვა აპლიკაციას უყურებთ. ამისთვის თქვენი საუბრების შესახებ არაფერი ტოვებს ამ მოწყობილობას და შეტყობინებები ნებისმიერ დროს შეგიძლიათ გამორთოთ პარამეტრებში.",
-  "notifAskAllow": "ჩართვა"
+  "notifAskAllow": "ჩართვა",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

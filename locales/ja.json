@@ -1052,7 +1052,7 @@
   "focusLabel": "集中モードを1時間",
   "focusStrictLabel": "すべて無音にする(VIPも通さない)",
   "groupNoVoice": "グループチャットでは音声メッセージはまだ送れません",
-  "groupFileTooLarge": "グループチャットで送れるファイルは約50 KBまでです",
+  "groupFileTooLarge": "グループチャットで送れるファイルは約44 KBまでです",
   "settingsAccounts": "アカウント",
   "addAccountBtn": "アカウントを追加",
   "devUnlinkConfirm": "デバイス {0} をアカウントから削除しますか?",
@@ -1205,5 +1205,15 @@
   "helpSetInstallApp": "ブラウザーが対応している場合はワンクリックでアプリをインストールします。その確認を使えない場合は、インストール手順またはデスクトップ版のダウンロード案内を表示します。",
   "notifAskTitle": "通知をオンにしますか？",
   "notifAskDesc": "新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。",
-  "notifAskAllow": "オンにする"
+  "notifAskAllow": "オンにする",
+  "expiryOutgoing": "この端末の今後の送信だけに適用",
+  "expiryOff": "オフ",
+  "expiryDuration30": "30秒",
+  "expiryDuration300": "5分",
+  "expiryDuration3600": "1時間",
+  "expiryDuration86400": "24時間",
+  "expiryLegacy": "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。",
+  "expiryFailed": "このチャットの送信タイマーを保存できませんでした。",
+  "expiryFileUnavailable": "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。",
+  "expiryTransferring": "転送中：{0}"
 }

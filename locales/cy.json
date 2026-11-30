@@ -1090,7 +1090,7 @@
   "focusLabel": "Modd ffocws am 1 awr",
   "focusStrictLabel": "Distawrwydd popeth (dim eithriadau VIP)",
   "groupNoVoice": "Methu anfon negeseuon llais mewn sgwrsiau grŵp eto",
-  "groupFileTooLarge": "Mae'r ffeil yn rhy fawr ar gyfer sgwrs grŵp (terfyn o tua 50 KB)",
+  "groupFileTooLarge": "Mae'r ffeil yn rhy fawr ar gyfer sgwrs grŵp (terfyn o tua 44 KB)",
   "settingsAccounts": "Cyfrifon",
   "addAccountBtn": "Ychwanegu cyfrif",
   "devUnlinkConfirm": "Tynnu dyfais {0} o'ch cyfrif?",
@@ -1240,5 +1240,15 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Troi hysbysiadau ymlaen?",
   "notifAskDesc": "Gall Breeze roi gwybod i chi pan fydd neges neu alwad newydd yn cyrraedd, hyd yn oed pan fyddwch yn edrych ar ap arall. Does dim am eich sgyrsiau yn gadael y ddyfais hon i wneud hyn, a gallwch diffodd hysbysiadau unrhyw bryd yn y Gosodiadau.",
-  "notifAskAllow": "Troi ymlaen"
+  "notifAskAllow": "Troi ymlaen",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

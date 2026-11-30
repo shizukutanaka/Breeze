@@ -131,7 +131,7 @@ describe('(e) updateDeliveryState updates .msg-status, creating no badge', () =>
   });
 
   it('the ack path sets the delivered/read classes on .msg-status', () => {
-    const src = sliceBetween('function updateDeliveryState', '// v3: BINARY FILE CHUNK');
+    const src = sliceBetween('function updateDeliveryState', 'function handleBinaryChunk');
     expect(src).toContain('[data-msgid="${msgId}"] .msg-status');
     expect(src).toContain("statusEl.classList.add('delivered');");
     expect(src).toContain("statusEl.classList.add('read');");

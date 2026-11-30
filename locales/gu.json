@@ -655,7 +655,7 @@
   "p2pDirect": "પ્રત્યક્ષ",
   "addAccountBtn": "એકાઉન્ટ ઉમેરો",
   "groupNoVoice": "હજુ સુધી ગ્રુપ ચેટમાં વૉઇસ મેસેજ મોકલી શકાતા નથી",
-  "groupFileTooLarge": "જૂથ ચેટ માટે તે ફાઇલ ખૂબ મોટી છે (લગભગ 50 KB મર્યાદા)",
+  "groupFileTooLarge": "જૂથ ચેટ માટે તે ફાઇલ ખૂબ મોટી છે (લગભગ 44 KB મર્યાદા)",
   "nrnAria": "આ સંદેશને કોઈ જવાબની જરૂર નથી તરીકે ચિહ્નિત કરો",
   "nrnBadge": "કોઈ જવાબની જરૂર નથી",
   "nrnOn": "આગલો સંદેશ: કોઈ જવાબની જરૂર નથી",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "આ જૂથ વાર્તાલાપ કેવી દેખાય છે તે બતાવવામાં મદદ કરે છે.",
   "notifAskTitle": "નોટિફિકેશન ચાલુ કરવું?",
   "notifAskDesc": "નવો સંદેશો કે કોલ આવે ત્યારે, તમે બીજી એપ જોઈ રહ્યા હો તો પણ Breeze તમને જણાવી શકે છે. આ માટે તમારી વાતચીતનું કંઈપણ આ ડિવાઇસની બહાર જતું નથી, અને તમે સેટિંગ્સમાં ગમે ત્યારે નોટિફિકેશન ફરીથી બંધ કરી શકો છો.",
-  "notifAskAllow": "ચાલુ કરો"
+  "notifAskAllow": "ચાલુ કરો",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

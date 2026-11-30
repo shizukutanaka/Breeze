@@ -61,7 +61,7 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     let curContact = contact;
     const toasts = [];
     const puts = [];
-    const relaySends = [];
+    const relaySends = []; const sentFiles = [];
     const fanOuts = [];
     const appended = [];
     let rendered = 0;
@@ -95,6 +95,7 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
       dbPut: async (store, rec) => { puts.push({ store, rec }); },
       appendMsg: (...args) => { appended.push(args); },
       renderContacts: () => { rendered++; },
+      sendFile: async file => { sentFiles.push(file); return true; },
       correctedNow: () => 1700000000000,
       genMsgId: () => 'm-1',
       activeContact: () => curContact,
@@ -104,7 +105,7 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     });
 
     return {
-      ui, voiceBtn, sttBtn, input, elems, toasts, puts, relaySends, fanOuts, appended,
+      ui, voiceBtn, sttBtn, input, elems, sentFiles, toasts, puts, relaySends, fanOuts, appended,
       haptics, trackStopped,
       setContact: (c) => { curContact = c; },
       rendered: () => rendered,
@@ -121,7 +122,7 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     expect(h.toasts).toEqual([{ msg: 'groupNoVoice', type: 'error' }]);
   });
 
-  it('records and sends an encrypted 1:1 voice note with relaySend + fanOut', async () => {
+  it('records and routes a 1:1 voice note through the shared timed file transport', async () => {
     let recorder;
     class FakeMediaRecorder {
       static isTypeSupported() { return true; }
@@ -160,13 +161,9 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     await new Promise(r => setTimeout(r, 0));
 
     expect(h.trackStopped.count).toBe(1);
-    expect(h.relaySends).toHaveLength(1);
-    expect(h.relaySends[0].body.isFile).toBe(true);
-    expect(h.fanOuts).toHaveLength(1);
-    expect(h.puts.some(p => p.store === 'messages')).toBe(true);
-    expect(h.puts.some(p => p.store === 'contacts')).toBe(true);
-    expect(h.appended).toHaveLength(1);
-    expect(h.rendered()).toBe(1);
+    expect(h.sentFiles).toHaveLength(1);
+    expect(h.sentFiles[0].type).toBe('audio/webm;codecs=opus');
+    expect(h.relaySends).toHaveLength(0);
     expect(h.haptics).toContain('success');
   });
 

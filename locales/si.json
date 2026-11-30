@@ -655,7 +655,7 @@
   "p2pDirect": "සෘජු",
   "addAccountBtn": "ගිණුම එකතු කරන්න",
   "groupNoVoice": "තවමත් කණ්ඩායම් කතාබස් තුළ හඬ පණිවිඩ යැවිය නොහැක",
-  "groupFileTooLarge": "එම ගොනුව කණ්ඩායම් කතාබස් සඳහා විශාල වැඩිය (50 KB පමණ සීමාව)",
+  "groupFileTooLarge": "එම ගොනුව කණ්ඩායම් කතාබස් සඳහා විශාල වැඩිය (44 KB පමණ සීමාව)",
   "nrnAria": "මෙම පණිවිඩයට පිළිතුරක් අවශ්‍ය නොවන ලෙස සලකුණු කරන්න",
   "nrnBadge": "පිළිතුරක් අවශ්ය නැත",
   "nrnOn": "ඊළඟ පණිවිඩය: පිළිතුරක් අවශ්‍ය නොවේ",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "කණ්ඩායම් සංවාද කෙබඳුදැයි පෙන්වීමට මෙය උදවු කරයි.",
   "notifAskTitle": "දැනුම්දීම් සක්‍රිය කරන්නේද?",
   "notifAskDesc": "නව පණිවිඩයක් හෝ ඇමතුමක් එන විට, ඔබ වෙනත් ඇප් එකක් බලමින් සිටියත් Breeze ඔබට දැනුම් දිය හැක. ඒ සඳහා ඔබේ සංවාද ගැන කිසිවක් මෙම උපාංගයෙන් පිටතට යන්නේ නැත, ඔබට සැකසීම් වලින් ඕනෑම වේලාවක දැනුම්දීම් අක්‍රිය කළ හැක.",
-  "notifAskAllow": "සක්‍රිය කරන්න"
+  "notifAskAllow": "සක්‍රිය කරන්න",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

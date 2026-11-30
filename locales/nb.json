@@ -589,7 +589,7 @@
   "p2pDirect": "Direkte",
   "addAccountBtn": "Legg til konto",
   "groupNoVoice": "Talemeldinger kan ikke sendes i gruppechatter ennå",
-  "groupFileTooLarge": "Den filen er for stor for en gruppechat (grense ca. 50 KB)",
+  "groupFileTooLarge": "Den filen er for stor for en gruppechat (grense ca. 44 KB)",
   "nrnAria": "Merk denne meldingen som ikke trenger svar",
   "nrnBadge": "svar ikke nødvendig",
   "nrnOn": "Neste melding: svar ikke nødvendig",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Åpner installasjon av appen med ett klikk når nettleseren tilbyr det. Hvis forespørselen ikke er tilgjengelig, vises installasjonsinstruksjonene eller banneret for nedlasting til datamaskin i stedet.",
   "notifAskTitle": "Slå på varsler?",
   "notifAskDesc": "Breeze kan gi deg beskjed når en ny melding eller et anrop kommer, selv når du ser på en annen app. Ingenting om samtalene dine forlater denne enheten for å gjøre det, og du kan slå av varsler igjen når som helst i Innstillinger.",
-  "notifAskAllow": "Slå på"
+  "notifAskAllow": "Slå på",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

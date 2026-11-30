@@ -115,7 +115,7 @@ function buildKit(db, { promptNewAnswer = 'kit-pass' } = {}) {
     'let _signingKey = null, _signingPubB64 = "", myId = ""; const D = {};',
     slice('function arr(u8a)', 'function uid()'),
     slice('async function dbGet(store, key)', 'async function dbGetAll'),
-    slice('async function dbGetAll(store)', 'async function dbGetByIndex'),
+    slice('async function dbGetAll(store, includeExpired = false)', 'async function dbGetByIndex'),
     sliceBackup('const BACKUP_FORMAT_V', 'async function backupToFile'),
     sliceBackup('async function createRecoveryKit()', '// ===== Backup & Restore (module end)'),
   ].join('\n');

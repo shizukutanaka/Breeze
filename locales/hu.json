@@ -589,7 +589,7 @@
   "p2pDirect": "Közvetlen",
   "addAccountBtn": "Fiók hozzáadása",
   "groupNoVoice": "Hangüzenetek még nem küldhetők csoportcsevegésben",
-  "groupFileTooLarge": "Ez a fájl túl nagy csoportcsevegéshez (a korlát kb. 50 KB)",
+  "groupFileTooLarge": "Ez a fájl túl nagy csoportcsevegéshez (a korlát kb. 44 KB)",
   "nrnAria": "Üzenet megjelölése úgy, hogy nem igényel választ",
   "nrnBadge": "nem kell válasz",
   "nrnOn": "Következő üzenet: nem kell válasz",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Egykattintásos alkalmazástelepítést nyit meg, ha a böngésző felajánlja. Ha ez a felugró ablak nem érhető el, telepítési útmutatót vagy az asztali letöltési bannert jeleníti meg.",
   "notifAskTitle": "Bekapcsolja az értesítéseket?",
   "notifAskDesc": "A Breeze értesítheti, amikor új üzenet vagy hívás érkezik, még akkor is, ha egy másik alkalmazást néz. Ehhez a beszélgetéseiről semmi sem hagyja el ezt az eszközt, és az értesítéseket bármikor kikapcsolhatja a Beállításokban.",
-  "notifAskAllow": "Bekapcsolás"
+  "notifAskAllow": "Bekapcsolás",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

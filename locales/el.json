@@ -589,7 +589,7 @@
   "p2pDirect": "Άμεση",
   "addAccountBtn": "Προσθήκη λογαριασμού",
   "groupNoVoice": "Τα φωνητικά μηνύματα δεν μπορούν ακόμη να σταλούν σε ομαδικές συνομιλίες",
-  "groupFileTooLarge": "Αυτό το αρχείο είναι πολύ μεγάλο για ομαδική συνομιλία (όριο περίπου 50 KB)",
+  "groupFileTooLarge": "Αυτό το αρχείο είναι πολύ μεγάλο για ομαδική συνομιλία (όριο περίπου 44 KB)",
   "nrnAria": "Σήμανση αυτού του μηνύματος ως μη απαιτούντος απάντηση",
   "nrnBadge": "δεν χρειάζεται απάντηση",
   "nrnOn": "Επόμενο μήνυμα: δεν χρειάζεται απάντηση",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Ανοίγει την εγκατάσταση της εφαρμογής με ένα κλικ όταν την προσφέρει το πρόγραμμα περιήγησης. Αν αυτή η προτροπή δεν είναι διαθέσιμη, εμφανίζει οδηγίες εγκατάστασης ή το πλαίσιο λήψης για επιτραπέζιο υπολογιστή.",
   "notifAskTitle": "Ενεργοποίηση ειδοποιήσεων;",
   "notifAskDesc": "Το Breeze μπορεί να σας ενημερώνει όταν φτάνει νέο μήνυμα ή κλήση, ακόμα κι όταν κοιτάτε άλλη εφαρμογή. Τίποτα από τις συνομιλίες σας δεν φεύγει από αυτή τη συσκευή γι’ αυτό, και μπορείτε να απενεργοποιήσετε τις ειδοποιήσεις ανά πάσα στιγμή στις Ρυθμίσεις.",
-  "notifAskAllow": "Ενεργοποίηση"
+  "notifAskAllow": "Ενεργοποίηση",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

@@ -587,7 +587,7 @@
   "p2pDirect": "တိုက်ရိုက်",
   "addAccountBtn": "အကောင့် ထည့်ရန်",
   "groupNoVoice": "အသံမက်ဆေ့ချ်များကို အုပ်စုချတ်များတွင် မပို့နိုင်သေးပါ",
-  "groupFileTooLarge": "ထိုဖိုင်သည် အုပ်စုချတ်အတွက် ကြီးလွန်းပါသည် (ကန့်သတ်ချက် 50 KB ခန့်)",
+  "groupFileTooLarge": "ထိုဖိုင်သည် အုပ်စုချတ်အတွက် ကြီးလွန်းပါသည် (ကန့်သတ်ချက် 44 KB ခန့်)",
   "nrnAria": "ဤမက်ဆေ့ချ်ကို အကြောင်းပြန်ရန် မလိုအပ်ဟု မှတ်သားရန်",
   "nrnBadge": "အကြောင်းပြန်ရန် မလိုပါ",
   "nrnOn": "နောက်မက်ဆေ့ချ်: အကြောင်းပြန်ရန် မလိုပါ",
@@ -1205,5 +1205,15 @@
   "helpSetInstallApp": "ဘရောက်ဇာက ကမ်းလှမ်းသောအခါ နှိပ်တစ်ချက်ဖြင့် အက်ပ်ထည့်သွင်းမှုကို ဖွင့်သည်။ ထိုအကြောင်းပြချက် မရနိုင်ပါက ထည့်သွင်းရန်ညွှန်ကြားချက်များ သို့မဟုတ် ဒက်စ်တော့ဒေါင်းလုဒ်ဘေနာကို ပြသည်။",
   "notifAskTitle": "အသိပေးချက်များ ဖွင့်မလား?",
   "notifAskDesc": "စာတို သို့မဟုတ် ဖုန်းခေါ်ဆိုမှု အသစ်ရောက်ရှိသည့်အခါ၊ သင်အခြား app ကို ကြည့်နေသော်လည်း Breeze က သင့်အား အသိပေးနိုင်သည်။ ယင်းအတွက် သင်၏ စကားပြောဆိုမှုများအကြောင်း ဘာမျှ ဤစက်မှ မထွက်ပါ၊ သင် ဆက်တင်များတွင် အချိန်မရွေး အသိပေးချက်များကို ပိတ်နိုင်သည်။",
-  "notifAskAllow": "ဖွင့်ပါ"
+  "notifAskAllow": "ဖွင့်ပါ",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

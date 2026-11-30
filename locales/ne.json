@@ -655,7 +655,7 @@
   "p2pDirect": "प्रत्यक्ष",
   "addAccountBtn": "खाता थप्नुहोस्",
   "groupNoVoice": "भ्वाइस सन्देशहरू अझै समूह च्याटहरूमा पठाउन सकिँदैन",
-  "groupFileTooLarge": "त्यो फाइल समूह च्याटको लागि धेरै ठूलो छ (लगभग 50 KB सीमा)",
+  "groupFileTooLarge": "त्यो फाइल समूह च्याटको लागि धेरै ठूलो छ (लगभग 44 KB सीमा)",
   "nrnAria": "यो सन्देशलाई कुनै जवाफ आवश्यक छैन भनी चिन्ह लगाउनुहोस्",
   "nrnBadge": "कुनै जवाफ आवश्यक छैन",
   "nrnOn": "अर्को सन्देश: कुनै जवाफ आवश्यक छैन",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "यसले समूह वार्तालापहरू कस्तो देखिन्छ भनेर देखाउन मद्दत गर्दछ।",
   "notifAskTitle": "सूचनाहरू खुल्ने?",
   "notifAskDesc": "नयाँ सन्देश वा कल आउँदा, तपाईं अर्को एप हेरिरहँदा पनि Breeze ले जानकारी दिन सक्छ। यसका लागि तपाईंका कुराकानीबारे केही पनि यस यन्त्रबाट बाहिर जाँदैन, र तपाईं सेटिङहरूमा जुनसुकै बेला सूचना बन्द गर्न सक्नुहुन्छ।",
-  "notifAskAllow": "खोल्नुहोस्"
+  "notifAskAllow": "खोल्नुहोस्",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

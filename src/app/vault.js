@@ -1,4 +1,4 @@
-import { stageHistory, snapshotHistory, inspectHistory, commitHistory, historyDatabase } from './vault-history.js';
+import { stageHistory, snapshotHistory, inspectHistory, filterHistoryExpiry, commitHistory, historyDatabase } from './vault-history.js';
 import { createBrowserVault, commitBrowserVault } from './vault-browser.js';
 export { createIdleLock } from './idle-lock.js';
 
@@ -541,7 +541,7 @@ export function createVaultRuntime(D) {
         try {
           if (!db.objectStoreNames.contains('identity')) continue;
           if (manifest.historyV === 2) {
-            const snapshot = await snapshotHistory(db, historyCodec(key, manifest));
+            const snapshot = await filterHistoryExpiry(db, await snapshotHistory(db, historyCodec(key, manifest)), historyCodec(key, manifest));
             const opened = await inspectHistory(db, snapshot, historyCodec(key, manifest));
             const identity = [...opened.stores.get('identity').values()].find(r => r.key === 'keys')?.value;
             if (identity?.recoveryMode === 'none') throw new Error('disposable identity cannot be backed up');
@@ -571,12 +571,12 @@ export function createVaultRuntime(D) {
       const catalog = await openVaultRecord(restored, data.manifest, CONTROL, 'meta', 'backup:accounts', data.catalog);
       if (data.manifest.phase !== 'ready' || !Array.isArray(catalog.accounts) || new Set(catalog.accounts).size !== data.accounts.length || catalog.accounts.length !== data.accounts.length || data.accounts.some(a => !catalog.accounts.includes(a.name)) || new Set(data.accounts.map(a => a.name)).size !== data.accounts.length) throw new Error('vault backup catalog');
       if (!Array.isArray(catalog.accountIndex) || catalog.accountIndex.some(a => typeof a.id !== 'string' || !catalog.accounts.includes(a.dbName || 'breeze-acc-' + a.id))) throw new Error('vault backup account index');
-      for (const account of data.accounts) {
+      for (let account of data.accounts) {
         if (data.manifest.historyV === 2) {
           if (!(account.name === 'breeze-messenger' || /^breeze-acc-[a-zA-Z0-9_-]+$/.test(account.name)) || !Array.isArray(account.snapshot?.stores)) throw new Error('history backup account');
           const db = await connect(account.name, account.snapshot.stores.map(([name]) => name));
           try {
-            await inspectHistory(db, account.snapshot, historyCodec(restored, data.manifest));
+            account = { ...account, snapshot: await filterHistoryExpiry(db, account.snapshot, historyCodec(restored, data.manifest)) };
             for (const store of db.objectStoreNames) if ((await entries(db, store)).length) throw new Error('vault restore requires empty accounts');
           } finally { db.close(); }
           stages.push([account.name, [['history:v2', account.snapshot]]]);

@@ -655,7 +655,7 @@
   "p2pDirect": "pololei",
   "addAccountBtn": "Hoʻohui moʻokāki",
   "groupNoVoice": "ʻAʻole hiki ke hoʻouna ʻia nā memo leo ma nā kamaʻilio pūʻulu",
-  "groupFileTooLarge": "Nui loa kēlā faila no ke kamaʻilio pūʻulu (palena ma kahi o 50 KB)",
+  "groupFileTooLarge": "Nui loa kēlā faila no ke kamaʻilio pūʻulu (palena ma kahi o 44 KB)",
   "nrnAria": "E kaha i kēia memo me he mea lā ʻaʻohe pane",
   "nrnBadge": "ʻaʻohe pane e pono ai",
   "nrnOn": "Memo aʻe: ʻaʻohe pane pono",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "Kōkua kēia e hōʻike i ke ʻano o nā kamaʻilio pūʻulu.",
   "notifAskTitle": "E hoʻā i nā leo?",
   "notifAskDesc": "Hiki iā Breeze ke hōʻike iā ʻoe i ka wā e hiki mai ai ka leka hou a i ʻole ke kelepona, ʻoiai ʻoe e nānā ana i ka papahana ʻē aʻe. ʻAʻohe mea o kou mau kamaʻilio e puka aku ma waho o kēia hāmeʻa no kēlā, a hiki iā ʻoe ke hoʻopau i nā leo i nā manawa a pau ma nā hoʻonohonoho.",
-  "notifAskAllow": "Hoʻā"
+  "notifAskAllow": "Hoʻā",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

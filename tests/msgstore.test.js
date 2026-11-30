@@ -159,7 +159,8 @@ describe('msgkey in the I4 keywrap hierarchy', () => {
 
   it('wiring: slots, dbPut seal hook, boot init, opened history collection', () => {
     expect(html).toContain("const _keywrapSlots = ['keys', 'signing', 'pq-priv', 'msgkey'];");
-    expect(html).toContain("if (store === 'messages') val = await _msgSealRecord(val);");
+    expect(html).toContain("val = await _msgSealRecord(val);");
+    expect(html).toContain('globalThis.__breezeDisappearing?.expired(val)');
     expect(html).toContain('await _initMsgStoreKey(bootPassphrase, true);');
     expect(html).toContain('await _initMsgStoreKey(null);');
     const collect = html.slice(html.indexOf('async function _collectHistory'), html.indexOf('const _sendHistoryTo'));

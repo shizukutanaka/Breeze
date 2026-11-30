@@ -4,6 +4,13 @@
 
 ### Security
 
+- **Complete outgoing disappearing policy.** Vault-covered per-chat defaults; uniform send-time
+  expiry for text, groups, files and voice, authenticated expiry-v1 content and timed binary
+  manifests. Legacy destinations are explicitly best effort; files never silently bypass an
+  enabled timer. Expired app-held content/resources are removed and history/backup imports
+  filter expiry after authentication. No mutual timer sync or remote-erasure guarantee.
+
+
 - **Remote push-subscription review and revocation.** `/devices` lists opaque labels and
   creation/last-registration times. Signing-pin-authenticated, timestamped/nonce-bearing root
   requests add permanent tombstones; concurrent replays cannot restore subscriptions. Certified

@@ -1059,7 +1059,7 @@
   "focusLabel": "Moda fokusê ji bo 1 saetê",
   "focusStrictLabel": "Her tiştî bêdeng bikin (îstîsnayên VIP-ê tune ne)",
   "groupNoVoice": "Peyamên dengî hêj di sohbetên komî de nayên şandin",
-  "groupFileTooLarge": "Ev dosye ji bo sohbeta komî pir mezin e (bi qasî 50 KB sînor e)",
+  "groupFileTooLarge": "Ev dosye ji bo sohbeta komî pir mezin e (bi qasî 44 KB sînor e)",
   "settingsAccounts": "Hesabên",
   "addAccountBtn": "Hesabê lê zêde bike",
   "devUnlinkConfirm": "Cîhaza {0} ji hesabê xwe rakin?",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Dema ku gerok pêşkêş dike sazkirina sepanê bi yek tikandinê vedike. Heke ev daxwaz ne guncaw be, li şûna wê talîmatên sazkirinê an pankarta daxistina sermaseyê nîşan dide.",
   "notifAskTitle": "Agahdarîyên vekê?",
   "notifAskDesc": "Dema peyamek an bangaveke nû were, tewçi tu li ser sepanek din binêrî jî, Breeze dikare te agahdar bike. Ji bo vê tiştek derbarê axaftinên te de ji vê amûrê derve nabe û tu dikarî her dem di Mîhengan de agahdarîyan bigrî.",
-  "notifAskAllow": "Vekê"
+  "notifAskAllow": "Vekê",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

@@ -587,7 +587,7 @@
   "p2pDirect": "Kpọmkwem",
   "addAccountBtn": "Tinye akaụntụ",
   "groupNoVoice": "Enweghị ike izipu ozi olu na nkata otu ugbu a",
-  "groupFileTooLarge": "Faịlụ ahụ buru ibu maka nkata otu (oke ihe dị ka KB 50)",
+  "groupFileTooLarge": "Faịlụ ahụ buru ibu maka nkata otu (oke ihe dị ka KB 44)",
   "nrnAria": "Kaa ozi a dị ka nke na-achọghị azịza",
   "nrnBadge": "enweghị azịza achọrọ",
   "nrnOn": "Ozi ọzọ: enweghị azịza achọrọ",
@@ -1205,5 +1205,15 @@
   "helpSetInstallApp": "Ọ na-emeghe ịwụnye ngwa site na otu ịpị mgbe browser na-enye ya. Ọ bụrụ na ohere ahụ adịghị, ọ na-egosi ntuziaka ịwụnye ma ọ bụ banner nbudata kọmputa.",
   "notifAskTitle": "Gbanye ọkwa okwu?",
   "notifAskDesc": "Breeze nwere ike ịmaara gị mgbe ozi ọhụrụ ma ọ bụ oku ọhụrụ rutere, ọbụladị mgbe ị na-ele anya na ngwa ọzọ. Ọ dịghị ihe gbasara mkparịta ụka gị na-apụ na ngwaọrụ a maka nke a, ị nwekwara ike gbanyụ ọkwa okwu n’oge ọ bụla na Nhazi.",
-  "notifAskAllow": "Gbanye"
+  "notifAskAllow": "Gbanye",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

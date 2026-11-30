@@ -1,3 +1,5 @@
+import { liveRecords } from './disappearing.js';
+
 // ============================================================================
 // HISTORY SYNC — SHARE_PLAN stage 4 step 3: encrypted conversation-history
 // transfer from an existing device to a newly linked one.
@@ -93,7 +95,7 @@ export function historyRecordOk(rec, contactId, now = Date.now()) {
 export function planHistoryImport(records, contactId, existingIds, now = Date.now()) {
   const have = existingIds instanceof Set ? existingIds : new Set(existingIds || []);
   const out = [];
-  for (const rec of records || []) {
+  for (const rec of liveRecords(records, now)) {
     const ok = historyRecordOk(rec, contactId, now);
     if (ok && !have.has(ok.msgId)) { have.add(ok.msgId); out.push(ok); }
   }

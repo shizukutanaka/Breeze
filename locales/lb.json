@@ -1062,7 +1062,7 @@
   "focusLabel": "Fokusmodus fir 1 Stonn",
   "focusStrictLabel": "Alles schwätze (keen VIP- Äusnahmen)",
   "groupNoVoice": "Onméiglech d'Sprooch vun der Gespréicher mat ofzeschécken",
-  "groupFileTooLarge": "Dëse Datei ass ze laang fir den Chat (Schirm iwwer 50 KB)",
+  "groupFileTooLarge": "Dëse Datei ass ze laang fir den Chat (Schirm iwwer 44 KB)",
   "settingsAccounts": "Konten",
   "addAccountBtn": "Konto dobäimaachen",
   "devUnlinkConfirm": "D'Gerät {0} vun Ärem Konto läschen?",
@@ -1212,5 +1212,15 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Notifikatiounen aschalten?",
   "notifAskDesc": "Breeze kann Iech informéieren, wann eng nei Noriicht oder Uruff ukënnt, och wann Dir eng aner App kuckt. Näischt iwwer Är Gespréicher verléisst dësen Apparat dofir, an Dir kënnt Notifikatiounen all Moment erëm ausschalten an den Astellungen.",
-  "notifAskAllow": "Aschalten"
+  "notifAskAllow": "Aschalten",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

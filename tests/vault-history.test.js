@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { newVault, openVaultRecord, sealVaultRecord } from '../src/app/vault.js';
-import { inspectHistory, stageHistory } from '../src/app/vault-history.js';
+import { inspectHistory, stageHistory, filterHistoryExpiry } from '../src/app/vault-history.js';
 
 function database(records, name = 'breeze-messenger') {
   const names = Object.keys(records);
@@ -30,6 +30,27 @@ describe('history format and authenticated inventory', () => {
     const staged = await stageHistory(db, codec), opened = await inspectHistory(db, staged, codec);
     expect(staged.stores).toHaveLength(3);
     expect([...opened.stores.values()].every(rows => rows.size === 0)).toBe(true);
+  });
+
+  it('authenticates before filtering expired files, excerpts and queued sends, then rebuilds inventories', async () => {
+    const input = records();
+    Object.assign(input.messages[0][1], { disappearAt: 2000 });
+    input.messages.push(['live', { msgId: 'live', replyTo: { msgId: 'message-id', text: 'Private excerpt' } }]);
+    Object.assign(input.contacts[0][1], { lastMsgAt: 123, lastDisappearAt: 2000 });
+    input.settings.push(['retryQueue', [{ payload: { disappearAt: 2000 } }, { payload: { disappearAt: 2001 } }]]);
+    const db = database(input), original = await stageHistory(db, codec);
+    const filtered = await filterHistoryExpiry(db, original, codec, 2000), opened = await inspectHistory(db, filtered, codec);
+    expect([...opened.stores.get('messages').values()].map(r => r.value)).toEqual([{ msgId: 'live' }]);
+    expect([...opened.stores.get('contacts').values()][0].value.lastMsg).toBe('');
+    expect([...opened.stores.get('settings').values()].find(r => r.key === 'retryQueue').value).toHaveLength(1);
+    expect((await inspectHistory(db, original, codec)).stores.get('messages').size).toBe(2);
+    original.stores.find(([name]) => name === 'messages')[1].pop();
+    await expect(filterHistoryExpiry(db, original, codec, 2000)).rejects.toThrow();
+  });
+
+  it('leaves an authenticated snapshot byte-identical if no content has expired', async () => {
+    const db = database(records()), snapshot = await stageHistory(db, codec);
+    expect(await filterHistoryExpiry(db, snapshot, codec, 2000)).toBe(snapshot);
   });
 
   it('uses the legacy decoder before sealing and preserves typed arrays', async () => {

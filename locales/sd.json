@@ -1059,7 +1059,7 @@
   "focusLabel": "1 ڪلاڪ لاءِ فوڪس موڊ",
   "focusStrictLabel": "هر شيءِ کي خاموش ڪريو (بغير ڪنهن VIP استثنا جي)",
   "groupNoVoice": "وائس پيغام اڃا گروپ چيٽس ۾ موڪليا نٿا وڃن",
-  "groupFileTooLarge": "اهو فائل گروپ چيٽ لاءِ تمام وڏو آهي (حد تقريباً 50 KB)",
+  "groupFileTooLarge": "اهو فائل گروپ چيٽ لاءِ تمام وڏو آهي (حد تقريباً 44 KB)",
   "settingsAccounts": "اڪائونٽس",
   "addAccountBtn": "اڪائونٽ شامل ڪريو",
   "devUnlinkConfirm": "پنهنجي اڪائونٽ مان ڊوائيس {0} هٽايو؟",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "جڏهن برائوزر ان کي پيش ڪري ٿو ته هڪ ڪلڪ سان ايپ انسٽاليشن کوليندو آهي. جيڪڏهن اهو پرامپٽ موجود نه هجي، ته انسٽال جون هدايتون يا ڊيسڪ ٽاپ ڊائونلوڊ بينر ڏيکاريو ويندو.",
   "notifAskTitle": "نوٽيفڪيشن آن ڪجي؟",
   "notifAskDesc": "نئون پيغام يا ڪال اچڻ تي Breeze توھان کي خبر ڏئي سگھي ٿي، جيتوڻيڪ توھان ٻئي ائپ ڏسي رھيا ھجو. ان لاءِ توھان جي ڳالھين مان ڪجھ به ھن ڊوائس کان ٻاهر نه ويندو، ۽ توھان سيٽنگز ۾ ڪڏھن به نوٽيفڪيشن بند ڪري سگھو ٿا.",
-  "notifAskAllow": "آن ڪريو"
+  "notifAskAllow": "آن ڪريو",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

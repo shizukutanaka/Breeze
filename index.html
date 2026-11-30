@@ -1498,6 +1498,8 @@ window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
 import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };
+import * as expiryModule from './src/app/disappearing.js'; window.__breezeDisappearing = expiryModule;
+import { createFileTransfer } from './src/app/file-transfer.js'; window.__breezeFiles = { createFileTransfer };
 import { createQRHelper } from './src/app/qr.js';
 window.__breezeQR = createQRHelper();
 import * as importParsers from './src/app/import-parsers.js';
@@ -1742,6 +1744,16 @@ const _scrollBehavior = () => _prefersReducedMotion() ? 'auto' : 'smooth';
 
 const _I = {
   en: {
+    expiryOutgoing: "Outgoing messages only — future sends on this device",
+    expiryOff: "Off",
+    expiryDuration30: "30s",
+    expiryDuration300: "5min",
+    expiryDuration3600: "1h",
+    expiryDuration86400: "24h",
+    expiryLegacy: "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+    expiryFailed: "Could not save this chat’s outgoing timer.",
+    expiryFileUnavailable: "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+    expiryTransferring: "Transferring {0}",
 mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay here until you accept. Names and IDs are unverified; compare fingerprints before trusting someone.", mrPolicy: "Stored on this device across reloads for up to 7 days: 20 senders, 20 envelopes each, 100 total, 2 MiB total (128 KiB per envelope). Excess messages and unsolicited calls are dropped. Nothing is decrypted or previewed before acceptance.", mrNew: "New message request", mrCount: "{0} queued envelopes", mrFull: "Storage limit reached; newer messages dropped", mrAccept: "Accept", mrBlock: "Block", mrDelete: "Delete", mrUnblock: "Unblock", mrEmpty: "No message requests", mrFailed: "Could not update message requests. Please retry.",
     lnSimilar: "“{0}” resembles existing contact “{1}” ({2}). Compare fingerprints before trusting this name.", lnUnsafe: "“{0}” contains hidden/control characters or a risky mixture of scripts. Compare fingerprints before trusting this name.", lnContinue: "Add anyway",
     daTitle: "Account security alert",     daLinked: "Previously unseen linked device (root signature verified)",     daSession: "Another installation used this identity (signature verified)",     daPush: "Another installation announced a push subscription (signature verified)",     daRelayKeys: "Relay reports different or missing account keys — unverified discrepancy",     daAck: "Acknowledge",     daReview: "Review devices",     daRevoke: "Unlink",     daUnavailable: "Account activity checking is unavailable or incomplete. The relay may be withholding activity. This is not proof of a new device.",     daLimit: "Only signed, observed activity can be verified. The relay can withhold records. Session and push reports require upgraded, cooperating clients.",     daRecovery: "Unlinking revokes certified device keys on capable peers and consent-bound push subscriptions. Uncertified subscriptions are controlled only by their own signing identity. A copied identity cannot be remotely invalidated: recover onto a fresh identity and notify contacts.", pushReview: "Push subscriptions", pushEmpty: "No push subscriptions", pushLabel: "Subscription {0}", pushTimes: "Created: {0} · Last seen: {1}", pushRevoked: "Revoked", pushRevoke: "Revoke push", pushConfirm: "Stop wakeups to this subscription? This cannot be undone for this subscription. KV propagation can take about 60 seconds.",
@@ -2256,7 +2268,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     p2pDirect: 'Direct',
     addAccountBtn: 'Add account',
     groupNoVoice: 'Voice messages can\'t be sent in group chats yet',
-    groupFileTooLarge: 'That file is too large for a group chat (limit about 50 KB)',
+    groupFileTooLarge: 'That file is too large for a group chat (limit about 44 KB)',
     nrnAria: 'Mark this message as needing no reply',
     nrnBadge: 'no reply needed',
     nrnOn: 'Next message: no reply needed',
@@ -2740,7 +2752,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     mockSeedG1: 'Welcome to the sample group.',
     mockSeedG2: 'This helps show what group conversations look like.',
   },
-  ja: { notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
+  ja: { expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
   // Other ja strings and future locales live in locales/<lang>.json, fetched at boot and merged here; these three ship inline because the ask can precede that fetch. English remains the reference/fallback; locale files are validated by tools/i18n-check.mjs.
 };
 // Locales with a full translation file in locales/. Everything else falls back to English.
@@ -3694,7 +3706,9 @@ async function _msgSealRecord(rec) {
     return { ...rec, text: '', enc: { v: 1, iv: _atRestB64(iv), ct: _atRestB64(new Uint8Array(ct)) } };
   } catch(e) { _dbg(e, 'msg-seal'); _msgDiagBump('msgPlaintextSave'); return rec; }
 }
-async function _msgOpenRecord(rec) {
+async function _msgOpenRecord(rec, includeExpired = false) {
+  if (!includeExpired && rec?.disappearAt !== undefined && (!Number.isSafeInteger(rec.disappearAt) || rec.disappearAt <= Date.now())) return null;
+  if (!includeExpired && rec?.replyTo?.disappearAt <= Date.now()) { rec = { ...rec }; delete rec.replyTo; }
   if (!rec || !_msgIsSealed(rec) || !_msgStoreKey) return rec;
   try {
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _atRestUnb64(rec.enc.iv), additionalData: _msgAad(rec.msgId) }, _msgStoreKey, _atRestUnb64(rec.enc.ct));
@@ -3702,14 +3716,14 @@ async function _msgOpenRecord(rec) {
     return { ...rest, text: new TextDecoder().decode(new Uint8Array(pt)) };
   } catch(e) { _dbg(e, 'msg-open'); _msgDiagBump('msgOpenFail'); return rec; } // S03: an open failure (e.g. key mismatch) leaves every sealed body '' — count it like the seal side, never silent
 }
-async function _msgOpenAll(records, migrate) {
+async function _msgOpenAll(records, migrate, includeExpired = false) {
   const list = records || [];
-  const out = await Promise.all(list.map(r => _msgOpenRecord(r)));
+  const out = await Promise.all(list.map(r => _msgOpenRecord(r, includeExpired)));
   if (_msgStoreKey && migrate) list.forEach((orig, i) => {
     const rec = out[i];
     if (orig && !orig.enc && rec && rec.msgId && typeof rec.text === 'string' && rec.text !== '' && !_msgMigrated.has(rec.msgId)) { _msgMigrated.add(rec.msgId); migrate(rec); }
   });
-  return out;
+  return out.filter(Boolean);
 }
 
 function arr(u8a) { return Array.from(u8a); }
@@ -4020,7 +4034,7 @@ function queueOutbox(peerId, text, meta) {
   if (!_outbox.has(peerId)) _outbox.set(peerId, []);
   const queue = _outbox.get(peerId);
   if (queue.length >= 50) queue.shift(); // Limit queue size
-  queue.push({ text, meta, ts: Date.now(), attempts: 0 });
+  queue.push({ text, meta, ts: meta?.ts || Date.now(), attempts: 0 });
   _persistOutbox();
   _dbg(null, `Outbox: queued for ${peerId.slice(0, 8)} (${queue.length} pending)`);
 }
@@ -5108,8 +5122,9 @@ async function initMessenger(dbName) {
   }
   if (_tabChannel) {
     _tabChannel.onmessage = (e) => {
-      if (_isLeaderTab) return; // Leader handles its own messages
       const { type, data } = e.data || {};
+      if (type === 'expiry-setting' && data?.contactId === activeContact?.id) dbGet('contacts', data.contactId).then(c => { if (c && activeContact?.id === c.id) { activeContact.disappearSeconds = c.disappearSeconds; _expiry?.update(activeContact); } }).catch(e => _dbg(e, 'expiry-tab'));
+      if (_isLeaderTab) return; // Leader handles its own messages
       if (type === 'new-message' && data) {
         // Non-leader tabs: render incoming message if in same conversation
         const box = _DOM.get('msg-messages');
@@ -5167,12 +5182,12 @@ async function initMessenger(dbName) {
 
   async function dbGet(store, key) {
     const rec = await new Promise((r, reject) => { const fail = e => { if (store === 'identity' && (String(key).startsWith('verify:') || typeof _vault !== 'undefined' && _vault.enabled())) reject(e); else r(null); }; try { const tx = db.transaction(store); const req = tx.objectStore(store).get(key); req.onsuccess = () => r(req.result); req.onerror = () => fail(req.error); } catch(e) { _dbg(e, 'db-get'); fail(e); } });
-    return store === 'messages' && rec ? _msgOpenRecord(rec) : rec;
+    return store === 'messages' && rec ? _msgOpenRecord(rec) : store === 'contacts' && rec?.lastDisappearAt <= Date.now() ? { ...rec, lastMsg: '', lastMsgSender: '' } : rec;
   }
   async function dbPut(store, val, key) {
     if (store === 'settings' && key === 'device-alerts:v1') return new Promise((resolve, reject) => { try { const tx = db.transaction(store, 'readwrite'); tx.oncomplete = () => resolve(true); tx.onabort = tx.onerror = () => reject(tx.error || new Error('activity persistence failed')); tx.objectStore(store).put(val, key); } catch(e) { reject(e); } });
     if (store === 'contacts' && typeof _contactVerify !== 'undefined') await _contactVerify?.observe(val);
-    if (store === 'messages') val = await _msgSealRecord(val);
+    if (store === 'messages') { if (globalThis.__breezeDisappearing?.expired(val)) return false; val = await _msgSealRecord(val); }
     if (typeof _vault !== 'undefined' && _vault.enabled()) { const saved = await _vault.put(db, store, val, key); if (saved) _notifyBackupDirty(store, key); return saved; }
     if (store === 'identity' && String(key).startsWith('verify:')) return new Promise((resolve, reject) => { try { const tx = db.transaction(store, 'readwrite'); tx.oncomplete = () => { _notifyBackupDirty(store, key); resolve(true); }; tx.onabort = tx.onerror = () => reject(tx.error || new Error('verification persistence failed')); tx.objectStore(store).put(val, key); } catch(e) { reject(e); } });
     if (store === 'identity' && _keywrapSlots.includes(key)) {
@@ -5301,10 +5316,10 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'msgkey-init'); _diagBump('msgkeyInitFail'); return false; }
   }
   const _msgMigrate = (rec) => { dbPut('messages', rec).catch(e => _dbg(e, 'msg-migrate')); };
-  async function dbGetAll(store) {
+  async function dbGetAll(store, includeExpired = false) {
     try {
       const all = await new Promise((r, reject) => { const tx = db.transaction(store); const req = tx.objectStore(store).getAll(); req.onsuccess = () => r(req.result || []); req.onerror = () => reject(req.error); });
-      return store === 'messages' ? _msgOpenAll(all, _msgMigrate) : all;
+      return store === 'messages' ? _msgOpenAll(all, _msgMigrate, includeExpired) : all.map(c => store === 'contacts' && c.lastDisappearAt <= Date.now() ? { ...c, lastMsg: '', lastMsgSender: '' } : c);
     } catch(_e) { _dbg(_e, 'dbGetAll'); if (store === 'identity' && typeof _vault !== 'undefined' && _vault.enabled()) throw _e; }
   }
   async function dbGetByIndex(store, idx, key) {
@@ -5490,7 +5505,6 @@ async function initMessenger(dbName) {
   // it will read silence as "nobody messaged me". Clicking it ends focus immediately.
   let _focusTimer = null;
   let _readTimer = null; // pending delayed read receipt (see openConversation)
-  let _disappearCleanupTimer = null; // pending disappearing-message cleanup chain tick
   let _deviceAlertsTimer = null; // pending device-alerts check chain tick
   let _noReplyNeeded = false; // one-shot: marks the NEXT message as needing no reply
   // True when this install is a LINKED secondary (see /linkto); resolved at boot and
@@ -5719,6 +5733,7 @@ async function initMessenger(dbName) {
     if (CONFIG.SEAL_V2_ENABLED) caps.push(CAPS_SEAL_V2);
     if (CONFIG.MULTI_RELAY_ENABLED) caps.push(CAPS_MULTI_RELAY);
     if (CONFIG.CALL_E2E_SIGNAL) caps.push(CAPS_CALL_E2E);
+    if (globalThis.__breezeDisappearing) caps.push('expiry-v1');
     caps.push(CAPS_PROFILE); // stage 5 step 4: E2EE profile distribution is always offered
     caps.push(CAPS_STICKER); // stage 5 step 5: sticker distribution is always offered
     caps.push(CAPS_LOC); // stage 5 step 6: location sharing is always offered
@@ -6802,7 +6817,8 @@ async function initMessenger(dbName) {
     if (input.value === '') input.value = draft;
   }
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
-  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted) {
+  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}) {
+    if (_expiryModule?.expired(expiry, correctedNow())) return false;
     const members = (contact.members || []).filter(m => m.id !== myId);
     for (const m of members) { await distributeSenderKey(contact.id, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist')); await _groupLive?.distributeKey(contact.id, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev')); }
     await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
@@ -6817,7 +6833,7 @@ async function initMessenger(dbName) {
       if (peer?.connected && peer.dc?.readyState === 'open') {
         const w = _directAck?.expect(m.pubB64, ts);
         try {
-          peer.dc.send(JSON.stringify({ v: CONFIG.PROTOCOL_VERSION, type: 'group_msg', msgId, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, sender: myPubB64, name: myName, isGroupSK: true, ...authorFields }));
+          peer.dc.send(JSON.stringify({ v: CONFIG.PROTOCOL_VERSION, type: 'group_msg', msgId, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, sender: myPubB64, name: myName, isGroupSK: true, disappearAt: expiry.disappearAt, ...authorFields }));
           if (w) waits.set(m.id, w);
         } catch(e) { _dbg(e, 'group-p2p-send'); if (w) _directAck.cancel(m.pubB64, ts); }
       }
@@ -6830,9 +6846,9 @@ async function initMessenger(dbName) {
       if (!acked) owed.push(m);
     }
     await _poolMap(owed, 8, async (m) => {
-      try { await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64); } catch(e) { _dbg(e); }
+      try { await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64); } catch(e) { _dbg(e); }
     });
-    await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId: contact.id, groupName: contact.name, ...authorFields });
+    await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId: contact.id, groupName: contact.name, disappearAt: expiry.disappearAt, ...authorFields });
     return true;
   }
 
@@ -7336,6 +7352,7 @@ async function initMessenger(dbName) {
   }
 
   async function relaySend(to, payload, sealPub, contactHint) {
+    if (globalThis.__breezeDisappearing?.expired(payload, correctedNow())) return;
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
     if (sealPub && await _deviceRevocation.allowed(sealPub) === false) return;
     if (typeof _contactVerify !== 'undefined' && _contactVerify) { const c = await dbGet('contacts', to); if (c && !await _contactVerify.permit(c)) return; }
@@ -7502,6 +7519,7 @@ async function initMessenger(dbName) {
       _retryTimer = null;
       if (_isOffline || _retryQueue.length === 0) return;
       const item = _retryQueue.shift();
+      if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) { _saveRetryQueue(); scheduleRetry(); return; }
       if (typeof _contactVerify !== 'undefined' && _contactVerify) { const c = await dbGet('contacts', item.to); if (c && !await _contactVerify.permit(c)) { _retryQueue.push(item); scheduleRetry(); return; } }
       if (item.attempts >= 3) {
         // v3.6: Dead letter queue — don't silently drop; store in IDB + notify user
@@ -7828,7 +7846,6 @@ async function initMessenger(dbName) {
         _readTimer = null;
       }
       // The expiry sweep and device-alerts check are timeout chains too; neither may survive account switch.
-      if (_disappearCleanupTimer) { clearTimeout(_disappearCleanupTimer); _disappearCleanupTimer = null; }
       if (_deviceAlertsTimer) { clearTimeout(_deviceAlertsTimer); _deviceAlertsTimer = null; }
       // Discard this account's in-memory outbox. The Map is module-level and persists
       // across initMessenger calls; without clearing it here, pending P2P messages from
@@ -7885,7 +7902,7 @@ async function initMessenger(dbName) {
       _replayCache._map.clear();
       // Clear incomplete binary file transfers — their chunk buffers belong to this
       // account's peer sessions and must not survive into the next account's context.
-      for (const id in _fileChunks) delete _fileChunks[id];
+      _expiry?.clear(); _files?.clear();
     };
   }
 
@@ -8302,14 +8319,14 @@ async function initMessenger(dbName) {
     // the toast fades.
     const nowTs = Date.now();
     const fresh = [], expired = [];
-    for (const item of toSend) (nowTs - item.ts > 7 * MS.DAY ? expired : fresh).push(item);
+    for (const item of toSend) { if (globalThis.__breezeDisappearing?.expired(item.meta, Date.now())) continue; (nowTs - item.ts > 7 * MS.DAY ? expired : fresh).push(item); }
     let sent = 0;
     for (const item of fresh) {
       try {
         // Re-encrypt and send
         const encrypted = await encryptFor(item.text, peerId);
         if (encrypted && peer.dc?.readyState === 'open') {
-          const envelope = { v: CONFIG.PROTOCOL_VERSION, type: 'msg', payload: encrypted, ts: item.ts, sender: myPubB64, name: myName };
+          const envelope = { v: CONFIG.PROTOCOL_VERSION, type: 'msg', payload: encrypted, ts: item.ts, sender: myPubB64, name: myName, disappearAt: item.meta?.disappearAt };
           peer.dc.send(JSON.stringify(envelope));
           sent++;
         }
@@ -8761,7 +8778,8 @@ async function initMessenger(dbName) {
         .then(ok => { if (ok) Notification.requestPermission().catch(e => _dbg(e)); })
         .catch(e => _dbg(e));
     }
-    activeContact = contact; refreshSignalPolls(); _updateDeliveryHint(); // D12: the newly open conversation's poll returns to the 15s fallback at once; the one left behind thins out
+    activeContact = contact;
+    _expiry?.update(contact); refreshSignalPolls(); _updateDeliveryHint(); // D12: the newly open conversation's poll returns to the 15s fallback at once; the one left behind thins out
     contact.unread = 0;
     await dbPut('contacts', contact);
     _locUI?.renderLiveChip();
@@ -8801,14 +8819,7 @@ async function initMessenger(dbName) {
     _lastMsgDate = ''; _lastMsgSender = ''; _lastMsgTs = 0;
     const now = Date.now();
     // Filter expired disappearing messages
-    const msgs = recentMsgs.filter(m => {
-      if (m.disappearAt && m.disappearAt < now) {
-        const tx = db.transaction('messages', 'readwrite');
-        tx.objectStore('messages').delete(m.msgId);
-        return false;
-      }
-      return true;
-    });
+    const msgs = recentMsgs;
     let _loadedCount = msgs.length;
     // v3.3: Compute reply counts for thread indicators
     const _replyCounts = {};
@@ -9010,6 +9021,7 @@ async function initMessenger(dbName) {
   const _blobUrls = new Set();
 
   function appendMsg(text, isMine, ts, box, fileData, meta) {
+    if (globalThis.__breezeDisappearing?.expired(meta)) return;
     meta = meta || {};
     box = box || _DOM.get('msg-messages');
 
@@ -9075,7 +9087,8 @@ async function initMessenger(dbName) {
     }
 
     // Reply/quote
-    if (meta.replyTo) {
+    if (meta.replyTo && !(meta.replyTo.disappearAt <= Date.now())) {
+      _expiry?.track(meta.replyTo.msgId, null, meta.replyTo.disappearAt);
       const replyMsgId = safeMsgId(meta.replyTo.msgId || '');
       content += `<div class="msg-quote" data-reply="${replyMsgId}" title="${esc(t('ttClickToJump'))}">${esc(meta.replyTo.text?.slice(0, 80) || '')}</div>`;
     }
@@ -9099,13 +9112,13 @@ async function initMessenger(dbName) {
           const left = disappearAt - Date.now();
           if (left <= 0) {
             const msgEl = el.closest('.msg');
-            if (msgEl) { msgEl.classList.add('fade-out'); setTimeout(() => msgEl.remove(), CONFIG.FADE_OUT_MS); }
+            if (msgEl) { _expiry?.release(meta.msgId); _expiry?.sweep(); }
             return;
           }
           const s = Math.ceil(left / 1000);
           el.textContent = s >= 3600 ? '⏱' + Math.floor(s / 3600) + 'h' : s >= 60 ? '⏱' + Math.ceil(s / 60) + 'm' : '⏱' + s + 's';
           if (s <= 30) el.classList.add('color-r');
-          setTimeout(updateCountdown, Math.max(s > 60 ? MS.SEC * 30 : MS.SEC, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0)));
+          setTimeout(updateCountdown, Math.min(left, Math.max(s > 60 ? MS.SEC * 30 : MS.SEC, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))));
         };
         requestAnimationFrame(() => setTimeout(updateCountdown, MS.SEC));
       }
@@ -9131,7 +9144,7 @@ async function initMessenger(dbName) {
         const bytes = Uint8Array.from(atob(meta.voice), c => c.charCodeAt(0));
         const blob = new Blob([bytes], { type: 'audio/webm' });
         const href = URL.createObjectURL(blob);
-        _blobUrls.add(href);
+        _blobUrls.add(href); _expiry?.track(meta.msgId, href, meta.disappearAt);
         // v3.6: Voice message with duration display
         const audioId = 'va-' + Math.random().toString(36).slice(2, 8);
         content += `<div class="msg-voice"><audio id="${audioId}" controls src="${href}"></audio><span class="voice-dur" id="dur-${audioId}"></span></div>`;
@@ -9160,11 +9173,11 @@ async function initMessenger(dbName) {
           const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
           const blob = new Blob([bytes], { type: f.mime || 'application/octet-stream' });
           href = URL.createObjectURL(blob);
-          _blobUrls.add(href);
+          _blobUrls.add(href); _expiry?.track(meta.msgId, href, meta.disappearAt);
         } else if (typeof f.blobUrl === 'string' && /^blob:[^\s"'<>]+$/.test(f.blobUrl)) { // peer-supplied JSON: only a real blob: URL may reach src/href
           // v3.6: P2P binary received files — blob URL created in handleBinaryChunk
           href = f.blobUrl;
-          _blobUrls.add(href);
+          _blobUrls.add(href); _expiry?.track(meta.msgId, href, meta.disappearAt);
         }
         if (href) {
           if (f.mime && f.mime.startsWith('image/')) {
@@ -9280,7 +9293,7 @@ async function initMessenger(dbName) {
         if (typeof toggleReaction === 'function') toggleReaction(d.dataset.msgid, '👍');
       } else {
         // Trigger reply
-        _replyTo = { msgId: d.dataset.msgid, text: (text || '').slice(0, 80) };
+        _replyTo = { msgId: d.dataset.msgid, text: (text || '').slice(0, 80), disappearAt: meta.disappearAt };
         window._breezeReplyTo = _replyTo;
         const bar = _DOM.get('msg-input-bar');
         if (bar) {
@@ -9586,7 +9599,7 @@ async function initMessenger(dbName) {
     if (!msg?.frankId || !msg.frankOpening || !(globalThis.__brzApiReady?.() ?? !!API)) return;
     if (!await showConfirm(t('confirmReport'), { danger: true, okText: t('report') })) return;
     try {
-      const resp = await postAPIRaw('/abuse/report', { frankId: msg.frankId, message: msg.text, opening: msg.frankOpening, ...(msg.frankTag ? { amfSig: msg.frankTag, senderId: msg.contactId } : {}) });
+      const resp = await postAPIRaw('/abuse/report', { frankId: msg.frankId, message: msg.expiryAuthenticated ? _expiryModule.encodeExpiry(msg.text, { ...msg, authenticated: true }, 'text') : msg.text, opening: msg.frankOpening, ...(msg.frankTag ? { amfSig: msg.frankTag, senderId: msg.contactId } : {}) });
       const data = await resp.json().catch(() => ({}));
       showToast(t(resp.ok && data.verified ? 'toastReported' : 'toastReportFail'), resp.ok && data.verified ? 'success' : 'error');
     } catch(e) { _dbg(e, 'report'); showToast(t('toastReportFail'), 'error'); }
@@ -9665,7 +9678,7 @@ async function initMessenger(dbName) {
   }
 
   function startReply(msg) {
-    _replyTo = { msgId: msg.msgId, text: msg.text };
+    _replyTo = { msgId: msg.msgId, text: msg.text, disappearAt: msg.disappearAt };
     const bar = _DOM.get('msg-input-bar');
     let preview = bar.querySelector('.reply-preview');
     if (!preview) {
@@ -9943,16 +9956,41 @@ async function initMessenger(dbName) {
   }
 
   // ===== Send (unified: 1:1 + group + reply + disappearing) =====
-  let _disappearTimer = 0;
+  const _expiryModule = globalThis.__breezeDisappearing;
+  const _expiry = _expiryModule?.createDisappearing({
+    ms: MS, now: correctedNow, myId: () => myId, active: () => activeContact, dom: id => _DOM.get(id), document, signal: _ac.signal,
+    getContact: id => dbGet('contacts', id), putContact: c => dbPut('contacts', c), putMessage: r => dbPut('messages', r),
+    all: () => dbGetAll('messages', true), contacts: () => dbGetAll('contacts'), del: id => dbDel('messages', id), decrypt: decryptFrom,
+    blobs: _blobUrls, revoke: url => URL.revokeObjectURL(url), blocked: () => _vault.isBlocked(), idle: () => _powerPresenceOff(), render: () => _renderContactsThrottled(), dbg: _dbg, toast: showToast, t,
+    targets: async c => { const roots = c.isGroup ? (c.members || []).filter(m => m.pubB64 !== myPubB64).map(m => m.pubB64) : [c.pubB64]; const devices = (await Promise.all(roots.map(pubB64 => _devicesFor({ id: pubB64.slice(0, 12), pubB64 })))).flat(); return [...new Set([...roots, ...devices, ...await _myOtherDevices()])]; },
+    caps: async pub => (await _peerRelayInfo(pub.slice(0, 12))).caps,
+    changed: id => broadcastToTabs('expiry-setting', { contactId: id }),
+    clearReply: id => { if (_replyTo?.msgId === id || window._breezeReplyTo?.msgId === id) { _replyTo = null; window._breezeReplyTo = null; document.querySelector('.reply-preview')?.remove(); } },
+    pruneTransfers: () => { _files?.prune(); for (let i = _retryQueue.length - 1; i >= 0; i--) if (_expiryModule.expired(_retryQueue[i].payload, correctedNow())) _retryQueue.splice(i, 1); for (const [pub, q] of _outbox) _outbox.set(pub, q.filter(r => !_expiryModule.expired(r.meta, correctedNow()))); _saveRetryQueue(); _persistOutbox(); },
+    checkMs: CONFIG.DISAPPEAR_CHECK_MS, floor: () => _powerPollFloorMs(), schedule: setTimeout, cancel: clearTimeout,
+  });
+  const _files = globalThis.__breezeFiles?.createFileTransfer({
+    config: CONFIG, ms: MS, now: correctedNow, timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
+    myId: () => myId, myPub: () => myPubB64, myName: () => myName, active: () => activeContact, peers: () => peers,
+    permit: c => _contactVerify.permit(c), compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
+    relayMax: 44 * 1024, track: (id, url, at) => { _blobUrls.add(url); _expiry.track(id, url, at); }, wait: waitForBuffer,
+    expect: (pub, ts) => _directAck?.expect(pub, ts) || Promise.resolve(false), toast: showToast, t, dbg: _dbg,
+    progress: name => { const el = document.createElement('div'); el.className = 'msg me transfer-progress'; el.textContent = t('expiryTransferring', name); _DOM.get('msg-messages')?.appendChild(el); return el; },
+    group: (c, f, ts) => globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = v; }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f),
+    save: async (c, text, fileData, ts, meta) => { await dbPut('messages', { ...meta, contactId: c.id, text, fileData, ts, mine: true }); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, true, ts, null, fileData, meta); renderContacts(); },
+    accept: async (c, fileData, ts, meta) => { if (await dbGet('messages', meta.msgId)) return; const text = '📎 ' + JSON.parse(fileData).name; await dbPut('messages', { ...meta, contactId: c.id, text, ts, fileData, mine: false }); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, false, ts, null, fileData, meta); renderContacts(); },
+  });
+  _vault.caches.add({ clear: () => { _expiry?.clear(); _files?.clear(); } });
 
   let _isSending = false; // v3.3: Double-submit prevention
   async function sendMessage() {
     if (!activeContact) return;
-    if (typeof _contactVerify !== 'undefined' && _contactVerify && !await _contactVerify.permit(activeContact)) { showToast(t('cvBlocked'), 'error'); return; }
-    if (activeContact.offlinePairing && activeContact.offlinePairing.state !== 'paired') { showToast(t('opPending'), 'info'); return; }
-    if (activeContact.blocked) return;
+    const contact = { ...activeContact }, startedTs = correctedNow();
+    if (typeof _contactVerify !== 'undefined' && _contactVerify && !await _contactVerify.permit(contact)) { showToast(t('cvBlocked'), 'error'); return; }
+    if (contact.offlinePairing && contact.offlinePairing.state !== 'paired') { showToast(t('opPending'), 'info'); return; }
+    if (contact.blocked) return;
     // v3.3: Announce-only groups — only admins can send
-    if (activeContact.isGroup && activeContact.announceOnly && !isGroupAdmin(activeContact)) {
+    if (contact.isGroup && contact.announceOnly && !isGroupAdmin(contact)) {
       showToast(t('toastAnnounceOnlySend'), 'error');
       return;
     }
@@ -9968,12 +10006,11 @@ async function initMessenger(dbName) {
     const sendBtn = _DOM.get('b-msg-send');
     if (sendBtn) { sendBtn.disabled = true; sendBtn.classList.add('op-half'); sendBtn.classList.add('pulse'); }
     input.value = '';
-    // v3.6: Clear persistent draft on send
-    delete _drafts[activeContact.id]; _persistDrafts();
+
     try {
     // Monotonic send timestamp: two sends in the same millisecond would otherwise share a
     // wire ts AND (below) a msgId. The +1ms bump mirrors the Worker's inbox guarantee.
-    let ts = correctedNow();
+    let ts = startedTs;
     if (ts <= _lastSendTs) ts = _lastSendTs + 1;
     _lastSendTs = ts;
     // Message identity must MATCH on both ends: every receiver stores an incoming message
@@ -9990,13 +10027,16 @@ async function initMessenger(dbName) {
       _replyTo = null; window._breezeReplyTo = null;
       document.querySelector('.reply-preview')?.remove();
     }
-    if (_disappearTimer > 0) meta.disappearAt = ts + _disappearTimer * 1000;
+    if (!_expiry) throw new Error('expiry policy unavailable');
+    const prepared = await _expiry.prepare(contact, text, ts);
+    Object.assign(meta, prepared.meta);
+    const wireText = prepared.wire;
     // "No reply needed": the sender states, in the message itself, that no answer is owed.
     // The recipient sees a badge and the message does NOT raise their unread count — the
     // obligation is removed at its source instead of being managed after the fact. One-shot:
     // it applies to this message only, so it can never silently mute a conversation.
     if (_noReplyNeeded) { meta.nrn = true; _noReplyNeeded = false; _updateNrnButton(); }
-    if (activeContact.isGroup) {
+    if (contact.isGroup) {
       // D25 (Phase 2): a linked SECONDARY sends with its OWN per-device sender key and names its
       // account root (acctRoot) on every deposit; receivers attribute via the root's SIGNED registry.
       meta.senderName = myName;
@@ -10004,43 +10044,43 @@ async function initMessenger(dbName) {
     }
 
     meta._animate = true;
-    appendMsg(text, true, ts, null, null, meta);
+    if (activeContact?.id === contact.id) appendMsg(text, true, ts, null, null, meta);
     if (localStorage.getItem('brz-send-sound') !== '0') playSendSound();
     haptic.send();
     // Snapshot activeContact before any await: a contact switch mid-async-chain would
     // otherwise mutate the NEW contact's lastMsg with the old message text.
-    const contact = activeContact;
     const msgRecord = { msgId, contactId: contact.id, text, mine: true, ts, ...meta };
     // Retry once after quota cleanup (dbPut triggers cleanupOldMessages on QuotaExceededError
     // and resolves false; by the time we see false the cleanup is done and space is freed).
     let saved = await dbPut('messages', msgRecord);
     if (!saved) saved = await dbPut('messages', msgRecord);
-    if (!saved) _dbg(null, 'msg persistence failed (storage full)');
+    if (!saved) throw new Error('message persistence failed');
+    delete _drafts[contact.id]; _persistDrafts();
     contact.lastMsg = text.slice(0, 40);
-    contact.lastMsgAt = ts;
+    contact.lastMsgAt = ts; contact.lastDisappearAt = meta.disappearAt;
     // Read-modify-write against the STORED record: activeContact is a render-time snapshot,
     // and writing it back verbatim erases fields the receive path persisted after the snapshot
     // was taken (e.g. the TOFU-pinned sigPub — which the device-registry verification needs).
     const _storedC = await dbGet('contacts', contact.id).catch(() => null);
     if (_storedC) {
-      _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = contact.lastMsgAt;
+      _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = contact.lastMsgAt; _storedC.lastDisappearAt = meta.disappearAt;
       if (_storedC.sigPub && !contact.sigPub) contact.sigPub = _storedC.sigPub;
       await dbPut('contacts', _storedC);
     } else await dbPut('contacts', contact);
 
-    if (activeContact.isGroup) {
+    if (contact.isGroup) {
       // v3.1: Sender Key: encrypt ONCE with group key, send same ciphertext to all members
-      const groupId = activeContact.id;
-      const members = (activeContact.members || []).filter(m => m.id !== myId);
+      const groupId = contact.id;
+      const members = (contact.members || []).filter(m => m.id !== myId);
       // Awaited: fire-and-forget let the content send below reach the relay first, so the
       // receiver's decryptGroupMsg (no key yet) fell back to decryptFrom and dropped it (E2E-found).
       for (const m of members) {
-        await distributeSenderKey(groupId, m.pubB64, false, (activeContact.members || []).length).catch(e => _dbg(e, 'sk-dist'));
-        await _groupLive?.distributeKey(groupId, m, false, (activeContact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev'));
+        await distributeSenderKey(groupId, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist'));
+        await _groupLive?.distributeKey(groupId, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev'));
       }
-      await _groupLive?.distributeOwnKey(groupId, (activeContact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
+      await _groupLive?.distributeOwnKey(groupId, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
       // Encrypt once with Sender Key (O(1))
-      const groupCiphertext = await encryptGroupMsg(groupId, text);
+      const groupCiphertext = await encryptGroupMsg(groupId, wireText);
         if (!groupCiphertext) { showToast(t('toastSendFail'), 'error'); _isSending = false; return; }
       let authorFields; try { authorFields = await _groupAuthor.sign(groupId, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); showToast(t('toastSendFail'), 'error'); _isSending = false; return; }
       // Send same ciphertext to all members (no per-member re-encryption)
@@ -10056,7 +10096,7 @@ async function initMessenger(dbName) {
           const ackWait = _directAck?.expect(m.pubB64, ts);
           try {
             peer.dc.send(JSON.stringify({ v: CONFIG.PROTOCOL_VERSION, type: 'group_msg',
-              msgId, payload: groupCiphertext, ts, groupId, groupName: activeContact.name,
+              msgId, payload: groupCiphertext, ts, groupId, groupName: contact.name,
               sender: myPubB64, name: myName, isGroupSK: true, ...authorFields,
               replyTo: meta.replyTo, disappearAt: meta.disappearAt }));
             if (ackWait) _groupAckWaits.set(m.id, ackWait);
@@ -10083,15 +10123,15 @@ async function initMessenger(dbName) {
       await _poolMap(owed, 8, async (m) => {
         try {
           await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName,
-            payload: groupCiphertext, ts, groupId, groupName: activeContact.name,
+            payload: groupCiphertext, ts, groupId, groupName: contact.name,
             replyTo: meta.replyTo, disappearAt: meta.disappearAt, isGroupSK: true, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64);
         } catch(e) { _dbg(e); }
       });
-      await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId, groupName: activeContact.name, replyTo: meta.replyTo, disappearAt: meta.disappearAt, ...authorFields });
+      await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId, groupName: contact.name, replyTo: meta.replyTo, disappearAt: meta.disappearAt, ...authorFields });
     } else {
       // 1:1: v3 Double Ratchet + P2P + Sealed Sender
       const _frank = {};
-      const encrypted = await encryptFor(text, activeContact.pubB64, _frank);
+      const encrypted = await encryptFor(wireText, contact.pubB64, _frank);
       if (!encrypted) { showToast(t('toastSendFail'), 'error'); _isSending = false; return; }
       // Record the commitment BEFORE the message can be reported. Fire-and-forget: a failed
       // record must never block or fail a send — it only means this message can't be reported.
@@ -10106,7 +10146,7 @@ async function initMessenger(dbName) {
       if (_frank.frankId) {
         try { await dbPut('messages', { ...msgRecord, frankId: _frank.frankId }); } catch(e) { _dbg(e, 'frank-persist'); }
       }
-      const peer = peers[activeContact.pubB64];
+      const peer = peers[contact.pubB64];
       const envelope = { v: CONFIG.PROTOCOL_VERSION, type: 'msg', payload: encrypted, ts, sender: myPubB64, name: myName };
       if (meta.nrn) envelope.nrn = true; // rides inside the sealed-v2 meta block — invisible to the relay
       // Multi-device: a SECONDARY device names its account root so the recipient can attribute
@@ -10120,7 +10160,7 @@ async function initMessenger(dbName) {
         const sig = await signMessage(text);
         if (sig) { envelope.sig = sig; envelope.sigPub = _signingPubB64; }
       }
-      if (meta.replyTo) envelope.replyTo = { text: meta.replyTo.text?.slice(0, 80) };
+      if (meta.replyTo) envelope.replyTo = { msgId: meta.replyTo.msgId, text: meta.replyTo.text?.slice(0, 80), disappearAt: meta.replyTo.disappearAt };
       if (meta.disappearAt) envelope.disappearAt = meta.disappearAt;
 
       // v3.5 SPEC: Client-side rate limiting
@@ -10136,14 +10176,15 @@ async function initMessenger(dbName) {
       let directAcked = false;
       if (peer?.connected && peer.dc?.readyState === 'open') {
         await waitForBuffer(peer.dc); // v3.5 SPEC: Backpressure
+        if (_expiryModule?.expired(meta, correctedNow())) throw new Error('expired send');
         // P2P_PLAN Step 2 (direct-first): register the ack expectation
         // BEFORE the send so a fast ack cannot slip past; the deposit
         // below then runs only if the peer's post-persistence ack does
         // not arrive in time.
-        const ackWait = _directAck?.expect(activeContact.pubB64, ts);
+        const ackWait = _directAck?.expect(contact.pubB64, ts);
         try {
           peer.dc.send(JSON.stringify(envelope));
-        } catch(e) { if (ackWait) _directAck.cancel(activeContact.pubB64, ts); throw e; }
+        } catch(e) { if (ackWait) _directAck.cancel(contact.pubB64, ts); throw e; }
         if (ackWait) {
           directAcked = await ackWait;
           _p2pDirectStat(directAcked ? 'directAck' : 'directNoAck');
@@ -10152,7 +10193,7 @@ async function initMessenger(dbName) {
           if (directAcked) updateMsgStatus(ts, 'delivered');
         }
         // REMOVED (Socratic concurrency lens): a "forced session rekey after 500 msgs / 1 h"
-        // block used to sit here. It called dhRatchetStep(activeContact.pubB64) — a base64
+        // block used to sit here. It called dhRatchetStep(contact.pubB64) — a base64
         // STRING — where the signature is (sess, peerPubRaw), so it threw on every single
         // invocation, was swallowed by its own catch, and then wrote `auditLog('crypto',
         // 'Session rekeyed')`: a security audit entry asserting something that never once
@@ -10164,14 +10205,14 @@ async function initMessenger(dbName) {
         // mirror, breaking in-flight messages. Deliberately not "fixed" in place.
       } else {
         // v3.5 SPEC: Queue to outbox for later delivery when peer reconnects
-        if (activeContact.pubB64) {
-          queueOutbox(activeContact.pubB64, text, meta);
+        if (contact.pubB64) {
+          queueOutbox(contact.pubB64, wireText, meta);
         }
         // Peer relay: try relaying via connected peers
         for (const [pubB64, p] of Object.entries(peers)) {
-          if (p.connected && p.dc?.readyState === 'open' && pubB64 !== activeContact.pubB64) {
+          if (p.connected && p.dc?.readyState === 'open' && pubB64 !== contact.pubB64) {
             try {
-              p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: activeContact.id, payload: encrypted, ts }));
+              p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: contact.id, payload: encrypted, ts }));
               _dbg(null, 'Peer relay request sent via ' + pubB64.slice(0, 8));
               break;
             } catch(e) { _dbg(e); }
@@ -10185,17 +10226,17 @@ async function initMessenger(dbName) {
       // is a separate path (the contact's other devices hold their own
       // mailboxes) and runs either way.
       if (!directAcked) {
-        await relaySend(activeContact.id, { to: activeContact.id, from: myId, fromPub: myPubB64, fromName: myName,
+        await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName,
           payload: encrypted, ts, replyTo: envelope.replyTo, disappearAt: envelope.disappearAt,
-          sig: envelope.sig, sigPub: envelope.sigPub, acctRoot: envelope.acctRoot, nrn: envelope.nrn }, activeContact.pubB64);
+          sig: envelope.sig, sigPub: envelope.sigPub, acctRoot: envelope.acctRoot, nrn: envelope.nrn }, contact.pubB64);
       }
 
       // Multi-device fan-out (see _fanOut). Fire-and-forget: it must never fail the send.
       // sfPub/sfName let a sibling device CREATE a conversation it has never seen, so messages
       // sent before the contact ever replies are not dropped on a freshly linked device.
-      _fanOut(activeContact, text, ts,
-        { sig: envelope.sig, sigPub: envelope.sigPub }, { sfFor: activeContact.id, sfPub: activeContact.pubB64, sfName: activeContact.name });
-      _profileUI?.sendTo(activeContact).catch(e => _dbg(e, 'profile-first')); // my profile follows the first chat message (never opens the session — see profile.js); a no-op once delivered
+      _fanOut(contact, wireText, ts,
+        { sig: envelope.sig, sigPub: envelope.sigPub }, { sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name });
+      _profileUI?.sendTo(contact).catch(e => _dbg(e, 'profile-first')); // my profile follows the first chat message (never opens the session — see profile.js); a no-op once delivered
     }
     _mock?.afterSend(contact);
     _updateDeliveryHint();
@@ -10311,43 +10352,7 @@ async function initMessenger(dbName) {
     return file;
   }
 
-  async function _sendFile(file) {
-    try {  
-      if (!activeContact) return;
-      if (activeContact.isGroup) { // D25 wave 9: group files ride the sender-key transport (src/app/group-file.js).
-        const GF = globalThis.__breezeGroupFile; if (!GF) { showToast(t('toastSendFail'), 'error'); return; }
-        await GF.sendGroupFile({ compressImage: _compressImage, bufToB64, correctedNow, dbGet, dbPut, appendMsg, showToast, t, dbg: _dbg, sendGroupTransport: _sendGroupTransport, renderContacts: _renderContactsThrottled, myId: () => myId, myName: () => myName, lastTs: () => _lastSendTs, setLastTs: (v) => { _lastSendTs = v; } }, activeContact, file);
-        return;
-      }
-      file = await _compressImage(file); // v3.6: auto-compress images
-      const ts = correctedNow();
-      const text = `📎 ${file.name}`;
-      const peer = peers[activeContact.pubB64];
-      if (peer?.connected && peer.dc?.readyState === 'open') {
-        const sent = await sendBinaryFile(peer, file);
-        if (sent) {
-          appendMsg(text, true, ts, null, JSON.stringify({ type: 'file', name: file.name, mime: file.type, data: '' }));
-          await dbPut('messages', { msgId: genMsgId(), contactId: activeContact.id, text, mine: true, ts, fileData: JSON.stringify({ type: 'file', name: file.name, mime: file.type }) });
-          return;
-        }
-      }
-      const ab = await file.arrayBuffer();
-      if (ab.byteLength > 192 * 1024) { // Relay has a 256KB limit — large files require P2P connection
-        showToast(t('toastFileNeedP2P'), 'error');
-        return;
-      }
-      const b64 = bufToB64(ab);
-      const fileMsg = JSON.stringify({ type: 'file', name: file.name, mime: file.type, data: b64 });
-      appendMsg(text, true, ts, null, fileMsg);
-      await dbPut('messages', { msgId: genMsgId(), contactId: activeContact.id, text, mine: true, ts, fileData: fileMsg });
-      const encrypted = await encryptFor(fileMsg, activeContact.pubB64);
-      if (!encrypted) { _dbg(null, 'encrypt failed'); return; }
-      await relaySend(activeContact.id, { to: activeContact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts, isFile: true }, activeContact.pubB64);
-      _fanOut(activeContact, fileMsg, ts, { isFile: true },
-        { isFile: true, sfFor: activeContact.id, sfPub: activeContact.pubB64, sfName: activeContact.name });
-    
-    } catch(_e) { _dbg(_e, '_sendFile'); }
-  }
+  async function _sendFile(file) { return _files?.send(file); }
 
   // A slash command is never a message — but only the Enter key knew that: its keydown
   // handler skips sendMessage() for '/' text and lets the command listener take it,
@@ -10429,7 +10434,7 @@ async function initMessenger(dbName) {
   const _voiceInput = globalThis.__breezeVoiceInput?.createVoiceInput({
     DOM: _DOM, config: CONFIG, haptic, t, showToast, safeSetHTML, dbg: _dbg, autoHeight: _autoHeight,
     encryptFor, relaySend, fanOut: _fanOut, dbPut, appendMsg, renderContacts,
-    correctedNow, genMsgId,
+    correctedNow, genMsgId, sendFile: _sendFile,
     activeContact: () => activeContact, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName,
   }) || { cleanup() {} };
 
@@ -10686,45 +10691,9 @@ async function initMessenger(dbName) {
   // signal poll): 'call-offer' detection lives in its message handling.
 
   // DISAPPEARING MESSAGES TIMER
-  _DOM.get('b-msg-timer')?.addEventListener('click', () => {
-    const options = [0, 30, 300, 3600, 86400];
-    const labels = ['Off', '30s', '5min', '1h', '24h'];
-    const current = options.indexOf(_disappearTimer);
-    const next = (current + 1) % options.length;
-    _disappearTimer = options[next];
-    const btn = _DOM.get('b-msg-timer'); if (!btn) return;
-    const timerLbl = btn.querySelector('.timer-label');
-    if (timerLbl) timerLbl.textContent = _disappearTimer === 0 ? '' : labels[next];
-    btn.classList.toggle('i-color-r', _disappearTimer !== 0); btn.classList.toggle('i-color-t3', _disappearTimer === 0);
-  });
-
-  // Disappearing message cleanup: run every 10s
-  const _disappearTick = async () => {
-    try {
-      if (_powerPresenceOff()) return;
-      if (!db || _vault.isBlocked()) return;
-      const now = Date.now();
-      try {
-        const tx = db.transaction('messages', 'readwrite');
-        const store = tx.objectStore('messages');
-        const all = await new Promise(r => { const req = store.getAll(); req.onsuccess = () => r(req.result); req.onerror = () => r([]); });
-        for (const m of all) {
-          if (m.disappearAt && m.disappearAt < now) store.delete(m.msgId);
-        }
-      } catch(e) { _dbg(e); }
-      // Refresh UI if viewing active conversation
-      if (activeContact) {
-        const el = _DOM.get('msg-messages');
-        el?.querySelectorAll('.msg').forEach(msg => {
-          const dts = parseInt(msg.dataset.disappear || '0');
-          if (dts && dts < now) { msg.classList.add('i-op0'); setTimeout(() => msg.remove(), CONFIG.FADE_OUT_MS); }
-        });
-      }
-    } finally {
-      _disappearCleanupTimer = setTimeout(_disappearTick, Math.max(CONFIG.DISAPPEAR_CHECK_MS, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0)));
-    }
-  };
-  _disappearCleanupTimer = setTimeout(_disappearTick, Math.max(CONFIG.DISAPPEAR_CHECK_MS, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0)));
+  _expiry?.update();
+  // Disappearing message cleanup: one vault-aware, power-adaptive chain.
+  _expiry?.start();
 
   // GROUP CHAT
   // Group: stored in IDB 'contacts' with isGroup:true, members:[{id, pubB64, name}]
@@ -11212,7 +11181,8 @@ async function initMessenger(dbName) {
       const rt = msg.replyTo;
       const cappedRt = { msgId: typeof rt.msgId === 'string' ? rt.msgId.slice(0, 64) : '',
                          text: typeof rt.text === 'string' ? rt.text.slice(0, 80) : '' };
-      msg = { ...msg, replyTo: cappedRt };
+      if (Number.isSafeInteger(rt.disappearAt)) cappedRt.disappearAt = rt.disappearAt;
+      msg = { ...msg, replyTo: cappedRt.disappearAt <= Date.now() ? undefined : cappedRt };
     }
     // Reject non-finite disappearAt to prevent Infinity/NaN from entering IDB
     // (would never expire, silently preventing message cleanup).
@@ -11286,7 +11256,8 @@ async function initMessenger(dbName) {
       try {
         const mine = await _myOtherDevices();
         if (!mine.includes(msg.fromPub)) { _dbg(null, 'selfSync from non-account device — dropped'); return; }
-        const syncText = await decryptFrom(msg.payload, msg.fromPub);
+        const syncOpened = await _expiry?.receive(msg.payload, msg.fromPub, msg);
+        const syncText = syncOpened?.body;
         if (!syncText || syncText.length > 65536) return;
         if (msg.isSignal) {
           // A mutation (edit/delete/reaction) performed on ANOTHER of my own devices. The
@@ -11338,17 +11309,17 @@ async function initMessenger(dbName) {
             if (typeof fp.name === 'string') fileName = fp.name.slice(0, 255);
           } catch { return; }
           const fileText = '📎 ' + fileName;
-          await dbPut('messages', { msgId: syncId, contactId: target.id, text: fileText, mine: true, ts: msg.ts, fileData: syncText, synced: true });
-          target.lastMsg = fileText.slice(0, 40); target.lastMsgAt = msg.ts;
+          await dbPut('messages', { msgId: syncId, contactId: target.id, text: fileText, mine: true, ts: msg.ts, fileData: syncText, synced: true, disappearAt: msg.disappearAt });
+          target.lastMsg = fileText.slice(0, 40); target.lastMsgAt = msg.ts; target.lastDisappearAt = msg.disappearAt;
           await dbPut('contacts', target);
-          if (activeContact?.id === target.id) appendMsg(fileText, true, msg.ts, null, syncText, { synced: true });
+          if (activeContact?.id === target.id) appendMsg(fileText, true, msg.ts, null, syncText, { msgId: syncId, synced: true, disappearAt: msg.disappearAt });
           renderContacts();
           return;
         }
-        await dbPut('messages', { msgId: syncId, contactId: target.id, text: syncText, mine: true, ts: msg.ts, synced: true });
-        target.lastMsg = syncText.slice(0, 40); target.lastMsgAt = msg.ts;
+        await dbPut('messages', { msgId: syncId, contactId: target.id, text: syncText, mine: true, ts: msg.ts, synced: true, disappearAt: msg.disappearAt });
+        target.lastMsg = syncText.slice(0, 40); target.lastMsgAt = msg.ts; target.lastDisappearAt = msg.disappearAt;
         await dbPut('contacts', target);
-        if (activeContact?.id === target.id) appendMsg(syncText, true, msg.ts, null, null, { synced: true });
+        if (activeContact?.id === target.id) appendMsg(syncText, true, msg.ts, null, null, { msgId: syncId, synced: true, disappearAt: msg.disappearAt });
         renderContacts();
       } catch(e) { _dbg(e, 'self-sync'); }
       return;
@@ -11570,7 +11541,9 @@ async function initMessenger(dbName) {
         // Fallback: legacy per-member encryption, using the local member key.
         text = await decryptFrom(msg.payload, peerPub);
       }
-      if (!text) return;
+      const opened = _expiryModule?.decodeExpiry(text, msg, correctedNow());
+      if (!opened) return;
+      text = opened.body; msg.disappearAt = opened.disappearAt;
       // Cap group message text — relay enforces 256 KB but the P2P group path has no server check; a {gfile} wire gets the group-file cap (GROUP_FILE_TEXT_MAX in src/app/group-file.js) and is re-sanitized below.
       if (text.length > (text.startsWith('{"gfile":') ? 69312 : 65536)) return;
       const msgId = member.id + ':' + msg.ts;
@@ -11599,7 +11572,7 @@ async function initMessenger(dbName) {
         if (ackOut) ackOut.stored = true;
         group.lastMsg = label;
         group.lastMsgSender = senderName;
-        group.lastMsgAt = msg.ts;
+        group.lastMsgAt = msg.ts; group.lastDisappearAt = msg.disappearAt;
         if (activeContact?.id !== msg.groupId) { group.unread = (group.unread || 0) + 1; if (_shouldAlert(group, label)) playNotif(); }
         await dbPut('contacts', group);
         if (activeContact?.id === msg.groupId) { smeta._animate = true; appendMsg(label, false, msg.ts, null, null, smeta); }
@@ -11609,7 +11582,7 @@ async function initMessenger(dbName) {
       const gf = globalThis.__breezeGroupFile?.parseGroupFileText(text); if (gf) { // D25 wave 9: group file — stored/rendered as a file, never as text.
         const fileData = JSON.stringify(gf), label = '📎 ' + gf.name;
         await author.commit({ msgId, contactId: msg.groupId, text: label, mine: false, ts: msg.ts, fileData, ...meta }); if (ackOut) ackOut.stored = true;
-        group.lastMsg = label.slice(0, 30); group.lastMsgSender = senderName; group.lastMsgAt = msg.ts;
+        group.lastMsg = label.slice(0, 30); group.lastMsgSender = senderName; group.lastMsgAt = msg.ts; group.lastDisappearAt = msg.disappearAt;
         if (activeContact?.id !== msg.groupId) { group.unread = (group.unread || 0) + 1; if (_shouldAlert(group, label)) playNotif(); }
         await dbPut('contacts', group);
         if (activeContact?.id === msg.groupId) { meta._animate = true; appendMsg(label, false, msg.ts, null, fileData, meta); }
@@ -11617,10 +11590,11 @@ async function initMessenger(dbName) {
         return;
       }
       await author.commit({ msgId, contactId: msg.groupId, text, mine: false, ts: msg.ts, ...meta });
+      if (_expiryModule?.expired(meta, correctedNow())) return;
       if (ackOut) ackOut.stored = true;
       group.lastMsg = text.slice(0, 30);
       group.lastMsgSender = senderName;
-      group.lastMsgAt = msg.ts;
+      group.lastMsgAt = msg.ts; group.lastDisappearAt = msg.disappearAt;
       if (activeContact?.id !== msg.groupId) {
         group.unread = (group.unread || 0) + 1;
         const mentions = [...text.matchAll(/@(\w+)/g)].map(m => m[1]);
@@ -11801,13 +11775,17 @@ async function initMessenger(dbName) {
     _replayCache.add(msgId); // Speculative mark before first await — blocks concurrent-path duplicates
     if (await dbGet('messages', msgId)) { if (ackOut) ackOut.stored = true; return; } // Already persisted
 
+    const _frank = {};
+    const opened = await _expiry?.receive(msg.payload, _peerPub, msg, _frank);
+    if (!opened) return;
+    if (opened.kind === 'manifest') { _replayCache.delete(msgId); if (_files?.manifest({ ...contact, pubB64: _peerPub }, opened.body, opened) && ackOut) ackOut.stored = true; return; }
     let text, storedFileData = null;
     const meta = { msgId, replyTo: msg.replyTo, disappearAt: msg.disappearAt, senderName: msg.fromName,
       ...(msg.nrn === true ? { nrn: true } : {}) };
 
     if (msg.isFile) {
       try {
-        const fileMsg = await decryptFrom(msg.payload, _peerPub);
+        const fileMsg = opened.body;
         if (!fileMsg) return;
         const _fp = JSON.parse(fileMsg);
         // Cap file data: reject oversized base64 payloads before IDB write and atob() decode.
@@ -11820,8 +11798,7 @@ async function initMessenger(dbName) {
         await dbPut('messages', { msgId, contactId, text, mine: false, ts: msg.ts, fileData: fileMsg, ...meta });
       } catch { return; }
     } else {
-      const _frank = {};
-      text = await decryptFrom(msg.payload, _peerPub, _frank);
+      text = opened.body;
       if (!text) return;
       // Reject oversized text: the relay caps payloads at 256 KB but the P2P DataChannel has no server check.
       // 64 KB is generous for chat text while preventing memory/render DoS from a malicious peer.
@@ -11863,18 +11840,19 @@ async function initMessenger(dbName) {
       }
       // D08 AMF: drop reportability if the sender's signed tag mismatches the received plaintext.
       if (_frank.frankId && _frank.tag && contact.sigPub) {
-        const _cf = await _frankCommit(Uint8Array.from(atob(_frank.opening), c => c.charCodeAt(0)), text);
+        const _cf = await _frankCommit(Uint8Array.from(atob(_frank.opening), c => c.charCodeAt(0)), opened.authenticated ? _expiryModule.encodeExpiry(text, opened, opened.kind) : text);
         if (await verifySignature('breeze-amf-v1:' + _frank.frankId + ':' + _cf, _frank.tag, contact.sigPub) === false) { _frank.frankId = null; _frank.tag = null; _dbg(null, 'AMF tag mismatch: ' + contactId); }
       }
-      await dbPut('messages', { msgId, contactId, text, mine: false, ts: msg.ts, ...meta, ...(_frank.frankId ? { frankId: _frank.frankId, frankOpening: _frank.opening, ...(_frank.tag ? { frankTag: _frank.tag } : {}) } : {}) });
+      await dbPut('messages', { msgId, contactId, text, mine: false, ts: msg.ts, ...meta, ...(_frank.frankId ? { frankId: _frank.frankId, frankOpening: _frank.opening, ...(opened.authenticated ? { expiryAuthenticated: true } : {}), ...(_frank.tag ? { frankTag: _frank.tag } : {}) } : {}) });
     }
     // Both branches above persisted the message (file and text alike);
     // every drop path returned earlier. Step 2: this is the point the
     // DataChannel ack is allowed to mean "stored".
     if (ackOut) ackOut.stored = true;
 
+    if (_expiryModule?.expired(meta, correctedNow())) return;
     contact.lastMsg = text.slice(0, 40);
-    contact.lastMsgAt = msg.ts;
+    contact.lastMsgAt = msg.ts; contact.lastDisappearAt = meta.disappearAt;
     if (activeContact?.id !== contactId) {
       // A message marked "no reply needed" is delivered in full but never adds to the unread
       // count and never rings: the sender explicitly said it does not require you.
@@ -13291,138 +13269,7 @@ async function initMessenger(dbName) {
     }).catch(e => _dbg(e, 'ack-persist'));
   }
 
-  // v3: BINARY FILE CHUNK (ArrayBuffer, no base64)
-  const _fileChunks = {}; // { fileId: { total, received: Set, chunks: [], name, mime } }
-
-  function handleBinaryChunk(contact, buffer) {
-    // Minimum valid header is 28 bytes (16 fileId + 4 seq + 4 total + 2 nameLen + 2 mimeLen).
-    if (buffer.byteLength < 28) return;
-    const view = new DataView(buffer);
-    const fileId = Array.from(new Uint8Array(buffer, 0, 16)).map(b => b.toString(16).padStart(2,'0')).join('');
-    const seq = view.getUint32(16);
-    const total = view.getUint32(20);
-    // Reject peer-supplied total/seq values outside the range implied by FILE_MAX.
-    // Without this, a malicious peer could pass total = 2^32 causing new Array(4B) and
-    // seq values beyond total, growing _fileChunks without bound (DoS via memory).
-    const MAX_CHUNKS = Math.ceil(CONFIG.FILE_MAX / CONFIG.CHUNK_SIZE) + 1;
-    if (total === 0 || total > MAX_CHUNKS || seq >= total) return;
-    const nameLen = view.getUint16(24);
-    const mimeLen = view.getUint16(26);
-    // Validate that header fields don't extend past the end of the buffer.
-    if (28 + nameLen + mimeLen > buffer.byteLength) return;
-    // Reject unreasonably large metadata (255 bytes is plenty for a filename/MIME type).
-    if (nameLen > 255 || mimeLen > 128) return;
-    const data = new Uint8Array(buffer, 28 + nameLen + mimeLen);
-    if (!_fileChunks[fileId]) {
-      // Prune transfers idle for > 60 s before checking the slot limit — prevents an
-      // attacker from starting 10 incomplete transfers and permanently blocking new ones.
-      const _now = performance.now();
-      for (const id in _fileChunks) {
-        if (_now - _fileChunks[id].startTs > 60000) { const _e = document.getElementById('recv-' + id); if (_e) _e.remove(); delete _fileChunks[id]; }
-      }
-      // Cap concurrent in-progress transfers to prevent accumulation of stale entries.
-      if (Object.keys(_fileChunks).length >= 10) return;
-      const name = new TextDecoder().decode(new Uint8Array(buffer, 28, nameLen));
-      const mime = new TextDecoder().decode(new Uint8Array(buffer, 28 + nameLen, mimeLen));
-      _fileChunks[fileId] = { total, received: new Set(), chunks: new Array(total), name, mime, startTs: performance.now() };
-      // v3.6: Show receive progress in message area
-      if (activeContact?.id === contact.id) {
-        const el = document.createElement('div');
-        el.className = 'msg them';
-        el.id = 'recv-' + fileId;
-        safeSetHTML(el, `<div class="text-xs">📥 ${esc(name)} (${total} chunks)</div><div class="transfer-progress"><div class="bar" style="width:0%"></div></div><div class="transfer-info">0%</div>`);
-        _DOM.get('msg-messages')?.appendChild(el);
-        const box = _DOM.get('msg-messages');
-        if (box) box.scrollTop = box.scrollHeight;
-      }
-    }
-    const fc = _fileChunks[fileId];
-    fc.chunks[seq] = data;
-    fc.received.add(seq);
-    // v3.6: Update receive progress
-    const pct = Math.round((fc.received.size / fc.total) * 100);
-    const progEl = _DOM.get('recv-' + fileId);
-    if (progEl) {
-      const bar = progEl.querySelector('.bar');
-      const info = progEl.querySelector('.transfer-info');
-      if (bar) bar.style.width = pct + '%';
-      const elapsed = (performance.now() - fc.startTs) / 1000;
-      const totalBytes = fc.chunks.reduce((s, c) => s + (c?.length || 0), 0);
-      const speed = elapsed > 0 ? totalBytes / elapsed : 0;
-      if (info) info.textContent = `${pct}% · ${fmtSize(Math.round(speed))}/s`;
-    }
-    if (fc.received.size === fc.total) {
-      const fullSize = fc.chunks.reduce((s, c) => s + c.length, 0);
-      const full = new Uint8Array(fullSize);
-      let offset = 0;
-      for (const chunk of fc.chunks) { full.set(chunk, offset); offset += chunk.length; }
-      const blob = new Blob([full], { type: fc.mime });
-      const href = URL.createObjectURL(blob);
-      // Remove progress indicator
-      if (progEl) progEl.remove();
-      handleIncoming({ from: contact.id, fromPub: contact.pubB64, fromName: contact.name,
-        payload: JSON.stringify({ type: 'file', name: fc.name, mime: fc.mime, data: '', blobUrl: href }),
-        ts: Date.now(), isFile: true });
-      delete _fileChunks[fileId];
-    }
-  }
-
-  // Send file as binary chunks (v3)
-  async function sendBinaryFile(peer, file) {
-    try {
-      if (!await _contactVerify.permit(peer)) { showToast(t('cvBlocked'), 'error'); return false; }
-      const dc = peers[peer.pubB64]?.dc;
-      if (!dc || dc.readyState !== 'open') return false;
-      const CHUNK = CONFIG.CHUNK_SIZE;
-      const fileId = crypto.getRandomValues(new Uint8Array(16));
-      const nameBytes = new TextEncoder().encode(file.name);
-      const mimeBytes = new TextEncoder().encode(file.type || 'application/octet-stream');
-      const total = Math.ceil(file.size / CHUNK);
-      const buf = await file.arrayBuffer();
-      // v3.6: Progress indicator in message area
-      const progressEl = document.createElement('div');
-      progressEl.className = 'msg me';
-      safeSetHTML(progressEl, `<div class="text-xs">📤 ${esc(file.name)} (${fmtSize(file.size)})</div><div class="transfer-progress"><div class="bar" style="width:0%"></div></div><div class="transfer-info">0%</div>`);
-      _DOM.get('msg-messages')?.appendChild(progressEl);
-      const box = _DOM.get('msg-messages');
-      if (box) box.scrollTop = box.scrollHeight;
-      const bar = progressEl.querySelector('.bar');
-      const info = progressEl.querySelector('.transfer-info');
-      const startTs = performance.now();
-      for (let seq = 0; seq < total; seq++) {
-        const chunkData = new Uint8Array(buf, seq * CHUNK, Math.min(CHUNK, file.size - seq * CHUNK));
-        const headerSize = 28 + nameBytes.length + mimeBytes.length;
-        const packet = new ArrayBuffer(headerSize + chunkData.length);
-        const view = new DataView(packet);
-        new Uint8Array(packet, 0, 16).set(fileId);
-        view.setUint32(16, seq);
-        view.setUint32(20, total);
-        view.setUint16(24, nameBytes.length);
-        view.setUint16(26, mimeBytes.length);
-        new Uint8Array(packet, 28, nameBytes.length).set(nameBytes);
-        new Uint8Array(packet, 28 + nameBytes.length, mimeBytes.length).set(mimeBytes);
-        new Uint8Array(packet, headerSize).set(chunkData);
-        if (dc.bufferedAmount > CONFIG.DC_BUFFER_MAX) {
-          await new Promise(resolve => {
-            const onLow = () => { dc.removeEventListener('bufferedamountlow', onLow); resolve(); };
-            dc.addEventListener('bufferedamountlow', onLow);
-            setTimeout(resolve, 5 * MS.SEC);
-          });
-        }
-        if (!await _contactVerify.permit(peer)) return false;
-        dc.send(packet);
-        // Update progress
-        const pct = Math.round(((seq + 1) / total) * 100);
-        if (bar) bar.style.width = pct + '%';
-        const elapsed = (performance.now() - startTs) / 1000;
-        const speed = elapsed > 0 ? ((seq + 1) * CHUNK) / elapsed : 0;
-        if (info) info.textContent = `${pct}% · ${fmtSize(Math.round(speed))}/s`;
-      }
-      // Complete: replace progress with final message
-      progressEl.remove();
-      return true;
-    } catch(_e) { _dbg(_e, 'sendBinaryFile'); }
-  }
+  function handleBinaryChunk(contact, buffer) { _files?.chunk(contact, buffer).catch(e => _dbg(e, 'binary-chunk')); }
 
   // v3: SAFETY NUMBER (fingerprint verification)
   // I11: user-triggered KT audit (independent of X3DH_V5_ENABLED) — same _auditKeyHistory as the
@@ -13629,10 +13476,11 @@ async function initMessenger(dbName) {
         (async () => {
           try {
             const stored = await dbGet('messages', msgEl.dataset.msgid);
-            if (stored && stored.mine && activeContact) {
-              const encrypted = await encryptFor(stored.text, activeContact.pubB64);
+            if (stored && stored.mine && activeContact && !activeContact.isGroup && !stored.fileData) {
+              const retryContact = { ...activeContact };
+              const encrypted = await encryptFor(_expiryModule.encodeExpiry(stored.text, stored, 'text'), retryContact.pubB64);
               if (encrypted) {
-                await relaySend(activeContact.id, { to: activeContact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: stored.ts }, activeContact.pubB64);
+                await relaySend(retryContact.id, { to: retryContact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: stored.ts, disappearAt: stored.disappearAt }, retryContact.pubB64);
                 const statusEl = msgEl.querySelector('.msg-status');
                 if (statusEl) { statusEl.className = 'msg-status sent'; statusEl.textContent = '✓'; statusEl.title = t('sent'); statusEl.removeAttribute('data-action'); statusEl.removeAttribute('role'); statusEl.removeAttribute('tabindex'); }
               }
@@ -15069,7 +14917,7 @@ async function initMessenger(dbName) {
       const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
       const lastTheir = msgs.filter(m => !m.mine && !m.deleted).sort((a, b) => b.ts - a.ts)[0];
       if (!lastTheir) { showToast(t('toastNoReply'), 'error'); clearInput(); return; }
-      _replyTo = { msgId: lastTheir.msgId, text: lastTheir.text?.slice(0, 60) };
+      _replyTo = { msgId: lastTheir.msgId, text: lastTheir.text?.slice(0, 60), disappearAt: lastTheir.disappearAt };
       _DOM.get('msg-input').value = replyText;
       await sendMessage();
     }

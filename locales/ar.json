@@ -597,7 +597,7 @@
   "p2pDirect": "مباشر",
   "addAccountBtn": "إضافة حساب",
   "groupNoVoice": "لا يمكن إرسال الرسائل الصوتية في المحادثات الجماعية بعد",
-  "groupFileTooLarge": "هذا الملف كبير جدًا لمحادثة جماعية (الحد نحو 50 KB)",
+  "groupFileTooLarge": "هذا الملف كبير جدًا لمحادثة جماعية (الحد نحو 44 KB)",
   "nrnAria": "تحديد هذه الرسالة بأنها لا تحتاج ردًا",
   "nrnBadge": "لا حاجة للرد",
   "nrnOn": "الرسالة التالية: لا حاجة للرد",
@@ -1240,5 +1240,15 @@
   "helpSetInstallApp": "يفتح تثبيت التطبيق بنقرة واحدة عندما يعرضه المتصفح. إذا لم يكن هذا الطلب متاحًا، يعرض بدلًا منه تعليمات التثبيت أو شريط تنزيل إصدار سطح المكتب.",
   "notifAskTitle": "تشغيل الإشعارات؟",
   "notifAskDesc": "يمكن لـ Breeze إعلامك عند وصول رسالة أو مكالمة جديدة، حتى وأنت تنظر إلى تطبيق آخر. لا يغادر أي شيء من محادثاتك هذا الجهاز لأجل ذلك، ويمكنك إيقاف الإشعارات في أي وقت من الإعدادات.",
-  "notifAskAllow": "تشغيل"
+  "notifAskAllow": "تشغيل",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

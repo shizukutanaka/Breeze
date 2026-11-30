@@ -653,7 +653,7 @@
   "p2pDirect": "Otsene",
   "addAccountBtn": "Lisa konto",
   "groupNoVoice": "Häälsõnumeid ei saa veel grupivestluses saata",
-  "groupFileTooLarge": "See fail on grupivestluse jaoks liiga suur (piira umbes 50 KB)",
+  "groupFileTooLarge": "See fail on grupivestluse jaoks liiga suur (piira umbes 44 KB)",
   "nrnAria": "Märgi see kiri vastuseta kirjaks",
   "nrnBadge": "ei ole vaja vastata",
   "nrnOn": "Järgmine sõnum: vastust ei ole vaja",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Avab ühe klõpsuga rakenduse installimise, kui brauser seda pakub. Kui see viip pole saadaval, kuvatakse selle asemel installijuhised või töölaua allalaadimise bänner.",
   "notifAskTitle": "Lülita teavitused sisse?",
   "notifAskDesc": "Breeze saab sulle teada anda, kui saabub uus sõnum või kõne, isegi kui vaatad teist rakendust. Selleks ei lahku sinu vestlustest midagi sellest seadmest ja saad teavitused igal ajal Seadetest välja lülitada.",
-  "notifAskAllow": "Lülita sisse"
+  "notifAskAllow": "Lülita sisse",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

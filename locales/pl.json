@@ -593,7 +593,7 @@
   "p2pDirect": "Bezpośrednie",
   "addAccountBtn": "Dodaj konto",
   "groupNoVoice": "Wiadomości głosowych nie można jeszcze wysyłać na czatach grupowych",
-  "groupFileTooLarge": "Ten plik jest za duży na czat grupowy (limit ok. 50 KB)",
+  "groupFileTooLarge": "Ten plik jest za duży na czat grupowy (limit ok. 44 KB)",
   "nrnAria": "Oznacz tę wiadomość jako niewymagającą odpowiedzi",
   "nrnBadge": "odpowiedź niepotrzebna",
   "nrnOn": "Następna wiadomość: odpowiedź niepotrzebna",
@@ -1226,5 +1226,15 @@
   "helpSetInstallApp": "Otwiera instalację aplikacji jednym kliknięciem, gdy przeglądarka ją oferuje. Jeśli ten monit jest niedostępny, pokazuje instrukcje instalacji albo baner pobierania wersji desktopowej.",
   "notifAskTitle": "Włączyć powiadomienia?",
   "notifAskDesc": "Breeze może powiadamiać o nowej wiadomości lub połączeniu, nawet gdy korzystasz z innej aplikacji. Nic z twoich rozmów nie opuszcza tego urządzenia, a powiadomienia możesz wyłączyć w każdej chwili w Ustawieniach.",
-  "notifAskAllow": "Włącz"
+  "notifAskAllow": "Włącz",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

@@ -655,7 +655,7 @@
   "p2pDirect": "Tieši",
   "addAccountBtn": "Pievienot kontu",
   "groupNoVoice": "Balss ziņojumi vēl nevar nosūtīt grupas sarunas",
-  "groupFileTooLarge": "Šis fails ir pārāk liels grupas sarunai (ierobežojums aptuveni 50 KB)",
+  "groupFileTooLarge": "Šis fails ir pārāk liels grupas sarunai (ierobežojums aptuveni 44 KB)",
   "nrnAria": "Šo vēstuli atzīmēt par nepieciešamību atbildi",
   "nrnBadge": "nav nepieciešama atbilde",
   "nrnOn": "Nākamais vēstulis: nav nepieciešams atbildes reakcija",
@@ -1219,5 +1219,15 @@
   "helpSetInstallApp": "Atver lietotnes instalēšanu ar vienu klikšķi, kad pārlūks to piedāvā. Ja šis uzvednes nav pieejams, tā vietā tiek rādīti instalēšanas norādījumi vai datora lejupielādes reklāmkarogs.",
   "notifAskTitle": "Ieslēgt paziņojumus?",
   "notifAskDesc": "Breeze var jūs informēt, kad pienāk jauns ziņojums vai zvans, pat ja skatāties citā lietotnē. Lai to izdarītu, nekas no jūsu sarunām neiziet no šīs ierīces, un jūs varat atslēgt paziņojumus jebkurā laikā Iestatījumos.",
-  "notifAskAllow": "Ieslēgt"
+  "notifAskAllow": "Ieslēgt",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

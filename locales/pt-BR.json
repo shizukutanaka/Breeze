@@ -813,7 +813,7 @@
   "focusLabel": "Modo foco por 1 hora",
   "focusStrictLabel": "Silenciar tudo (sem exceções VIP)",
   "groupNoVoice": "Mensagens de voz ainda não podem ser enviadas em chats em grupo",
-  "groupFileTooLarge": "Arquivos em chats em grupo são limitados a cerca de 50 KB",
+  "groupFileTooLarge": "Arquivos em chats em grupo são limitados a cerca de 44 KB",
   "settingsAccounts": "Contas",
   "addAccountBtn": "Adicionar conta",
   "devUnlinkConfirm": "Remover o dispositivo {0} da sua conta?",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Abre a instalação do app com um clique quando o navegador a oferece. Se essa solicitação não estiver disponível, mostra as instruções de instalação ou o banner de download para desktop.",
   "notifAskTitle": "Ativar notificações?",
   "notifAskDesc": "O Breeze pode avisar quando uma nova mensagem ou chamada chegar, mesmo se você estiver em outro app. Para isso, nada das suas conversas sai deste dispositivo, e você pode desativar as notificações a qualquer momento nas Configurações.",
-  "notifAskAllow": "Ativar"
+  "notifAskAllow": "Ativar",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

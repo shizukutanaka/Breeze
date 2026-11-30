@@ -1059,7 +1059,7 @@
   "focusLabel": "Indlela yokugxila ihora eli-1",
   "focusStrictLabel": "Thulisa konke (akukho okuhlukile kwe-VIP)",
   "groupNoVoice": "Imiyalezo yezwi ayikwazi ukuthunyelwa ezingxoxweni zeqembu okwamanje",
-  "groupFileTooLarge": "Lelo fayela likhulu kakhulu engxoxweni yeqembu (umkhawulo mayelana ne-50 KB)",
+  "groupFileTooLarge": "Lelo fayela likhulu kakhulu engxoxweni yeqembu (umkhawulo mayelana ne-44 KB)",
   "settingsAccounts": "Ama-akhawunti",
   "addAccountBtn": "Engeza i-akhawunti",
   "devUnlinkConfirm": "Susa {0} wedivayisi ku-akhawunti yakho?",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Ivula ukufakwa kohlelo lokusebenza ngokuchofoza okukodwa lapho isiphequluli sinikeza. Uma lokho okusheshayo kungatholakali, kubonisa imiyalelo yokufaka noma ibhanela lokulanda ideskithophu esikhundleni salokho.",
   "notifAskTitle": "Vula izaziso?",
   "notifAskDesc": "I-Breeze ingakwazisa lapho kuza umyalezo omusha noma ucingo, noma ube ubuka enye i-app. Akukho lutho olumayelana nezingxoxo zakho oluphuma kulesi sithathu ukwenza lokhu, futhi ungazicisha izaziso ngenkathi noma iyiphi ku-Settings.",
-  "notifAskAllow": "Vula"
+  "notifAskAllow": "Vula",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

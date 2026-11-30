@@ -593,7 +593,7 @@
   "p2pDirect": "Přímé",
   "addAccountBtn": "Přidat účet",
   "groupNoVoice": "Hlasové zprávy zatím nelze posílat do skupinových chatů",
-  "groupFileTooLarge": "Tento soubor je pro skupinový chat příliš velký (limit asi 50 KB)",
+  "groupFileTooLarge": "Tento soubor je pro skupinový chat příliš velký (limit asi 44 KB)",
   "nrnAria": "Označit tuto zprávu jako nevyžadující odpověď",
   "nrnBadge": "odpověď není nutná",
   "nrnOn": "Další zpráva: odpověď není nutná",
@@ -1226,5 +1226,15 @@
   "helpSetInstallApp": "Otevře instalaci aplikace jedním kliknutím, když ji prohlížeč nabízí. Pokud tato výzva není dostupná, zobrazí pokyny k instalaci nebo banner pro stažení desktopové verze.",
   "notifAskTitle": "Zapnout oznámení?",
   "notifAskDesc": "Breeze vás může upozornit, když dorazí nová zpráva nebo hovor, i když se díváte do jiné aplikace. Nic z vašich konverzací kvůli tomu neopustí toto zařízení a oznámení můžete kdykoli vypnout v Nastavení.",
-  "notifAskAllow": "Zapnout"
+  "notifAskAllow": "Zapnout",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

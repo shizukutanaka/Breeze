@@ -589,7 +589,7 @@
   "p2pDirect": "Direct",
   "addAccountBtn": "Account toevoegen",
   "groupNoVoice": "Spraakberichten kunnen nog niet in groepschats worden verzonden",
-  "groupFileTooLarge": "Dat bestand is te groot voor een groepschat (limiet ongeveer 50 KB)",
+  "groupFileTooLarge": "Dat bestand is te groot voor een groepschat (limiet ongeveer 44 KB)",
   "nrnAria": "Dit bericht markeren als geen antwoord nodig",
   "nrnBadge": "geen antwoord nodig",
   "nrnOn": "Volgend bericht: geen antwoord nodig",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Opent installatie van de app met één klik wanneer de browser die aanbiedt. Als die melding niet beschikbaar is, worden installatie-instructies of de downloadbanner voor desktop getoond.",
   "notifAskTitle": "Meldingen inschakelen?",
   "notifAskDesc": "Breeze kan je laten weten wanneer een nieuw bericht of gesprek binnenkomt, ook als je naar een andere app kijkt. Daarvoor verlaat niets over je gesprekken dit apparaat, en je kunt meldingen op elk moment weer uitschakelen in Instellingen.",
-  "notifAskAllow": "Inschakelen"
+  "notifAskAllow": "Inschakelen",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

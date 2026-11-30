@@ -1083,7 +1083,7 @@
   "focusLabel": "Il-modalità fokus għal siegħa",
   "focusStrictLabel": "Kollox silenzju (l-ebda eċċezzjonijiet VIP)",
   "groupNoVoice": "Messaġġi vuċi ma jistgħux jintbagħtu fi chats grupp għadhom",
-  "groupFileTooLarge": "Dak il-fajl huwa kbir wisq għal chat grupp (limitu madwar 50 KB)",
+  "groupFileTooLarge": "Dak il-fajl huwa kbir wisq għal chat grupp (limitu madwar 44 KB)",
   "settingsAccounts": "Kontijiet",
   "addAccountBtn": "Żid il-kont",
   "devUnlinkConfirm": "Remove device {0} from your account?",
@@ -1233,5 +1233,15 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Ixgħel in-notifiki?",
   "notifAskDesc": "Breeze jista’ jħabbrek meta jasal messaġġ jew telefonata ġdida, anke meta tkun qed tara app oħra. Xejn dwar il-konversazzjonijiet tiegħek ma joħroġ minn dan l-apparat għal dan, u tista’ ttfi n-notifiki fi kwalunkwe ħin fis-Settings.",
-  "notifAskAllow": "Ixgħel"
+  "notifAskAllow": "Ixgħel",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

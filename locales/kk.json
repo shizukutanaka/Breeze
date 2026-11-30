@@ -589,7 +589,7 @@
   "p2pDirect": "Тікелей",
   "addAccountBtn": "Аккаунт қосу",
   "groupNoVoice": "Дауыстық хабарларды топтық чаттарда әлі жіберуге болмайды",
-  "groupFileTooLarge": "Бұл файл топтық чат үшін тым үлкен (шектеу шамамен 50 КБ)",
+  "groupFileTooLarge": "Бұл файл топтық чат үшін тым үлкен (шектеу шамамен 44 КБ)",
   "nrnAria": "Бұл хабарды жауап қажет емес деп белгілеу",
   "nrnBadge": "жауап қажет емес",
   "nrnOn": "Келесі хабар: жауап қажет емес",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Браузер ұсынған кезде қолданбаны бір рет басу арқылы орнатуды ашады. Бұл сұрату қолжетімді болмаса, оның орнына орнату нұсқауларын немесе компьютерге жүктеу баннерін көрсетеді.",
   "notifAskTitle": "Turn on notifications?",
   "notifAskDesc": "Breeze can let you know when a new message or call arrives, even when you are looking at another app. Nothing about your conversations leaves this device to do this, and you can turn notifications off again any time in Settings.",
-  "notifAskAllow": "Қосу"
+  "notifAskAllow": "Қосу",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

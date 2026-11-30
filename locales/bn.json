@@ -589,7 +589,7 @@
   "p2pDirect": "সরাসরি",
   "addAccountBtn": "অ্যাকাউন্ট যোগ করুন",
   "groupNoVoice": "গ্রুপ চ্যাটে এখনো ভয়েস বার্তা পাঠানো যায় না",
-  "groupFileTooLarge": "ওই ফাইলটি গ্রুপ চ্যাটের জন্য বড় (সীমা প্রায় 50 KB)",
+  "groupFileTooLarge": "ওই ফাইলটি গ্রুপ চ্যাটের জন্য বড় (সীমা প্রায় 44 KB)",
   "nrnAria": "এই বার্তাটিকে উত্তর লাগবে না হিসেবে চিহ্নিত করুন",
   "nrnBadge": "উত্তর লাগবে না",
   "nrnOn": "পরের বার্তা: উত্তর লাগবে না",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "ব্রাউজার অফার করলে এক ক্লিকে অ্যাপ ইনস্টলেশন খোলে। সেই প্রম্পটটি পাওয়া না গেলে, ইনস্টলেশন নির্দেশনা বা ডেস্কটপ ডাউনলোড ব্যানার দেখায়।",
   "notifAskTitle": "নোটিফিকেশন চালু করবেন?",
   "notifAskDesc": "নতুন বার্তা বা কল এলে Breeze আপনাকে জানাতে পারে, এমনকি আপনি অন্য অ্যাপ দেখছেন তখনও। এর জন্য আপনার কথোপকথনের কিছুই এই ডিভাইসের বাইরে যায় না, এবং সেটিংস থেকে যেকোনো সময় নোটিফিকেশন বন্ধ করতে পারেন।",
-  "notifAskAllow": "চালু করুন"
+  "notifAskAllow": "চালু করুন",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

@@ -655,7 +655,7 @@
   "p2pDirect": "Түз",
   "addAccountBtn": "Каттоо эсебин кошуу",
   "groupNoVoice": "Үн билдирүүлөрүн азырынча топтук чаттарга жөнөтүү мүмкүн эмес",
-  "groupFileTooLarge": "Бул файл топтук чат үчүн өтө чоң (болжол менен 50 КБ чеги)",
+  "groupFileTooLarge": "Бул файл топтук чат үчүн өтө чоң (болжол менен 44 КБ чеги)",
   "nrnAria": "Бул билдирүүнү жооп керек эмес деп белгилеңиз",
   "nrnBadge": "жооп кереги жок",
   "nrnOn": "Кийинки билдирүү: жооп кереги жок",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "Бул топтук сүйлөшүүлөр кандай болорун көрсөтүүгө жардам берет.",
   "notifAskTitle": "Turn on notifications?",
   "notifAskDesc": "Breeze can let you know when a new message or call arrives, even when you are looking at another app. Nothing about your conversations leaves this device to do this, and you can turn notifications off again any time in Settings.",
-  "notifAskAllow": "Күйгүзүү"
+  "notifAskAllow": "Күйгүзүү",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

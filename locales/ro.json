@@ -591,7 +591,7 @@
   "p2pDirect": "Direct",
   "addAccountBtn": "Adaugă cont",
   "groupNoVoice": "Mesajele vocale nu pot fi trimise încă în discuțiile de grup",
-  "groupFileTooLarge": "Fișierul este prea mare pentru o discuție de grup (limită aprox. 50 KB)",
+  "groupFileTooLarge": "Fișierul este prea mare pentru o discuție de grup (limită aprox. 44 KB)",
   "nrnAria": "Marchează acest mesaj ca neavând nevoie de răspuns",
   "nrnBadge": "nu e nevoie de răspuns",
   "nrnOn": "Mesajul următor: nu e nevoie de răspuns",
@@ -1219,5 +1219,15 @@
   "helpSetInstallApp": "Deschide instalarea aplicației cu un singur clic atunci când browserul o oferă. Dacă acea solicitare nu este disponibilă, afișează instrucțiuni de instalare sau bannerul de descărcare pentru desktop.",
   "notifAskTitle": "Activezi notificările?",
   "notifAskDesc": "Breeze te poate anunța când sosește un mesaj sau un apel nou, chiar și când te uiți la altă aplicație. Nimic despre conversațiile tale nu părăsește acest dispozitiv pentru asta, și poți dezactiva notificările oricând din Setări.",
-  "notifAskAllow": "Activează"
+  "notifAskAllow": "Activează",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

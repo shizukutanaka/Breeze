@@ -653,7 +653,7 @@
   "p2pDirect": "Beint",
   "addAccountBtn": "Bæta við konu",
   "groupNoVoice": "Ekki er hægt að senda röddsboð í hópsamtal",
-  "groupFileTooLarge": "Þessi skrá er of stór fyrir hópspjall (takmörk um 50 kB)",
+  "groupFileTooLarge": "Þessi skrá er of stór fyrir hópspjall (takmörk um 44 kB)",
   "nrnAria": "Merkja bréfið sem nauðsynlegt",
   "nrnBadge": "ekkert svar þarf",
   "nrnOn": "Næsti bréf:",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Opnar uppsetningu appsins með einum smelli þegar vafrinn býður það upp. Ef sú beiðni er ekki tiltæk, sýnir það í staðinn uppsetningarleiðbeiningar eða borða fyrir niðurhal á tölvu.",
   "notifAskTitle": "Kveikja á tilkynningum?",
   "notifAskDesc": "Breeze getur látið þig vita þegar ný skilaboð eða símtal berast, jafnvel þótt þú sért að skoða annað forrit. Ekkert um samtölin þín fer út af þessu tæki til að gera það, og þú getur slökkt á tilkynningum hvenær sem er í Stillingum.",
-  "notifAskAllow": "Kveikja"
+  "notifAskAllow": "Kveikja",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

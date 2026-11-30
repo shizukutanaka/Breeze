@@ -655,7 +655,7 @@
   "p2pDirect": "Direkta",
   "addAccountBtn": "Idugang ang account",
   "groupNoVoice": "Ang mga mensahe sa tingog dili pa mapadala sa mga chat sa grupo",
-  "groupFileTooLarge": "Dako kaayo kana nga file para sa chat sa grupo (limitahan mga 50 KB)",
+  "groupFileTooLarge": "Dako kaayo kana nga file para sa chat sa grupo (limitahan mga 44 KB)",
   "nrnAria": "Markahi kini nga mensahe nga wala magkinahanglan og tubag",
   "nrnBadge": "walay tubag nga gikinahanglan",
   "nrnOn": "Sunod nga mensahe: walay tubag nga gikinahanglan",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "Makatabang kini sa pagpakita kung unsa ang hitsura sa mga panag-istoryahanay sa grupo.",
   "notifAskTitle": "I-on ang mga notification?",
   "notifAskDesc": "Makapahibalo kanimo ang Breeze kung adunay bag-ong mensahe o tawag, bisan pa kung nagtan-aw ka sa laing app. Walay bisan unsa bahin sa imong mga panag-istorya nga mogawas niining device alang niini, ug mahimo nimo i-off ang mga notification bisan kanus-a sa Settings.",
-  "notifAskAllow": "I-on"
+  "notifAskAllow": "I-on",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

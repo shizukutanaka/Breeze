@@ -589,7 +589,7 @@
   "p2pDirect": "Direkt",
   "addAccountBtn": "Lägg till konto",
   "groupNoVoice": "Röstmeddelanden kan inte skickas i gruppchattar än",
-  "groupFileTooLarge": "Den filen är för stor för en gruppchatt (gräns ca 50 KB)",
+  "groupFileTooLarge": "Den filen är för stor för en gruppchatt (gräns ca 44 KB)",
   "nrnAria": "Markera detta meddelande som att det inte behöver svar",
   "nrnBadge": "inget svar behövs",
   "nrnOn": "Nästa meddelande: inget svar behövs",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Öppnar installation av appen med ett klick när webbläsaren erbjuder det. Om prompten inte är tillgänglig visas installationsinstruktioner eller nedladdningsbannern för datorversionen.",
   "notifAskTitle": "Slå på aviseringar?",
   "notifAskDesc": "Breeze kan meddela dig när ett nytt meddelande eller samtal kommer, även när du tittar på en annan app. Ingenting om dina samtal lämnar den här enheten för det, och du kan stänga av aviseringar när som helst i Inställningar.",
-  "notifAskAllow": "Slå på"
+  "notifAskAllow": "Slå på",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

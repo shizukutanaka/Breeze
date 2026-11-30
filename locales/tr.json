@@ -589,7 +589,7 @@
   "p2pDirect": "Doğrudan",
   "addAccountBtn": "Hesap ekle",
   "groupNoVoice": "Sesli mesajlar grup sohbetlerinde henüz gönderilemiyor",
-  "groupFileTooLarge": "Bu dosya bir grup sohbeti için çok büyük (sınır yaklaşık 50 KB)",
+  "groupFileTooLarge": "Bu dosya bir grup sohbeti için çok büyük (sınır yaklaşık 44 KB)",
   "nrnAria": "Bu mesajı yanıt gerekmez olarak işaretle",
   "nrnBadge": "yanıt gerekmez",
   "nrnOn": "Sonraki mesaj: yanıt gerekmez",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Tarayıcı sunduğunda tek tıkla uygulama yüklemesini açar. Bu istem kullanılamıyorsa yükleme talimatlarını veya masaüstü indirme başlığını gösterir.",
   "notifAskTitle": "Bildirimler açılsın mı?",
   "notifAskDesc": "Yeni bir mesaj veya arama geldiğinde, başka bir uygulamaya bakıyor olsan bile Breeze seni bilgilendirebilir. Bunun için konuşmalarınla ilgili hiçbir şey bu cihazdan çıkmaz ve bildirimleri istediğin zaman Ayarlar’dan kapatabilirsin.",
-  "notifAskAllow": "Aç"
+  "notifAskAllow": "Aç",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

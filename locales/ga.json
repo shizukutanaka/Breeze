@@ -659,7 +659,7 @@
   "p2pDirect": "Díreach",
   "addAccountBtn": "Cuir Cuntas Leis",
   "groupNoVoice": "Ní féidir teachtaireachtaí guth a sheoladh i gcomhrá grúpa fós",
-  "groupFileTooLarge": "Tá an comhad ró- mhór le haghaidh comhrá grúpa (teorainn thart ar 50 KB)",
+  "groupFileTooLarge": "Tá an comhad ró- mhór le haghaidh comhrá grúpa (teorainn thart ar 44 KB)",
   "nrnAria": "Marcáil an teachtaireacht seo mar ní gá aon fhreagairt",
   "nrnBadge": "níl gá le freagra",
   "nrnOn": "An chéad teachtaireacht eile: níl aon fhreagra riachtanach",
@@ -1233,5 +1233,15 @@
   "helpSetInstallApp": "Osclaíonn sé seo suiteáil aonchliceáil na h-aip nuair a thairgeann an brabhsálaí é. Mura bhfuil an leid sin ar fáil, taispeánann sé treoracha suiteála nó meirge íoslódála deisce ina ionad.",
   "notifAskTitle": "Cas air fógraí?",
   "notifAskDesc": "Is féidir le Breeze a chur in iúl duit nuair a thagann teachtaireacht nó glao nua, fiú nuair atá tú ag féachaint ar aip eile. Ní fhágann aon rud faoi do chomhráite an gléas seo chun é sin a dhéanamh, agus is féidir leat fógraí a mhúchadh arís am ar bith sna Socruithe.",
-  "notifAskAllow": "Cas air"
+  "notifAskAllow": "Cas air",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

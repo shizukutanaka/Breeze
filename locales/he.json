@@ -591,7 +591,7 @@
   "p2pDirect": "ישיר",
   "addAccountBtn": "הוספת חשבון",
   "groupNoVoice": "עדיין לא ניתן לשלוח הודעות קוליות בצ׳אטים קבוצתיים",
-  "groupFileTooLarge": "הקובץ הזה גדול מדי לצ׳אט קבוצתי (הגבלה כ-50 KB)",
+  "groupFileTooLarge": "הקובץ הזה גדול מדי לצ׳אט קבוצתי (הגבלה כ-44 KB)",
   "nrnAria": "סימון ההודעה הזו כלא דורשת תשובה",
   "nrnBadge": "לא נדרשת תשובה",
   "nrnOn": "ההודעה הבאה: לא נדרשת תשובה",
@@ -1219,5 +1219,15 @@
   "helpSetInstallApp": "פותח התקנת אפליקציה בלחיצה אחת כשהדפדפן מציע זאת. אם הבקשה אינה זמינה, מוצגות במקום הוראות התקנה או באנר ההורדה למחשב.",
   "notifAskTitle": "להפעיל התראות?",
   "notifAskDesc": "Breeze יכול ליידע אותך כשמגיעה הודעה או שיחה חדשה, גם כשאתה מסתכל על אפליקציה אחרת. דבר מהשיחות שלך לא יוצא מהמכשיר לצורך כך, ואפשר לכבות את ההתראות בכל עת בהגדרות.",
-  "notifAskAllow": "הפעל"
+  "notifAskAllow": "הפעל",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

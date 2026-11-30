@@ -1062,7 +1062,7 @@
   "focusLabel": "Fokusmodus foar 1 oere",
   "focusStrictLabel": "Alles stilsette (gjin VIP- útsûnderings)",
   "groupNoVoice": "Voiceberjochten kinne net ferstjoerd wurde yn groepsdiskusje",
-  "groupFileTooLarge": "Dizze triem is te grut foar in groepsûntwerp (Grûntal 50 KB)",
+  "groupFileTooLarge": "Dizze triem is te grut foar in groepsûntwerp (Grûntal 44 KB)",
   "settingsAccounts": "Accounts",
   "addAccountBtn": "Akkount taheakje",
   "devUnlinkConfirm": "Wolle jo it apparaat {0} fan jo akkount fuortsmite?",
@@ -1212,5 +1212,15 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Meldingen ynskeakelje?",
   "notifAskDesc": "Breeze kin jo witte litte as in nij berjocht of in oprop oankomt, ek as jo nei in oare app sjogge. Dêrfoar giet neat oer jo petearen dit apparaat út, en jo kinne meldingen op elk momint wer útskeakelje yn Ynstellings.",
-  "notifAskAllow": "Ynskeakelje"
+  "notifAskAllow": "Ynskeakelje",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

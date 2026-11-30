@@ -589,7 +589,7 @@
   "p2pDirect": "براہ راست",
   "addAccountBtn": "اکاؤنٹ شامل کریں",
   "groupNoVoice": "گروپ چیٹس میں ابھی صوتی پیغامات نہیں بھیجے جا سکتے",
-  "groupFileTooLarge": "وہ فائل گروپ چیٹ کے لیے بہت بڑی ہے (حد تقریباً 50 KB)",
+  "groupFileTooLarge": "وہ فائل گروپ چیٹ کے لیے بہت بڑی ہے (حد تقریباً 44 KB)",
   "nrnAria": "اس پیغام کو جواب کی ضرورت نہیں کے طور پر نشان زد کریں",
   "nrnBadge": "جواب درکار نہیں",
   "nrnOn": "اگلا پیغام: جواب درکار نہیں",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "جب براؤزر پیش کرے تو ایک کلک سے ایپ انسٹالیشن کھولتا ہے۔ اگر وہ پرامپٹ دستیاب نہ ہو تو انسٹالیشن ہدایات یا ڈیسک ٹاپ ڈاؤن لوڈ بینر دکھاتا ہے۔",
   "notifAskTitle": "نوٹیفکیشن آن کریں؟",
   "notifAskDesc": "نیا پیغام یا کال آنے پر Breeze آپ کو بتا سکتی ہے، چاہے آپ کوئی دوسری ایپ دیکھ رہے ہوں۔ اس کے لیے آپ کی گفتگو کا کچھ بھی اس ڈیوائس سے باہر نہیں جاتا، اور آپ سیٹنگز میں کبھی بھی نوٹیفکیشن بند کر سکتے ہیں۔",
-  "notifAskAllow": "آن کریں"
+  "notifAskAllow": "آن کریں",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

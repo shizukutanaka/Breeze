@@ -655,7 +655,7 @@
   "p2pDirect": "ସିଧାସଳଖ |",
   "addAccountBtn": "ଖାତା ଯୋଡନ୍ତୁ |",
   "groupNoVoice": "ଗ୍ରୁପ୍ ଚାଟ୍ ରେ ଭଏସ୍ ମେସେଜ୍ ଏପର୍ଯ୍ୟନ୍ତ ପଠାଯାଇପାରିବ ନାହିଁ |",
-  "groupFileTooLarge": "ଗୋଷ୍ଠୀ ଚାଟ୍ ପାଇଁ ସେହି ଫାଇଲ୍ ବହୁତ ବଡ (ପ୍ରାୟ 50 କେବି ସୀମା) |",
+  "groupFileTooLarge": "ଗୋଷ୍ଠୀ ଚାଟ୍ ପାଇଁ ସେହି ଫାଇଲ୍ ବହୁତ ବଡ (ପ୍ରାୟ 44 କେବି ସୀମା) |",
   "nrnAria": "କ reply ଣସି ଉତ୍ତରର ଆବଶ୍ୟକତା ନାହିଁ ବୋଲି ଏହି ବାର୍ତ୍ତା ଚିହ୍ନିତ କରନ୍ତୁ |",
   "nrnBadge": "କ reply ଣସି ଉତ୍ତର ଆବଶ୍ୟକ ନାହିଁ |",
   "nrnOn": "ପରବର୍ତ୍ତୀ ବାର୍ତ୍ତା: କ reply ଣସି ଉତ୍ତର ଆବଶ୍ୟକ ନାହିଁ |",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "ଗୋଷ୍ଠୀ ବାର୍ତ୍ତାଳାପଗୁଡିକ କିପରି ଦେଖାଯାଏ ଏହା ଦେଖାଇବାରେ ସାହାଯ୍ୟ କରେ |",
   "notifAskTitle": "ବିଜ୍ଞପ୍ତି ଚାଲୁ କରିବେ?",
   "notifAskDesc": "ନୂଆ ବାର୍ତ୍ତା କିମ୍ବା କଲ ଆସିଲେ, ଆପଣ ଅନ୍ୟ ଆପ୍ ଦେଖୁଥିଲେ ମଧ୍ୟ Breeze ଆପଣଙ୍କୁ ଜଣାଇପାରେ। ଏଥିପାଇଁ ଆପଣଙ୍କ ବାର୍ତ୍ତାଳାପର କିଛିବି ଏହି ଡିଭାଇସ ବାହାରକୁ ଯାଏ ନାହିଁ, ଏବଂ ସେଟିଂସରେ ଯେକୌଣସି ସମୟରେ ବିଜ୍ଞପ୍ତି ବନ୍ଦ କରିପାରିବେ।",
-  "notifAskAllow": "ଚାଲୁ କରନ୍ତୁ"
+  "notifAskAllow": "ଚାଲୁ କରନ୍ତୁ",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

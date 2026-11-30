@@ -655,7 +655,7 @@
   "p2pDirect": "Tika",
   "addAccountBtn": "Tāpiri pūkete",
   "groupNoVoice": "Kaore e taea te tuku karere reo i roto i nga korerorero roopu",
-  "groupFileTooLarge": "He nui rawa taua kōnae mo te korerorero a-rōpū (tepe mo te 50 KB)",
+  "groupFileTooLarge": "He nui rawa taua kōnae mo te korerorero a-rōpū (tepe mo te 44 KB)",
   "nrnAria": "Tohua tenei karere kaore he whakautu",
   "nrnBadge": "kahore he whakautu e hiahiatia ana",
   "nrnOn": "Karere panuku: kaore he whakautu e hiahiatia",
@@ -1212,5 +1212,15 @@
   "mockSeedG2": "Ka awhina tenei ki te whakaatu i te ahua o nga korerorero a te roopu.",
   "notifAskTitle": "Whakahohe i ngā pānui?",
   "notifAskDesc": "Ka taea e Breeze te whakamōhio ki a koe ina tae mai he karere hou, he waea hoki rānei, ahakoa kei te titiro koe ki tētahi atu taupānga. Kāore he mea mō ō kōrero e puta i tēnei taputapu mō tērā, ā ka taea e koe te whakaweto i ngā pānui i ngā wā katoa i roto i ngā Tautuhinga.",
-  "notifAskAllow": "Whakahohe"
+  "notifAskAllow": "Whakahohe",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

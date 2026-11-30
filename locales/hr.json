@@ -591,7 +591,7 @@
   "p2pDirect": "Izravno",
   "addAccountBtn": "Dodaj račun",
   "groupNoVoice": "Glasovne poruke još se ne mogu slati u grupnim razgovorima",
-  "groupFileTooLarge": "Ta je datoteka prevelika za grupni razgovor (ograničenje je oko 50 KB)",
+  "groupFileTooLarge": "Ta je datoteka prevelika za grupni razgovor (ograničenje je oko 44 KB)",
   "nrnAria": "Označi ovu poruku kao da ne treba odgovor",
   "nrnBadge": "odgovor nije potreban",
   "nrnOn": "Sljedeća poruka: odgovor nije potreban",
@@ -1219,5 +1219,15 @@
   "helpSetInstallApp": "Otvara instalaciju aplikacije jednim klikom kada je preglednik ponudi. Ako taj upit nije dostupan, umjesto toga prikazuje upute za instalaciju ili baner za preuzimanje verzije za računalo.",
   "notifAskTitle": "Uključiti obavijesti?",
   "notifAskDesc": "Breeze te može obavijestiti kad stigne nova poruka ili poziv, čak i dok gledaš drugu aplikaciju. Pri tome ništa o tvojim razgovorima ne napušta ovaj uređaj, a obavijesti možeš isključiti bilo kad u Postavkama.",
-  "notifAskAllow": "Uključi"
+  "notifAskAllow": "Uključi",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

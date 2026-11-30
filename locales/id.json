@@ -806,7 +806,7 @@
   "focusLabel": "Mode fokus selama 1 jam",
   "focusStrictLabel": "Senyapkan semua (tanpa pengecualian VIP)",
   "groupNoVoice": "Pesan suara belum dapat dikirim di obrolan grup",
-  "groupFileTooLarge": "File di obrolan grup dibatasi sekitar 50 KB",
+  "groupFileTooLarge": "File di obrolan grup dibatasi sekitar 44 KB",
   "settingsAccounts": "Akun",
   "addAccountBtn": "Tambah akun",
   "devUnlinkConfirm": "Hapus perangkat {0} dari akun Anda?",
@@ -1205,5 +1205,15 @@
   "helpSetInstallApp": "Membuka pemasangan aplikasi satu klik saat browser menawarkannya. Jika prompt itu tidak tersedia, sebagai gantinya menampilkan petunjuk pemasangan atau spanduk unduhan desktop.",
   "notifAskTitle": "Nyalakan notifikasi?",
   "notifAskDesc": "Breeze dapat memberi tahu Anda saat pesan atau panggilan baru tiba, bahkan ketika Anda sedang melihat aplikasi lain. Tidak ada isi percakapan yang keluar dari perangkat ini untuk itu, dan Anda dapat mematikan notifikasi kapan saja di Pengaturan.",
-  "notifAskAllow": "Nyalakan"
+  "notifAskAllow": "Nyalakan",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

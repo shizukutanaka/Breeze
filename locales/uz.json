@@ -589,7 +589,7 @@
   "p2pDirect": "To'g'ridan-to'g'ri",
   "addAccountBtn": "Hisob qo'shish",
   "groupNoVoice": "Ovozli xabarlarni guruh suhbatlarida hali yuborib bo'lmaydi",
-  "groupFileTooLarge": "Bu fayl guruh suhbati uchun juda katta (chegara taxminan 50 KB)",
+  "groupFileTooLarge": "Bu fayl guruh suhbati uchun juda katta (chegara taxminan 44 KB)",
   "nrnAria": "Ushbu xabarni javob talab qilmaydi deb belgilash",
   "nrnBadge": "javob kerak emas",
   "nrnOn": "Keyingi xabar: javob kerak emas",
@@ -1212,5 +1212,15 @@
   "helpSetInstallApp": "Brauzer taklif qilganda ilovani bir bosish bilan o‘rnatishni ochadi. Bu so‘rov mavjud bo‘lmasa, o‘rniga o‘rnatish ko‘rsatmalarini yoki kompyuter uchun yuklab olish bannerini ko‘rsatadi.",
   "notifAskTitle": "Bildirishnomalar yoqilsinmi?",
   "notifAskDesc": "Yangi xabar yoki qo‘ng‘iroq kelganda, boshqa ilovani ko‘ryotgan bo‘lsangiz ham Breeze sizga xabar berishi mumkin. Buning uchun suhbatlaringiz haqida hech narsa bu qurilmadan chiqmaydi va bildirishnomalarni istalgan vaqtda Sozlamalarda o‘chirishingiz mumkin.",
-  "notifAskAllow": "Yoqish"
+  "notifAskAllow": "Yoqish",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

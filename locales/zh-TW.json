@@ -806,7 +806,7 @@
   "focusLabel": "專注模式 1 小時",
   "focusStrictLabel": "全部靜音（VIP 也不例外）",
   "groupNoVoice": "群組聊天目前還不能傳送語音訊息",
-  "groupFileTooLarge": "群組聊天傳送的檔案上限約為 50 KB",
+  "groupFileTooLarge": "群組聊天傳送的檔案上限約為 44 KB",
   "settingsAccounts": "帳號",
   "addAccountBtn": "新增帳號",
   "devUnlinkConfirm": "要將裝置 {0} 從帳號移除嗎？",
@@ -1205,5 +1205,15 @@
   "helpSetInstallApp": "當瀏覽器提供時,開啟一鍵安裝應用程式。若無法使用該提示,則改為顯示安裝說明或桌面版下載橫幅。",
   "notifAskTitle": "要開啟通知嗎？",
   "notifAskDesc": "當新訊息或來電到達時，Breeze 可以提醒你，即使你正在看其他應用程式。為此，你的對話內容不會離開此裝置，你也可以隨時在設定中再次關閉通知。",
-  "notifAskAllow": "開啟"
+  "notifAskAllow": "開啟",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }

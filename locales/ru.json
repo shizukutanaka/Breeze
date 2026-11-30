@@ -593,7 +593,7 @@
   "p2pDirect": "Напрямую",
   "addAccountBtn": "Добавить аккаунт",
   "groupNoVoice": "Голосовые сообщения пока нельзя отправлять в групповых чатах",
-  "groupFileTooLarge": "Этот файл слишком большой для группового чата (лимит около 50 КБ)",
+  "groupFileTooLarge": "Этот файл слишком большой для группового чата (лимит около 44 КБ)",
   "nrnAria": "Отметить это сообщение как не требующее ответа",
   "nrnBadge": "ответ не нужен",
   "nrnOn": "Следующее сообщение: ответ не нужен",
@@ -1226,5 +1226,15 @@
   "helpSetInstallApp": "Открывает установку приложения в один клик, когда браузер её предлагает. Если этот запрос недоступен, вместо него показываются инструкции по установке или баннер загрузки версии для компьютера.",
   "notifAskTitle": "Turn on notifications?",
   "notifAskDesc": "Breeze can let you know when a new message or call arrives, even when you are looking at another app. Nothing about your conversations leaves this device to do this, and you can turn notifications off again any time in Settings.",
-  "notifAskAllow": "Включить"
+  "notifAskAllow": "Включить",
+  "expiryOutgoing": "Outgoing messages only — future sends on this device",
+  "expiryOff": "Off",
+  "expiryDuration30": "30s",
+  "expiryDuration300": "5min",
+  "expiryDuration3600": "1h",
+  "expiryDuration86400": "24h",
+  "expiryLegacy": "A recipient or linked device is legacy or unknown. Remote expiry is best effort, not guaranteed.",
+  "expiryFailed": "Could not save this chat’s outgoing timer.",
+  "expiryFileUnavailable": "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
+  "expiryTransferring": "Transferring {0}"
 }
