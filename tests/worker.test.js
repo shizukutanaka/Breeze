@@ -1777,6 +1777,28 @@ describe('account deletion (server-side erasure, GDPR Art. 17)', () => {
     expect(fetch2.status).toBe(404);
   });
 
+  it('returns 500 and reports only the stores actually erased when a KV delete fails', async () => {
+    const env = makeEnv();
+    const userId = 'delfail01';
+    const { ed } = await registeredAccount(env, userId);
+    const realDelete = env.KV.delete.bind(env.KV);
+    env.KV.delete = async (key) => {
+      if (key === `backup:${userId}`) throw new Error('KV unavailable');
+      return realDelete(key);
+    };
+    const ts = Date.now();
+    const res = await handleAccountDelete({ userId, ts, sig: await signDelete(ed, userId, ts) }, env, req({}));
+    expect(res.status).toBe(500);
+    const j = await res.json();
+    expect(j.ok).toBe(false);
+    expect(j.code).toBe('STORE_FAILED');
+    expect(j.erased).not.toContain('backup');
+    for (const store of ['inbox', 'sealed', 'prekeys', 'ktlog', 'push', 'presence', 'devices']) {
+      expect(j.erased).toContain(store);
+    }
+    expect(await env.KV.get(`backup:${userId}`)).toBe('encrypted-backup-blob');
+  });
+
   // The relay has no reverse index from a user to their @alias or their groups, so a wipe
   // that omits them leaves the alias squatting forever and the account readable in every
   // group roster for the full 30-day TTL. The Worker built the release path and documented

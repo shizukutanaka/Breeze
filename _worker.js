@@ -3850,18 +3850,21 @@ async function handleAccountDelete(body, env, request) {
   const otpDels = [];
   for (let i = 0; i < otpCount; i++) otpDels.push(kvDel(env, `prekey:otp:${userId}:${i}`));
   otpDels.push(kvDel(env, `prekey:otp:${userId}:count`));
-  await Promise.all(otpDels);
+  const otpDelResults = await Promise.all(otpDels);
 
   // Optional alias release: only when the stored alias record's pub matches this
   // account's registered identity key — otherwise anyone could free up (squat)
   // a third party's alias by including it in their own delete request.
   let aliasDeleted = false;
+  let aliasDeleteFailed = false;
   if (typeof alias === 'string' && alias) {
     const clean = alias.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
     if (clean.length >= 3) {
       const aliasRec = safeJsonParse(await kvGet(env, `alias:${clean}`));
       if (identityKey && aliasRec && aliasRec.pub === identityKey) {
-        aliasDeleted = await kvDel(env, `alias:${clean}`);
+        const directAliasDeleted = await kvDel(env, `alias:${clean}`);
+        if (directAliasDeleted) aliasDeleted = true;
+        else aliasDeleteFailed = true;
       }
     }
   }
@@ -3873,36 +3876,70 @@ async function handleAccountDelete(body, env, request) {
   if (identityKey && aliasReverse && aliasReverse.pub === identityKey && typeof aliasReverse.alias === 'string') {
     const reverseRec = safeJsonParse(await kvGet(env, `alias:${aliasReverse.alias}`));
     if (reverseRec && reverseRec.pub === identityKey) {
-      aliasDeleted = (await kvDel(env, `alias:${aliasReverse.alias}`)) || aliasDeleted;
+      const reverseAliasDeleted = await kvDel(env, `alias:${aliasReverse.alias}`);
+      if (reverseAliasDeleted) aliasDeleted = true;
+      else aliasDeleteFailed = true;
     }
   }
 
-  const dels = [
-    // Both mailboxes, all six keys: plain queue + its high-water mark
-    // (else a re-registered id inherits a stale delivery cursor anchor)
-    // + its dropped-msg counter, sealed queue + its high-water mark
-    // (else it lingers ~5min, leaking the last-delivery ts) + its
-    // dropped-msg counter (same residue class as hwm) — see
-    // eraseMailboxes.
-    ...eraseMailboxes(env, userId),
-    kvDel(env, `devices:${userId}`), // device registry: handleDeviceList's touch-on-read refreshes
-    // its 90-day TTL on every read, so a registry left behind can outlive the account
-    // indefinitely — and peers keep fanning out to phantom devices of a deleted account
+  // Both mailboxes, all six keys: plain queue + its high-water mark
+  // (else a re-registered id inherits a stale delivery cursor anchor)
+  // + its dropped-msg counter, sealed queue + its high-water mark
+  // (else it lingers ~5min, leaking the last-delivery ts) + its
+  // dropped-msg counter (same residue class as hwm) — see eraseMailboxes.
+  const mailboxDels = eraseMailboxes(env, userId);
+  // device registry: handleDeviceList's touch-on-read refreshes its 90-day TTL
+  // on every read, so a registry left behind can outlive the account indefinitely
+  // — and peers keep fanning out to phantom devices of a deleted account. The
+  // activity audit rows are account/device residue of the same class.
+  const deviceDels = [
+    kvDel(env, `devices:${userId}`),
     ...(await kvListNames(env, `activity:${userId}:`)).map(key => kvDel(env, key)),
+  ];
+  const pushDels = [
+    kvDel(env, `push:${userId}`),
     ...(await kvListNames(env, `push-meta:${userId}:`)).map(key => kvDel(env, key)),
     ...(await kvListNames(env, `push-association:${userId}:`)).map(key => kvDel(env, key)),
+  ];
+  const prekeyDels = [
     kvDel(env, `prekey:${userId}`),
     kvDel(env, `prekey-owner:${userId}`),
-    kvDel(env, aliasOwnerKey(userId)), // step-5 alias reverse record
-    kvDel(env, `ktlog:${userId}`),
-    kvDel(env, `push:${userId}`),
-    kvDel(env, `backup:${userId}`),
-    // Presence via its store: under PRESENCE_BACKEND=do the record may
-    // live in the user's DO, the KV copy, or both (never drained) —
-    // erasePresence covers all three (see PRESENCE STORE).
-    ...erasePresence(env, userId),
   ];
-  await Promise.all(dels);
+  const aliasOwnerDel = kvDel(env, aliasOwnerKey(userId)); // step-5 alias reverse record
+  const ktlogDel = kvDel(env, `ktlog:${userId}`);
+  const backupDel = kvDel(env, `backup:${userId}`);
+  // Presence via its store: under PRESENCE_BACKEND=do the record may
+  // live in the user's DO, the KV copy, or both (never drained) —
+  // erasePresence covers all three (see PRESENCE STORE).
+  const presenceDels = erasePresence(env, userId);
+  const [mailboxResults, deviceResults, pushResults, prekeyResults, aliasOwnerOk, ktlogOk, backupOk, presenceResults] = await Promise.all([
+    Promise.all(mailboxDels),
+    Promise.all(deviceDels),
+    Promise.all(pushDels),
+    Promise.all(prekeyDels),
+    aliasOwnerDel,
+    ktlogDel,
+    backupDel,
+    Promise.all(presenceDels),
+  ]);
+  const mailboxOnDo = mailboxBackend(env) === 'do';
+  const inboxOk = [0, 1, 2].every(i => mailboxResults[i]) && (!mailboxOnDo || [6, 7, 8].every(i => mailboxResults[i]));
+  const sealedOk = [3, 4, 5].every(i => mailboxResults[i]) && (!mailboxOnDo || [9, 10, 11].every(i => mailboxResults[i]));
+  const presenceOnDo = presenceBackend(env) === 'do';
+  const presenceOk = !!presenceResults[0] && (!presenceOnDo || !!presenceResults[1]);
+  const prekeysOk = otpDelResults.every(Boolean) && prekeyResults.every(Boolean);
+  const devicesOk = deviceResults.every(Boolean);
+  const pushOk = pushResults.every(Boolean);
+  const erased = [];
+  if (inboxOk) erased.push('inbox');
+  if (sealedOk) erased.push('sealed');
+  if (prekeysOk) erased.push('prekeys');
+  if (ktlogOk) erased.push('ktlog');
+  if (pushOk) erased.push('push');
+  if (backupOk) erased.push('backup');
+  if (presenceOk) erased.push('presence');
+  if (devicesOk) erased.push('devices');
+  let erasureFailed = !(inboxOk && sealedOk && prekeysOk && ktlogOk && pushOk && backupOk && presenceOk && devicesOk && aliasOwnerOk) || aliasDeleteFailed;
   // Evict the in-memory presence cache too, or a same-isolate presence check
   // would keep answering "online" from stale cached data after erasure.
   globalThis._presenceCache?.delete(`presence:${userId}`);
@@ -3935,14 +3972,16 @@ async function handleAccountDelete(body, env, request) {
     if (!group || !Array.isArray(group.members)) return;
     if (!group.members.some(m => m.id === userId)) return; // not a member — ignore
     if (group.creatorId === userId) {
-      await kvDel(env, `grp:${tok}`);
-      groupsDeleted.push(tok);
+      const groupDeleted = await kvDel(env, `grp:${tok}`);
+      if (groupDeleted) groupsDeleted.push(tok);
+      else erasureFailed = true;
     } else {
       group.members = group.members.filter(m => m.id !== userId);
       if (Array.isArray(group.admins)) group.admins = group.admins.filter(id => id !== userId);
       group.epoch = (group.epoch | 0) + 1;
-      await kvPut(env, `grp:${tok}`, JSON.stringify(group), { expirationTtl: TTL.MONTH });
-      groupsLeft.push(tok);
+      const groupUpdated = await kvPut(env, `grp:${tok}`, JSON.stringify(group), { expirationTtl: TTL.MONTH });
+      if (groupUpdated) groupsLeft.push(tok);
+      else erasureFailed = true;
     }
   };
   if (Array.isArray(groups)) {
@@ -3973,9 +4012,12 @@ async function handleAccountDelete(body, env, request) {
     if (!Array.isArray(queue)) continue;
     const kept = queue.filter(m => !(m && m.from === userId));
     if (kept.length === queue.length) continue;
-    sentCopiesRemoved += queue.length - kept.length;
-    if (kept.length === 0) await other.deleteQueue();
-    else await other.writeQueue(JSON.stringify(kept), TTL.WEEK);
+    const removed = queue.length - kept.length;
+    const swept = kept.length === 0
+      ? await other.deleteQueue()
+      : await other.writeQueue(JSON.stringify(kept), TTL.WEEK);
+    if (swept) sentCopiesRemoved += removed;
+    else erasureFailed = true;
   }
 
   // Franking residue: frank:{frankId} commitments and report:{frankId} records
@@ -3990,23 +4032,28 @@ async function handleAccountDelete(body, env, request) {
     const ids = [...new Set(frankIds.filter(f => typeof f === 'string'
       && f.length >= 8 && f.length <= 128 && /^[A-Za-z0-9+/=_-]+$/.test(f)))].slice(0, 200);
     for (const fid of ids) {
-      if (await kvGet(env, `frank:${fid}`)) frankRecordsRemoved++;
-      await kvDel(env, `frank:${fid}`);
-      await kvDel(env, `report:${fid}`);
-      globalThis._frankWebhookFired?.delete(fid);
+      const existed = !!(await kvGet(env, `frank:${fid}`));
+      const frankDeleted = await kvDel(env, `frank:${fid}`);
+      const reportDeleted = await kvDel(env, `report:${fid}`);
+      if (existed && frankDeleted) frankRecordsRemoved++;
+      if (!frankDeleted || !reportDeleted) erasureFailed = true;
+      else globalThis._frankWebhookFired?.delete(fid);
     }
   }
 
-  const erased = ['inbox', 'sealed', 'prekeys', 'ktlog', 'push', 'backup', 'presence', 'devices'];
-  return json({
-    ok: true,
+  const result = {
+    ok: !erasureFailed,
     erased,
     aliasDeleted,
     groupsLeft: groupsLeft.length,
     groupsDeleted: groupsDeleted.length,
     sentCopiesRemoved,
     frankRecordsRemoved,
-  }, 200, request);
+  };
+  if (erasureFailed) {
+    return json({ error: 'Failed to erase all account data', code: 'STORE_FAILED', ...result }, 500, request);
+  }
+  return json(result, 200, request);
 }
 
 // ============================================================
