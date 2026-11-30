@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Nasnameya afirînerê min wekî rêveber piştrast bike",
   "gpSelfConfirm": "Qeyda herêmî ya vê cîhazê dibêje ku we ev kom afirandiye. Nasnameya xwe ya îmzekirinê ya bi awayekî herêmî pejirandî wekî rêveber piştrast bikin? Nasnameya şîfrekirinê: {0}. Mifteya îmzekirinê: {1}. Endamên din divê we serbixwe piştrast bikin û piştrast bikin.",
   "gpAnchorConfirm": "{0} ({1}) wekî rêveberê vê komê piştrast bikin? Tenê ev mifteya îmzekirinê ya pindkirî dê destûr bide ku parastina nivîskar kêm bibe.",

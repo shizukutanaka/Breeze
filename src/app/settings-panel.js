@@ -56,6 +56,7 @@ export function settingsPanelHtml(v) {
   return `<section class="settings-profile"><div class="settings-profile-card">${ico('user')}<label class="settings-profile-main"><span>${esc(t('yourDisplayName'))}</span><input type="text" class="field settings-name-input" maxlength="64" value="${esc(v.myName)}"></label><button type="button" class="btn btn-g btn-sm" data-action="save-display-name">${esc(t('profileSave'))}</button></div></section>`
     + (installRow ? section(t('installBannerTitle'), installRow) : '')
     + section(t('settingsPrivacy'),
+      (v.vaultIdleMinutes !== undefined ? selectRow('vault-idle-lock', 'lock', t('vaultIdleLabel'), [0, 1, 5, 10, 15, 30, 60, 120].map(n => `<option value="${n}"${v.vaultIdleMinutes === n ? ' selected' : ''}>${esc(n ? t('vaultIdleMinutes', n) : t('vaultIdleOff'))}</option>`).join('')) + `<div class="settings-note">${esc(t('vaultIdleHelp'))}</div>` : '') +
       check('hide-rr', 'lock', t('hideReadReceipts'), v.hideReadReceipts)
       + check('rr-delay', 'clock', t('rrDelayLabel'), v.readReceiptDelay)
       + check('hide-typing', 'message', t('hideTyping'), v.hideTyping)

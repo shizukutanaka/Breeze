@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "دووپاتکردنەوەی ناسنامەی دروستکەرەکەم وەک سەرپەرشتیار",
   "gpSelfConfirm": "تۆماری ناوخۆیی ئەم ئامێرە دەڵێت تۆ ئەم گروپەت دروست کردووە. ناسنامەی ئیمزاکردنی ڕەسەنایەتی ناوخۆیی خۆت دووپات بکەیتەوە وەک ئەدمین؟ ناسنامەی رەمزاندن: {0}. کلیلی ئیمزاکردن: {1}. ئەندامانی تر دەبێت بە سەربەخۆیی تۆ بسەلمێنن و دڵنیات بکەنەوە.",
   "gpAnchorConfirm": "دڵنیابوونەوە {0} ({1}) وەک سەرپەرشتیاری ئەم گروپە? تەنها ئەم کلیلی ئیمزاکردنی چەسپێنراو رێگەپێدراوە بە کەمکردنەوەی پاراستنی نووسەر.",

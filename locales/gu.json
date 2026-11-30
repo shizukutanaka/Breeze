@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "વિનંતીઓ",
   "mrIntro": "જ્યાં સુધી તમે સ્વીકારો નહીં ત્યાં સુધી તમારા સંપર્કોની બહારના લોકોના સંદેશા અહીં રહે છે. નામો અને ID ચકાસાયેલ છે; કોઈ પર વિશ્વાસ કરતા પહેલા ફિંગરપ્રિન્ટ્સની તુલના કરો.",
   "mrPolicy": "આ ઉપકરણ પર 7 દિવસ સુધી રિલોડ પર સંગ્રહિત: 20 પ્રેષકો, 20 પરબિડીયા દરેક, 100 કુલ, કુલ 2 MiB (પ્રતિ પરબિડીયું 128 KiB). વધુ પડતા સંદેશાઓ અને અવાંછિત કોલ્સ ડ્રોપ કરવામાં આવે છે. સ્વીકૃતિ પહેલાં કંઈપણ ડિક્રિપ્ટ અથવા પૂર્વાવલોકન કરવામાં આવતું નથી.",
