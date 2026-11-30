@@ -104,6 +104,32 @@ export function createBackupTools(D) {
     return restored;
   }
 
+  function _backupContactOk(c) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
+    if (typeof c.id !== 'string' || !c.id || c.id.length > 64) return false;
+    if (c.isGroup === true) return Array.isArray(c.members);
+    return typeof c.pubB64 === 'string' && !!c.pubB64 && c.pubB64.length <= 128 &&
+      /^[A-Za-z0-9+/=]+$/.test(c.pubB64);
+  }
+
+  function _backupMessageOk(m) {
+    return !!m && typeof m === 'object' && !Array.isArray(m) &&
+      typeof m.msgId === 'string' && !!m.msgId && m.msgId.length <= 64 &&
+      typeof m.ts === 'number' && Number.isFinite(m.ts);
+  }
+  async function _restoreBackupMessages(messages) {
+    let restored = 0, skipped = 0;
+    if (!Array.isArray(messages)) return { restored, skipped };
+    for (const m of messages) {
+      if (!_backupMessageOk(m)) { skipped++; continue; }
+      let ok = false;
+      try { ok = await dbPut('messages', m); } catch(e) { _dbg(e, 'backup-message-restore'); }
+      if (ok) restored++; else skipped++;
+    }
+    if (skipped) auditLog?.('settings', `Backup restore skipped ${skipped} message record${skipped === 1 ? '' : 's'}`);
+    return { restored, skipped };
+  }
+
   async function backupToFile() {
     if (D.vault?.enabled()) {
       try { const data = await D.vault.backup(); downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'breeze-vault-backup.json', { vault: true }); }
@@ -170,9 +196,7 @@ export function createBackupTools(D) {
       await dbPut('identity', data.identity, 'keys');
       for (const c of (data.contacts || [])) {
         // Validate required fields before storing — a malformed backup entry could corrupt the DB
-        if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-            typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-            !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+        if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
       // Format v2 only: the key material (signing/account/prekey privates/gsk/pq).
@@ -352,9 +376,7 @@ export function createBackupTools(D) {
       if (!data.identity?.pubB64) { showToast(t('toastRecoveryInvalidKit'), 'error'); return; }
       await dbPut('identity', data.identity, 'keys');
       for (const c of (data.contacts || [])) {
-        if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-            typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-            !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+        if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
       await _restoreBackupKeyMaterial(data.keyMaterial);
@@ -588,12 +610,10 @@ export function createBackupTools(D) {
     if (data.identity) await dbPut('identity', data.identity, 'keys');
     await _restoreBackupKeyMaterial(data.keyMaterial);
     if (data.contacts) for (const c of data.contacts) {
-      if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-          typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-          !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+      if (!_backupContactOk(c)) continue;
       await dbPut('contacts', c);
     }
-    if (data.messages) for (const m of data.messages) await dbPut('messages', m);
+    await _restoreBackupMessages(data.messages);
   }
 
   // The shared tail of both simple restores: decrypt, check, write,
@@ -800,18 +820,17 @@ export function createBackupTools(D) {
       const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: bIter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: CONFIG.AES_KEY_BITS }, false, ['decrypt']);
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
       const data = JSON.parse(new TextDecoder().decode(pt));
+      if (!data.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
       // Restore
-      if (data.identity) await dbPut('identity', data.identity, 'keys');
+      await dbPut('identity', data.identity, 'keys');
       // Format v2 only: the key material (signing/account/prekey privates/gsk/pq).
       await _restoreBackupKeyMaterial(data.keyMaterial);
       if (data.contacts) for (const c of data.contacts) {
         // Validate required fields before storing — a malformed backup entry could corrupt the DB
-        if (typeof c?.id !== 'string' || !c.id || c.id.length > 64 ||
-            typeof c?.pubB64 !== 'string' || !c.pubB64 || c.pubB64.length > 128 ||
-            !/^[A-Za-z0-9+/=]+$/.test(c.pubB64)) continue;
+        if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
-      if (data.messages) for (const m of data.messages) await dbPut('messages', m);
+      await _restoreBackupMessages(data.messages);
       showToast(t('backupRestored'), 'success');
       setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
     } catch(e) { _dbg(e, 'restore'); showToast(t('backupWrongPass'), 'error'); }

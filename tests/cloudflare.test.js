@@ -870,6 +870,7 @@ describe('cloudflare linking wiring', () => {
     expect(html).toContain('globalThis.__breezeCloudflare?.createCloudflareLink({ t, esc, dbPut, dbGet, dbDel, showToast, safeSetHTML, domGet:');
     expect(html).toContain("proxyBase: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? ((globalThis.__brzApiBase?.() || '') ? (globalThis.__brzApiBase?.() || '') + '/cf-proxy' : null) : (API || (location.origin + '/api')) + '/cf-proxy'");
     expect(html).toContain('onServerReady:');
+    expect(html).toContain("if (res?.error !== 'duplicate') showToast(t(_relayAddErrorKey(res?.error)), 'error', 8000);");
     const panel = settingsPanelHtml({ t: (key) => key, esc: (x) => String(x), myName: '', fanout: 2, powerMode: 'auto', relays: [] });
     expect(CLOUDFLARE_TOKEN_URL.startsWith('https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=')).toBe(true);
     for (const key of ['account_settings', 'workers_scripts', 'workers_kv_storage']) expect(CLOUDFLARE_TOKEN_URL).toContain(key);

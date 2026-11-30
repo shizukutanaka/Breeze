@@ -597,6 +597,15 @@ describe('client — home carriers', () => {
     expect(w.stores.contacts.get('daveUser0001').home).toBeUndefined();
   });
 
+  it('an unresolvable bare @alias is never stored as a public key when the API is not ready', async () => {
+    const idA = freshIdentity();
+    const { fetchT } = makeFetchT([{ prefix: API, env: envWith(idA) }]);
+    const w = buildWorld({ fetchT, settings: {}, api: '' });
+    await w.resolveAndAdd('@nobody');
+    expect(w.stores.contacts.size).toBe(0);
+    expect(w.calls.toasts.some((x) => x.text === 'toastAliasResolveFail' && x.type === 'error')).toBe(true);
+  });
+
   it('the contact-settings ceremony: attested set stores the pin, blank clears, unreachable refuses', async () => {
     const idB = freshIdentity();
     const { fetchT } = makeFetchT([
