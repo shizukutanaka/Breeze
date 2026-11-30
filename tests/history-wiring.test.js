@@ -12,7 +12,7 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
 describe('history sync wiring (deployed inline)', () => {
   it('bridges the module and defines the sender/collection once', () => {
-    expect(html).toContain("window.__breezeHistory = { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, HISTORY_MAX_CHUNKS }");
+    expect(html).toContain("window.__breezeHistory = { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, createHistoryReceiver, insertHistoryRecord, HISTORY_MAX_CHUNKS }");
     expect(html.match(/const _sendHistoryTo = /g)).toHaveLength(1);
     expect(html.match(/async function _collectHistory\(/g)).toHaveLength(1);
   });
@@ -22,22 +22,23 @@ describe('history sync wiring (deployed inline)', () => {
     // step 3 line-budget move; the design pins follow it there.
     const mod = readFileSync(new URL('../src/app/history-sync.js', import.meta.url), 'utf8');
     const start = mod.indexOf('export function createHistorySender(');
-    const body = mod.slice(start, start + 2400);
+    const body = mod.slice(start);
     expect(body).toContain('D.encryptFor(packed.chunks[i], devPub)');
     expect(body).toContain('selfSync: true, historySync: true');
     expect(body).toContain('hTid: tid, hIdx: i, hTotal: packed.chunks.length');
-    expect(body).toContain('c.isGroup'); // groups excluded in this step
+    expect(body).toContain('groupHistoryAllowed(group, devPub, D)');
     expect(html).toContain('createHistorySender({ collect: _collectHistory, dbGetAll, encryptFor, relaySend,');
   });
 
   it('the receiver branch is gated on the verified registry and imports via the module', () => {
-    const start = html.indexOf('msg.historySync');
-    const body = html.slice(start - 200, start + 2600);
-    expect(body).toContain('_myOtherDevices()');
-    expect(body).toContain('historySync from non-account device — dropped');
-    expect(body).toContain('H.parseHistoryChunk(text)');
-    expect(body).toContain('H.planHistoryImport(all, target.id, existing)');
-    expect(body).toContain("dbPut('settings', asm, key)"); // chunks survive a reload
+    const body = readFileSync(new URL('../src/app/history-sync.js', import.meta.url), 'utf8');
+    expect(html).toContain('return _historyReceiver?.receive(msg)');
+    expect(html).toContain('devices: _myOtherDevices, authority: _deviceRevocation');
+    expect(body).toContain('(await D.devices()).includes(msg.fromPub)');
+    expect(body).toContain('parseHistoryChunk(text)');
+    expect(body).toContain('planHistoryImport(all, target.id, existing)');
+    expect(body).toContain("D.dbPut('settings', asm, key)");
+    expect(html).toContain('insertHistoryRecord(db, await _msgSealRecord(r))');
   });
 
   it('the link flow offers the transfer and /history re-offers it', () => {
