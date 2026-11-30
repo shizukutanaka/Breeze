@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "ඉල්ලීම්",
   "mrIntro": "ඔබ පිළිගන්නා තෙක් ඔබගේ සම්බන්ධතා වලින් පිටත පුද්ගලයින්ගේ පණිවිඩ මෙහි පවතී. නම් සහ හැඳුනුම්පත් සත්‍යාපනය කර නැත; යමෙකු විශ්වාස කිරීමට පෙර ඇඟිලි සලකුණු සසඳන්න.",
   "mrPolicy": "දින 7ක් දක්වා රීලෝඩ් හරහා මෙම උපාංගයේ ගබඩා කර ඇත: යවන්නන් 20ක්, ලියුම් කවර 20 බැගින්, මුළු 100ක්, මුළු 2 MiB (ලියුම් කවරයකට 128 KiB). අතිරික්ත පණිවිඩ සහ අනවශ්‍ය ඇමතුම් අත්හරිනු ලැබේ. පිළිගැනීමට පෙර කිසිවක් විකේතනය කර හෝ පෙරදසුන් කර නැත.",

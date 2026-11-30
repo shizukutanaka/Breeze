@@ -1432,7 +1432,7 @@ import { createSeedHelper } from './src/crypto/seed.js';
 window.__breezeSeed = createSeedHelper();
 </script>
 <script type="module">
-import { getVault, vaultGate } from './src/app/vault.js'; window.__breezeVault = { getVault, vaultGate };
+import { getVault, vaultGate, createIdleLock } from './src/app/vault.js'; window.__breezeVault = { getVault, vaultGate, createIdleLock };
 import { createContactVerify, negotiatedSafetyNumber } from './src/app/contact-verify.js'; window.__breezeContactVerify = { createContactVerify, negotiatedSafetyNumber };
 import { createGroupProtectionHost } from './src/app/group-protection.js'; window.__breezeGroupProtection = { createGroupProtectionHost }; import { createDeviceRevocationHost } from './src/app/device-revocation.js'; window.__breezeDeviceRevocation = { createDeviceRevocationHost };
 </script>
@@ -2130,6 +2130,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     cvAuditChanged: "Contact verification invalidated:",
     cvAuditVerified: "Contact verified:",
     vaultTitle: 'Vault locked',
+    vaultIdleLabel: 'Vault auto-lock after inactivity', vaultIdleMinutes: '{0} min', vaultIdleOff: 'Off', vaultIdleHelp: 'Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.',
     vaultUnlock: 'Enter the separate vault passphrase',
     vaultNew: 'New vault passphrase (at least 12 characters; not your /lock password)',
     vaultConfirm: 'Repeat the new vault passphrase',
@@ -4268,7 +4269,7 @@ async function initMessenger(dbName) {
   try { _userId = localStorage.getItem('brz-uid') || ''; Object.assign(_crossAccountUnread, JSON.parse(localStorage.getItem('brz-cross-unread') || '{}')); } catch(e) { _dbg(e); }
   _perf.mark('initMessenger');
   const _ac = new AbortController(); // Abort all listeners on account switch
-  dbName = dbName || 'breeze-messenger';
+  dbName = dbName || getAccounts().find(a => a.id === getActiveAccountId())?.dbName || 'breeze-messenger';
   const DB_VER = 6; // v3.4: compound index [contactId, ts]; v6: 'calls' store (on-device call history)
 
   // v3.1: Detect X25519 WebCrypto support (Chrome 137+, Firefox 131+, Safari 18+)
@@ -12673,10 +12674,6 @@ async function initMessenger(dbName) {
     }
   }, { signal: _ac.signal });
 
-  // v3.6: Idle auto-lock — lock after N minutes of NO interaction (opt-in: /lock idle <min>).
-  // Complements /lock auto, which only fires on tab hide; this covers a device left
-  // unattended while the Breeze tab stays in the foreground (the most common real-world
-  // "walk away from the desk" exposure). Activity on any of these events resets the timer.
   let _idleLockLast = Date.now();
   const _idleBump = () => { _idleLockLast = Date.now(); };
   ['pointerdown', 'keydown', 'touchstart', 'wheel', 'mousemove'].forEach(ev =>
@@ -12686,7 +12683,8 @@ async function initMessenger(dbName) {
     if (!(mins > 0) || !localStorage.getItem('brz-lock-hash')) return;
     if (_DOM.get('lock-screen')) return; // already locked
     if (Date.now() - _idleLockLast >= mins * MS.MIN) showLockScreen();
-  }, 15000));
+  }, 15 * MS.SEC));
+  const _idleLock = globalThis.__breezeVault.createIdleLock({ vault: _vault, storage: localStorage, target: window, document, signal: _ac.signal, MS, powerFloor: _powerPollFloorMs, dbg: _dbg });
 
   // ===== v3.3: Network quality tracking =====
   let _lastRtt = 0;
@@ -13914,7 +13912,7 @@ async function initMessenger(dbName) {
   // scope. Reassigned values pass as getters; index.html keeps the three
   // historical wrapper names so every other call site stays unchanged.
   const _settingsView = globalThis.__breezeSettingsView?.createSettingsView({
-    _DOM, t, esc, safeSetHTML, haptic, MS,
+    _DOM, t, esc, safeSetHTML, haptic, MS, idleLock: _idleLock,
     settings: () => _settings, myName: () => myName, activeContact: () => activeContact, listTab: () => _listTab,
     privacyHideReadReceipts: () => _privacyHideReadReceipts, privacyHideTyping: () => _privacyHideTyping,
     setPrivacyHideReadReceipts: v => { _privacyHideReadReceipts = v; }, setPrivacyHideTyping: v => { _privacyHideTyping = v; },
