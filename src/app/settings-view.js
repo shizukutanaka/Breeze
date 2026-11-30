@@ -159,7 +159,7 @@ export function createSettingsView(deps) {
       if (s === 'focus-strict') { deps.settings().focusStrict = cb.checked; deps.saveSettings(); deps._updateFocusBanner(); return; }
       if (s === 'hide-rr') { localStorage.setItem('brz-hide-rr', cb.checked ? '1' : '0'); deps.setPrivacyHideReadReceipts(cb.checked); window._privacyHideReadReceipts = cb.checked; }
       else if (s === 'hide-typing') { localStorage.setItem('brz-hide-typing', cb.checked ? '1' : '0'); deps.setPrivacyHideTyping(cb.checked); window._privacyHideTyping = cb.checked; }
-      else if (s === 'relay-only') { localStorage.setItem('brz-relay-only', cb.checked ? '1' : '0'); deps.settings().relayOnly = cb.checked; } else if (s === 'kt-block') { deps.settings().ktBlockOnTamper = cb.checked; deps.saveSettings(); }
+      else if (s === 'relay-only') { localStorage.setItem('brz-relay-only', cb.checked ? '1' : '0'); deps.settings().relayOnly = cb.checked; deps.saveSettings(); } else if (s === 'kt-block') { deps.settings().ktBlockOnTamper = cb.checked; deps.saveSettings(); }
       else if (s === 'notif-sound') { localStorage.setItem('brz-notif-sound', cb.checked ? '1' : '0'); }
       else if (s === 'send-sound') { localStorage.setItem('brz-send-sound', cb.checked ? '1' : '0'); }
       else if (s === 'notif-perm') { if (cb.checked) { if (typeof Notification === 'undefined') { cb.checked = false; } else Notification.requestPermission().then(p => { if (p !== 'granted') cb.checked = false; }).catch(() => { cb.checked = false; }); } }
