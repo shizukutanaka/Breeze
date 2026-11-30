@@ -105,6 +105,7 @@ export async function computeCallSAS(localSdp, remoteSdp) {
 
 export function createCallManager(D) {
   const { _signal, _signalAwait, relaySend, _intervals, _ac, _settings } = D;
+  const settings = typeof D.settings === 'function' ? D.settings : () => _settings || {};
   const _sig = createCallSignal({ encryptFor: D.encryptFor, decryptFrom: D.decryptFrom, enabled: () => CONFIG.CALL_E2E_SIGNAL });
   const _wrapCallSignal = _sig.wrap, _unwrapCallSignal = _sig.unwrap;
   // Call history (src/app/call-history.js): lifecycle events only, fed
@@ -154,7 +155,7 @@ export function createCallManager(D) {
       cfg.iceServers.push({ urls: _turnCredential.urls, username: _turnCredential.username, credential: _turnCredential.credential });
     }
     // v3.6: Privacy mode — force relay to hide both peers' IPs
-    if (_settings.relayOnly) {
+    if (settings().relayOnly) {
       cfg.iceTransportPolicy = 'relay';
       _dbg(null, 'ICE: relay-only mode (IP hidden from peers)');
     }
@@ -242,7 +243,7 @@ export function createCallManager(D) {
         if (e.candidate && API) {
           // v3.6: IP privacy — filter host + srflx in relay-only mode
           if (e.candidate.type === 'host' && e.candidate.address && !e.candidate.address.includes('.local')) return;
-          if (_settings.relayOnly && (e.candidate.type === 'srflx' || e.candidate.type === 'prflx')) return;
+          if (settings().relayOnly && (e.candidate.type === 'srflx' || e.candidate.type === 'prflx')) return;
           const room = 'call:' + [D.myId(), contact.id].sort().join(':');
           _wrapCallSignal(contact.pubB64, e.candidate).then(d => { if (d != null) _signal(room, 'call-ice', d); }).catch(err => _dbg(null, 'ICE signal wrap failed:', err?.message));
         }
@@ -334,7 +335,7 @@ export function createCallManager(D) {
         if (e.candidate && API) {
           // v3.6: IP privacy — filter host + srflx in relay-only mode
           if (e.candidate.type === 'host' && e.candidate.address && !e.candidate.address.includes('.local')) return;
-          if (_settings.relayOnly && (e.candidate.type === 'srflx' || e.candidate.type === 'prflx')) return;
+          if (settings().relayOnly && (e.candidate.type === 'srflx' || e.candidate.type === 'prflx')) return;
           const room = 'call:' + [D.myId(), pending.contact.id].sort().join(':');
           _wrapCallSignal(pending.contact.pubB64, e.candidate).then(d => { if (d != null) _signal(room, 'call-ice', d); }).catch(err => _dbg(null, 'ICE signal wrap failed (incoming):', err?.message));
         }
