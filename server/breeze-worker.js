@@ -260,7 +260,7 @@ export default {
         capabilities: [
           'account-delete', 'group-leave', 'group-delete', 'group-admin',
           'group-transfer', 'group-rename', 'msg-disappear-enforce',
-          'sealed-sender', 'franking', 'prekey-x3dh',
+          'sealed-sender', 'franking', 'prekey-x3dh', 'push-manage',
           'batch-alias', 'group-caps', 'ktlog-get', 'push-unsubscribe', 'prekey-fetch-batch', 'prekey-status', 'alias-delete', 'alias-auth', 'backup-auth', 'push-auth', 'drop-server-id', 'group-auth', 'group-ban', 'queue-auth', 'prekey-auth', 'plain-deprecation', 'delete-sweep', 'relay-attest', 'prekey-home', 'backup-simple', 'presence-auth', ...(billingEnabled(env) ? ['billing-pass'] : []),
         ],
         crypto: ['X25519', 'Ed25519', 'AES-256-GCM', 'HKDF-SHA256', 'Double Ratchet', 'Sender Key O(1)'],
@@ -345,6 +345,7 @@ export default {
         '/api/group/delete': 5,
         '/api/account/delete': 3,
         '/api/push/subscribe': 5,
+        '/api/push/manage': 10,
         '/api/push/unsubscribe': 5,
         '/api/turn': 10,
       };
@@ -460,6 +461,7 @@ export default {
         case '/api/group/join':   return await handleGroupJoin(body, env, request);
         case '/api/group/info':   return await handleGroupInfo(body, env, request);
         case '/api/push/subscribe':   return await handlePushSubscribe(body, env, request);
+        case '/api/push/manage':      return await handlePushManage(body, env, request);
         case '/api/push/unsubscribe': return await handlePushUnsubscribe(body, env, request);
         case '/api/turn':           return await handleTurn(body, env, request);
         case '/api/prekey/upload':    return await handlePreKeyUpload(body, env, request);
@@ -2532,7 +2534,8 @@ async function handleDeviceSet(body, env, request) {
   if (!bundle || typeof bundle.edIdentityKey !== 'string' || !bundle.edIdentityKey)
     return json({ error: 'No registered identity key for root', code: 'NO_IDENTITY_KEY' }, 403, request);
   const digest = await sha256Short(JSON.stringify(devices.map(d => d.pub)));
-  const ok = await verifyEd25519(bundle.edIdentityKey, utf8ToB64(`breeze-device-set:${accountId}:${ts}:${digest}`), sig);
+  const pinnedOwner = await readPrekeyOwner(env, accountId);
+  const ok = await verifyEd25519(pinnedOwner?.edIdentityKey || bundle.edIdentityKey, utf8ToB64(`breeze-device-set:${accountId}:${ts}:${digest}`), sig);
   if (!ok) return json({ error: 'Invalid signature', code: 'SIG_INVALID' }, 403, request);
 
   // A signed set is public (/device/list returns it verbatim), so the signature alone does
@@ -2541,6 +2544,10 @@ async function handleDeviceSet(body, env, request) {
   const prev = safeJsonParse(await kvGet(env, `devices:${accountId}`) || 'null');
   if (prev && typeof prev.ts === 'number' && ts < prev.ts)
     return json({ error: 'A newer device list is already stored', code: 'STALE_REGISTRY' }, 409, request);
+
+  try {
+    for (const device of prev?.devices || []) if (!devices.some(d => d.pub === device.pub)) await tombstonePushDevice(env, accountId, device.pub.slice(0, 12));
+  } catch (e) { console.error('[push-unlink]', e?.message ?? e); return json({ error: 'Push revocation unavailable' }, 503, request); }
 
   const stored = await kvPut(env, `devices:${accountId}`,
     JSON.stringify({ root, devices, ts, sig }), { expirationTtl: TTL.MONTH * 3 });
@@ -3369,9 +3376,94 @@ async function buildVapidJwt(subtle, vapidPrivB64url, vapidPubB64url, endpoint) 
   return `${header}.${payload}.${bytesToB64url(sigBytes)}`;
 }
 
+const pushId = endpoint => sha256Short(endpoint);
+const pushManageText = b => 'BreezePushManage/v1:' + JSON.stringify([b.accountId, b.reader, b.action, b.target || '', b.id || '', b.ts, b.nonce]);
+const pushAssociationText = (b, sub, userId, ts) => 'BreezePushAssociation/v1:' + JSON.stringify([userId, ts, sub.endpoint, sub.keys?.p256dh || '', sub.keys?.auth || '', b.sig, b.deviceSig]);
+async function pushMeta(env, userId, endpoint) {
+  return pushMetaById(env, userId, await pushId(endpoint));
+}
+async function pushMetaById(env, userId, id) {
+  const [raw, association] = await Promise.all([kvGet(env, `push-meta:${userId}:${id}`, true), kvGet(env, `push-association:${userId}:${id}`, true)]);
+  const meta = safeJsonParse(raw), binding = safeJsonParse(association);
+  if (raw && (!meta || !Number.isSafeInteger(meta.createdAt) || !Number.isSafeInteger(meta.lastSeenAt))) throw new Error('Invalid push metadata');
+  if (association && (!binding || typeof binding.root !== 'string' || typeof binding.pub !== 'string')) throw new Error('Invalid push association');
+  return meta || binding ? { ...meta, ...(binding ? { binding } : {}) } : null;
+}
+async function validPushBinding(b, userId, env) {
+  if (b?.v !== 1 || typeof b.root !== 'string' || b.root.length !== 44 || typeof b.pub !== 'string' || b.pub.length !== 44 || b.pub.slice(0, 12) !== userId || b.pub === b.root || !/^[a-f0-9]{32}$/.test(b.nonce || '') || !Number.isSafeInteger(b.issuedAt) || b.issuedAt <= 0 || b.issuedAt > Date.now() + TIMEOUT_MS.REQ_TS) return false;
+  const root = await readPrekeyOwner(env, b.root.slice(0, 12)), device = await readPrekeyOwner(env, userId);
+  if (root?.identityKey !== b.root || root.edIdentityKey !== b.rootEd || device?.identityKey !== b.pub || device.edIdentityKey !== b.ed) return false;
+  const certificate = 'BreezeDeviceBinding/v1:' + JSON.stringify([b.root, b.rootEd, b.pub, b.ed, b.nonce, b.issuedAt]);
+  const consent = 'BreezeDeviceConsent/v1:' + JSON.stringify([b.root, b.rootEd, b.pub, b.ed, b.nonce, b.issuedAt, b.sig]);
+  return await verifyEd25519(root.edIdentityKey, utf8ToB64(certificate), b.sig) && await verifyEd25519(device.edIdentityKey, utf8ToB64(consent), b.deviceSig);
+}
+async function pushRegistry(env, accountId, owner) {
+  const reg = safeJsonParse(await kvGet(env, `devices:${accountId}`, true));
+  if (!reg) return null;
+  if (reg.root !== owner.identityKey || !Array.isArray(reg.devices) || reg.devices.length > 10 || !await verifyEd25519(owner.edIdentityKey, utf8ToB64(`breeze-device-set:${accountId}:${reg.ts}:${await sha256Short(JSON.stringify(reg.devices.map(d => d.pub)))}`), reg.sig)) throw new Error('Invalid push registry');
+  return reg;
+}
+async function pushBindingKey(b) {
+  return `push-device-revoked:${b.root.slice(0, 12)}:${b.pub.slice(0, 12)}`;
+}
+async function pushBlocked(env, userId, sub, meta) {
+  if (await kvGet(env, `push-revoked:${userId}:${await pushId(sub.endpoint)}`, true)) return true;
+  const b = meta?.binding;
+  if (!b) return false;
+  if (await kvGet(env, await pushBindingKey(b), true)) return true;
+  const owner = await readPrekeyOwner(env, b.root.slice(0, 12));
+  const reg = owner && await pushRegistry(env, b.root.slice(0, 12), owner);
+  return !reg?.devices.some(d => d.pub === b.pub && d.binding?.sig === b.sig);
+}
+async function tombstonePushDevice(env, accountId, target) {
+  if (!validateUserId(target)) return;
+  if (!await kvPut(env, `push-device-revoked:${accountId}:${target}`, '1')) throw new Error('Device push revocation not saved');
+  const subs = safeJsonParse(await kvGet(env, `push:${target}`, true), []);
+  for (const sub of Array.isArray(subs) ? subs.slice(0, 5) : []) {
+    const meta = await pushMeta(env, target, sub.endpoint), b = meta?.binding;
+    if (b?.root.slice(0, 12) !== accountId || !await validPushBinding(b, target, env)) continue;
+    if (!await kvPut(env, await pushBindingKey(b), '1') || !await kvPut(env, `push-revoked:${target}:${await pushId(sub.endpoint)}`, '1')) throw new Error('Push revocation not saved');
+  }
+}
+async function handlePushManage(body, env, request) {
+  try {
+    const { accountId, reader, action, target, id, ts, nonce, sig } = body;
+    if (!validateUserId(accountId) || !validateUserId(reader) || !['list', 'revoke', 'revoke-device'].includes(action) || !Number.isSafeInteger(ts) || Math.abs(Date.now() - ts) > TIMEOUT_MS.REQ_TS || !/^[a-f0-9]{32}$/.test(nonce || '') || typeof sig !== 'string' || sig.length > 500 || action !== 'list' && (!validateUserId(target) || action === 'revoke' && !/^[a-f0-9]{32}$/.test(id || ''))) return json({ error: 'Invalid push management request' }, 400, request);
+    const owner = await readPrekeyOwner(env, accountId), signer = reader === accountId ? owner : await readPrekeyOwner(env, reader);
+    if (!owner || !signer || !await verifyEd25519(signer.edIdentityKey, utf8ToB64(pushManageText(body)), sig)) return json({ error: 'Invalid signature' }, 403, request);
+    const reg = await pushRegistry(env, accountId, owner);
+    if (reader !== accountId && (action !== 'list' || !await validPushBinding(body.binding, reader, env) || body.binding.root !== owner.identityKey || await kvGet(env, await pushBindingKey(body.binding), true) || !reg?.devices.some(d => d.pub === signer.identityKey && d.binding?.sig === body.binding.sig))) return json({ error: 'Not an authorized account device' }, 403, request);
+    if (action === 'list') {
+      const subscriptions = [];
+      for (const userId of new Set([accountId, ...(reg?.devices || []).map(d => d.pub.slice(0, 12))])) {
+        const subs = safeJsonParse(await kvGet(env, `push:${userId}`, true), []);
+        for (const sub of Array.isArray(subs) ? subs.slice(0, 5) : []) {
+          const meta = await pushMeta(env, userId, sub.endpoint);
+          if (userId !== accountId && (meta?.binding?.root !== owner.identityKey || !await validPushBinding(meta.binding, userId, env))) continue;
+          const sid = await pushId(sub.endpoint);
+          subscriptions.push({ id: sid, target: userId, label: sid.slice(0, 8), createdAt: meta?.createdAt || null, lastSeenAt: meta?.lastSeenAt || null, revoked: await pushBlocked(env, userId, sub, meta) });
+        }
+      }
+      return json({ subscriptions }, 200, request);
+    }
+    const nonceKey = `push-nonce:${accountId}:${sanitizeString(nonce, 32)}`;
+    if (await kvGet(env, nonceKey, true)) return json({ error: 'Request already used' }, 409, request);
+    if (action === 'revoke-device') {
+      if (target === accountId) return json({ error: 'Use subscription revocation for the root' }, 400, request);
+      await tombstonePushDevice(env, accountId, target);
+    } else {
+      const meta = await pushMetaById(env, target, id);
+      if (target !== accountId && (meta?.binding?.root !== owner.identityKey || !await validPushBinding(meta.binding, target, env))) return json({ error: 'No device consent' }, 403, request);
+      if (!await kvPut(env, `push-revoked:${sanitizeString(target, 64)}:${sanitizeString(id, 32)}`, '1')) throw new Error('Push revocation not saved');
+    }
+    if (!await kvPut(env, nonceKey, '1', { expirationTtl: TTL.MIN * 10 })) throw new Error('Push nonce not saved');
+    return json({ ok: true }, 200, request);
+  } catch (e) { console.error('[push-manage]', e?.message ?? e); return json({ error: 'Push management unavailable' }, 503, request); }
+}
+
 async function handlePushSubscribe(body, env, request) {
   const { userId, subscription } = body;
-  if (!userId || !subscription?.endpoint) return json({ error: 'userId and subscription required', code: 'MISSING_FIELDS' }, 400, request);
+  if (!userId || typeof subscription?.endpoint !== 'string' || !subscription.endpoint || subscription.endpoint.length > 512) return json({ error: 'userId and subscription required', code: 'MISSING_FIELDS' }, 400, request);
   if (!validateUserId(userId)) return json({ error: 'invalid userId', code: 'INVALID_USER_ID' }, 400, request);
   // Optional Ed25519 ownership auth. Without it, anyone who knows a userId can register THEIR
   // OWN device under push:${userId} and then receive the victim's notifications: the Web Push
@@ -3425,6 +3517,18 @@ async function handlePushSubscribe(body, env, request) {
     },
   };
   if (typeof subscription.expirationTime === 'number' && Number.isFinite(subscription.expirationTime)) safeSub.expirationTime = subscription.expirationTime;
+  try {
+    const id = await pushId(safeSub.endpoint), meta = await pushMeta(env, userId, safeSub.endpoint);
+    let binding = meta?.binding;
+    if (body.binding) {
+      const b = body.binding;
+      if (!await validPushBinding(b, userId, env) || typeof body.associationSig !== 'string' || !await verifyEd25519(b.ed, utf8ToB64(pushAssociationText(b, subscription, userId, body.ts)), body.associationSig)) return json({ error: 'Invalid device association' }, 403, request);
+      binding = Object.fromEntries(['v', 'root', 'rootEd', 'pub', 'ed', 'nonce', 'issuedAt', 'sig', 'deviceSig'].map(k => [k, typeof b[k] === 'string' ? sanitizeString(b[k], 200) : b[k]]));
+    }
+    if (await pushBlocked(env, userId, safeSub, { binding })) return json({ error: 'Subscription revoked', code: 'PUSH_REVOKED' }, 403, request);
+    if (body.binding && !await kvPut(env, `push-association:${userId}:${id}`, JSON.stringify(binding))) throw new Error('Push association not saved');
+    if (!await kvPut(env, `push-meta:${userId}:${id}`, JSON.stringify({ createdAt: meta?.createdAt || Date.now(), lastSeenAt: Date.now() }))) throw new Error('Push metadata not saved');
+  } catch (e) { console.error('[push-subscribe]', e?.message ?? e); return json({ error: 'Push registration unavailable' }, 503, request); }
   // Store subscription (user can have multiple devices)
   const key = `push:${userId}`;
   const existing = await kvGet(env, key);
@@ -3520,8 +3624,10 @@ async function sendPushToUser(userId, payload, env) {
   const stale = new Set();
   for (const sub of subs) {
     try {
+      const meta = await pushMeta(env, userId, sub.endpoint);
+      if (await pushBlocked(env, userId, sub, meta)) continue;
       const [encrypted, jwt] = await Promise.all([
-        encryptPushPayload(crypto.subtle, sub, plaintextStr),
+        encryptPushPayload(crypto.subtle, sub, meta?.binding ? JSON.stringify({ title: 'Breeze', body: 'New message', tag: 'breeze' }) : plaintextStr),
         buildVapidJwt(crypto.subtle, env.VAPID_PRIVATE_KEY, env.VAPID_PUBLIC_KEY, sub.endpoint),
       ]);
       if (!encrypted) continue; // subscription missing keys
@@ -3778,6 +3884,8 @@ async function handleAccountDelete(body, env, request) {
     // its 90-day TTL on every read, so a registry left behind can outlive the account
     // indefinitely — and peers keep fanning out to phantom devices of a deleted account
     ...(await kvListNames(env, `activity:${userId}:`)).map(key => kvDel(env, key)),
+    ...(await kvListNames(env, `push-meta:${userId}:`)).map(key => kvDel(env, key)),
+    ...(await kvListNames(env, `push-association:${userId}:`)).map(key => kvDel(env, key)),
     kvDel(env, `prekey:${userId}`),
     kvDel(env, `prekey-owner:${userId}`),
     kvDel(env, aliasOwnerKey(userId)), // step-5 alias reverse record
@@ -5488,6 +5596,7 @@ export {
   handleAbuseReport,
   hmacVerifyFrank,
   handlePushSubscribe,
+  handlePushManage,
   handlePushUnsubscribe,
   handleGroupCreate,
   handleGroupJoin,

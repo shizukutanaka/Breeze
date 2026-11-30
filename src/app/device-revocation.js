@@ -273,8 +273,10 @@ export function createDeviceRevocationHost(D) {
   }
   async function checkpoint(devices) {
     if (!enabled) return;
-    if (!await authority.own()) throw new Error('device checkpoint baseline unavailable');
+    const previous = await authority.own();
+    if (!previous) throw new Error('device checkpoint baseline unavailable');
     const cp = await authority.issue(devices);
+    for (const pub of cp.revoked.filter(pub => !previous.revoked.includes(pub))) await D.revokePushDevice?.(pub);
     await broadcast(); return cp;
   }
   async function admit(msg) {

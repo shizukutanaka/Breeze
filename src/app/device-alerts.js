@@ -1,4 +1,5 @@
 import { verifyBinding } from './device-keys.js';
+import { createPushReview } from './push-review.js';
 
 const utf8 = new TextEncoder();
 export const activityText = e => 'BreezeAccountActivity/v1:' + JSON.stringify([e.userId, e.pub, e.ed, e.kind, e.id, e.ts]);
@@ -6,6 +7,7 @@ export const activityHash = async value => Array.from(new Uint8Array(await crypt
 const labels = { linked: 'daLinked', binding: 'dkBound', removed: 'dkRemoved', revoked: 'dkRevoked', checkpoint: 'dkCheckpoint', session: 'daSession', push: 'daPush', relayKeys: 'daRelayKeys' };
 
 export function createDeviceAlerts(D) {
+  const push = createPushReview(D);
   let busy = false, panel = null, unavailable = false, chain = Promise.resolve();
   const key = 'device-alerts:v1';
   const load = async () => await D.get('settings', key) || { events: [], registries: {}, known: [], own: [] };
@@ -153,17 +155,18 @@ export function createDeviceAlerts(D) {
   async function review() {
     const acct = await D.get('identity', 'account'), root = acct?.root || D.me(), reg = await registry(root.slice(0, 12), root);
     const overlay = document.createElement('div'); overlay.className = 'overlay overlay-dark';
-    const modal = document.createElement('div'); modal.className = 'modal'; D.safeSetHTML(modal, await security()); overlay.appendChild(modal);
+    const modal = document.createElement('div'); modal.className = 'modal device-review-modal'; D.safeSetHTML(modal, await security()); overlay.appendChild(modal);
     for (const [i, pub] of (reg?.list || []).entries()) if (pub !== root && root === D.me()) {
       const revoke = document.createElement('button'); revoke.className = 'btn btn-o btn-sm'; revoke.textContent = D.t('daRevoke') + ' ' + pub.slice(0, 12);
       revoke.onclick = async () => { try { await D.unlink(i + 1); overlay.remove(); await check(); } catch(e) { D.dbg(e, 'device-revoke'); } }; modal.appendChild(revoke);
     }
     const note = document.createElement('p'); note.textContent = D.t('daRecovery'); modal.appendChild(note);
+    await push.render(modal);
     const close = document.createElement('button'); close.className = 'btn btn-o btn-sm'; close.textContent = D.t('close'); close.onclick = () => overlay.remove(); modal.appendChild(close); document.body.appendChild(overlay);
   }
   async function notice(kind, root, epoch) {
     await serial(async () => { const s = await load(); record(s, kind + ':' + root + ':' + epoch, kind, root, Date.now()); await save(s); });
     await paint();
   }
-  return { registry, observeRegistry, observeActivities, observeKeys, announce, check, acknowledge, security, review, paint, notice };
+  return { registry, observeRegistry, observeActivities, observeKeys, announce, check, acknowledge, security, review, paint, notice, pushAssociation: push.pushAssociation, revokePushDevice: push.revokePushDevice };
 }
