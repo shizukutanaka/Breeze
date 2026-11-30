@@ -1517,8 +1517,8 @@ window.__breezeRendezvous = { createRendezvous, attachManualPeer };
 import { createOfflinePairing } from './src/app/offline-pairing.js';
 import { classifyRelayRejection, createQuotaNotice } from './src/app/quota.js';
 window.__breezeQuota = { classifyRelayRejection, createQuotaNotice };
-import { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, HISTORY_MAX_CHUNKS } from './src/app/history-sync.js';
-window.__breezeHistory = { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, HISTORY_MAX_CHUNKS };
+import { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, createHistoryReceiver, insertHistoryRecord, HISTORY_MAX_CHUNKS } from './src/app/history-sync.js';
+window.__breezeHistory = { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, createHistoryReceiver, insertHistoryRecord, HISTORY_MAX_CHUNKS };
 import { createDataLifecycle } from './src/app/data-lifecycle.js'; window.__breezeDataLifecycle = { createDataLifecycle };
 import { createVoiceInput } from './src/app/voice-input.js'; window.__breezeVoiceInput = { createVoiceInput };
 import { createEmojiPicker } from './src/app/emoji-picker.js'; window.__breezeEmojiPicker = { createEmojiPicker };
@@ -6777,8 +6777,10 @@ async function initMessenger(dbName) {
     return dbGetByIndex('messages', 'contact', contactId);
   }
   const _sendHistoryTo = (devPub) => globalThis.__breezeHistory?.createHistorySender
-    ? globalThis.__breezeHistory.createHistorySender({ collect: _collectHistory, dbGetAll, encryptFor, relaySend, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName }).sendHistoryTo(devPub)
+    ? globalThis.__breezeHistory.createHistorySender({ collect: _collectHistory, dbGetAll, encryptFor, relaySend, authority: _deviceRevocation, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName }).sendHistoryTo(devPub)
     : Promise.resolve({ sent: 0, skipped: 0 });
+  const _historyReceiver = globalThis.__breezeHistory?.createHistoryReceiver({ dbGet, dbPut, dbDel, collect: _collectHistory, decryptFrom, addContact, t, devices: _myOtherDevices, authority: _deviceRevocation, myPubB64: () => myPubB64, dbg: _dbg, render: () => _renderContactsThrottled(), received: n => showToast(t('histReceived').replace('{0}', String(n)), 'success', 6 * MS.SEC), audit: auditLog,
+    insert: async r => { try { const saved = await globalThis.__breezeHistory.insertHistoryRecord(db, await _msgSealRecord(r)); if (saved) _notifyBackupDirty('messages', r.msgId); return saved; } catch (e) { _dbg(e, 'history insert'); throw e; } } });
   // Device linking lives in src/app/device-link.js.
   const _deviceLink = globalThis.__breezeDeviceLink?.createDeviceLink({
     dbGet, dbPut, postAPIRaw, signMessage, sigPub: () => _signingPubB64, showToast, showConfirm, t, esc, safeSetHTML,
@@ -11209,44 +11211,7 @@ async function initMessenger(dbName) {
     // signature-verified registry); chunks are buffered in the settings
     // store so a reload mid-transfer loses nothing.
     if (msg.selfSync && msg.historySync && msg.fromPub && msg.sfFor) {
-      try {
-        const H = globalThis.__breezeHistory;
-        if (!H) return;
-        const mine = await _myOtherDevices();
-        if (!mine.includes(msg.fromPub)) { _dbg(null, 'historySync from non-account device — dropped'); return; }
-        const total = msg.hTotal, idx = msg.hIdx, tid = String(msg.hTid || '');
-        if (!tid || tid.length > 32 || !Number.isInteger(total) || total < 1 || total > H.HISTORY_MAX_CHUNKS || !Number.isInteger(idx) || idx < 0 || idx >= total) return;
-        const text = await decryptFrom(msg.payload, msg.fromPub);
-        const records = text ? H.parseHistoryChunk(text) : null;
-        if (!records) return;
-        const key = 'hist:' + tid;
-        const asm = (await dbGet('settings', key).catch(() => null)) || { sfFor: msg.sfFor, total, parts: {} };
-        if (asm.sfFor !== msg.sfFor || asm.total !== total) return;
-        asm.parts[idx] = records;
-        if (Object.keys(asm.parts).length < total) { await dbPut('settings', asm, key); return; }
-        await dbDel('settings', key);
-        const all = [];
-        for (let i = 0; i < total; i++) all.push(...(asm.parts[i] || []));
-        let target = await dbGet('contacts', String(msg.sfFor).slice(0, 64));
-        if (!target && typeof msg.sfPub === 'string' && msg.sfPub.slice(0, 12) === msg.sfFor) {
-          await addContact(msg.sfPub, typeof msg.sfName === 'string' ? msg.sfName.slice(0, 64) : t('unknown'));
-          target = await dbGet('contacts', msg.sfFor);
-        }
-        if (!target) return;
-        const existing = new Set((await _collectHistory(target.id)).map(r => r.msgId));
-        const toWrite = H.planHistoryImport(all, target.id, existing);
-        for (const r of toWrite) await dbPut('messages', r);
-        if (toWrite.length) {
-          const newest = toWrite[toWrite.length - 1];
-          if (typeof newest.text === 'string' && (target.lastMsgAt || 0) <= newest.ts) {
-            target.lastMsg = newest.text.slice(0, 40); target.lastMsgAt = newest.ts;
-            await dbPut('contacts', target);
-          }
-          showToast(t('histReceived').replace('{0}', String(toWrite.length)), 'success', 6000);
-        }
-        auditLog('history-sync', `Imported ${toWrite.length} records in ${total} chunk(s) from a linked device`);
-      } catch(e) { _dbg(e, 'historySync'); }
-      return;
+      return _historyReceiver?.receive(msg);
     }
     // Multi-device self-sync: a copy of a message I SENT from another of my own devices.
     // Handled before contact resolution — the sending device is not a contact and must never
