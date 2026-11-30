@@ -36,6 +36,7 @@ function cleanDeployment(raw) {
     accountId: typeof raw.accountId === 'string' ? raw.accountId : '',
     scriptName: typeof raw.scriptName === 'string' ? raw.scriptName : '',
     kvNamespaceId: typeof raw.kvNamespaceId === 'string' ? raw.kvNamespaceId : '',
+    relayKey: typeof raw.relayKey === 'string' ? raw.relayKey : '',
     deployedAt: Number.isFinite(raw.deployedAt) ? raw.deployedAt : 0,
     verified: raw.verified === true,
   };
@@ -74,6 +75,10 @@ export function createCloudflareLink(D) {
   const { t, esc, dbPut, dbGet, dbDel, showToast, safeSetHTML, domGet } = D;
   const cfFetch = D.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
   const configuredProxyBase = () => typeof D.proxyBase === 'function' ? D.proxyBase() : D.proxyBase;
+  const healthRetryAttempts = Number.isInteger(D.healthRetryAttempts) && D.healthRetryAttempts >= 1 ? D.healthRetryAttempts : 6;
+  const healthRetryDelayMs = Number.isFinite(D.healthRetryDelayMs) && D.healthRetryDelayMs >= 0 ? D.healthRetryDelayMs : 1500;
+  const healthTimeoutMs = Number.isFinite(D.healthTimeoutMs) && D.healthTimeoutMs >= 0 ? D.healthTimeoutMs : 10000;
+  const sleep = typeof D.sleep === 'function' ? D.sleep : (ms) => new Promise((r) => setTimeout(r, ms));
   const wired = new WeakSet();
   let observer = null;
   let opBusy = false;
@@ -511,12 +516,46 @@ export function createCloudflareLink(D) {
     }
   }
 
-  async function uploadWorker(accountId, token, namespaceId, source) {
+  function bytesToBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  async function generateRelayIdentity() {
+    if (typeof D.generateRelayIdentity === 'function') return D.generateRelayIdentity();
+    const subtle = globalThis.crypto?.subtle;
+    if (!subtle?.generateKey || !subtle?.exportKey) return null;
+    try {
+      const pair = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+      const pub = new Uint8Array(await subtle.exportKey('raw', pair.publicKey));
+      const priv = new Uint8Array(await subtle.exportKey('pkcs8', pair.privateKey));
+      return { publicKey: bytesToBase64(pub), privateKey: bytesToBase64(priv) };
+    } catch {
+      return null;
+    }
+  }
+
+  async function uploadWorker(accountId, token, namespaceId, source, existingRelayKey = '') {
+    const bindings = [{ type: 'kv_namespace', name: 'KV', namespace_id: namespaceId }];
     const metadata = {
       main_module: 'worker.js',
-      bindings: [{ type: 'kv_namespace', name: 'KV', namespace_id: namespaceId }],
+      bindings,
       compatibility_date: '2024-12-01',
     };
+    let relayKey = '';
+    if (existingRelayKey) {
+      bindings.push({ type: 'plain_text', name: 'RELAY_PUBLIC_KEY', text: existingRelayKey });
+      metadata.keep_bindings = ['secret_text'];
+      relayKey = existingRelayKey;
+    } else {
+      const id = await generateRelayIdentity();
+      if (id?.publicKey && id?.privateKey) {
+        bindings.push({ type: 'plain_text', name: 'RELAY_PUBLIC_KEY', text: id.publicKey });
+        bindings.push({ type: 'secret_text', name: 'RELAY_PRIVATE_KEY', text: id.privateKey });
+        relayKey = id.publicKey;
+      }
+    }
     const form = new FormData();
     form.append('metadata', JSON.stringify(metadata));
     form.append('worker.js', new Blob([source], { type: 'application/javascript+module' }), 'worker.js');
@@ -526,7 +565,7 @@ export function createCloudflareLink(D) {
     } catch {
       return { error: t('cfErrApi') };
     }
-    return res.errorKey ? { error: reasonFor(res) } : { ok: true };
+    return res.errorKey ? { error: reasonFor(res) } : { ok: true, relayKey };
   }
 
   function makeSubdomainName() {
@@ -595,19 +634,45 @@ export function createCloudflareLink(D) {
 
   async function checkHealth(serverUrl) {
     if (!cfFetch) return { ok: false, reason: t('cfErrNetwork') };
-    let resp;
-    try {
-      resp = await cfFetch(serverUrl + '/api/health', { method: 'GET' });
-    } catch {
-      return { ok: false, reason: t('cfErrNetwork') };
+    let lastReason = t('cfErrHealth');
+    for (let attempt = 1; attempt <= healthRetryAttempts; attempt++) {
+      let resp = null;
+      let retryable = false;
+      let timer = null;
+      const init = { method: 'GET' };
+      if (healthTimeoutMs > 0 && typeof AbortController === 'function') {
+        const ac = new AbortController();
+        init.signal = ac.signal;
+        timer = setTimeout(() => ac.abort(), healthTimeoutMs);
+      }
+      try {
+        resp = await cfFetch(serverUrl + '/api/health', init);
+      } catch {
+        lastReason = t('cfErrNetwork');
+        retryable = true;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (resp) {
+        if (resp.ok) {
+          try {
+            const data = await resp.json();
+            if (data?.ok === true) {
+              return { ok: true, reason: '', relayKey: typeof data.relayKey === 'string' ? data.relayKey : '' };
+            }
+            lastReason = t('cfErrHealth');
+          } catch {
+            lastReason = t('cfErrHealth');
+          }
+        } else {
+          lastReason = t('cfErrHttp', resp.status || t('unknown'));
+          retryable = resp.status === 404 || resp.status === 502 || resp.status === 503 || (resp.status >= 520 && resp.status <= 526);
+        }
+      }
+      if (!retryable || attempt >= healthRetryAttempts) return { ok: false, reason: lastReason };
+      if (healthRetryDelayMs > 0) await sleep(healthRetryDelayMs);
     }
-    if (!resp?.ok) return { ok: false, reason: t('cfErrHttp', resp?.status || t('unknown')) };
-    try {
-      const data = await resp.json();
-      return data?.ok === true ? { ok: true, reason: '' } : { ok: false, reason: t('cfErrHealth') };
-    } catch {
-      return { ok: false, reason: t('cfErrHealth') };
-    }
+    return { ok: false, reason: lastReason };
   }
 
   function startSetupStep(step) {
@@ -662,9 +727,10 @@ export function createCloudflareLink(D) {
     if (sourceRes.error) return failSetup('source', sourceRes.error);
 
     startSetupStep('upload');
+    const existingRelayKey = rec.deployment?.verified && rec.deployment?.relayKey ? rec.deployment.relayKey : '';
     let upload;
     try {
-      upload = await uploadWorker(account.accountId, rec.token, kv.id, sourceRes.source);
+      upload = await uploadWorker(account.accountId, rec.token, kv.id, sourceRes.source, existingRelayKey);
     } catch {
       upload = { error: t('cfErrApi') };
     }
@@ -686,7 +752,7 @@ export function createCloudflareLink(D) {
     } catch {
       health = { ok: false, reason: t('cfErrNetwork') };
     }
-    const deployment = { serverUrl: sub.serverUrl, accountId: account.accountId, scriptName: SCRIPT_NAME, kvNamespaceId: kv.id, deployedAt: Date.now(), verified: health.ok === true };
+    const deployment = { serverUrl: sub.serverUrl, accountId: account.accountId, scriptName: SCRIPT_NAME, kvNamespaceId: kv.id, relayKey: upload.relayKey || health.relayKey || '', deployedAt: Date.now(), verified: health.ok === true };
     const next = { v: 1, token: rec.token, verified: rec.verified || null, deployment };
     let saved = false;
     try {
