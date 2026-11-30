@@ -184,6 +184,10 @@ describe('relay add failure surfacing (source + i18n)', () => {
     const addFlow = extractFunction('_addRelayFlow');
     expect(addFlow).toContain("timeout: 'relayAddTimeout'");
     expect(addFlow).toContain("'not-breeze': 'relayAddNotBreeze'");
+    const mapping = extractPlainFunction('_relayAddErrorKey');
+    expect(mapping).toContain("timeout: 'relayAddTimeout'");
+    expect(mapping).toContain("'not-breeze': 'relayAddNotBreeze'");
+    expect(mapping).toContain("insecure: 'relayAddInsecure'");
     const homeFlow = extractFunction('_setContactHomeFlow');
     expect(homeFlow).toContain('relayAddTimeout');
     expect(homeFlow).toContain('relayAddNotBreeze');

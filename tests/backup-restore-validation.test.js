@@ -198,6 +198,24 @@ describe('backup restore contact validation', () => {
     expect(H.audits.some((a) => a.detail === 'Backup restore skipped 3 message records')).toBe(true);
   });
 
+
+  it('cloud restore without an identity public key writes nothing', async () => {
+    const db = mockDb();
+    const payload = { ...payloadWithMessages(), identity: { name: 'Missing key' } };
+    const backup = JSON.stringify(await cloudEncrypt('cloud pass', payload));
+    const tools = makeTools(db, {
+      postAPIRelay: async () => ({ ok: true, json: async () => ({ backup }) }),
+    });
+    H.promptAnswers = ['cloud pass'];
+    await tools.restoreCloudBackup();
+    await flushRestore();
+    expect(db._stores.identity.size).toBe(0);
+    expect(db._stores.contacts.size).toBe(0);
+    expect(db._stores.messages.size).toBe(0);
+    expect(H.toasts.some((x) => x.msg === 'toastInvalidBackup' && x.type === 'error')).toBe(true);
+    expect(H.reloads).toBe(0);
+  });
+
   it('cloud restore keeps valid group contacts and skips unwritable messages', async () => {
     const db = mockDb();
     const payload = payloadWithMessages();

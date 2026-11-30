@@ -820,8 +820,9 @@ export function createBackupTools(D) {
       const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: bIter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: CONFIG.AES_KEY_BITS }, false, ['decrypt']);
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
       const data = JSON.parse(new TextDecoder().decode(pt));
+      if (!data.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
       // Restore
-      if (data.identity) await dbPut('identity', data.identity, 'keys');
+      await dbPut('identity', data.identity, 'keys');
       // Format v2 only: the key material (signing/account/prekey privates/gsk/pq).
       await _restoreBackupKeyMaterial(data.keyMaterial);
       if (data.contacts) for (const c of data.contacts) {
