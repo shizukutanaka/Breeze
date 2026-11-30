@@ -5449,13 +5449,15 @@ async function issueBillingPass(env, paymentRef, days) {
   const hash = await sha256Hex(token);
   const now = Date.now();
   const rec = { expiresAt: now + days * TTL.DAY * 1000, boundTo: null, paymentRef: paymentRef || null, createdAt: now };
-  await kvPut(env, `billing:pass:${hash}`, JSON.stringify(rec));
+  const passSaved = await kvPut(env, `billing:pass:${hash}`, JSON.stringify(rec));
+  if (!passSaved) return null;
   if (paymentRef) {
-    await kvPut(env, `billing:byref:${paymentRef}`, hash);
+    const byrefSaved = await kvPut(env, `billing:byref:${paymentRef}`, hash);
     // The claim record is the ONLY place the plain token rests: the
     // buyer picks it up once with their payment reference. TTL-bounded
     // and token-free after the claim.
-    await kvPut(env, `billing:claim:${paymentRef}`, JSON.stringify({ token, expiresAt: rec.expiresAt, claimed: false }), { expirationTtl: TTL.DAY * 7 });
+    const claimSaved = await kvPut(env, `billing:claim:${paymentRef}`, JSON.stringify({ token, expiresAt: rec.expiresAt, claimed: false }), { expirationTtl: TTL.DAY * 7 });
+    if (!byrefSaved || !claimSaved) return null;
   }
   return { token, expiresAt: rec.expiresAt };
 }
@@ -5505,6 +5507,7 @@ async function handleBillingWebhook(body, env, request, bodyText) {
   if (!action || !validPaymentRef(paymentRef)) return json({ ok: true, ignored: true }, 200, request);
   if (action === 'issue') {
     const issued = await issueBillingPass(env, paymentRef, days);
+    if (!issued) return json({ error: 'Failed to issue billing pass', code: 'STORE_FAILED' }, 500, request);
     // The caller proved knowledge of the webhook secret, so returning
     // the pass here is safe (for Stripe this response is ignored; the
     // buyer claims the pass with their payment reference instead).
@@ -5523,7 +5526,8 @@ async function handleBillingClaim(body, env, request) {
   try { claim = JSON.parse(raw); } catch { return json({ error: 'No pass is waiting for this payment reference', code: 'PASS_NOT_FOUND' }, 404, request); }
   if (claim.claimed || !claim.token) return json({ error: 'This pass was already claimed', code: 'PASS_ALREADY_CLAIMED' }, 410, request);
   const token = claim.token;
-  await kvPut(env, `billing:claim:${ref}`, JSON.stringify({ claimed: true, expiresAt: claim.expiresAt }), { expirationTtl: TTL.DAY });
+  const claimedSaved = await kvPut(env, `billing:claim:${ref}`, JSON.stringify({ claimed: true, expiresAt: claim.expiresAt }), { expirationTtl: TTL.DAY });
+  if (!claimedSaved) return json({ error: 'Failed to claim billing pass', code: 'STORE_FAILED' }, 500, request);
   return json({ ok: true, pass: token, expiresAt: claim.expiresAt }, 200, request);
 }
 async function handleBillingCheck(body, env, request) {
