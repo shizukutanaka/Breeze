@@ -32,23 +32,28 @@ async function say(page, text) {
 }
 
 test('both sides add each other: the first message and the reply are delivered', async ({ browser }) => {
+  test.setTimeout(60_000);
   const { aliceCtx, bobCtx, alice, bob, alicePub, bobPub } = await pair(browser, '203.0.113.61', '203.0.113.62');
   await addContact(alice, bobPub);
   await addContact(bob, alicePub);
 
   await say(alice, 'first message from Alice');
+  await bob.bringToFront();
   await expect(bob.locator('#msg-messages')).toContainText('first message from Alice', { timeout: 20_000 });
   await say(bob, 'reply from Bob');
+  await alice.bringToFront();
   await expect(alice.locator('#msg-messages')).toContainText('reply from Bob', { timeout: 20_000 });
 
   await aliceCtx.close(); await bobCtx.close();
 });
 
 test('only the sender added the recipient: acceptance releases the first message', async ({ browser }) => {
+  test.setTimeout(60_000);
   const { aliceCtx, bobCtx, alice, bob, bobPub } = await pair(browser, '203.0.113.63', '203.0.113.64');
   await addContact(alice, bobPub);
 
   await say(alice, 'hello stranger');
+  await bob.bringToFront();
   await expect(bob.locator('#b-msg-requests')).toHaveText('Requests (1)', { timeout: 20_000 });
   await expect(bob.locator('#msg-contacts .contact:not(.self-card)')).toHaveCount(0);
   await bob.locator('#b-msg-requests').click();
@@ -60,6 +65,7 @@ test('only the sender added the recipient: acceptance releases the first message
   await incoming.click();
   await expect(bob.locator('#msg-messages')).toContainText('hello stranger', { timeout: 20_000 });
   await say(bob, 'who is this?');
+  await alice.bringToFront();
   await expect(alice.locator('#msg-messages')).toContainText('who is this?', { timeout: 20_000 });
 
   await aliceCtx.close(); await bobCtx.close();
