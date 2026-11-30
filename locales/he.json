@@ -1202,5 +1202,11 @@
   "helpSetInstallApp": "פותח התקנת אפליקציה בלחיצה אחת כשהדפדפן מציע זאת. אם הבקשה אינה זמינה, מוצגות במקום הוראות התקנה או באנר ההורדה למחשב.",
   "notifAskTitle": "להפעיל התראות?",
   "notifAskDesc": "Breeze יכול ליידע אותך כשמגיעה הודעה או שיחה חדשה, גם כשאתה מסתכל על אפליקציה אחרת. דבר מהשיחות שלך לא יוצא מהמכשיר לצורך כך, ואפשר לכבות את ההתראות בכל עת בהגדרות.",
-  "notifAskAllow": "הפעל"
+  "notifAskAllow": "הפעל",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

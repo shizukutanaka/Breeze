@@ -1188,5 +1188,11 @@
   "helpSetInstallApp": "当浏览器支持时，打开一键应用安装。如果无法显示该提示，则改为显示安装说明或桌面版下载横幅。",
   "notifAskTitle": "要开启通知吗？",
   "notifAskDesc": "当新消息或来电到达时，Breeze 可以提醒你，即使你正在看其他应用。为此，你的对话内容不会离开此设备，你也可以随时在设置中再次关闭通知。",
-  "notifAskAllow": "开启"
+  "notifAskAllow": "开启",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

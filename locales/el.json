@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Ανοίγει την εγκατάσταση της εφαρμογής με ένα κλικ όταν την προσφέρει το πρόγραμμα περιήγησης. Αν αυτή η προτροπή δεν είναι διαθέσιμη, εμφανίζει οδηγίες εγκατάστασης ή το πλαίσιο λήψης για επιτραπέζιο υπολογιστή.",
   "notifAskTitle": "Ενεργοποίηση ειδοποιήσεων;",
   "notifAskDesc": "Το Breeze μπορεί να σας ενημερώνει όταν φτάνει νέο μήνυμα ή κλήση, ακόμα κι όταν κοιτάτε άλλη εφαρμογή. Τίποτα από τις συνομιλίες σας δεν φεύγει από αυτή τη συσκευή γι’ αυτό, και μπορείτε να απενεργοποιήσετε τις ειδοποιήσεις ανά πάσα στιγμή στις Ρυθμίσεις.",
-  "notifAskAllow": "Ενεργοποίηση"
+  "notifAskAllow": "Ενεργοποίηση",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

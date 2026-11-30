@@ -1223,5 +1223,11 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Troi hysbysiadau ymlaen?",
   "notifAskDesc": "Gall Breeze roi gwybod i chi pan fydd neges neu alwad newydd yn cyrraedd, hyd yn oed pan fyddwch yn edrych ar ap arall. Does dim am eich sgyrsiau yn gadael y ddyfais hon i wneud hyn, a gallwch diffodd hysbysiadau unrhyw bryd yn y Gosodiadau.",
-  "notifAskAllow": "Troi ymlaen"
+  "notifAskAllow": "Troi ymlaen",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

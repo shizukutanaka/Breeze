@@ -1195,5 +1195,11 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Meldingen ynskeakelje?",
   "notifAskDesc": "Breeze kin jo witte litte as in nij berjocht of in oprop oankomt, ek as jo nei in oare app sjogge. Dêrfoar giet neat oer jo petearen dit apparaat út, en jo kinne meldingen op elk momint wer útskeakelje yn Ynstellings.",
-  "notifAskAllow": "Ynskeakelje"
+  "notifAskAllow": "Ynskeakelje",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

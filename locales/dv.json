@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "ބްރައުޒަރ އިން އެޕް އިންސްޓޯލް ކުރުމުން އެޕް އިންސްޓޯލްމަންޓް ހުޅުވާލައެވެ. އެ ޕްރޮމްޕްޓް ނުލިބިއްޖެ ނަމަ، އޭގެ ބަދަލުގައި އިންސްޓޯލް އިންސްޓްރަކްޝަން ނުވަތަ ޑެސްކްޓޮޕް ޑައުންލޯޑް ބެނާއެއް ފެންނާނެ އެވެ.",
   "notifAskTitle": "ނޮޓިފިކޭޝަން އޮން ކުރޭތަ؟",
   "notifAskDesc": "އާ މެސެޖެއް ނުވަތަ ކޯލެއް އައި ދުވަހަކު، އަނެއް އެޕެއް ބަލަނިމަވެސް Breeze އިން އިޚުބާރު ދެވޭނެއެވެ. އެއަށް ތިބާގެ ވާހަކަތަކުގެ އެއްވެސް އެއްޗެއް މި ޑިވައިސް ބޭރަށް ނުނިކުމެއެވެ، އަދި ސެޓިންގްސް ތެރެއިން ކޮންމެ ދުވަހަކު ނޮޓިފިކޭޝަން އޮފް ކުރެވޭނެއެވެ.",
-  "notifAskAllow": "އޮން ކުރޭ"
+  "notifAskAllow": "އޮން ކުރޭ",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

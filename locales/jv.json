@@ -1188,5 +1188,11 @@
   "mockSeedG2": "Iki mbantu nuduhake kaya apa obrolan grup.",
   "notifAskTitle": "Uripna notifikasi?",
   "notifAskDesc": "Breeze bisa maringi tahu awakmu nalika ana pesen utawa telpon anyar teka, sanajan awakmu lagi ndeleng aplikasi liyane. Kanggo iku, ora ana apa-apa babagan omonganmu sing metu saka piranti iki, lan awakmu bisa mateni notifikasi kapan wae ing Setelan.",
-  "notifAskAllow": "Uripna"
+  "notifAskAllow": "Uripna",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

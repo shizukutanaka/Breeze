@@ -1195,5 +1195,11 @@
   "mockSeedG2": "بۇ گۇرۇپپا پاراڭلىرىنىڭ قانداق بولىدىغانلىقىنى كۆرسىتىپ بېرىدۇ.",
   "notifAskTitle": "ئۇقتۇرۇشلارنى ئېچامسىز؟",
   "notifAskDesc": "يېڭى ئۇچۇر ياكى تېلېفون كەلگەندە، باشقا ئەپنى كۆرۈۋاتقان بولسىڭىزمۇ Breeze سىزگە خەۋەر قىلالايدۇ. بۇنىڭ ئۈچۈن سۆھبەتلىرىڭىزنىڭ ھېچقانداق مەزمۇنى بۇ ئۈسكۈنىدىن چىقمايدۇ، شۇنداقلا تەڭشەكلەردە خالىغان ۋاقىتتا ئۇقتۇرۇشنى ئېتىۋېتەلەيسىز.",
-  "notifAskAllow": "ئېچىش"
+  "notifAskAllow": "ئېچىش",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

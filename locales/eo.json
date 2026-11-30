@@ -1195,5 +1195,11 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Ĉu ŝalti sciigojn?",
   "notifAskDesc": "Breeze povas sciigi vin kiam nova mesaĝo aŭ alvoko alvenas, eĉ kiam vi rigardas alian apon. Nenio pri viaj konversacioj forlasas ĉi tiun aparaton por tio, kaj vi povas malŝalti sciigojn iam ajn en Agordoj.",
-  "notifAskAllow": "Ŝaltu"
+  "notifAskAllow": "Ŝaltu",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

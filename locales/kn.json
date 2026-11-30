@@ -1195,5 +1195,11 @@
   "mockSeedG2": "ಗುಂಪು ಸಂಭಾಷಣೆಗಳು ಹೇಗಿರುತ್ತವೆ ಎಂಬುದನ್ನು ತೋರಿಸಲು ಇದು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
   "notifAskTitle": "ಅಧಿಸೂಚನೆಗಳನ್ನು ಆನ್ ಮಾಡಬೇಕೆ?",
   "notifAskDesc": "ಹೊಸ ಸಂದೇಶ ಅಥವಾ ಕರೆ ಬಂದಾಗ, ನೀವು ಬೇರೆ ಆ್ಯಪ್ ನೋಡುತ್ತಿದ್ದರೂ Breeze ನಿಮಗೆ ತಿಳಿಸುತ್ತದೆ. ಇದಕ್ಕಾಗಿ ನಿಮ್ಮ ಸಂಭಾಷಣೆಗಳ ಬಗ್ಗೆ ಏನೂ ಈ ಸಾಧನದ ಹೊರಗೆ ಹೋಗುವುದಿಲ್ಲ, ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಅಧಿಸೂಚನೆಗಳನ್ನು ಆಫ್ ಮಾಡಬಹುದು.",
-  "notifAskAllow": "ಆನ್ ಮಾಡಿ"
+  "notifAskAllow": "ಆನ್ ಮಾಡಿ",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

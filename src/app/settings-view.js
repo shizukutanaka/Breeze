@@ -8,6 +8,8 @@
 // rewrite.
 // ============================================================================
 
+import { notificationMode, saveNotificationMode } from './notification-privacy.js';
+
 export function createSettingsView(deps) {
   // The settings panel used to render into #msg-messages (the chat log,
   // role="log"): it stacked into the conversation, never entered history,
@@ -46,7 +48,7 @@ export function createSettingsView(deps) {
       showPeerName: settings.showPeerName !== false, callHistoryLog: settings.callHistoryLog !== false,
       notifSound: localStorage.getItem('brz-notif-sound') !== '0', sendSound: localStorage.getItem('brz-send-sound') !== '0',
       focus: deps._focusActive(), focusStrict: settings.focusStrict, autoLock: localStorage.getItem('brz-autolock') === '1',
-      notifPerm: typeof Notification !== 'undefined' && Notification.permission === 'granted', autoBackup: settings.autoBackup !== false,
+      notifPerm: typeof Notification !== 'undefined' && Notification.permission === 'granted', notificationPrivacy: notificationMode(), autoBackup: settings.autoBackup !== false,
       fanout: deps._fanoutCount(), powerMode: ['auto', 'normal', 'saver', 'emergency'].includes(settings.powerMode) ? settings.powerMode : 'auto',
       relays: deps.homeRelays().map(r => ({ label: r.label || r.url, url: r.url, origin: deps.isOriginRelay(r), blocked: deps._relayBlockedUrls.has(r.url), status: typeof deps._relayStatusText === 'function' ? deps._relayStatusText(r) : '' })),
       localRoom: typeof deps.localRoom === 'function' ? deps.localRoom() : null,
@@ -140,6 +142,7 @@ export function createSettingsView(deps) {
     d.addEventListener('change', (ev) => {
       const cb = ev.target;
       const s = cb.dataset.setting;
+      if (s === 'notification-privacy') { try { saveNotificationMode(cb.value); } catch (e) { cb.value = notificationMode(); deps._dbg(e, 'notification-setting'); } return; }
       if (!s) return;
       deps.haptic.tap();
       // One sensible default each — a menu of durations was a requirement nobody asked for.

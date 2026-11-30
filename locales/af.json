@@ -1195,5 +1195,11 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Skakel kennisgewings aan?",
   "notifAskDesc": "Breeze kan jou laat weet wanneer ’n nuwe boodskap of oproep arriveer, selfs wanneer jy na ’n ander program kyk. Niks oor jou gesprekke verlaat hierdie toestel daarvoor nie, en jy kan kennisgewings enige tyd weer in Instellings afskakel.",
-  "notifAskAllow": "Skakel aan"
+  "notifAskAllow": "Skakel aan",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

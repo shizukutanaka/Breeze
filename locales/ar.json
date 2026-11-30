@@ -1223,5 +1223,11 @@
   "helpSetInstallApp": "يفتح تثبيت التطبيق بنقرة واحدة عندما يعرضه المتصفح. إذا لم يكن هذا الطلب متاحًا، يعرض بدلًا منه تعليمات التثبيت أو شريط تنزيل إصدار سطح المكتب.",
   "notifAskTitle": "تشغيل الإشعارات؟",
   "notifAskDesc": "يمكن لـ Breeze إعلامك عند وصول رسالة أو مكالمة جديدة، حتى وأنت تنظر إلى تطبيق آخر. لا يغادر أي شيء من محادثاتك هذا الجهاز لأجل ذلك، ويمكنك إيقاف الإشعارات في أي وقت من الإعدادات.",
-  "notifAskAllow": "تشغيل"
+  "notifAskAllow": "تشغيل",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

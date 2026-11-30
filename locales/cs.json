@@ -1209,5 +1209,11 @@
   "helpSetInstallApp": "Otevře instalaci aplikace jedním kliknutím, když ji prohlížeč nabízí. Pokud tato výzva není dostupná, zobrazí pokyny k instalaci nebo banner pro stažení desktopové verze.",
   "notifAskTitle": "Zapnout oznámení?",
   "notifAskDesc": "Breeze vás může upozornit, když dorazí nová zpráva nebo hovor, i když se díváte do jiné aplikace. Nic z vašich konverzací kvůli tomu neopustí toto zařízení a oznámení můžete kdykoli vypnout v Nastavení.",
-  "notifAskAllow": "Zapnout"
+  "notifAskAllow": "Zapnout",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Avab ühe klõpsuga rakenduse installimise, kui brauser seda pakub. Kui see viip pole saadaval, kuvatakse selle asemel installijuhised või töölaua allalaadimise bänner.",
   "notifAskTitle": "Lülita teavitused sisse?",
   "notifAskDesc": "Breeze saab sulle teada anda, kui saabub uus sõnum või kõne, isegi kui vaatad teist rakendust. Selleks ei lahku sinu vestlustest midagi sellest seadmest ja saad teavitused igal ajal Seadetest välja lülitada.",
-  "notifAskAllow": "Lülita sisse"
+  "notifAskAllow": "Lülita sisse",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

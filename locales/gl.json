@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Abre a instalación da aplicación cun clic cando o navegador a ofrece. Se ese aviso non está dispoñible, mostra instrucións de instalación ou o banner de descarga de escritorio.",
   "notifAskTitle": "Activar as notificacións?",
   "notifAskDesc": "Breeze pode avisar cando chegue unha mensaxe ou chamada nova, aínda que esteas a ollar outra aplicación. Para iso, nada das túas conversas sae deste dispositivo, e podes desactivar as notificacións en calquera momento en Configuración.",
-  "notifAskAllow": "Activar"
+  "notifAskAllow": "Activar",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

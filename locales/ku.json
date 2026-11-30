@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Dema ku gerok pêşkêş dike sazkirina sepanê bi yek tikandinê vedike. Heke ev daxwaz ne guncaw be, li şûna wê talîmatên sazkirinê an pankarta daxistina sermaseyê nîşan dide.",
   "notifAskTitle": "Agahdarîyên vekê?",
   "notifAskDesc": "Dema peyamek an bangaveke nû were, tewçi tu li ser sepanek din binêrî jî, Breeze dikare te agahdar bike. Ji bo vê tiştek derbarê axaftinên te de ji vê amûrê derve nabe û tu dikarî her dem di Mîhengan de agahdarîyan bigrî.",
-  "notifAskAllow": "Vekê"
+  "notifAskAllow": "Vekê",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

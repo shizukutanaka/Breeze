@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Waxay furtaa rakibidda barnaamijka hal-guji ah marka biraawsarku bixiyo. Haddii digniintaas aan la heli karin, waxay muujinaysaa tilmaamaha rakibidda ama banner-ka soo dejinta desktop-ka.",
   "notifAskTitle": "Daah ogeysiisyada?",
   "notifAskDesc": "Breeze wuxuu kuu sheegi karaa marka fariin cusub ama wicitaan cusub yimaado, xitaa marka aad eegayso app kale. Waxba kama baxaan qalabkan oo ku saabsan wada hadalladaada si taas loo sameeyo, waxaadna damin kartaa ogeysiisyada waqti kasta oo aad ka gudubto Settings.",
-  "notifAskAllow": "Daah"
+  "notifAskAllow": "Daah",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

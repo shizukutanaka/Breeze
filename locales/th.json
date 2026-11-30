@@ -1188,5 +1188,11 @@
   "helpSetInstallApp": "เปิดการติดตั้งแอปแบบคลิกเดียวเมื่อเบราว์เซอร์เสนอ หากไม่มีข้อความแจ้งนั้น จะแสดงคำแนะนำการติดตั้งหรือแบนเนอร์ดาวน์โหลดเวอร์ชันเดสก์ท็อปแทน",
   "notifAskTitle": "เปิดการแจ้งเตือนไหม",
   "notifAskDesc": "Breeze สามารถแจ้งให้คุณทราบเมื่อมีข้อความหรือสายเรียกเข้าใหม่ แม้ขณะที่คุณกำลังดูแอปอื่นอยู่ การทำเช่นนี้ไม่มีเนื้อหาการสนทนาใดออกจากอุปกรณ์นี้ และคุณสามารถปิดการแจ้งเตือนได้ทุกเมื่อในการตั้งค่า",
-  "notifAskAllow": "เปิด"
+  "notifAskAllow": "เปิด",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

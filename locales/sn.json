@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Inovhura imwe-click app yekumisikidza kana bhurawuza richipa. Kana iyo prompt isingawanikwe, inoratidza mirayiridzo yekuisa kana desktop yekudhawunirodha banner pachinzvimbo.",
   "notifAskTitle": "Switch on notifications?",
   "notifAskDesc": "Breeze inogona kuzivisa kana meseji itsva kana kukorodzwa kuchiuya, kunyangwe uchitarisa imwe app. Hapana chinhu pamusoro pehurukuro hwako chinobuda pa gadget iyi kuti zviitike, uye unogona kudzima notifications chero nguva mu Settings.",
-  "notifAskAllow": "Switch on"
+  "notifAskAllow": "Switch on",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

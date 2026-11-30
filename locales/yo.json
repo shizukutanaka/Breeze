@@ -1188,5 +1188,11 @@
   "helpSetInstallApp": "Ó ṣí ìfisílẹ̀ ètò pẹ̀lú ẹ̀yọ kan ṣoṣo nígbà tí aṣàwárí bá ṣe èyí tófàsí. Bí ìbéèrè yìí kò bá sí, ó maà fi àwọn ìtọ́sọ́nà ìfisílẹ̀ tàbí bánà ìgbàsílẹ̀ ẹ̀rọ íkọ̀sí hàn dípò.",
   "notifAskTitle": "Ṣii awọn iwifunni?",
   "notifAskDesc": "Breeze le jẹ ki o mọ nigbati ifiranṣẹ tuntun tabi ipe de, paapaa nigbati o nwo ohun elo miiran. Ko si ohunkohun nipa awọn ibaraẹnisọrọ rẹ ti o jade lati ẹrọ yii fun eyi, o si le pa awọn iwifunni rara nigbakugba ninu Eto.",
-  "notifAskAllow": "Ṣii"
+  "notifAskAllow": "Ṣii",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

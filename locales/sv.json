@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Öppnar installation av appen med ett klick när webbläsaren erbjuder det. Om prompten inte är tillgänglig visas installationsinstruktioner eller nedladdningsbannern för datorversionen.",
   "notifAskTitle": "Slå på aviseringar?",
   "notifAskDesc": "Breeze kan meddela dig när ett nytt meddelande eller samtal kommer, även när du tittar på en annan app. Ingenting om dina samtal lämnar den här enheten för det, och du kan stänga av aviseringar när som helst i Inställningar.",
-  "notifAskAllow": "Slå på"
+  "notifAskAllow": "Slå på",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

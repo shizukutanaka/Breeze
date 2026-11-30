@@ -1188,5 +1188,11 @@
   "helpSetInstallApp": "Ọ na-emeghe ịwụnye ngwa site na otu ịpị mgbe browser na-enye ya. Ọ bụrụ na ohere ahụ adịghị, ọ na-egosi ntuziaka ịwụnye ma ọ bụ banner nbudata kọmputa.",
   "notifAskTitle": "Gbanye ọkwa okwu?",
   "notifAskDesc": "Breeze nwere ike ịmaara gị mgbe ozi ọhụrụ ma ọ bụ oku ọhụrụ rutere, ọbụladị mgbe ị na-ele anya na ngwa ọzọ. Ọ dịghị ihe gbasara mkparịta ụka gị na-apụ na ngwaọrụ a maka nke a, ị nwekwara ike gbanyụ ọkwa okwu n’oge ọ bụla na Nhazi.",
-  "notifAskAllow": "Gbanye"
+  "notifAskAllow": "Gbanye",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

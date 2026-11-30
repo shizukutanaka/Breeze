@@ -1195,5 +1195,11 @@
   "mockSeedG2": "हे गट संभाषणे कशी दिसतात हे दर्शविण्यात मदत करते.",
   "notifAskTitle": "सूचना चालू करायच्या?",
   "notifAskDesc": "नवीन संदेश किंवा कॉल आल्यावर, तुम्ही दुसरे ॲप पाहत असतानाही Breeze तुम्हाला कळवू शकतो. यासाठी तुमच्या संवादांबद्दल काहीही या डिव्हाइसच्या बाहेर जात नाही, आणि सेटिंग्जमध्ये कधीही सूचना बंद करू शकता.",
-  "notifAskAllow": "चालू करा"
+  "notifAskAllow": "चालू करा",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

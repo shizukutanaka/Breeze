@@ -1188,5 +1188,11 @@
   "helpSetInstallApp": "Membuka pemasangan aplikasi satu klik apabila pelayar menawarkannya. Jika gesaan itu tidak tersedia, arahan pemasangan atau sepanduk muat turun desktop akan dipaparkan.",
   "notifAskTitle": "Hidupkan pemberitahuan?",
   "notifAskDesc": "Breeze boleh memaklumkan anda apabila mesej atau panggilan baharu tiba, walaupun anda sedang melihat aplikasi lain. Tiada apa-apa tentang perbualan anda yang keluar dari peranti ini untuk itu, dan anda boleh mematikan pemberitahuan pada bila-bila masa dalam Tetapan.",
-  "notifAskAllow": "Hidupkan"
+  "notifAskAllow": "Hidupkan",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

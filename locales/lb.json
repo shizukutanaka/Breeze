@@ -1195,5 +1195,11 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Notifikatiounen aschalten?",
   "notifAskDesc": "Breeze kann Iech informéieren, wann eng nei Noriicht oder Uruff ukënnt, och wann Dir eng aner App kuckt. Näischt iwwer Är Gespréicher verléisst dësen Apparat dofir, an Dir kënnt Notifikatiounen all Moment erëm ausschalten an den Astellungen.",
-  "notifAskAllow": "Aschalten"
+  "notifAskAllow": "Aschalten",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

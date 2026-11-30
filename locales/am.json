@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "አሳሹ ሲያቀርብ መተግበሪያውን በአንድ ጠቅታ መጫኛ ይከፍታል። ያ ማሳወቂያ ከተገኘ የመጫኛ መመሪያዎችን ወይም የዴስክቶፕ ማውረድ ባነር ያሳያል።",
   "notifAskTitle": "ማሳወቂያዎችን ማብራት?",
   "notifAskDesc": "አዲስ መልእክት ወይም ጥሪ ሲደርስ፣ ሌላ መተግበሪያ እያዩ ቢሆኑ እንኳን Breeze ሊያሳውቅዎ ይችላል። ለዚህ ስለንግልግልዎ ምንም ከዚህ መሣሪያ ውጭ አይወጣም፣ እና ማሳወቂያዎችን በማሰናጃዎች ውስጥ በማንኛውም ጊዜ መጥፋት ይችላሉ።",
-  "notifAskAllow": "አብራ"
+  "notifAskAllow": "አብራ",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

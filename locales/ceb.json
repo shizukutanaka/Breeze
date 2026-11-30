@@ -1195,5 +1195,11 @@
   "mockSeedG2": "Makatabang kini sa pagpakita kung unsa ang hitsura sa mga panag-istoryahanay sa grupo.",
   "notifAskTitle": "I-on ang mga notification?",
   "notifAskDesc": "Makapahibalo kanimo ang Breeze kung adunay bag-ong mensahe o tawag, bisan pa kung nagtan-aw ka sa laing app. Walay bisan unsa bahin sa imong mga panag-istorya nga mogawas niining device alang niini, ug mahimo nimo i-off ang mga notification bisan kanus-a sa Settings.",
-  "notifAskAllow": "I-on"
+  "notifAskAllow": "I-on",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

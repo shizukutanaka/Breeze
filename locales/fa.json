@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "وقتی مرورگر پیشنهاد دهد، نصب برنامه را با یک کلیک باز می‌کند. اگر این درخواست در دسترس نباشد، به‌جای آن دستورالعمل نصب یا بنر دانلود نسخه رایانه را نشان می‌دهد.",
   "notifAskTitle": "اعلان‌ها روشن شود؟",
   "notifAskDesc": "Breeze می‌تواند هنگام رسیدن پیام یا تماس جدید به شما خبر دهد، حتی وقتی به برنامه دیگری نگاه می‌کنید. برای این کار هیچ چیز از گفت‌وگوهای شما از این دستگاه بیرون نمی‌رود و می‌توانید هر وقت در تنظیمات اعلان‌ها را خاموش کنید.",
-  "notifAskAllow": "روشن کن"
+  "notifAskAllow": "روشن کن",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

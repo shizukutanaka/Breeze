@@ -1195,5 +1195,11 @@
   "mockSeedG2": "ଗୋଷ୍ଠୀ ବାର୍ତ୍ତାଳାପଗୁଡିକ କିପରି ଦେଖାଯାଏ ଏହା ଦେଖାଇବାରେ ସାହାଯ୍ୟ କରେ |",
   "notifAskTitle": "ବିଜ୍ଞପ୍ତି ଚାଲୁ କରିବେ?",
   "notifAskDesc": "ନୂଆ ବାର୍ତ୍ତା କିମ୍ବା କଲ ଆସିଲେ, ଆପଣ ଅନ୍ୟ ଆପ୍ ଦେଖୁଥିଲେ ମଧ୍ୟ Breeze ଆପଣଙ୍କୁ ଜଣାଇପାରେ। ଏଥିପାଇଁ ଆପଣଙ୍କ ବାର୍ତ୍ତାଳାପର କିଛିବି ଏହି ଡିଭାଇସ ବାହାରକୁ ଯାଏ ନାହିଁ, ଏବଂ ସେଟିଂସରେ ଯେକୌଣସି ସମୟରେ ବିଜ୍ଞପ୍ତି ବନ୍ଦ କରିପାରିବେ।",
-  "notifAskAllow": "ଚାଲୁ କରନ୍ତୁ"
+  "notifAskAllow": "ଚାଲୁ କରନ୍ତୁ",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

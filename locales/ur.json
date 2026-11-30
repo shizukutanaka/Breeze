@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "جب براؤزر پیش کرے تو ایک کلک سے ایپ انسٹالیشن کھولتا ہے۔ اگر وہ پرامپٹ دستیاب نہ ہو تو انسٹالیشن ہدایات یا ڈیسک ٹاپ ڈاؤن لوڈ بینر دکھاتا ہے۔",
   "notifAskTitle": "نوٹیفکیشن آن کریں؟",
   "notifAskDesc": "نیا پیغام یا کال آنے پر Breeze آپ کو بتا سکتی ہے، چاہے آپ کوئی دوسری ایپ دیکھ رہے ہوں۔ اس کے لیے آپ کی گفتگو کا کچھ بھی اس ڈیوائس سے باہر نہیں جاتا، اور آپ سیٹنگز میں کبھی بھی نوٹیفکیشن بند کر سکتے ہیں۔",
-  "notifAskAllow": "آن کریں"
+  "notifAskAllow": "آن کریں",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

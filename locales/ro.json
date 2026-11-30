@@ -1202,5 +1202,11 @@
   "helpSetInstallApp": "Deschide instalarea aplicației cu un singur clic atunci când browserul o oferă. Dacă acea solicitare nu este disponibilă, afișează instrucțiuni de instalare sau bannerul de descărcare pentru desktop.",
   "notifAskTitle": "Activezi notificările?",
   "notifAskDesc": "Breeze te poate anunța când sosește un mesaj sau un apel nou, chiar și când te uiți la altă aplicație. Nimic despre conversațiile tale nu părăsește acest dispozitiv pentru asta, și poți dezactiva notificările oricând din Setări.",
-  "notifAskAllow": "Activează"
+  "notifAskAllow": "Activează",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

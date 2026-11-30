@@ -1195,5 +1195,11 @@
   "mockSeedG2": "ইয়াৰ দ্বাৰা গোটৰ কথোপকথন কেনেকুৱা হয় তাক দেখুৱাবলৈ সহায় কৰে।",
   "notifAskTitle": "জাননী অন কৰিবনে?",
   "notifAskDesc": "নতুন বাৰ্তা বা ক’ল আহিলে, আপুনি আন এপ চাই থাকিলেও Breeze আপোনাক জনাব পাৰে। ইয়াৰ বাবে আপোনাৰ কথোপকথনৰ একো এই ডিভাইচৰ বাহিৰলৈ নাযায়, আৰু ছেটিংছত যিকোনো সময়ত জাননী অফ কৰিব পাৰি।",
-  "notifAskAllow": "অন কৰক"
+  "notifAskAllow": "অন কৰক",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

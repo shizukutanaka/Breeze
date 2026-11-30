@@ -32,6 +32,7 @@ test('stranger stays quarantined across reload with no application responses, th
   try {
     const sender = await a.newPage(), receiver = await b.newPage();
     await receiver.addInitScript(() => {
+      localStorage.setItem('brz-notification-privacy', 'preview');
       window.__requestNotices = [];
       window.Notification = class { static permission = 'granted'; constructor(title, options) { window.__requestNotices.push({ title, options }); } };
     });
@@ -49,7 +50,7 @@ test('stranger stays quarantined across reload with no application responses, th
     expect(JSON.stringify(await stored(receiver, 'settings', 'requests:v1'))).not.toContain(text);
     const notices = await receiver.evaluate(() => window.__requestNotices);
     expect(notices).toHaveLength(1);
-    expect(notices[0]).toEqual({ title: 'New message request', options: { tag: 'breeze-requests' } });
+    expect(notices[0]).toEqual({ title: 'Breeze', options: { tag: 'breeze-requests', body: 'New message' } });
     await receiver.reload();
     await expect(receiver.locator('#b-msg-requests')).toHaveText('Requests (1)', { timeout: 15_000 });
     await receiver.locator('#b-msg-requests').click();

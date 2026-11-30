@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Ivula ukufakwa kohlelo lokusebenza ngokuchofoza okukodwa lapho isiphequluli sinikeza. Uma lokho okusheshayo kungatholakali, kubonisa imiyalelo yokufaka noma ibhanela lokulanda ideskithophu esikhundleni salokho.",
   "notifAskTitle": "Vula izaziso?",
   "notifAskDesc": "I-Breeze ingakwazisa lapho kuza umyalezo omusha noma ucingo, noma ube ubuka enye i-app. Akukho lutho olumayelana nezingxoxo zakho oluphuma kulesi sithathu ukwenza lokhu, futhi ungazicisha izaziso ngenkathi noma iyiphi ku-Settings.",
-  "notifAskAllow": "Vula"
+  "notifAskAllow": "Vula",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

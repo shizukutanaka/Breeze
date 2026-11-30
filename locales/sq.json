@@ -1195,5 +1195,11 @@
   "helpSetInstallApp": "Hap instalimin e aplikacionit me një klikim kur shfletuesi e ofron. Nëse ai njoftim nuk është i disponueshëm, shfaq udhëzimet e instalimit ose banderolën e shkarkimit në desktop.",
   "notifAskTitle": "Të aktivizohen njoftimet?",
   "notifAskDesc": "Breeze mund t’ju njoftojë kur vjen një mesazh ose telefonatë e re, edhe kur po shikoni një aplikacion tjetër. Asgjë nga bisedat tuaja nuk del nga kjo pajisje për këtë, dhe mund t’i çaktivizoni njoftimet në çdo kohë te Cilësimet.",
-  "notifAskAllow": "Aktivizo"
+  "notifAskAllow": "Aktivizo",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }
