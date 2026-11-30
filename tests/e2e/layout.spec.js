@@ -155,8 +155,8 @@ for (const width of [1280, 390]) {
     await boot(page, 'Layout Toast');
 
     await page.evaluate(() => showToast('Short toast', 'info'));
-    const box = await page.evaluate(() => {
-      const t = [...document.querySelectorAll('.toast')].pop().getBoundingClientRect();
+    const box = await page.locator('.toast').filter({ hasText: /^Short toast$/ }).evaluate(toast => {
+      const t = toast.getBoundingClientRect();
       return { w: t.width, h: t.height, mid: t.x + t.width / 2 };
     });
 

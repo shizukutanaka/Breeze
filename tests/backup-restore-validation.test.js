@@ -199,6 +199,30 @@ describe('backup restore contact validation', () => {
   });
 
 
+  it.each(['simple', 'cloud'])('%s restore filters expired content while retaining message validation', async mode => {
+    const db = mockDb(), deadline = Date.now() - 1;
+    const expired = { ...validMessage, msgId: 'm-expired', ts: validMessage.ts + 1, disappearAt: deadline, fileData: 'private attachment' };
+    const payload = payloadWithMessages();
+    payload.messages[0] = { ...validMessage, replyTo: { msgId: expired.msgId, text: 'expired reply', disappearAt: deadline } };
+    payload.messages.push(expired);
+    payload.contacts[0] = { ...peer, lastMsg: 'expired preview', lastMsgAt: expired.ts, lastDisappearAt: deadline };
+    const backup = JSON.stringify(await cloudEncrypt('restore pass', payload));
+    const response = async () => ({ ok: true, json: async () => ({ backup, pub: null }) });
+    const tools = makeTools(db, { postAPIRelay: response });
+    if (mode === 'simple') {
+      H.simpleCreds = { account: 'myaccount', passphrase: 'restore pass' };
+      H.postAPIRaw = response;
+      await tools.restoreSimpleBackup();
+    } else {
+      H.promptAnswers = ['restore pass'];
+      await tools.restoreCloudBackup();
+    }
+    await flushRestore();
+    expect([...db._stores.messages.values()]).toEqual([validMessage]);
+    expect(db._stores.contacts.get(peer.id).lastMsg).toBe('');
+    expect(H.audits.some(a => a.detail === 'Backup restore skipped 3 message records')).toBe(true);
+  });
+
   it('cloud restore without an identity public key writes nothing', async () => {
     const db = mockDb();
     const payload = { ...payloadWithMessages(), identity: { name: 'Missing key' } };

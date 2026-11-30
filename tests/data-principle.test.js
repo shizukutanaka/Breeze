@@ -1,3 +1,4 @@
+import { liveRecords } from '../src/app/disappearing.js';
 // Data principle (owner decision, 2026-11-14): the creator holds no user
 // data. The estate-wide data inventory (データ台帳) found Breeze's default
 // relay in breach on the operator side; this file pins the corrections:
@@ -207,7 +208,7 @@ describe("disposable ('none') identities are refused both backup producers", () 
     const calls = { toasts: [], prompts: 0 };
     const src = sliceBackup('async function createCloudBackup()', 'async function restoreCloudBackup()');
     const factory = new Function('dbGet', 'dbGetAll', 'showToast', 't', 'showPrompt',
-      '_collectBackupKeyMaterial', 'CONFIG', 'arr', 'signMessage', 'postAPIRelay', 'homeRelays', 'D', '_dbg', 'API', 'BACKUP_FORMAT_V',
+      '_collectBackupKeyMaterial', 'CONFIG', 'arr', 'signMessage', 'postAPIRelay', 'homeRelays', 'D', '_dbg', 'API', 'BACKUP_FORMAT_V', 'liveRecords',
       src + '; return { createCloudBackup };');
     const api = factory(
       async () => identity, async () => [],
@@ -216,7 +217,7 @@ describe("disposable ('none') identities are refused both backup producers", () 
       async () => null,
       { PROTOCOL_VERSION: 3, IV_BYTES: 12, PBKDF2_AT_REST_ITERATIONS: 1000, AES_KEY_BITS: 256 },
       (u8a) => [...u8a], async () => 'sig', async () => relayResp,
-      () => [{ url: 'https://relay.test' }], { myId: () => 'user00001' }, () => {}, 'https://api.test', 2,
+      () => [{ url: 'https://relay.test' }], { myId: () => 'user00001' }, () => {}, 'https://api.test', 2, liveRecords,
     );
     return { ...api, calls };
   }

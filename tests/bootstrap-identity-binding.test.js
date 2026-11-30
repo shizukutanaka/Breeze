@@ -1,3 +1,4 @@
+import { createDisappearing } from '../src/app/disappearing.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRatchet, padBucketSize } from '../src/crypto/ratchet.js';
@@ -35,6 +36,7 @@ async function world({ keys, contact, bundles = [], spk, pqSeed, pq = false } = 
   });
   const legacy = vi.fn(async () => null);
   const D = {
+    createDisappearing,
     _requests: { admit: async () => true },
     crypto, CONFIG: { X3DH_V5_ENABLED: true, PQXDH_ENABLED: pq, PREFERRED_CURVE: 'X25519',
       REPLAY_CACHE_SIZE: 2000, MSG_PAD_BOUNDARY: 256, IV_BYTES: 12, SESSION_RESET_THRESHOLD: 3 },
@@ -64,6 +66,7 @@ async function world({ keys, contact, bundles = [], spk, pqSeed, pq = false } = 
   const api = new Function('D', `with (D) {
     ${cryptoSource}
     function decryptFrom(...args) { return _decryptFromRaw(...args); }
+    const _expiry = createDisappearing({ dom: () => null, now: Date.now, decrypt: decryptFrom });
     ${incomingSource}
     return { initSessionV5Initiator, encrypt: _encryptForRaw, decrypt: _decryptFromRaw, handleIncoming,
       forward: async msg => { ${forwardSource} } };

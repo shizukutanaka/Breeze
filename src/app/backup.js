@@ -1,3 +1,5 @@
+import { liveRecords, filterBackupExpiry } from './disappearing.js';
+
 // ============================================================================
 // BACKUP & RESTORE — the encrypted file backup, the recovery kit and phrase
 // restore, and the (opt-in relay) cloud backup, extracted from index.html's
@@ -492,7 +494,7 @@ export function createBackupTools(D) {
   async function _simpleEncryptPayload(passphrase) {
     const identity = await dbGet('identity', 'keys');
     const contacts = await dbGetAll('contacts');
-    const messages = await dbGetAll('messages');
+    const messages = liveRecords(await dbGetAll('messages'));
     const keyMaterial = await _collectBackupKeyMaterial();
     const data = JSON.stringify({ v: CONFIG.PROTOCOL_VERSION, backupV: BACKUP_FORMAT_V, identity, contacts, messages, keyMaterial, exportedAt: Date.now() });
     const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -607,6 +609,7 @@ export function createBackupTools(D) {
   // restoreCloudBackup's scope (identity, key material, validated
   // contacts, messages), behind the caller's identity check.
   async function _applySimplePayload(data) {
+    data = filterBackupExpiry(data);
     if (data.identity) await dbPut('identity', data.identity, 'keys');
     await _restoreBackupKeyMaterial(data.keyMaterial);
     if (data.contacts) for (const c of data.contacts) {
@@ -749,7 +752,7 @@ export function createBackupTools(D) {
     try {
       const identity = await dbGet('identity', 'keys');
       const contacts = await dbGetAll('contacts');
-      const messages = await dbGetAll('messages');
+      const messages = liveRecords(await dbGetAll('messages'));
       const keyMaterial = await _collectBackupKeyMaterial();
       const data = JSON.stringify({ v: CONFIG.PROTOCOL_VERSION, backupV: BACKUP_FORMAT_V, identity, contacts, messages, keyMaterial, exportedAt: Date.now() });
       // Encrypt with PBKDF2 + AES-256-GCM
@@ -825,12 +828,13 @@ export function createBackupTools(D) {
       await dbPut('identity', data.identity, 'keys');
       // Format v2 only: the key material (signing/account/prekey privates/gsk/pq).
       await _restoreBackupKeyMaterial(data.keyMaterial);
-      if (data.contacts) for (const c of data.contacts) {
+      const filtered = filterBackupExpiry(data);
+      if (filtered.contacts) for (const c of filtered.contacts) {
         // Validate required fields before storing — a malformed backup entry could corrupt the DB
         if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
-      await _restoreBackupMessages(data.messages);
+      await _restoreBackupMessages(filtered.messages);
       showToast(t('backupRestored'), 'success');
       setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
     } catch(e) { _dbg(e, 'restore'); showToast(t('backupWrongPass'), 'error'); }
@@ -986,7 +990,7 @@ export function createBackupTools(D) {
     if (!API) return { ok: false };
     const identity = await dbGet('identity', 'keys');
     const contacts = await dbGetAll('contacts');
-    const messages = await dbGetAll('messages');
+    const messages = liveRecords(await dbGetAll('messages'));
     const keyMaterial = await _collectBackupKeyMaterial();
     const data = JSON.stringify({ v: CONFIG.PROTOCOL_VERSION, backupV: BACKUP_FORMAT_V, identity, contacts, messages, keyMaterial, exportedAt: Date.now() });
     const salt = crypto.getRandomValues(new Uint8Array(16));

@@ -1,3 +1,4 @@
+import * as expiry from '../src/app/disappearing.js';
 // P2P_PLAN Step 2 — direct-first delivery: the mailbox deposit is
 // skipped ONLY when the peer's post-persistence app-layer ack arrives.
 //
@@ -121,8 +122,9 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     'distributeSenderKey', 'encryptGroupMsg', 'encryptFor', 'API', 'postAPIRaw',
     '_signingKey', 'signMessage', '_signingPubB64', '_rateLimiter', 'timingDelay',
     'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts',
-    'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor',
-    `${sliceBetween('async function sendMessage()', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
+    'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule',
+    `const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
+     ${sliceBetween('async function sendMessage()', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
      return sendMessage;`);
   const sendMessage = fn(
     activeContact, false,
@@ -151,7 +153,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     (ts, status) => { calls.status.push({ ts, status }); },
     poolMap,
     { distributeKey: async () => {}, distributeOwnKey: async () => {}, depositCopies: async () => {} },
-    { sign: async () => ({ authorSigV: 1, authorSig: 'test-signature' }) },
+    { sign: async () => ({ authorSigV: 1, authorSig: 'test-signature' }) }, expiry,
   );
   return { sendMessage, calls, input };
 }
@@ -240,8 +242,9 @@ function buildHandleIncoming({ stored = null, decrypt = 'hello text' } = {}) {
     'addContact', 'verifySignature', 'showKeyChangeWarning', 'safeMsgId',
     'activeContact', '_shouldAlert', 'playNotif', 'Notification', 'announceToSR',
     'appendMsg', 'showSmartReplies', '_renderContactsThrottled', 'broadcastToTabs',
-    't', '_dbg', '_myOtherDevices', '_focusActive', '_attribDevCache', 'MS', '_myAcctRoot',
-    `const _requests = { admit: async () => true }; const contactDisplayName = c => c?.name || '';
+    't', '_dbg', '_myOtherDevices', '_focusActive', '_attribDevCache', 'MS', '_myAcctRoot', '_expiryModule',
+    `const correctedNow = Date.now; const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: Date.now, decrypt: decryptFrom });
+     const _requests = { admit: async () => true }; const contactDisplayName = c => c?.name || '';
      ${sliceBetween('async function handleIncoming(msg, ackOut) {', '// ===== P2P connection per contact =====')}
      return handleIncoming;`);
   const handleIncoming = fn(
@@ -260,7 +263,7 @@ function buildHandleIncoming({ stored = null, decrypt = 'hello text' } = {}) {
     () => {}, () => {}, () => {}, () => {},
     (k) => k, () => {}, async () => [], () => false, new Map(),
     { SEC: 1000, MIN: 60000 },
-    null,
+    null, expiry,
   );
   return { handleIncoming, puts };
 }
@@ -314,14 +317,14 @@ describe('direct-first wiring (index.html / sw.js)', () => {
 
   it('both send paths register the expectation BEFORE the direct send', () => {
     const oneToOne = sliceBetween('// P2P direct (preferred)', '// Relay: Sealed Sender');
-    expect(oneToOne.indexOf('_directAck?.expect(activeContact.pubB64, ts)'))
+    expect(oneToOne.indexOf('_directAck?.expect(contact.pubB64, ts)'))
       .toBeLessThan(oneToOne.indexOf('peer.dc.send(JSON.stringify(envelope))'));
     expect(html).toContain('_directAck?.expect(m.pubB64, ts)');
   });
 
   it('the 1:1 deposit is guarded by the ack, and _fanOut sits OUTSIDE the guard', () => {
-    const guard = sliceBetween('if (!directAcked) {', '_fanOut(activeContact, text, ts,');
-    expect(guard).toContain('await relaySend(activeContact.id,');
+    const guard = sliceBetween('if (!directAcked) {', '_fanOut(contact, wireText, ts,');
+    expect(guard).toContain('await relaySend(contact.id,');
     expect(guard).not.toContain('_fanOut(');
   });
 

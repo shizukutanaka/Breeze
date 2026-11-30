@@ -17,7 +17,113 @@
 // Playwright's virtual clock does not reliably drive in this environment (confirmed:
 // fast-forwarding past even a 30s TTL left the message showing as still present).
 import { test, expect } from '@playwright/test';
-import { submitSetup, openAddContact } from './helpers.mjs';
+import { submitSetup, openAddContact, createIdentity, readMessages } from './helpers.mjs';
+
+async function addPeer(page, pub) {
+  await openAddContact(page);
+  const form = page.locator('dialog[open] .add-form-contact');
+  await form.locator('.modal-input').fill(pub); await form.locator('button.btn-g').click();
+  await expect(form).toBeHidden();
+  await page.locator('#msg-contacts .contact:not(.self-card)').first().click();
+}
+
+test('a per-chat default survives reload and applies to peer text and files without resetting', async ({ browser }) => {
+  test.setTimeout(65000);
+  const a = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.201' } });
+  const b = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.202' } });
+  const alice = await a.newPage(), bob = await b.newPage();
+  try {
+    const ap = await createIdentity(alice, 'Expiry Alice'), bp = await createIdentity(bob, 'Expiry Bob');
+    await addPeer(alice, bp); await addPeer(bob, ap);
+    await alice.locator('#b-msg-timer').click();
+    await expect(alice.locator('#b-msg-timer')).toHaveAttribute('title', /Outgoing messages only.*30s/);
+    await alice.reload(); await expect(alice.locator('#msg-main')).toBeVisible();
+    await alice.locator('#msg-contacts .contact:not(.self-card)').first().click();
+    await expect(alice.locator('#b-msg-timer')).toHaveText('30s');
+    await alice.locator('#msg-input').fill('timed peer text'); await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('#msg-messages')).toContainText('timed peer text', { timeout: 20000 });
+    await alice.locator('#msg-file').setInputFiles({ name: 'timed-private.txt', mimeType: 'text/plain', buffer: Buffer.from('short-lived attachment') });
+    await alice.locator('.file-preview button.btn-g').click();
+    await expect(bob.locator('#msg-messages')).toContainText('timed-private.txt', { timeout: 15000 });
+    const incoming = (await readMessages(bob)).filter(m => !m.mine);
+    expect(incoming).toHaveLength(2);
+    for (const m of incoming) expect(m.disappearAt - m.ts).toBe(30000);
+    await alice.screenshot({ path: '/Users/devin/disappearing-chat.png' });
+    await alice.clock.setFixedTime(new Date(Date.now() + 31000));
+    await bob.clock.setFixedTime(new Date(Date.now() + 31000));
+    await expect(bob.locator('#msg-messages .msg')).toHaveCount(0, { timeout: 12000 });
+    await expect.poll(() => readMessages(bob), { timeout: 12000 }).toEqual([]);
+    await expect.poll(() => readMessages(alice), { timeout: 12000 }).toEqual([]);
+    await bob.reload(); await expect(bob.locator('#msg-main')).toBeVisible();
+    await bob.locator('#msg-contacts .contact:not(.self-card)').first().click();
+    await expect(bob.locator('#msg-messages .msg')).toHaveCount(0);
+  } finally { await a.close(); await b.close(); }
+});
+
+test('group files and group text honor the same outgoing timer', async ({ browser }) => {
+  test.setTimeout(65000);
+  const a = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.203' } });
+  const b = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.204' } });
+  const alice = await a.newPage(), bob = await b.newPage();
+  try {
+    await createIdentity(alice, 'Expiry Group Alice'); await openAddContact(alice, 'group');
+    const form = alice.locator('dialog[open] .add-form-group');
+    await form.locator('.modal-input').fill('Expiring group'); await form.locator('button.btn-g').click();
+    await alice.locator('dialog[aria-labelledby] [value="ok"]').click();
+    const link = await alice.locator('.i-mono-box').textContent();
+    await bob.goto(link); await createIdentity(bob, 'Expiry Group Bob', { navigate: false });
+    await expect(bob.locator('#msg-conv-name')).toContainText('Expiring group');
+    await alice.locator('#msg-contacts .contact').filter({ hasText: 'Expiring group' }).click();
+    await expect.poll(() => alice.evaluate(() => new Promise(resolve => { const req = indexedDB.open('breeze-messenger'); req.onsuccess = () => { const db = req.result; const all = db.transaction('contacts').objectStore('contacts').getAll(); all.onsuccess = () => { resolve(all.result.find(c => c.isGroup)?.members.length); db.close(); }; }; })), { timeout: 25000 }).toBe(2);
+    await alice.locator('#b-msg-timer').click();
+    await alice.locator('#msg-input').fill('timed group text'); await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('#msg-messages')).toContainText('timed group text', { timeout: 20000 });
+    await alice.locator('#msg-file').setInputFiles({ name: 'timed-group.txt', mimeType: 'text/plain', buffer: Buffer.from('private group file') });
+    await alice.locator('.file-preview button.btn-g').click();
+    await expect(bob.locator('#msg-messages')).toContainText('timed-group.txt', { timeout: 15000 });
+    for (const m of (await readMessages(bob)).filter(m => !m.mine)) expect(m.disappearAt - m.ts).toBe(30000);
+    await bob.clock.setFixedTime(new Date(Date.now() + 31000));
+    await expect.poll(() => readMessages(bob), { timeout: 12000 }).toEqual([]);
+  } finally { await a.close(); await b.close(); }
+});
+
+test('an authenticated vault backup restored after expiry cannot resurrect file data or previews', async ({ browser, page }) => {
+  await page.goto('/manifest.json');
+  const deadline = Date.now() + 30000, pass = 'an independent strong vault password';
+  const backup = await page.evaluate(async ({ deadline, pass }) => {
+    const V = await import('/src/app/vault.js');
+    const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const req = indexedDB.open('breeze-messenger', 6);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      db.createObjectStore('identity'); db.createObjectStore('settings'); db.createObjectStore('contacts', { keyPath: 'id' });
+      db.createObjectStore('messages', { keyPath: 'msgId' }); db.createObjectStore('audit', { keyPath: 'id', autoIncrement: true }); db.createObjectStore('calls', { keyPath: 'id', autoIncrement: true });
+    };
+    const db = await request(req), tx = db.transaction(['identity', 'messages', 'contacts'], 'readwrite');
+    tx.objectStore('identity').put({ pubB64: 'public', priv: { d: 'private' } }, 'keys');
+    tx.objectStore('messages').put({ msgId: 'timed', contactId: 'peer', ts: deadline - 30000, disappearAt: deadline, text: 'secret attachment', fileData: 'private bytes' });
+    tx.objectStore('contacts').put({ id: 'peer', lastMsg: 'secret attachment', lastDisappearAt: deadline });
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = reject; }); db.close();
+    const make = () => V.createVaultRuntime({ accounts: () => [], reload() {}, quiesce() {}, dbg() {}, gate: unlock => unlock(pass) });
+    const r = make(); await r.boot(); await r.change(pass, true);
+    const next = make(); await next.boot(); return next.backup();
+  }, { deadline, pass });
+  const context = await browser.newContext(), restored = await context.newPage();
+  try {
+    await restored.goto('/manifest.json'); await restored.clock.setFixedTime(new Date(deadline));
+    const result = await restored.evaluate(async ({ backup, pass }) => {
+      const V = await import('/src/app/vault.js');
+      const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+      const make = () => V.createVaultRuntime({ accounts: () => [], reload() {}, quiesce() {}, dbg() {}, gate: unlock => unlock(pass) });
+      const r = make(); await r.boot(); await r.restore(backup, pass);
+      const next = make(); await next.boot(); const db = await next.database(await request(indexedDB.open('breeze-messenger')));
+      const messages = await request(db.transaction('messages').objectStore('messages').getAll());
+      const contact = await request(db.transaction('contacts').objectStore('contacts').get('peer')); db.close();
+      return { messages, preview: contact.lastMsg };
+    }, { backup, pass });
+    expect(result).toEqual({ messages: [], preview: '' });
+  } finally { await context.close(); }
+});
 
 test('a message set to disappear in 1h is not deleted within the first 90 seconds', async ({ page }) => {
   // Inherently real-time-bound (see file header for why page.clock can't substitute):

@@ -1,5 +1,32 @@
 # Security Policy
 
+## Disappearing content
+
+The chat timer is a vault-covered, local outgoing default on the contact record. It affects
+future sends on this account/device only; it is not an agreement with the peer and is not
+synchronized to linked devices. Text, group text, files and voice attachments share an
+absolute send-time deadline. Retry, fallback, fanout, reload and restore do not restart it.
+With `expiry-v1` on every destination, deadline, send time, message ID and content kind
+are inside authenticated encrypted content. Outer expiry cannot remove or extend it.
+Unknown/legacy destinations are disclosed as best effort and use the old content format;
+capability discovery is relay-assisted, not downgrade-proof. No remote-erasure promise is made.
+Timed binary transfers require a ratchet-authenticated manifest and acknowledgement before
+any chunks; the manifest binds sender session, file ID, size, name, MIME, digest and deadline.
+Unknown timed chunks are dropped rather than buffered. Partial transfers are bounded and
+expire. Unsupported binary delivery can use a capped, timed encrypted relay file, otherwise
+it fails visibly without disabling the timer. Group-author signatures cover ciphertext unchanged.
+
+Expired records are filtered before display/search/export/history import. The vault-aware
+sweep deletes persisted content and reply/last-message excerpts and releases owned URLs,
+lightboxes and buffers. Disk deletion waits for unlock; power saving/suspension can delay
+physical cleanup until execution resumes. Unsent drafts and unsent file previews have no
+timer. Authenticated vault backups verify inventories before filtering and rebuilding them;
+legacy imports also skip expired messages. Existing immutable backups, downloaded files,
+OS/browser caches, recipients’ captures and malicious clients cannot be remotely erased.
+Quarantined request ciphertext is not decrypted until acceptance; its authenticated deadline
+is enforced then, not interpreted from unauthenticated outer hints.
+
+
 ## Notification privacy
 
 Foreground messages, group mentions and calls default to a generic Breeze / New

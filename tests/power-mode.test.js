@@ -1,3 +1,4 @@
+import { createDisappearing } from '../src/app/disappearing.js';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createGroupCreate } from '../src/app/group-create.js';
@@ -507,120 +508,45 @@ describe('power mode — device alerts check', () => {
 // The disappearing-message cleanup is local periodic work, but it still wakes the
 // CPU and scans the whole message store. Slice the deployed registration verbatim
 // and drive its self-rescheduling chain with the real power-mode helpers.
-const disappearBlock = slice('  // Disappearing message cleanup: run every 10s', '\n\n  // GROUP CHAT');
-const runDisappearRegistration = new Function(
-  'setTimeout', 'db', 'activeContact', '_DOM', '_dbg', 'CONFIG', '_powerPresenceOff', '_powerPollFloorMs', '_vault',
-  'let _disappearCleanupTimer = null;\n' + disappearBlock + '\nreturn { pendingTimer: () => _disappearCleanupTimer };');
 
-function disappearHarness(settings, rows = [], ui = null) {
-  const power = create({ MIN: 60000 }, settings, {}, () => {});
-  const timers = [];
-  const store = {
-    getAll: vi.fn(() => {
-      const req = {
-        result: rows,
-        set onsuccess(fn) { queueMicrotask(() => fn()); },
-        set onerror(fn) {},
-      };
-      return req;
-    }),
-    delete: vi.fn(),
-  };
-  const db = {
-    transaction: vi.fn(() => ({
-      objectStore: vi.fn(() => store),
-    })),
-  };
-  const registration = runDisappearRegistration(
-    (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
-    db,
-    ui?.activeContact || null,
-    ui?.dom || { get: () => null },
-    vi.fn(),
-    { DISAPPEAR_CHECK_MS: 10000, FADE_OUT_MS: 250 },
-    power._powerPresenceOff,
-    power._powerPollFloorMs,
-    { isBlocked: () => false },
-  );
-  return { timers, db, store, registration };
+function disappearHarness(settings, rows = []) {
+  const power = create({ MIN: 60000 }, settings, {}, () => {}), timers = [];
+  const all = vi.fn(async () => rows), del = vi.fn(), dbg = vi.fn(), cancel = vi.fn();
+  const policy = createDisappearing({
+    dom: () => null, document: { querySelectorAll: () => [] }, ms: { SEC: 1000 }, now: Date.now,
+    all, del, contacts: async () => [], blocked: () => false, idle: power._powerPresenceOff, dbg,
+    clearReply() {}, pruneTransfers() {}, render() {}, checkMs: 10000, floor: power._powerPollFloorMs,
+    schedule: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, cancel,
+  });
+  policy.start();
+  return { timers, all, del, policy, dbg, cancel };
 }
-
 describe('power mode — disappearing message cleanup', () => {
-  it.each([
-    ['normal', 10000],
-    ['saver', 60000],
-    ['emergency', 600000],
-  ])('schedules the first tick in %s mode at %i ms', (mode, ms) => {
+  it.each([['normal', 10000], ['saver', 60000], ['emergency', 600000]])('schedules the first tick in %s mode at %i ms', (mode, ms) => {
     const h = disappearHarness({ powerMode: mode });
-    expect(h.timers).toHaveLength(1);
-    expect(h.timers[0].ms).toBe(ms);
-    expect(h.db.transaction).not.toHaveBeenCalled();
+    expect(h.timers[0].ms).toBe(ms); expect(h.all).not.toHaveBeenCalled();
   });
-
-  it.each(['saver', 'emergency'])('performs no db work in %s mode, even over multiple ticks', async (mode) => {
+  it.each(['saver', 'emergency'])('defers disk scans in %s mode without stopping the chain', async mode => {
     const h = disappearHarness({ powerMode: mode });
-    expect(h.timers).toHaveLength(1);
-
-    await h.timers[0].fn();
-    expect(h.timers).toHaveLength(2);
-    await h.timers[1].fn();
-    expect(h.timers).toHaveLength(3);
-    await flushMicrotasks();
-
-    expect(h.db.transaction).not.toHaveBeenCalled();
-    expect(h.store.getAll).not.toHaveBeenCalled();
-    expect(h.store.delete).not.toHaveBeenCalled();
+    await h.timers[0].fn(); await h.timers[1].fn();
+    expect(h.timers).toHaveLength(3); expect(h.all).not.toHaveBeenCalled();
   });
-
-  it('re-evaluates the delay after every tick when the mode changes', async () => {
-    const settings = { powerMode: 'emergency' };
-    const h = disappearHarness(settings);
-    expect(h.timers[0].ms).toBe(600000);
-
-    await h.timers[0].fn();
-    expect(h.timers).toHaveLength(2);
-    expect(h.timers[1].ms).toBe(600000);
-    expect(h.db.transaction).not.toHaveBeenCalled();
-
-    settings.powerMode = 'normal';
-    await h.timers[1].fn();
-    expect(h.timers).toHaveLength(3);
-    expect(h.timers[2].ms).toBe(10000);
-    expect(h.db.transaction).toHaveBeenCalledTimes(1);
-    expect(h.db.transaction).toHaveBeenLastCalledWith('messages', 'readwrite');
+  it('re-evaluates the power gate and floor on each tick', async () => {
+    const settings = { powerMode: 'emergency' }, h = disappearHarness(settings);
+    await h.timers[0].fn(); expect(h.all).not.toHaveBeenCalled();
+    settings.powerMode = 'normal'; await h.timers[1].fn();
+    expect(h.all).toHaveBeenCalledOnce(); expect(h.timers[2].ms).toBe(10000);
   });
-
-  it('still deletes only expired messages in normal mode', async () => {
-    const now = Date.now();
-    const h = disappearHarness({ powerMode: 'normal' }, [
-      { msgId: 'expired', disappearAt: now - 1 },
-      { msgId: 'unexpired', disappearAt: now + 60000 },
-      { msgId: 'plain' },
-    ]);
-
-    await h.timers[0].fn();
-
-    expect(h.db.transaction).toHaveBeenCalledTimes(1);
-    expect(h.db.transaction).toHaveBeenLastCalledWith('messages', 'readwrite');
-    expect(h.store.getAll).toHaveBeenCalledTimes(1);
-    expect(h.store.delete).toHaveBeenCalledTimes(1);
-    expect(h.store.delete).toHaveBeenLastCalledWith('expired');
+  it('deletes only expired content in normal mode', async () => {
+    const h = disappearHarness({ powerMode: 'normal' }, [{ msgId: 'expired', disappearAt: Date.now() - 1 }, { msgId: 'live', disappearAt: Date.now() + 60000 }, { msgId: 'plain' }]);
+    await h.timers[0].fn(); expect(h.del).toHaveBeenCalledOnce(); expect(h.del).toHaveBeenCalledWith('expired');
   });
-
-  it('keeps the chain alive when a tick throws', async () => {
-    const h = disappearHarness({ powerMode: 'normal' }, [], {
-      activeContact: { id: 'c1' },
-      dom: { get: () => ({ querySelectorAll() { throw Error('dom gone'); } }) },
-    });
-
-    await expect(h.timers[0].fn()).rejects.toThrow('dom gone');
-    expect(h.timers).toHaveLength(2);
-    expect(h.timers[1].ms).toBe(10000);
-  });
-
-  it('clears the chain timer explicitly on account switch', () => {
-    const cleanup = slice('_messengerCleanup = () => {', '\n      // Discard this account');
-    expect(cleanup).toContain('if (_disappearCleanupTimer) { clearTimeout(_disappearCleanupTimer); _disappearCleanupTimer = null; }');
+  it('keeps the chain alive after an adapter failure and cancels on account cleanup', async () => {
+    const h = disappearHarness({ powerMode: 'normal' });
+    h.all.mockRejectedValueOnce(new Error('storage'));
+    await h.timers[0].fn(); expect(h.dbg).toHaveBeenCalled(); expect(h.timers[1].ms).toBe(10000);
+    h.policy.clear(); expect(h.cancel).toHaveBeenCalledWith(2);
+    expect(html).toContain('_expiry?.clear(); _files?.clear();');
   });
 });
 
@@ -961,7 +887,7 @@ describe('power mode — presence heartbeat schedule floor', () => {
 const countdownBlock = slice('        const updateCountdown = () => {', '\n        requestAnimationFrame(() => setTimeout(updateCountdown, MS.SEC));');
 const createCountdown = new Function(
   '_DOM', 'CONFIG', 'MS', 'setTimeout', 'requestAnimationFrame', 'timerId', 'disappearAt', 'Date', '_powerPollFloorMs',
-  countdownBlock + '\nreturn { updateCountdown };');
+  'const meta = { msgId: "countdown" }; const calls = []; const _expiry = { release(id) { calls.push(id); }, sweep() { calls.push("sweep"); } };' + countdownBlock + '\nreturn { updateCountdown, calls };');
 
 function countdownHarness(floor, remainingMs) {
   const now = 1000000;
@@ -972,7 +898,7 @@ function countdownHarness(floor, remainingMs) {
     classList: { add: vi.fn() },
     closest: vi.fn(() => msgEl),
   };
-  const { updateCountdown } = createCountdown(
+  const { updateCountdown, calls } = createCountdown(
     { get: vi.fn(() => badge) },
     { FADE_OUT_MS: 250 },
     { SEC: 1000, MIN: 60000 },
@@ -984,7 +910,7 @@ function countdownHarness(floor, remainingMs) {
     () => floor,
   );
   updateCountdown();
-  return { timeouts, badge, msgEl };
+  return { timeouts, badge, msgEl, calls };
 }
 
 describe('power mode — disappearing message countdown floor', () => {
@@ -1006,10 +932,10 @@ describe('power mode — disappearing message countdown floor', () => {
     expect(h.timeouts[0].ms).toBe(60000);
   });
 
-  it('stretches the reschedule to ten minutes in emergency mode', () => {
+  it('caps the emergency floor at the actual content deadline', () => {
     const h = countdownHarness(600000, 120000);
     expect(h.timeouts).toHaveLength(1);
-    expect(h.timeouts[0].ms).toBe(600000);
+    expect(h.timeouts[0].ms).toBe(120000);
   });
 
   it('keeps the chain alive in emergency mode — each tick reschedules rather than stopping', () => {
@@ -1018,16 +944,13 @@ describe('power mode — disappearing message countdown floor', () => {
     expect(typeof h.timeouts[0].fn).toBe('function');
     h.timeouts[0].fn();
     expect(h.timeouts).toHaveLength(2);
-    expect(h.timeouts[1].ms).toBe(600000);
+    expect(h.timeouts[1].ms).toBe(120000);
   });
 
-  it('still takes the expiry fade-out path when no time remains', () => {
+  it('releases immediately and requests cleanup at the expiry boundary', () => {
     const h = countdownHarness(600000, -1);
     expect(h.badge.closest).toHaveBeenCalledWith('.msg');
-    expect(h.msgEl.classList.add).toHaveBeenCalledWith('fade-out');
-    expect(h.timeouts).toHaveLength(1);
-    expect(h.timeouts[0].ms).toBe(250);
-    h.timeouts[0].fn();
-    expect(h.msgEl.remove).toHaveBeenCalledTimes(1);
+    expect(h.calls).toEqual(['countdown', 'sweep']);
+    expect(h.timeouts).toHaveLength(0);
   });
 });
