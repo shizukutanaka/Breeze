@@ -202,7 +202,7 @@
   "backupFailed": "બેકઅપ નિષ્ફળ થયું",
   "backupRelayDisabled": "આ રિલે બેકઅપ સંગ્રહિત કરતું નથી. તેના બદલે બેકઅપ ફાઇલ સાચવો અથવા તમે ચલાવો છો તે રિલેનો ઉપયોગ કરો.",
   "toastRecoveryNoneBackup": "આ ઓળખ નિકાલજોગ છે (કોઈ પુનઃપ્રાપ્તિ નથી), તેથી બેકઅપ બનાવી શકાતા નથી.",
-  "backupRestored": "પુનઃસ્થાપિત પૂર્ણ! ફરીથી લોડ કરી રહ્યું છે.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ખોટો પાસફ્રેઝ અથવા દૂષિત બેકઅપ.",
   "backupPassPrompt": "બેકઅપ પાસફ્રેઝ દાખલ કરો:",
   "backupPassMin": "પાસફ્રેઝ ઓછામાં ઓછા 6 અક્ષરોનો હોવો જોઈએ.",

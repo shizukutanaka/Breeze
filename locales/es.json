@@ -783,7 +783,7 @@
   "uiUsagePoll": "Uso: /poll ¿Pregunta? | Opción 1 | Opción 2 | Opción 3",
   "statusActive": "Activo",
   "statusNoSession": "Sin sesión",
-  "backupRestored": "¡Restauración completa! Recargando.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Frase incorrecta o copia dañada.",
   "backupPassPrompt": "Introduce la frase de la copia:",
   "backupPassMin": "La frase debe tener al menos 6 caracteres.",

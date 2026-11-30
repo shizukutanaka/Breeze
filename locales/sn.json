@@ -236,7 +236,7 @@
   "backupFailed": "Backup yakakundikana",
   "backupRelayDisabled": "Ichi chishandiso hachichengetedze mabhenefiti. Chengetedza faira rekuchengetedza pachinzvimbo, kana kushandisa relay iwe yaunomhanya.",
   "toastRecoveryNoneBackup": "Ichi chiziviso chinoraswa (hapana kudzoreredza), saka backups haigone kugadzirwa.",
-  "backupRestored": "Dzoreredza zvakakwana! Reloading.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Yakashata passphrase kana yakashata backup.",
   "backupPassPrompt": "Pinda backup passphrase:",
   "backupPassMin": "Passphrase inofanira kunge iine angangoita 6 mavara.",

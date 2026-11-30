@@ -236,7 +236,7 @@
   "backupFailed": "Nakala rudufu imeshindwa",
   "backupRelayDisabled": "Relay hii haihifadhi nakala rudufu. Hifadhi faili ya nakala rudufu badala yake, au tumia relay unayoendesha.",
   "toastRecoveryNoneBackup": "Utambulisho huu ni wa kutupwa (hakuna kurejesha), kwa hivyo nakala rudufu haziwezi kutengenezwa.",
-  "backupRestored": "Kurejesha kumekamilika! Inapakia upya.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Kishazi cha siri si sahihi au nakala rudufu imeharibika.",
   "backupPassPrompt": "Weka kishazi cha siri cha nakala rudufu:",
   "backupPassMin": "Kishazi cha siri lazima kiwe na angalau herufi 6.",

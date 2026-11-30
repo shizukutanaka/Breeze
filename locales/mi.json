@@ -202,7 +202,7 @@
   "backupFailed": "I rahua te tārua",
   "backupRelayDisabled": "Kāore tēnei tānga e penapena pūrua. Tiakina he konae taapiri, whakamahia ranei he rere e rere ana koe.",
   "toastRecoveryNoneBackup": "Ka taea tenei tuakiri (kaore he whakaora), na reira kaore e taea te hanga i nga taapiri.",
-  "backupRestored": "Kua oti te whakaora! Ka utaina ano.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Kīangahipa hē, pūrua hāmate rānei.",
   "backupPassPrompt": "Tāuru kīangahipa tārua:",
   "backupPassMin": "Ko te kīangahipa me 6 neke atu nga pūāhua.",

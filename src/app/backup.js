@@ -1,4 +1,4 @@
-import { liveRecords, filterBackupExpiry } from './disappearing.js';
+import { expired, liveRecords, filterBackupExpiry } from './disappearing.js';
 
 // ============================================================================
 // BACKUP & RESTORE — the encrypted file backup, the recovery kit and phrase
@@ -82,13 +82,13 @@ export function createBackupTools(D) {
       (Array.isArray(rec.seed) && rec.seed.length === 64 && rec.seed.every(b => Number.isInteger(b) && b >= 0 && b <= 255));
     return false;
   }
-  async function _restoreBackupKeyMaterial(km) {
+  async function _restoreBackupKeyMaterial(km, putRecord = dbPut) {
     if (!km || typeof km !== 'object') return 0;
     let restored = 0;
     const put = async (rec, kind, slot) => {
       if (rec === undefined) return;
       if (!_backupRecOk(rec, kind)) { _dbg(null, 'backup-restore: skipping malformed ' + kind); return; }
-      if (await dbPut('identity', rec, slot)) restored++;
+      if (await putRecord('identity', rec, slot)) restored++;
     };
     await put(km.signing, 'signing', 'signing');
     await put(km.account, 'account', 'account');
@@ -100,7 +100,7 @@ export function createBackupTools(D) {
       for (const [gid, rec] of Object.entries(km.gsk)) {
         if (n++ >= 500) { _dbg(null, 'backup-restore: gsk entry cap reached'); break; }
         if (typeof gid !== 'string' || !gid || gid.length > 128 || !rec || typeof rec !== 'object' || Array.isArray(rec)) { _dbg(null, 'backup-restore: skipping malformed gsk entry'); continue; }
-        if (await dbPut('identity', rec, 'gsk:' + gid)) restored++;
+        if (await putRecord('identity', rec, 'gsk:' + gid)) restored++;
       }
     }
     return restored;
@@ -119,17 +119,43 @@ export function createBackupTools(D) {
       typeof m.msgId === 'string' && !!m.msgId && m.msgId.length <= 64 &&
       typeof m.ts === 'number' && Number.isFinite(m.ts);
   }
-  async function _restoreBackupMessages(messages) {
-    let restored = 0, skipped = 0;
-    if (!Array.isArray(messages)) return { restored, skipped };
-    for (const m of messages) {
-      if (!_backupMessageOk(m)) { skipped++; continue; }
-      let ok = false;
-      try { ok = await dbPut('messages', m); } catch(e) { _dbg(e, 'backup-message-restore'); }
-      if (ok) restored++; else skipped++;
-    }
-    if (skipped) auditLog?.('settings', `Backup restore skipped ${skipped} message record${skipped === 1 ? '' : 's'}`);
-    return { restored, skipped };
+  function _restoreBackupRecords(identity, keys, records, skipped) {
+    return new Promise((resolve, reject) => {
+      try {
+        const names = Array.from(db.objectStoreNames);
+        const tx = db.transaction(names, 'readwrite');
+        let pending = names.length, empty = true, added = 0, failure;
+        tx.oncomplete = () => resolve({ added, skipped, empty });
+        tx.onabort = tx.onerror = () => reject(failure || tx.error || new Error('backup restore failed'));
+        const insert = ([store, value, key]) => {
+          if (store === 'messages' && expired(value)) { skipped++; return; }
+          const os = tx.objectStore(store);
+          const req = key === undefined ? os.add(value) : os.add(value, key);
+          req.onsuccess = () => { if (store !== 'identity') added++; };
+          req.onerror = event => {
+            if (req.error?.name !== 'ConstraintError') return;
+            event.preventDefault(); event.stopPropagation();
+            if (store !== 'identity') skipped++;
+          };
+        };
+        for (const name of names) {
+          const req = tx.objectStore(name).count();
+          req.onsuccess = () => {
+            if (req.result) empty = false;
+            if (--pending) return;
+            const local = tx.objectStore('identity').get('keys');
+            local.onsuccess = () => {
+              if (!empty && local.result?.pubB64 !== identity.pubB64) {
+                failure = new Error('backup identity does not match populated account');
+                tx.abort(); return;
+              }
+              if (empty) for (const row of keys) insert(row);
+              for (const row of records) insert(row);
+            };
+          };
+        }
+      } catch(e) { reject(e); }
+    });
   }
 
   async function backupToFile() {
@@ -195,25 +221,16 @@ export function createBackupTools(D) {
       const data = JSON.parse(decrypted);
       if (!data.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
 
-      await dbPut('identity', data.identity, 'keys');
-      for (const c of (data.contacts || [])) {
-        // Validate required fields before storing — a malformed backup entry could corrupt the DB
-        if (!_backupContactOk(c)) continue;
-        await dbPut('contacts', c);
-      }
-      // Format v2 only: the key material (signing/account/prekey privates/gsk/pq).
-      // Absent in v1 backups — those restore exactly the pre-step-1 scope.
-      const legacy = !data.keyMaterial;
-      await _restoreBackupKeyMaterial(data.keyMaterial);
-
-      showToast(t('toastRestoredReload'), 'success');
+      const result = await _applySimplePayload(data);
+      const legacy = result.empty && !data.keyMaterial;
+      showToast(t('backupRestored', result.added, result.skipped), 'success');
       // A v1 restore brings back the address and contacts but NOT device
       // management: initSigning() mints a new signing key at boot (the limit
       // SECURITY.md records for pre-step-1 backups). Say so before the
       // reload, and hold the reload long enough for it to be read.
       if (legacy) showToast(t('toastRestoredLegacy'), 'warn', 9000);
       setTimeout(() => location.reload(), legacy ? 6 * MS.SEC : 1.5 * MS.SEC);
-    } catch(e) { _dbg(e,'restore'); showToast(t('toastWrongPassphrase'), 'error'); }
+    } catch(e) { _dbg(e,'restore'); showToast(t(e.name === 'BackupRestoreError' ? 'backupFailed' : 'toastWrongPassphrase'), 'error'); }
   }
 
   // ===== Contacts-only export / import (recovery plan step 6) =====
@@ -376,14 +393,11 @@ export function createBackupTools(D) {
       const data = await seedH.unwrapKit(entropy, res.passphrase || '', kit);
       if (!data) { showToast(t('toastRecoveryKitFailed'), 'error'); return; }
       if (!data.identity?.pubB64) { showToast(t('toastRecoveryInvalidKit'), 'error'); return; }
-      await dbPut('identity', data.identity, 'keys');
-      for (const c of (data.contacts || [])) {
-        if (!_backupContactOk(c)) continue;
-        await dbPut('contacts', c);
-      }
-      await _restoreBackupKeyMaterial(data.keyMaterial);
-      await _markJustRecovered();
-      showToast(t('toastRestoredReload'), 'success');
+      let result;
+      try { result = await _applySimplePayload(data); }
+      catch(e) { _dbg(e, 'kit-restore'); showToast(t('backupFailed'), 'error'); return; }
+      if (result.empty) await _markJustRecovered();
+      showToast(t('backupRestored', result.added, result.skipped), 'success');
       setTimeout(() => location.reload(), 1.5 * MS.SEC);
       return;
     }
@@ -605,18 +619,25 @@ export function createBackupTools(D) {
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  // The restore writes, shared by the cold and live simple paths —
-  // restoreCloudBackup's scope (identity, key material, validated
-  // contacts, messages), behind the caller's identity check.
-  async function _applySimplePayload(data) {
-    data = filterBackupExpiry(data);
-    if (data.identity) await dbPut('identity', data.identity, 'keys');
-    await _restoreBackupKeyMaterial(data.keyMaterial);
-    if (data.contacts) for (const c of data.contacts) {
-      if (!_backupContactOk(c)) continue;
-      await dbPut('contacts', c);
+  async function _applySimplePayload(data, mode) {
+    const contacts = Array.isArray(data.contacts) ? data.contacts : [], messages = Array.isArray(data.messages) ? data.messages : [];
+    const total = contacts.length + messages.length;
+    data = filterBackupExpiry({ ...data, contacts: contacts.filter(_backupContactOk), messages: messages.filter(_backupMessageOk) });
+    const identity = { ...data.identity, ...(mode ? { recoveryMode: 'simple', recoveryAccount: mode.account, recoveryLocator: mode.locator } : {}) };
+    const keys = [['identity', identity, 'keys']], records = [];
+    try {
+      await _restoreBackupKeyMaterial(data.keyMaterial, async (store, value, key) => { keys.push([store, value, key]); return true; });
+      for (const c of data.contacts) records.push(['contacts', c]);
+      for (const m of data.messages) {
+        const value = D.sealMessage ? await D.sealMessage(m) : m;
+        records.push(['messages', value]);
+      }
+      return await _restoreBackupRecords(identity, keys, records, total - records.length);
+    } catch(e) {
+      _dbg(e, 'backup-restore');
+      const failure = new Error('backup restore failed', { cause: e });
+      failure.name = 'BackupRestoreError'; throw failure;
     }
-    await _restoreBackupMessages(data.messages);
   }
 
   // The shared tail of both simple restores: decrypt, check, write,
@@ -637,17 +658,8 @@ export function createBackupTools(D) {
     if (!data?.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
     const slotPub = data.keyMaterial?.signing?.pubB64;
     if (ownerPub && slotPub && ownerPub !== slotPub) { showToast(t('toastInvalidBackup'), 'error'); return; }
-    await _applySimplePayload(data);
-    if (mode) {
-      const rec = await dbGet('identity', 'keys');
-      if (rec) {
-        rec.recoveryMode = 'simple';
-        rec.recoveryAccount = mode.account;
-        rec.recoveryLocator = mode.locator;
-        await dbPut('identity', rec, 'keys');
-      }
-    }
-    showToast(t('backupRestored'), 'success');
+    const result = await _applySimplePayload(data, mode);
+    showToast(t('backupRestored', result.added, result.skipped), 'success');
     setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
   }
 
@@ -824,20 +836,10 @@ export function createBackupTools(D) {
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
       const data = JSON.parse(new TextDecoder().decode(pt));
       if (!data.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
-      // Restore
-      await dbPut('identity', data.identity, 'keys');
-      // Format v2 only: the key material (signing/account/prekey privates/gsk/pq).
-      await _restoreBackupKeyMaterial(data.keyMaterial);
-      const filtered = filterBackupExpiry(data);
-      if (filtered.contacts) for (const c of filtered.contacts) {
-        // Validate required fields before storing — a malformed backup entry could corrupt the DB
-        if (!_backupContactOk(c)) continue;
-        await dbPut('contacts', c);
-      }
-      await _restoreBackupMessages(filtered.messages);
-      showToast(t('backupRestored'), 'success');
+      const result = await _applySimplePayload(data);
+      showToast(t('backupRestored', result.added, result.skipped), 'success');
       setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
-    } catch(e) { _dbg(e, 'restore'); showToast(t('backupWrongPass'), 'error'); }
+    } catch(e) { _dbg(e, 'restore'); showToast(t(e.name === 'BackupRestoreError' ? 'backupFailed' : 'backupWrongPass'), 'error'); }
   }
   // ===== Automatic backup, post-recovery restore, device migration =====
   //
@@ -1097,8 +1099,8 @@ export function createBackupTools(D) {
       // recovered — a payload naming anyone else writes NOTHING (the
       // step-2 doctrine, applied to the automatic path too).
       if (!data?.identity?.pubB64 || data.identity.pubB64 !== identity.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return false; }
-      await _applySimplePayload(data);
-      showToast(t('backupRestored'), 'success');
+      const result = await _applySimplePayload(data);
+      showToast(t('backupRestored', result.added, result.skipped), 'success');
       setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
       return true;
     } catch(e) { _dbg(e, 'autorestore'); return false; }

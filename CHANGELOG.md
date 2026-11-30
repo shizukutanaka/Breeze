@@ -9,6 +9,11 @@
   or reloading recreates download URLs; leaving releases them. Existing size limits,
   group file storage, transport formats and disappearing-content deletion are unchanged.
 
+- **Non-destructive backup recovery.** File, simple and cloud restores add only missing
+  contacts and messages to a populated account. Local edits, deletes, blocked contacts
+  and keys win; identity/key material is restored only into a completely empty account.
+  Imports are atomic, skip expired content and report added/skipped contact/message counts.
+
 - **Complete outgoing disappearing policy.** Vault-covered per-chat defaults; uniform send-time
   expiry for text, groups, files and voice, authenticated expiry-v1 content and timed binary
   manifests. Legacy destinations are explicitly best effort; files never silently bypass an

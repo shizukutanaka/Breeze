@@ -204,7 +204,7 @@
   "backupFailed": "Zálohovanie zlyhalo",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Obnoviť kompletnú!",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Nesprávne heslo alebo poškodená záloha.",
   "backupPassPrompt": "Zadajte záložnú heslo:",
   "backupPassMin": "Heslo musí byť najmenej 6 znakov.",

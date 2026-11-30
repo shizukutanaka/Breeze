@@ -202,7 +202,7 @@
   "backupFailed": "Varundamine nurjus",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Taastage valmis!",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Vale paroolifraas või vigane varukoopia.",
   "backupPassPrompt": "Varukoopia paroolifraas:",
   "backupPassMin": "Paroolifraas peab olema vähemalt 6 märki.",

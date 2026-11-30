@@ -237,7 +237,7 @@
   "backupFailed": "Dh'fhàillig leis an lethbhreac-glèidhidh",
   "backupRelayDisabled": "Chan eil lethbhreacan-glèidhidh san ath-shlànachadh seo. Sàbhail faidhle lethbhreacan-glèidhidh an àite no cleachd thu ath-shlàinte a ruith.",
   "toastRecoveryNoneBackup": "Tha an t-aithneachadh seo a' gabhail a-steach (gun aisig), mar sin chan urrainnear lethbhreacan-glèidhidh a chruthachadh.",
-  "backupRestored": "Aisig na co-dhiù! A' luchdadh a-rithist.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Facal-faire cearr no lethbhreac-glèidhidh coirbte.",
   "backupPassPrompt": "Cuir a-steach facal-faire an lethbhreac-glèidhidh:",
   "backupPassMin": "Feumaidh am facal-faire a bhith co-dhiù 6 caractaran.",

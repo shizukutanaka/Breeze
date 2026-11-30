@@ -236,7 +236,7 @@
   "backupFailed": "ምትኬ አልተሳካም",
   "backupRelayDisabled": "ይህ ሪሌይ ምትኬዎችን አያከማችም። በምትኩ የምትኬ ፋይል ያስቀምጡ፣ ወይም እርስዎ የሚያሄዱትን ሪሌይ ይጠቀሙ።",
   "toastRecoveryNoneBackup": "ይህ ማንነት የሚጣል ነው (መልሶ ማግኛ የለም)፣ ስለዚህ ምትኬዎች ሊፈጠሩ አይችሉም።",
-  "backupRestored": "መልሶ ማግኛ ተጠናቋል! እንደገና በመጫን ላይ።",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "የተሳሳተ የይለፍ ሐረግ ወይም የተበላሸ ምትኬ።",
   "backupPassPrompt": "የምትኬ የይለፍ ሐረግ ያስገቡ፤",
   "backupPassMin": "የይለፍ ሐረግ ቢያንስ 6 ቁምፊዎች መሆን አለበት።",

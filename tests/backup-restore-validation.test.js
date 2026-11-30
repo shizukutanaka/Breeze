@@ -1,3 +1,4 @@
+import { mockDb } from './helpers/mockIDB.js';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -27,36 +28,7 @@ const cryptoFactory = new Function('CONFIG', 'arr', 'u8', '_dbg',
   sliceHtml('async function deriveKey', '// v3.6 Phase 2c') + '; return { encrypt, decrypt };');
 const { encrypt, decrypt } = cryptoFactory(TEST_CONFIG, (u8a) => [...u8a], (a) => new Uint8Array(a), () => {});
 
-function mockDb() {
-  const stores = { identity: new Map(), contacts: new Map(), messages: new Map(), settings: new Map() };
-  const req = (produce) => {
-    const r = {};
-    queueMicrotask(() => {
-      try { r.result = produce(); if (r.onsuccess) r.onsuccess(); }
-      catch (e) { r.error = e; if (r.onerror) r.onerror({ target: r }); }
-    });
-    return r;
-  };
-  return {
-    _stores: stores,
-    transaction(store) {
-      const m = stores[store];
-      return {
-        objectStore: () => ({
-          get: (key) => req(() => m.get(key)),
-          put: (val, key) => req(() => {
-            const k = key !== undefined ? key : (store === 'messages' ? val?.msgId : val?.id);
-            if (k === undefined || k === null) throw new Error('missing object key');
-            m.set(k, val);
-            return k;
-          }),
-          getAll: () => req(() => [...m.values()]),
-          getAllKeys: () => req(() => [...m.keys()]),
-        }),
-      };
-    },
-  };
-}
+
 const dbPutInto = (db) => (store, val, key) => new Promise(r => {
   const rq = db.transaction(store).objectStore(store).put(val, key);
   rq.onsuccess = () => r(true); rq.onerror = () => r(false);
@@ -72,7 +44,7 @@ const dbGetAllFrom = (db) => (store) => new Promise(r => {
 
 const H = {
   toasts: [], promptAnswers: [], postAPIRaw: null, simpleCreds: null,
-  phraseRestore: null, kitPayload: null, reloads: 0, audits: [],
+  phraseRestore: null, onPhraseRestore: null, kitPayload: null, reloads: 0, audits: [],
 };
 const GLOBAL_KEYS = ['t', 'showToast', 'showPrompt', 'showConfirm', '_dbg', 'MS', 'CONFIG', 'API',
   'postAPIRaw', 'arr', 'u8', 'encrypt', 'decrypt', '_promptRecoveryPhraseRestore', '_promptSimpleRecoveryRestore', 'location'];
@@ -93,7 +65,7 @@ beforeAll(() => {
   globalThis.u8 = (a) => new Uint8Array(a);
   globalThis.encrypt = encrypt;
   globalThis.decrypt = decrypt;
-  globalThis._promptRecoveryPhraseRestore = async () => H.phraseRestore;
+  globalThis._promptRecoveryPhraseRestore = async () => { H.onPhraseRestore?.(); return H.phraseRestore; };
   globalThis._promptSimpleRecoveryRestore = async () => H.simpleCreds;
   globalThis.location = { reload: () => { H.reloads++; } };
   globalThis.__breezeSeed = {
@@ -110,7 +82,7 @@ afterAll(() => {
 });
 beforeEach(() => {
   H.toasts = []; H.promptAnswers = []; H.postAPIRaw = null; H.simpleCreds = null;
-  H.phraseRestore = null; H.kitPayload = null; H.reloads = 0; H.audits = [];
+  H.phraseRestore = null; H.onPhraseRestore = null; H.kitPayload = null; H.reloads = 0; H.audits = [];
 });
 
 function makeTools(db, over = {}) {
@@ -142,6 +114,28 @@ const invalidMessages = [
   { msgId: 'x'.repeat(65), contactId: 'peer00000001', text: 'too long', mine: false, ts: 1700000000002 },
 ];
 const payloadWithMessages = () => ({ ...payloadWithContacts(), messages: [validMessage, ...invalidMessages] });
+
+async function restorePayload(mode, db, payload) {
+  const backup = JSON.stringify(await cloudEncrypt('restore pass', payload));
+  const response = async () => ({ ok: true, json: async () => ({ backup, pub: null }) });
+  const tools = makeTools(db, { postAPIRelay: response });
+  if (mode === 'file') {
+    H.promptAnswers = ['restore pass'];
+    const enc = await encrypt('restore pass', JSON.stringify(payload));
+    await tools.restoreBackup(fileOf(JSON.stringify(enc)));
+  } else if (mode === 'simple') {
+    H.simpleCreds = { account: 'myaccount', passphrase: 'restore pass' };
+    H.postAPIRaw = response;
+    if (db._stores.identity.get('keys')?.recoveryAccount) {
+      H.promptAnswers = ['restore pass'];
+      await tools.restoreSimpleBackupLive();
+    } else await tools.restoreSimpleBackup();
+  } else {
+    H.promptAnswers = ['restore pass'];
+    await tools.restoreCloudBackup();
+  }
+  await flushRestore();
+}
 
 
 async function cloudEncrypt(passphrase, payload) {
@@ -195,32 +189,22 @@ describe('backup restore contact validation', () => {
     expectGroupRestored(db);
     expect(db._stores.messages.get('m-good')?.text).toBe('hello');
     expect(db._stores.messages.size).toBe(1);
-    expect(H.audits.some((a) => a.detail === 'Backup restore skipped 3 message records')).toBe(true);
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:3:4', type: 'success' });
   });
 
 
-  it.each(['simple', 'cloud'])('%s restore filters expired content while retaining message validation', async mode => {
+  it.each(['file', 'simple', 'cloud'])('%s restore filters expired content while retaining message validation', async mode => {
     const db = mockDb(), deadline = Date.now() - 1;
     const expired = { ...validMessage, msgId: 'm-expired', ts: validMessage.ts + 1, disappearAt: deadline, fileData: 'private attachment' };
     const payload = payloadWithMessages();
     payload.messages[0] = { ...validMessage, replyTo: { msgId: expired.msgId, text: 'expired reply', disappearAt: deadline } };
     payload.messages.push(expired);
     payload.contacts[0] = { ...peer, lastMsg: 'expired preview', lastMsgAt: expired.ts, lastDisappearAt: deadline };
-    const backup = JSON.stringify(await cloudEncrypt('restore pass', payload));
-    const response = async () => ({ ok: true, json: async () => ({ backup, pub: null }) });
-    const tools = makeTools(db, { postAPIRelay: response });
-    if (mode === 'simple') {
-      H.simpleCreds = { account: 'myaccount', passphrase: 'restore pass' };
-      H.postAPIRaw = response;
-      await tools.restoreSimpleBackup();
-    } else {
-      H.promptAnswers = ['restore pass'];
-      await tools.restoreCloudBackup();
-    }
+    await restorePayload(mode, db, payload);
     await flushRestore();
     expect([...db._stores.messages.values()]).toEqual([validMessage]);
     expect(db._stores.contacts.get(peer.id).lastMsg).toBe('');
-    expect(H.audits.some(a => a.detail === 'Backup restore skipped 3 message records')).toBe(true);
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:3:5', type: 'success' });
   });
 
   it('cloud restore without an identity public key writes nothing', async () => {
@@ -240,14 +224,15 @@ describe('backup restore contact validation', () => {
     expect(H.reloads).toBe(0);
   });
 
-  it('cloud restore keeps valid group contacts and skips unwritable messages', async () => {
+  it('cloud restore aborts atomically on a storage failure without pruning local data', async () => {
     const db = mockDb();
     const payload = payloadWithMessages();
     payload.messages.push({ msgId: 'm-fail', contactId: 'peer00000001', text: 'write fails', mine: false, ts: 1700000000003 });
     const backup = JSON.stringify(await cloudEncrypt('cloud pass', payload));
-    const basePut = dbPutInto(db);
+    db._stores.identity.set('keys', identity);
+    db._stores.messages.set('local', { ...validMessage, msgId: 'local' });
+    db.failAdd = (store, val) => store === 'messages' && val.msgId === 'm-fail';
     const tools = makeTools(db, {
-      dbPut: async (store, val, key) => (store === 'messages' && val?.msgId === 'm-fail' ? false : basePut(store, val, key)),
       postAPIRelay: async (_relay, path) => {
         if (path !== '/backup/download') throw new Error('unexpected path ' + path);
         return { ok: true, json: async () => ({ backup }) };
@@ -256,9 +241,104 @@ describe('backup restore contact validation', () => {
     H.promptAnswers = ['cloud pass'];
     await tools.restoreCloudBackup();
     await flushRestore();
-    expectGroupRestored(db);
-    expect(db._stores.messages.get('m-good')?.text).toBe('hello');
-    expect(db._stores.messages.size).toBe(1);
-    expect(H.audits.some((a) => a.detail === 'Backup restore skipped 4 message records')).toBe(true);
+    expect(db._stores.contacts.size).toBe(0);
+    expect([...db._stores.messages.keys()]).toEqual(['local']);
+    expect(db._stores.identity.get('keys')).toEqual(identity);
+    expect(H.reloads).toBe(0);
+    expect(H.toasts.some(x => x.type === 'success')).toBe(false);
+  });
+});
+
+describe('non-destructive backup recovery', () => {
+  it('recovery-kit imports preserve account state created while the prompt is open', async () => {
+    const db = mockDb(), local = { ...identity, name: 'Local' }, marker = { at: 1 };
+    H.onPhraseRestore = () => {
+      db._stores.identity.set('keys', local);
+      db._stores.settings.set('justRecovered', marker);
+      db._stores.contacts.set(peer.id, { ...peer, blocked: true });
+    };
+    H.kitPayload = { identity, contacts: [peer], messages: [validMessage], keyMaterial: { gsk: { stale: {} } } };
+    H.phraseRestore = { phrase: 'good phrase', passphrase: 'kit pass', kitFile: fileOf('{}') };
+    await makeTools(db).restoreFromPhrase();
+    await flushRestore();
+    expect([...db._stores.identity.entries()]).toEqual([['keys', local]]);
+    expect(db._stores.settings.get('justRecovered')).toEqual(marker);
+    expect(db._stores.contacts.get(peer.id).blocked).toBe(true);
+    expect(db._stores.messages.get(validMessage.msgId)).toEqual(validMessage);
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:1:1', type: 'success' });
+  });
+
+  it.each(['file', 'simple', 'cloud'])('%s counts malformed records without touching existing state', async mode => {
+    const db = mockDb();
+    db._stores.identity.set('keys', { ...identity, recoveryAccount: 'myaccount' });
+    await restorePayload(mode, db, { identity, contacts: [null, {}, false], messages: [null, {}, 'bad'] });
+    expect(db._stores.contacts.size + db._stores.messages.size).toBe(0);
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:0:6', type: 'success' });
+  });
+
+  it.each(['file', 'simple', 'cloud'])('%s handles an empty history without importing key material into a live account', async mode => {
+    const db = mockDb();
+    const local = { ...identity, recoveryAccount: 'myaccount' };
+    db._stores.identity.set('keys', local);
+    await restorePayload(mode, db, { identity, keyMaterial: { gsk: { old: { stale: true } } }, contacts: [], messages: [] });
+    expect([...db._stores.identity.entries()]).toEqual([['keys', local]]);
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:0:0', type: 'success' });
+  });
+
+  it.each(['file', 'simple', 'cloud'])('%s preserves edits, deletes, contact policy and all local key/session state', async mode => {
+    const db = mockDb();
+    const edited = { ...validMessage, text: 'new edit', edited: true };
+    const deleted = { ...validMessage, msgId: 'deleted', text: '', deleted: true };
+    const blocked = { ...peer, blocked: true, nickname: 'local nickname', verified: true, sigPub: 'local-signing-pin' };
+    db._stores.identity.set('keys', { ...identity, name: 'local name', recoveryMode: 'simple', recoveryAccount: 'myaccount' });
+    db._stores.identity.set('signing', { local: true });
+    db._stores.identity.set('sess:peer', { currentRatchet: 7 });
+    db._stores.identity.set('verify:peer', { verified: true });
+    db._stores.contacts.set(peer.id, blocked);
+    db._stores.messages.set(edited.msgId, edited);
+    db._stores.messages.set(deleted.msgId, deleted);
+    db._stores.settings.set('preference', { local: true });
+    const before = structuredClone(db._stores);
+    const missing = { ...validMessage, msgId: 'missing' };
+    const payload = {
+      identity, contacts: [peer, group, group], messages: [validMessage, { ...deleted, deleted: false, text: 'resurrected' }, missing, missing],
+      keyMaterial: { signing: { pubB64: 'b2xk', priv: {}, pub: {} }, gsk: { oldgroup: { stale: true } } },
+    };
+    await restorePayload(mode, db, payload);
+    expect(db._stores.identity).toEqual(before.identity);
+    expect(db._stores.settings).toEqual(before.settings);
+    expect(db._stores.contacts.get(peer.id)).toEqual(blocked);
+    expect(db._stores.contacts.get(group.id)).toEqual(group);
+    expect([...db._stores.messages.values()]).toEqual([edited, deleted, missing]);
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:2:5', type: 'success' });
+  });
+
+  it.each(['file', 'simple', 'cloud'])('%s rejects a different identity without writes', async mode => {
+    const db = mockDb();
+    const local = { pubB64: 'local-other-key', recoveryAccount: 'myaccount' };
+    db._stores.identity.set('keys', local);
+    await restorePayload(mode, db, payloadWithMessages());
+    expect([...db._stores.identity.values()]).toEqual([local]);
+    expect(db._stores.contacts.size + db._stores.messages.size).toBe(0);
+    expect(H.reloads).toBe(0);
+  });
+
+  it.each(['file', 'simple', 'cloud'])('%s restores identity and key material only when every store is empty', async mode => {
+    const db = mockDb();
+    const keyMaterial = { signing: { pubB64: 'c2lnbg==', priv: {}, pub: {} }, gsk: { group: { key: 'old' } } };
+    await restorePayload(mode, db, { identity, keyMaterial, contacts: [peer], messages: [validMessage] });
+    expect(db._stores.identity.get('keys').pubB64).toBe(identity.pubB64);
+    expect(db._stores.identity.get('signing')).toEqual(keyMaterial.signing);
+    expect(db._stores.identity.get('gsk:group')).toEqual(keyMaterial.gsk.group);
+    expect(db._stores.messages.get(validMessage.msgId)).toEqual(validMessage);
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:2:0', type: 'success' });
+  });
+
+  it.each(['settings', 'audit'])('a destination with only %s records is not an empty account', async store => {
+    const db = mockDb();
+    db._stores[store].set('local', { keep: true });
+    await restorePayload('file', db, payloadWithMessages());
+    expect(db._stores[store].get('local')).toEqual({ keep: true });
+    expect(db._stores.identity.size + db._stores.contacts.size + db._stores.messages.size).toBe(0);
   });
 });

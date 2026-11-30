@@ -238,7 +238,7 @@
   "backupFailed": "L-appoġġ naqas",
   "backupRelayDisabled": "Dan il-relay ma jaħżnu backups. Iffranka fajl backup minflok, jew jużaw relay inti run.",
   "toastRecoveryNoneBackup": "Din l-identità hija disponibbli (l-ebda irkupru), għalhekk riżervati ma jistgħux jinħolqu.",
-  "backupRestored": "Ritorn komplut! Riloading.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Il-mogħdija tal-mogħdija ħażina jew il-backup imħassar.",
   "backupPassPrompt": "Daħħal il-passografu ta’ riżerva:",
   "backupPassMin": "Il-passode trid tkun mill-inqas 6 karattri.",

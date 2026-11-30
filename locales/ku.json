@@ -236,7 +236,7 @@
   "backupFailed": "Backup têk çû",
   "backupRelayDisabled": "Ev veguhastin, yedekan naparêze. Li şûna wê dosyeya hilanînê tomar bikin, an jî veguhastinek ku hûn dixebitin bikar bînin.",
   "toastRecoveryNoneBackup": "Ev nasname yekcarî ye (başkirin tune ye), ji ber vê yekê yedek nikare were afirandin.",
-  "backupRestored": "Sererastkirina temam! Ji nû ve barkirin.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Şîfreya şaş an jî hilanîna xerabûyî.",
   "backupPassPrompt": "Şîfreya hilanînê binivîsin:",
   "backupPassMin": "Şîfre divê herî kêm 6 karakter be.",

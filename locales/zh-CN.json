@@ -235,7 +235,7 @@
   "backupFailed": "备份失败",
   "backupRelayDisabled": "此中继不存储备份。请改为保存备份文件，或使用你自己运行的中继。",
   "toastRecoveryNoneBackup": "此身份是一次性的（无恢复），因此无法创建备份。",
-  "backupRestored": "恢复完成！正在重新加载。",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "口令错误或备份已损坏。",
   "backupPassPrompt": "输入备份口令：",
   "backupPassMin": "口令至少需要6个字符。",

@@ -235,7 +235,7 @@
   "backupFailed": "D' Sécherheet ass feelgeschloen!",
   "backupRelayDisabled": "Dëse Weidersichen ass net sëchzeil. Späichert w.e.g. d' Ewechmaache oder gitt am Récklecht vu Feeler.",
   "toastRecoveryNoneBackup": "Dëse Identität ass net vertraulech (ouni Réckwéinung), dofir konnt d'Sicherheet net erstallt ginn.",
-  "backupRestored": "Fäerdeg! Nach eng Kéier lueden.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Passwuert ass falsch oder beschiedegt.",
   "backupPassPrompt": "Gitt w. e. g. den & Passwuert an:",
   "backupPassMin": "D' Passwuert ass eidel sechs Zeechen.",

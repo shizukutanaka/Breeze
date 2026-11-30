@@ -237,7 +237,7 @@
   "backupFailed": "הגיבוי נכשל",
   "backupRelayDisabled": "הממסר הזה לא שומר גיבויים. שמרו קובץ גיבוי במקום, או השתמשו בממסר שאתם מפעילים.",
   "toastRecoveryNoneBackup": "הזהות הזו חד-פעמית (בלי שחזור), ולכן לא ניתן ליצור גיבויים.",
-  "backupRestored": "השחזור הושלם! טוען מחדש.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ביטוי סיסמה שגוי או גיבוי פגום.",
   "backupPassPrompt": "הזינו ביטוי סיסמת גיבוי:",
   "backupPassMin": "ביטוי הסיסמה חייב להיות באורך 6 תווים לפחות.",

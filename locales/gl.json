@@ -202,7 +202,7 @@
   "backupFailed": "Fallou a copia de seguranza",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Rematou a restauración! Cargando de novo.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Contrasinal incorrecto ou copia de seguranza corrupta.",
   "backupPassPrompt": "Introduza o contrasinal de copia de seguranza:",
   "backupPassMin": "O contrasinal debe ser polo menos 6 caracteres.",

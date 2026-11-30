@@ -203,7 +203,7 @@
   "backupFailed": "Neizdevās rezerve",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Atjaunošana pabeigts! Atjaunot.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Nepareiza frazzē vai koriģēta kopijas.",
   "backupPassPrompt": "Ievadiet kopijas paroli:",
   "backupPassMin": "Faksafāzei ir jābūt vismaz 6 raksturiem.",

@@ -791,7 +791,17 @@ separate, explicitly-scoped future work if it's wanted.
     after 90 days unless refreshed by an update; `/wipe` deletes the slot with an
     owner-signed request. The mode is never offered against a relay that has not opted
     into backup storage, so it does not exist on the shared default relay.
-  - **Backup restore is migration, not multi-device.** Restoring a backup clones the
+  - **Non-destructive recovery.** File, simple and cloud backup imports into a populated
+    account require the same identity and add only missing contacts/messages. Existing
+    records win by primary key, including edits, deletion markers, blocked status and
+    contact keys. Identity, signing, prekey, group-key and session records are not merged.
+    Full identity/key recovery requires every destination account store to be empty,
+    matching vault restore. Account emptiness and insert-only writes share one atomic
+    transaction; storage failures abort without quota-driven deletion of local history.
+    Expired backup messages remain filtered. Added/skipped totals count contacts/messages,
+    not key material. Missing-only import cannot recover a deletion marker already purged
+    locally, nor make a different device's old history globally current.
+  - **Backup restore is migration, not multi-device.** Full restoration clones the
     identity; running the original and the clone simultaneously forks every Double-Ratchet
     session and corrupts conversations — the exact failure `/link` exists to prevent. The
     presence heartbeat carries a per-install instance id (deliberately excluded from

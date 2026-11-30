@@ -235,7 +235,7 @@
   "backupFailed": "Sekurigado fiaskis",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "Tiu identeco estas disponebla (ne resanigebla), do sekurkopioj ne estas kreeblaj.",
-  "backupRestored": "Rekreo preta! Reŝarĝu!",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Malĝusta pasfrazo aŭ difektita sekurkopio.",
   "backupPassPrompt": "Entajpu sekurkopian pasfrazon:",
   "backupPassMin": "@ action: inmenu",

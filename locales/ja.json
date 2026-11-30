@@ -235,7 +235,7 @@
   "backupFailed": "バックアップ失敗",
   "backupRelayDisabled": "この中継は予備保存を保持しません。ファイルに保存するか、ご自分の中継をご利用ください。",
   "toastRecoveryNoneBackup": "この身元は使い捨て（復旧不可）のため、予備保存は作成できません。",
-  "backupRestored": "復元完了! リロードします。",
+  "backupRestored": "連絡先・メッセージ: {0}件追加、{1}件スキップしました。再読み込みします。",
   "backupWrongPass": "パスフレーズが間違っているか、バックアップが破損しています。",
   "backupPassPrompt": "バックアップ暗号化パスフレーズを入力:",
   "backupPassMin": "6文字以上のパスフレーズが必要です。",

@@ -36,6 +36,7 @@
 //      button and the migration entry; the boot path calls the
 //      check + flush; the new i18n keys exist in EN + JA (real
 //      translation) and in the other locales (English value).
+import { mockDb } from './helpers/mockIDB.js';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -60,28 +61,7 @@ const de = JSON.parse(readFileSync(join(HERE, '..', 'locales', 'de.json'), 'utf8
 // auto-backup dep switches, and an online switch.
 // ---------------------------------------------------------------------------
 
-function mockDb() {
-  const stores = { identity: new Map(), contacts: new Map(), messages: new Map(), settings: new Map() };
-  const req = (produce) => {
-    const r = {};
-    queueMicrotask(() => { try { r.result = produce(); if (r.onsuccess) r.onsuccess(); } catch (e) { r.error = e; if (r.onerror) r.onerror({ target: r }); } });
-    return r;
-  };
-  return {
-    _stores: stores,
-    transaction(store) {
-      const m = stores[store];
-      return {
-        objectStore: () => ({
-          get: (key) => req(() => m.get(key)),
-          put: (val, key) => req(() => { const k = key !== undefined ? key : (val?.msgId ?? val?.id); m.set(k, val); return k; }),
-          getAll: () => req(() => [...m.values()]),
-          getAllKeys: () => req(() => [...m.keys()]),
-        }),
-      };
-    },
-  };
-}
+
 const dbPutInto = (db) => (store, val, key) => new Promise(r => {
   const rq = db.transaction(store).objectStore(store).put(val, key);
   rq.onsuccess = () => r(true); rq.onerror = () => r(false);

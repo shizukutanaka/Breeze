@@ -236,7 +236,7 @@
   "backupFailed": "Säkerhetskopiering misslyckades",
   "backupRelayDisabled": "Detta relä lagrar inte säkerhetskopior. Spara en säkerhetskopia som fil i stället, eller använd ett relä du driver själv.",
   "toastRecoveryNoneBackup": "Denna identitet är engångs (ingen återställning), så säkerhetskopior kan inte skapas.",
-  "backupRestored": "Återställning klar! Laddar om.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Fel lösenfras eller skadad säkerhetskopia.",
   "backupPassPrompt": "Ange lösenfras för säkerhetskopia:",
   "backupPassMin": "Lösenfrasen måste vara minst 6 tecken.",

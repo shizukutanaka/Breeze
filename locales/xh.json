@@ -236,7 +236,7 @@
   "backupFailed": "Ugcino lwe-backup aluphumelelanga",
   "backupRelayDisabled": "Olu hlaziyo alugcini ugcino lwezinto ezikhuselayo. Gcina ifayili yokhuselo endaweni yoko, okanye sebenzisa i-relay oyisebenzisayo.",
   "toastRecoveryNoneBackup": "Esi sazisi siyalahlwa (akukho kubuyiselwa), ngoko ke ii-backups azikwazi ukudalwa.",
-  "backupRestored": "Buyisela ugqityiwe! Ukulayisha kwakhona.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Ibinzana lokudlula elingachanekanga okanye ugcino lwenkxaso eyonakeleyo.",
   "backupPassPrompt": "Faka ibinzana lokudlula lokhuseleko:",
   "backupPassMin": "Ibinzana lokugqitha kufuneka libe neempawu ezi-6 ubuncinci.",

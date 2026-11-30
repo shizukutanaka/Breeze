@@ -1896,7 +1896,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     backupFailed: 'Backup failed',
     backupRelayDisabled: 'This relay does not store backups. Save a backup file instead, or use a relay you run.',
     toastRecoveryNoneBackup: 'This identity is disposable (no recovery), so backups cannot be created.',
-    backupRestored: 'Restore complete! Reloading.',
+    backupRestored: 'Contacts/messages: {0} added, {1} skipped. Reloading.',
     backupWrongPass: 'Wrong passphrase or corrupted backup.',
     backupPassPrompt: 'Enter backup passphrase:',
     backupPassMin: 'Passphrase must be at least 6 characters.',
@@ -12708,7 +12708,7 @@ async function initMessenger(dbName) {
   // and the one write-back phrase restore performs via adoptRestoredSigning.
   // Absent module ⇒ inert no-op entries (the pq-facade doctrine).
   const _backupTools = globalThis.__breezeBackup?.createBackupTools({
-    vault: _vault,
+    vault: _vault, sealMessage: _msgSealRecord,
     db, dbGet, dbPut, dbGetAll, authFields, homeRelays, postAPIRelay, signMessage, renderContacts, auditLog,
     myId: () => myId,
     autoBackupEnabled: () => _settings.autoBackup !== false,

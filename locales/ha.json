@@ -236,7 +236,7 @@
   "backupFailed": "Ajiya ta gaza",
   "backupRelayDisabled": "Wannan relay ba ya adana ajiya. Ajiye fayil ɗin ajiya maimakon haka, ko yi amfani da relay da kake gudanarwa.",
   "toastRecoveryNoneBackup": "Wannan shaida ta wucin gadi ce (babu farfadowa), don haka ba za a iya ƙirƙirar ajiya ba.",
-  "backupRestored": "An kammala maidowa! Ana sake lodawa.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Kalmar sirri ba daidai ba ko ajiya ta lalace.",
   "backupPassPrompt": "Shigar da kalmar sirri ta ajiya:",
   "backupPassMin": "Kalmar sirri dole ta kasance aƙalla haruffa 6.",

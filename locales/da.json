@@ -236,7 +236,7 @@
   "backupFailed": "Sikkerhedskopi mislykkedes",
   "backupRelayDisabled": "Dette relæ gemmer ikke sikkerhedskopier. Gem i stedet en sikkerhedskopifil, eller brug et relæ, du selv driver.",
   "toastRecoveryNoneBackup": "Denne identitet er til engangsbrug (ingen gendannelse), så sikkerhedskopier kan ikke oprettes.",
-  "backupRestored": "Gendannelse fuldført! Genindlæser.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Forkert adgangsfrase eller beskadiget sikkerhedskopi.",
   "backupPassPrompt": "Indtast adgangsfrase til sikkerhedskopi:",
   "backupPassMin": "Adgangsfrasen skal være på mindst 6 tegn.",

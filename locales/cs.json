@@ -238,7 +238,7 @@
   "backupFailed": "Záloha selhala",
   "backupRelayDisabled": "Tento relay zálohy neukládá. Uložte si místo toho záložní soubor, nebo použijte relay, který provozujete vy.",
   "toastRecoveryNoneBackup": "Tato identita je jednorázová (bez obnovení), takže zálohy nelze vytvářet.",
-  "backupRestored": "Obnovení hotové! Znovu načítám.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Špatná přístupová fráze nebo poškozená záloha.",
   "backupPassPrompt": "Zadejte přístupovou frázi zálohy:",
   "backupPassMin": "Přístupová fráze musí mít alespoň 6 znaků.",

@@ -235,7 +235,7 @@
   "backupFailed": "Àfẹ̀yìntì kùnà",
   "backupRelayDisabled": "Relay yìí kò tọ́jú àwọn àfẹ̀yìntì. Fipamọ́ fáìlì àfẹ̀yìntì dípò rẹ̀, tàbí lo relay tí ìwọ ń ṣiṣẹ́.",
   "toastRecoveryNoneBackup": "Ìdánimọ̀ yìí jẹ́ ìgbà díẹ̀ (kò sí ìgbàpadà), nítorí náà a kò lè ṣẹ̀dá àwọn àfẹ̀yìntì.",
-  "backupRestored": "Ìmúpadà ti parí! Ń tún tẹ̀wé.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Gbólóhùn ìkọ̀kọ̀ tí kò tọ́ tàbí àfẹ̀yìntì tí ó bàjẹ́.",
   "backupPassPrompt": "Tẹ gbólóhùn ìkọ̀kọ̀ àfẹ̀yìntì:",
   "backupPassMin": "Gbólóhùn ìkọ̀kọ̀ gbọ́dọ̀ jẹ́ ó kéré jùlọ àmì 6.",

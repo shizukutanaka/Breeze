@@ -236,7 +236,7 @@
   "backupFailed": "Sao lưu thất bại",
   "backupRelayDisabled": "Máy chủ chuyển tiếp này không lưu bản sao lưu. Hãy lưu tệp sao lưu thay thế, hoặc dùng máy chủ chuyển tiếp do bạn vận hành.",
   "toastRecoveryNoneBackup": "Danh tính này là dùng một lần (không khôi phục), nên không thể tạo bản sao lưu.",
-  "backupRestored": "Khôi phục hoàn tất! Đang tải lại.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Mật khẩu sai hoặc bản sao lưu bị hỏng.",
   "backupPassPrompt": "Nhập mật khẩu sao lưu:",
   "backupPassMin": "Mật khẩu phải có ít nhất 6 ký tự.",
