@@ -231,6 +231,7 @@ describe('reliable outbox', () => {
     expect(html).toContain("import { createAppOutbox } from './src/app/outbox.js'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
+    expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');

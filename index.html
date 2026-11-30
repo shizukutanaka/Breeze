@@ -8819,7 +8819,7 @@ async function initMessenger(dbName) {
           deleted: m.deleted, pinned: m.pinned, senderName: m.senderName, senderId: m.senderId,
           disappearAt: m.disappearAt, voice: m.voice, reactions: m.reactions, sticker: m.sticker,
           loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded,
-          forwarded: m.forwarded, bookmarked: m.bookmarked,
+          forwarded: m.forwarded, bookmarked: m.bookmarked, failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt,
           verified: m.verified, tampered: m.tampered, authorVerified: m.authorVerified,
           replyCount: _replyCounts[m.msgId] || 0,
           poll: m.isPoll ? (() => { try { return JSON.parse(m.text); } catch { return null; } })() : null,
