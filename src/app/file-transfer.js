@@ -49,10 +49,9 @@ export function createFileTransfer(D) {
     try {
       const blob = new Blob(fc.chunks, { type: fc.mime });
       if (blob.size > D.config.FILE_MAX || (timed && (blob.size !== fc.size || await digest(await blob.arrayBuffer()) !== fc.sha256)) || expired(fc, D.now())) return;
-      const href = URL.createObjectURL(blob);
       const meta = { msgId: fc.msgId || contact.id + ':' + fc.ts, disappearAt: fc.disappearAt };
-      const fileData = JSON.stringify({ type: 'file', name: fc.name, mime: fc.mime, data: '', blobUrl: href });
-      D.track(meta.msgId, href, meta.disappearAt);
+      const fileData = JSON.stringify({ type: 'file', name: fc.name, mime: fc.mime, data: D.base64(await blob.arrayBuffer()) });
+      if (expired(fc, D.now())) return;
       await D.accept(contact, fileData, fc.ts, meta);
     } catch (e) { D.dbg(e, 'binary-receive'); }
     finally { discard(k); }
@@ -61,6 +60,7 @@ export function createFileTransfer(D) {
     let progress;
     try {
       if (!await D.permit(contact)) return false;
+      if (!file.size || file.size > D.config.FILE_MAX) return false;
       const dc = D.peers()[contact.pubB64]?.dc;
       if (dc?.readyState !== 'open') return false;
       if (meta.disappearAt && !meta.authenticated) return false;
@@ -100,14 +100,14 @@ export function createFileTransfer(D) {
       if (snapshot.isGroup) return await D.group(snapshot, file, ts);
       const prepared = await D.prepare(snapshot, '', ts, 'file'), meta = prepared.meta;
       file = await D.compress(file);
+      if (file.size > D.config.FILE_MAX) throw new Error('file too large');
       if (expired(meta, D.now())) return false;
       const label = '📎 ' + file.name;
       let fileData, delivered = false;
       if (D.peers()[snapshot.pubB64]?.dc?.readyState === 'open' && (!meta.disappearAt || meta.authenticated)) {
         delivered = await binary(snapshot, file, meta);
         if (delivered) {
-          const href = URL.createObjectURL(file); D.track(meta.msgId, href, meta.disappearAt);
-          fileData = JSON.stringify({ type: 'file', name: file.name, mime: file.type, data: '', blobUrl: href });
+          fileData = JSON.stringify({ type: 'file', name: file.name, mime: file.type, data: D.base64(await file.arrayBuffer()) });
         }
       }
       if (!delivered) {

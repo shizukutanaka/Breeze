@@ -4,6 +4,11 @@
 
 ### Security
 
+- **Durable direct attachments.** Sent and received binary DataChannel files now store
+  their bytes in the same vault-aware message records as relay files. Reopening a chat
+  or reloading recreates download URLs; leaving releases them. Existing size limits,
+  group file storage, transport formats and disappearing-content deletion are unchanged.
+
 - **Non-destructive backup recovery.** File, simple and cloud restores add only missing
   contacts and messages to a populated account. Local edits, deletes, blocked contacts
   and keys win; identity/key material is restored only into a completely empty account.
