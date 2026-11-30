@@ -1529,7 +1529,7 @@ import { createSmartReplies } from './src/app/smart-replies.js'; window.__breeze
 import { createChatSearch } from './src/app/chat-search.js'; window.__breezeChatSearch = { createChatSearch };
 import { createMock, createMockApi, mockEnabled, mockApi } from './src/app/mock.js'; window.__breezeMock = { createMock, createMockApi, enabled: mockEnabled, api: mockApi };
 import { createAccountTabs } from './src/app/account-tabs.js'; window.__breezeAccountTabs = { createAccountTabs };
-import { createSettingsView } from './src/app/settings-view.js'; window.__breezeSettingsView = { createSettingsView };
+import { createSettingsView } from './src/app/settings-view.js'; window.__breezeSettingsView = { createSettingsView }; import { createNotificationPrivacy } from './src/app/notification-privacy.js'; window.__breezeNotificationPrivacy = { createNotificationPrivacy };
 import { createCallHistory } from './src/app/call-history.js'; window.__breezeCallHistory = { createCallHistory }; import { installSettingsHelp } from './src/app/settings-help.js'; window.__breezeSettingsHelp = { installSettingsHelp }; import { createCloudflareLink } from './src/app/cloudflare.js'; window.__breezeCloudflare = { createCloudflareLink }; import { settingsPanelHtml } from './src/app/settings-panel.js'; window.__breezeSettingsPanel = { settingsPanelHtml };
 window.__breezeOfflinePairing = { createOfflinePairing, blockedPeerIds: new Set() };
 </script>
@@ -1581,7 +1581,7 @@ for (const method of ['getItem', 'setItem', 'removeItem', 'clear']) Storage.prot
   if (_browserBoot.current) return _browserBoot.current.invoke(this, method, key, value);
   if (method === 'clear') throw new Error('storage not ready');
   const i = this === localStorage ? 0 : 1, pending = _browserBoot.pending[i]; key = String(key);
-  if (['brz-theme', 'brz-consent', 'brz-lang', 'brz-vault-browser-v1'].includes(key)) return _browserBoot.methods[method].call(this, key, value);
+  if (['brz-theme', 'brz-consent', 'brz-lang', 'brz-vault-browser-v1', 'brz-notification-privacy'].includes(key)) return _browserBoot.methods[method].call(this, key, value);
   if (method === 'getItem') return pending.has(key) ? pending.get(key) : _browserBoot.methods.getItem.call(this, key);
   pending.set(key, method === 'removeItem' ? null : String(value));
 };
@@ -1754,6 +1754,7 @@ const _I = {
     expiryFailed: "Could not save this chat’s outgoing timer.",
     expiryFileUnavailable: "This file cannot be sent with the current timer and connection. Use a smaller file or connect a supported peer.",
     expiryTransferring: "Transferring {0}",
+    notifPrivacyLabel: "Notification content", notifPrivacyGeneric: "Generic (default)", notifPrivacyName: "Name only", notifPrivacyPreview: "Name and preview", notifPrivacyHelp: "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.", notifGeneric: "New message",
 mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay here until you accept. Names and IDs are unverified; compare fingerprints before trusting someone.", mrPolicy: "Stored on this device across reloads for up to 7 days: 20 senders, 20 envelopes each, 100 total, 2 MiB total (128 KiB per envelope). Excess messages and unsolicited calls are dropped. Nothing is decrypted or previewed before acceptance.", mrNew: "New message request", mrCount: "{0} queued envelopes", mrFull: "Storage limit reached; newer messages dropped", mrAccept: "Accept", mrBlock: "Block", mrDelete: "Delete", mrUnblock: "Unblock", mrEmpty: "No message requests", mrFailed: "Could not update message requests. Please retry.",
     lnSimilar: "“{0}” resembles existing contact “{1}” ({2}). Compare fingerprints before trusting this name.", lnUnsafe: "“{0}” contains hidden/control characters or a risky mixture of scripts. Compare fingerprints before trusting this name.", lnContinue: "Add anyway",
     daTitle: "Account security alert",     daLinked: "Previously unseen linked device (root signature verified)",     daSession: "Another installation used this identity (signature verified)",     daPush: "Another installation announced a push subscription (signature verified)",     daRelayKeys: "Relay reports different or missing account keys — unverified discrepancy",     daAck: "Acknowledge",     daReview: "Review devices",     daRevoke: "Unlink",     daUnavailable: "Account activity checking is unavailable or incomplete. The relay may be withholding activity. This is not proof of a new device.",     daLimit: "Only signed, observed activity can be verified. The relay can withhold records. Session and push reports require upgraded, cooperating clients.",     daRecovery: "Unlinking revokes certified device keys on capable peers and consent-bound push subscriptions. Uncertified subscriptions are controlled only by their own signing identity. A copied identity cannot be remotely invalidated: recover onto a fresh identity and notify contacts.", pushReview: "Push subscriptions", pushEmpty: "No push subscriptions", pushLabel: "Subscription {0}", pushTimes: "Created: {0} · Last seen: {1}", pushRevoked: "Revoked", pushRevoke: "Revoke push", pushConfirm: "Stop wakeups to this subscription? This cannot be undone for this subscription. KV propagation can take about 60 seconds.",
@@ -2752,7 +2753,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     mockSeedG1: 'Welcome to the sample group.',
     mockSeedG2: 'This helps show what group conversations look like.',
   },
-  ja: { expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
+  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
   // Other ja strings and future locales live in locales/<lang>.json, fetched at boot and merged here; these three ship inline because the ask can precede that fetch. English remains the reference/fallback; locale files are validated by tools/i18n-check.mjs.
 };
 // Locales with a full translation file in locales/. Everything else falls back to English.
@@ -3931,12 +3932,9 @@ async function postAPIRaw(path, body, opts = {}) {
   return globalThis.__breezeNoteBillingBlock ? globalThis.__breezeNoteBillingBlock(_rawRes) : _rawRes;
 }
 
-// ═══ Title helper — Account name + unread count ═══
+// ═══ Title helper — Unread count ═══
 function _updateTitle(unreadCount) {
-  const accs = getAccounts();
-  const activeAcc = accs.find(a => a.id === getActiveAccountId());
-  const accName = accs.length > 1 && activeAcc ? ` — ${activeAcc.name}` : '';
-  document.title = (unreadCount > 0 ? `(${unreadCount}) ` : '') + 'Breeze' + accName;
+  document.title = (unreadCount > 0 ? `(${unreadCount}) ` : '') + 'Breeze';
 }
 
 // v3.5: SECURITY — Validate URL scheme for OGP/external content
@@ -4276,14 +4274,15 @@ async function initMessenger(dbName) {
   const _vault = globalThis.__breezeVault.getVault({ t, dbg: _dbg, accounts: getAccounts, restoreAccounts: saveAccounts, reload: () => location.reload(),
     prompt: text => showPrompt(text, '', { type: 'password', autocomplete: 'current-password' }), confirm: text => showConfirm(text), toast: text => showToast(text, 'error'),
     gate: unlock => globalThis.__breezeVault.vaultGate({ t }, unlock),
-    quiesce: () => { try { _messengerCleanup?.(); } finally { _cryptoWorker?.terminate(); _cryptoWorker = null; for (const p of Object.values(_cwPending)) p.reject(new Error(t('vaultFailed'))); _cwPending = {}; } },
+    quiesce: () => { try { _notificationPrivacy?.clear(); _messengerCleanup?.(); } finally { _cryptoWorker?.terminate(); _cryptoWorker = null; for (const p of Object.values(_cwPending)) p.reject(new Error(t('vaultFailed'))); _cwPending = {}; } },
   });
-  initMessenger._vault = _vault;
+  const _notificationPrivacy = globalThis.__breezeNotificationPrivacy?.createNotificationPrivacy({ t, blocked: () => _vault.isBlocked(), dbg: _dbg }); initMessenger._vault = _vault;
   if (!initMessenger._vaultGuards) { _vault.installGuards(); initMessenger._vaultGuards = true; }
   await _vault.boot();
   try { _userId = localStorage.getItem('brz-uid') || ''; Object.assign(_crossAccountUnread, JSON.parse(localStorage.getItem('brz-cross-unread') || '{}')); } catch(e) { _dbg(e); }
   _perf.mark('initMessenger');
   const _ac = new AbortController(); // Abort all listeners on account switch
+  _ac.signal.addEventListener('abort', () => _notificationPrivacy?.clear(), { once: true });
   dbName = dbName || getAccounts().find(a => a.id === getActiveAccountId())?.dbName || 'breeze-messenger';
   const DB_VER = 6; // v3.4: compound index [contactId, ts]; v6: 'calls' store (on-device call history)
 
@@ -7591,7 +7590,7 @@ async function initMessenger(dbName) {
     root: () => _myAcctRoot, devices: _myOtherDevices, attribution: _deviceAttributionOk, receive: msg => handleIncoming(msg), render: () => renderContacts(),
     lock: fn => navigator.locks ? navigator.locks.request('breeze-requests:' + dbName, fn) : Promise.reject(new Error('request lock unavailable')),
     makeDialog: _makeDialog, showDialog: _showDialog, dismiss: _wireDialogDismiss, warning: c => _nameTools?.warningHtml(c) || '',
-    notify: () => { showToast(t('mrNew'), 'info'); if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(t('mrNew'), { tag: 'breeze-requests' }); },
+    notify: () => { showToast(t('mrNew'), 'info'); _notificationPrivacy?.show('', '', { tag: 'breeze-requests' }, true); },
   });
   globalThis.__breezeRequests?.installNotificationActions({ serviceWorker: navigator.serviceWorker, signal: _ac.signal, blocked: () => _vault.isBlocked(), get: dbGet, put: dbPut, dom: id => _DOM.get(id), open: c => openConversation(c), send: () => sendMessage(), render: () => renderContacts(), dbg: _dbg, flush: () => { if (_retryQueue.length) scheduleRetry(); } });
 
@@ -11306,7 +11305,7 @@ async function initMessenger(dbName) {
       // A ringing call is inherently important; only strict focus ("/focus N all") silences it.
       if (!(_focusActive() && _settings.focusStrict)) playNotif();
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        new Notification(contactDisplayName(contact), { body: msg.isVideoCall ? t('videoCall') : t('voiceCall'), tag: 'breeze-call' });
+        _notificationPrivacy?.show(contactDisplayName(contact), msg.isVideoCall ? t('videoCall') : t('voiceCall'), { tag: 'breeze-call' });
       }
       return;
     }
@@ -11568,7 +11567,7 @@ async function initMessenger(dbName) {
         // mention (or a VIP group) gets through, and never in strict mode.
         if (_shouldAlert(group, mentionsMe ? '@' + myName : text)) playNotif();
         if (mentionsMe && _shouldAlert(group, '@' + myName) && Notification?.permission === 'granted') {
-          new Notification(contactDisplayName(group), { body: `@${contactDisplayName({ name: senderName })}: ${text.slice(0, 80)}`, tag: 'breeze-' + msg.groupId });
+          _notificationPrivacy?.show(contactDisplayName(group), `@${contactDisplayName({ name: senderName })}: ${text.slice(0, 80)}`, { tag: 'breeze-' + msg.groupId });
         }
       }
       await dbPut('contacts', group);
@@ -11828,8 +11827,8 @@ async function initMessenger(dbName) {
           const body = unread > 1
             ? `(${unread}) ${text.slice(0, 60)}`
             : text.slice(0, 80);
-          new Notification(contactDisplayName(contact), {
-            body, tag: 'breeze-' + contactId, renotify: true, silent: false,
+          _notificationPrivacy?.show(contactDisplayName(contact), body, {
+            tag: 'breeze-' + contactId, renotify: true, silent: false,
             data: { contactId, url: '/?open=' + contactId }
           });
         }

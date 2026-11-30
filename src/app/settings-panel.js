@@ -67,7 +67,9 @@ export function settingsPanelHtml(v) {
       check('notif-sound', 'message', t('notifSound'), v.notifSound)
       + check('send-sound', 'send', t('sendSound'), v.sendSound))
     + section(t('settingsNotif'),
-      check('focus', 'mute', t('focusLabel'), v.focus)
+      selectRow('notification-privacy', 'lock', t('notifPrivacyLabel'), options([['generic', 'notifPrivacyGeneric'], ['name', 'notifPrivacyName'], ['preview', 'notifPrivacyPreview']], v.notificationPrivacy || 'generic'))
+      + `<div class="settings-note">${esc(t('notifPrivacyHelp'))}</div>`
+      + check('focus', 'mute', t('focusLabel'), v.focus)
       + check('focus-strict', 'mute', t('focusStrictLabel'), v.focusStrict)
       + check('notif-perm', 'check', t('enableNotif'), v.notifPerm))
     + section(t('settingsShare'),

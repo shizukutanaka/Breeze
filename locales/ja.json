@@ -1215,5 +1215,11 @@
   "expiryLegacy": "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。",
   "expiryFailed": "このチャットの送信タイマーを保存できませんでした。",
   "expiryFileUnavailable": "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。",
-  "expiryTransferring": "転送中：{0}"
+  "expiryTransferring": "転送中：{0}",
+  "notifPrivacyLabel": "通知の内容",
+  "notifPrivacyGeneric": "内容を非表示（既定）",
+  "notifPrivacyName": "名前のみ",
+  "notifPrivacyPreview": "名前とプレビュー",
+  "notifPrivacyHelp": "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。",
+  "notifGeneric": "新しいメッセージ"
 }

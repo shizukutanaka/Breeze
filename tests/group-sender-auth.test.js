@@ -87,7 +87,7 @@ function harness({ version = 5, members = [A, B, C], localC = true, strict = fal
     } });
   const deps = { _expiryModule: expiry, correctedNow: Date.now, _expiry: expiry.createDisappearing({ dom: () => null, now: Date.now, decrypt: decryptFrom }), _requests: { admit: async () => true }, contactDisplayName: c => c?.name || '', dbGet, dbPut, dbGetAll: async () => [...contacts.values()], _replayCache,
     decryptGroupMsg, decryptFrom, _dbg, MS, activeContact: null, myName: B.name, myAlias: 'bob',
-    _shouldAlert: () => true, playNotif: vi.fn(), Notification: notifications,
+    _shouldAlert: () => true, playNotif: vi.fn(), Notification: notifications, _notificationPrivacy: { show: (name, preview, options) => notifications(name, { ...options, body: preview }) },
     appendMsg: vi.fn(), showSmartReplies: vi.fn(), _renderContactsThrottled: vi.fn(),
     broadcastToTabs, t: k => k, _myOtherDevices: async () => [], _focusActive: () => false,
     _attribDevCache: new Map(), safeMsgId: s => s, _groupAuthor,

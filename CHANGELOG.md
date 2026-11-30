@@ -11,6 +11,12 @@
   filter expiry after authentication. No mutual timer sync or remote-erasure guarantee.
 
 
+- **Private notifications by default.** Foreground messages, group mentions and calls
+  now show generic notifications. A plaintext, origin-wide setting opts into names
+  or names with previews; locked vaults and message requests always stay generic.
+  Vault locking closes current-page notifications, background push stays generic,
+  and tab titles no longer include account names. EN/JA/fallback settings included.
+
 - **Certified linked-device group history.** Opt-in encrypted history transfer now includes
   eligible groups, gated by root-signed checkpoints and device consent. Versioned group
   frames are safely ignored by old receivers. Imports preserve recorded author-signature
