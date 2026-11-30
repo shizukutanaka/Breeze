@@ -224,7 +224,7 @@ function mockDb() {
       return {
         objectStore: () => ({
           get: (key) => req(() => m.get(key)),
-          put: (val, key) => req(() => { const k = key !== undefined ? key : val?.id; m.set(k, val); return k; }),
+          put: (val, key) => req(() => { const k = key !== undefined ? key : (val?.msgId ?? val?.id); m.set(k, val); return k; }),
           getAll: () => req(() => [...m.values()]),
           getAllKeys: () => req(() => [...m.keys()]),
         }),
@@ -322,7 +322,7 @@ async function plantAccount(db) {
   await put('identity', signing, 'signing');
   await put('identity', { priv: { kty: 'OKP', d: 'spk' } }, 'spk-priv');
   await put('contacts', { id: 'peer00000001', pubB64: 'PEERPUBKEY', name: 'Peer' });
-  await put('messages', { id: 'm1', text: 'hello', mine: false });
+  await put('messages', { msgId: 'm1', contactId: 'peer00000001', text: 'hello', mine: false, ts: 1 });
   const signMessage = async (text) => Buffer.from(new Uint8Array(
     await crypto.subtle.sign({ name: 'Ed25519' }, sigKeys.privateKey, new TextEncoder().encode(text)))).toString('base64');
   return { keys, signing, signMessage };

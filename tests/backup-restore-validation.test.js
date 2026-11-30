@@ -72,7 +72,7 @@ const dbGetAllFrom = (db) => (store) => new Promise(r => {
 
 const H = {
   toasts: [], promptAnswers: [], postAPIRaw: null, simpleCreds: null,
-  phraseRestore: null, kitPayload: null, reloads: 0,
+  phraseRestore: null, kitPayload: null, reloads: 0, audits: [],
 };
 const GLOBAL_KEYS = ['t', 'showToast', 'showPrompt', 'showConfirm', '_dbg', 'MS', 'CONFIG', 'API',
   'postAPIRaw', 'arr', 'u8', 'encrypt', 'decrypt', '_promptRecoveryPhraseRestore', '_promptSimpleRecoveryRestore', 'location'];
@@ -110,19 +110,19 @@ afterAll(() => {
 });
 beforeEach(() => {
   H.toasts = []; H.promptAnswers = []; H.postAPIRaw = null; H.simpleCreds = null;
-  H.phraseRestore = null; H.kitPayload = null; H.reloads = 0;
+  H.phraseRestore = null; H.kitPayload = null; H.reloads = 0; H.audits = [];
 });
 
 function makeTools(db, over = {}) {
   return createBackupTools({
     db,
-    dbGet: dbGetFrom(db), dbPut: dbPutInto(db), dbGetAll: dbGetAllFrom(db),
+    dbGet: dbGetFrom(db), dbPut: over.dbPut || dbPutInto(db), dbGetAll: dbGetAllFrom(db),
     authFields: async () => ({}),
     homeRelays: () => over.homeRelays || [{ url: 'https://relay.test' }],
     postAPIRelay: over.postAPIRelay || (async () => null),
     signMessage: over.signMessage || (async () => 'sig'),
     renderContacts: async () => {},
-    auditLog: () => {},
+    auditLog: (type, detail) => { H.audits.push({ type, detail }); },
     myId: () => 'restoreuser01',
     adoptRestoredSigning: () => {},
   });
@@ -135,6 +135,14 @@ const badGroup = { id: 'g_badgroup001', pubB64: '', name: 'Broken Group', isGrou
 const fileOf = (text) => ({ text: async () => text });
 const flushRestore = () => new Promise(r => setTimeout(r, 10));
 const payloadWithContacts = () => ({ backupV: 2, identity, contacts: [peer, group, badGroup], keyMaterial: {} });
+const validMessage = { msgId: 'm-good', contactId: 'peer00000001', text: 'hello', mine: false, ts: 1700000000000 };
+const invalidMessages = [
+  { contactId: 'peer00000001', text: 'missing id', mine: false, ts: 1700000000001 },
+  { msgId: 'm-bad-ts', contactId: 'peer00000001', text: 'bad ts', mine: false, ts: Infinity },
+  { msgId: 'x'.repeat(65), contactId: 'peer00000001', text: 'too long', mine: false, ts: 1700000000002 },
+];
+const payloadWithMessages = () => ({ ...payloadWithContacts(), messages: [validMessage, ...invalidMessages] });
+
 
 async function cloudEncrypt(passphrase, payload) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -176,7 +184,7 @@ describe('backup restore contact validation', () => {
   it('simple restore keeps valid group contacts', async () => {
     const db = mockDb();
     const tools = makeTools(db);
-    const backup = JSON.stringify(await cloudEncrypt('simple pass', payloadWithContacts()));
+    const backup = JSON.stringify(await cloudEncrypt('simple pass', payloadWithMessages()));
     H.simpleCreds = { account: 'myaccount', passphrase: 'simple pass' };
     H.postAPIRaw = async (path) => {
       if (path !== '/backup/simple-download') throw new Error('unexpected path ' + path);
@@ -185,12 +193,19 @@ describe('backup restore contact validation', () => {
     await tools.restoreSimpleBackup();
     await flushRestore();
     expectGroupRestored(db);
+    expect(db._stores.messages.get('m-good')?.text).toBe('hello');
+    expect(db._stores.messages.size).toBe(1);
+    expect(H.audits.some((a) => a.detail === 'Backup restore skipped 3 message records')).toBe(true);
   });
 
-  it('cloud restore keeps valid group contacts', async () => {
+  it('cloud restore keeps valid group contacts and skips unwritable messages', async () => {
     const db = mockDb();
-    const backup = JSON.stringify(await cloudEncrypt('cloud pass', payloadWithContacts()));
+    const payload = payloadWithMessages();
+    payload.messages.push({ msgId: 'm-fail', contactId: 'peer00000001', text: 'write fails', mine: false, ts: 1700000000003 });
+    const backup = JSON.stringify(await cloudEncrypt('cloud pass', payload));
+    const basePut = dbPutInto(db);
     const tools = makeTools(db, {
+      dbPut: async (store, val, key) => (store === 'messages' && val?.msgId === 'm-fail' ? false : basePut(store, val, key)),
       postAPIRelay: async (_relay, path) => {
         if (path !== '/backup/download') throw new Error('unexpected path ' + path);
         return { ok: true, json: async () => ({ backup }) };
@@ -200,5 +215,8 @@ describe('backup restore contact validation', () => {
     await tools.restoreCloudBackup();
     await flushRestore();
     expectGroupRestored(db);
+    expect(db._stores.messages.get('m-good')?.text).toBe('hello');
+    expect(db._stores.messages.size).toBe(1);
+    expect(H.audits.some((a) => a.detail === 'Backup restore skipped 4 message records')).toBe(true);
   });
 });

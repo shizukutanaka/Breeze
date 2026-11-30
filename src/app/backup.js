@@ -112,6 +112,24 @@ export function createBackupTools(D) {
       /^[A-Za-z0-9+/=]+$/.test(c.pubB64);
   }
 
+  function _backupMessageOk(m) {
+    return !!m && typeof m === 'object' && !Array.isArray(m) &&
+      typeof m.msgId === 'string' && !!m.msgId && m.msgId.length <= 64 &&
+      typeof m.ts === 'number' && Number.isFinite(m.ts);
+  }
+  async function _restoreBackupMessages(messages) {
+    let restored = 0, skipped = 0;
+    if (!Array.isArray(messages)) return { restored, skipped };
+    for (const m of messages) {
+      if (!_backupMessageOk(m)) { skipped++; continue; }
+      let ok = false;
+      try { ok = await dbPut('messages', m); } catch(e) { _dbg(e, 'backup-message-restore'); }
+      if (ok) restored++; else skipped++;
+    }
+    if (skipped) auditLog?.('settings', `Backup restore skipped ${skipped} message record${skipped === 1 ? '' : 's'}`);
+    return { restored, skipped };
+  }
+
   async function backupToFile() {
     if (D.vault?.enabled()) {
       try { const data = await D.vault.backup(); downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'breeze-vault-backup.json', { vault: true }); }
@@ -595,7 +613,7 @@ export function createBackupTools(D) {
       if (!_backupContactOk(c)) continue;
       await dbPut('contacts', c);
     }
-    if (data.messages) for (const m of data.messages) await dbPut('messages', m);
+    await _restoreBackupMessages(data.messages);
   }
 
   // The shared tail of both simple restores: decrypt, check, write,
@@ -811,7 +829,7 @@ export function createBackupTools(D) {
         if (!_backupContactOk(c)) continue;
         await dbPut('contacts', c);
       }
-      if (data.messages) for (const m of data.messages) await dbPut('messages', m);
+      await _restoreBackupMessages(data.messages);
       showToast(t('backupRestored'), 'success');
       setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
     } catch(e) { _dbg(e, 'restore'); showToast(t('backupWrongPass'), 'error'); }
