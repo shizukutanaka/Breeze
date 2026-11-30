@@ -1,5 +1,5 @@
 const VERSION = '3.8.0';
-const CACHE = 'breeze-v' + VERSION + '-push-revoke';
+const CACHE = 'breeze-v' + VERSION + '-push-revoke-cf-setup';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
   '/src/app/device-alerts.js', '/src/app/device-keys.js', '/src/app/device-revocation.js', '/src/app/push-review.js',
   // Stage-3 step 3: the PQ prekey helper module closure index.html imports
