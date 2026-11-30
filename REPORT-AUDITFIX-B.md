@@ -67,3 +67,7 @@
 - 実デプロイ上での 512KB 超 backup upload/download の E2E。
 - Node host での修正後挙動（`server/breeze-worker.js` の同期が指示上できないため）。
 - billing webhook の event dedupe marker と発行失敗 retry の組合せ（今回の指定範囲外。失敗自体は 500 で返る）。
+
+## push 状態
+
+`git push -u origin fix/worker-backup-limits` を 2 回試行したが、SSH egress proxy 側で `kex_exchange_identification: read: Connection reset by peer` となり完了しなかった。`gh auth status` は未ログイン、HTTPS push に使える credential helper/token も環境になかった。ブランチとコミットは worktree に作成済みだが、認証/ネットワーク blocker により push は未完了。
