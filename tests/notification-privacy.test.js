@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { createNotificationPrivacy, notificationMode, NOTIFICATION_PREF, saveNotificationMode } from '../src/app/notification-privacy.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const sites = [...html.matchAll(/_notificationPrivacy\?\.show\(([\s\S]*?)\);/g)].map(m => m[0]);
 const t = key => key === 'notifGeneric' ? 'New message' : key;
@@ -98,7 +99,7 @@ describe('preference safety and vault transition', () => {
     const document = {};
     runInNewContext(source + '; _updateTitle(3);', { document });
     expect(document.title).toBe('(3) Breeze');
-    expect(html).toContain('navigator.setAppBadge(totalUnread)');
-    expect(html).toContain('window.breeze.setBadge(totalUnread)');
+    expect(contactListSrc).toContain('navigator.setAppBadge(totalUnread)');
+    expect(contactListSrc).toContain('window.breeze.setBadge(totalUnread)');
   });
 });

@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 // IDB store, DB v6): before that the app kept no call record anywhere,
 // so there was no calls screen for a tab to open.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 const ja = JSON.parse(readFileSync(new URL('../locales/ja.json', import.meta.url), 'utf8'));
 const settingsPanelSrc = readFileSync(new URL('../src/app/settings-panel.js', import.meta.url), 'utf8');
 const settingsViewSrc = readFileSync(new URL('../src/app/settings-view.js', import.meta.url), 'utf8');
@@ -139,17 +140,17 @@ describe('bottom tab bar wiring', () => {
     expect(html).toContain("let _listTab = 'chats';");
   });
   it('calls mode hands the list surface to the call-history module', () => {
-    expect(html).toContain("if (_listTab === 'calls') { await globalThis.__breezeCallHistoryUI?.render(); return; }");
+    expect(contactListSrc).toContain("if (_listTab === 'calls') { await globalThis.__breezeCallHistoryUI?.render(); return; }");
   });
   it('contacts mode reuses the list: friends only, name order, no time sections', () => {
-    const fn = slice('async function renderContacts()', 'function updateFaviconBadge');
+    const fn = contactListSrc;
     expect(fn).toContain("if (_listTab === 'contacts') return !c.archived && !c.isGroup;");
     expect(fn).toContain("const _effSort = _listTab === 'contacts' ? 'name' : _contactSort;");
     expect(fn).toContain("if (_effSort === 'name') contacts.sort((a, b) => _collator.compare(contactDisplayName(a), contactDisplayName(b)));");
     expect(fn).toContain("&& _effSort === 'recent' && !_contactFilter");
   });
   it('the chats tab badge rides the same total unread as the folder badges', () => {
-    const fn = slice('async function renderContacts()', 'function updateFaviconBadge');
+    const fn = contactListSrc;
     expect(fn).toContain("const b4 = _DOM.get('tab-badge-chats');");
     expect(fn).toContain("if (b4) b4.textContent = totalUnread > 0 ? totalUnread : '';");
   });
