@@ -642,8 +642,18 @@ separate, explicitly-scoped future work if it's wanted.
     neither and do not heal root loss.
   - **Revocation lags by the sender-side cache TTL (≤5 min).** After `/unlink`, a contact who
     fetched the registry recently may fan out to the removed device for up to 5 more minutes.
-  - **No history sync** (like Signal): a newly linked device starts empty; `/backup`+restore is
-    the migration path. Self-sync copies only messages sent *after* linking.
+  - **Opt-in linked-device history:** `/history` (also offered on linking) backfills direct
+    conversations and groups over encrypted, authenticated self-sync. Group backfill requires
+    the current root-signed checkpoint and device consent, and a roster containing this
+    account's root or a certified device. A receiver with an existing roster independently
+    checks that roster; local records and membership win. Expired messages are excluded.
+    Stored author-signature labels are preserved, not newly verified. Group descriptors
+    carry no administrator trust, sender keys or ratchet state; imports send no ACKs or
+    notifications. Message inserts are missing-only and use the normal per-device seal and
+    vault adapter. Legacy receivers ignore version-2 group frames; raw-key legacy links
+    do not authorize group backfill. Group chunks are bounded to 24,000 UTF-8 bytes; larger
+    individual records are skipped. Backfill does not reconstruct past membership or prove
+    the roster current independently of the trusted sending device.
   - **Secondary-device trust:** authenticated certificate linking transfers both root keys
     directly between devices. Legacy raw-key `/linkto` still uses relay-assisted signing-key
     TOFU, not an authenticated root signing pin. Both paths require registry membership.

@@ -4,6 +4,14 @@
 
 ### Security
 
+- **Certified linked-device group history.** Opt-in encrypted history transfer now includes
+  eligible groups, gated by root-signed checkpoints and device consent. Versioned group
+  frames are safely ignored by old receivers. Imports preserve recorded author-signature
+  labels, skip expired messages, leave local records and rosters intact, and never run live
+  message ACK/notification/group-ratchet processing. Missing-only inserts use per-device
+  sealing and the vault's encrypted adapter; group metadata does not grant admin trust.
+  Includes authorization, local-wins, expiry, legacy and real linked-device/vault coverage.
+
 - **Authenticated group legacy admission.** Sticky strict signed-author groups require a pinned administrator's signed roster and explicit default-cancel warning before admitting legacy members. Creator-signed E2EE invitations and share links establish new anchors; existing groups require safety-number verification and explicit group-screen admin confirmation, never relay roles. A locally recorded creator may explicitly confirm its own authenticated signing identity; other members still verify its contact. Persistent vault-covered drop/restoration notices, exact-roster exceptions, replay/forgery rejection, legacy interoperability and EN/JA/fallback locale coverage.
 
 - **Negotiated safety-number v2.** Supporting contacts compare the single-sourced, identifier-bound 5200-round SHA-512 reference's 60 digits; mixed or unknown capabilities retain the 96-bit legacy number. Versioned verification QRs include the separate both-key comparison; display upgrades preserve verification. The v1 in-person QR/transcript bootstrap remains compatible, with contact verification available afterwards. Includes EN/JA/fallback text, ESM/SW/CSP deployment and negotiation/persistence/browser tests.

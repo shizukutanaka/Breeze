@@ -5,9 +5,8 @@
 // message, sender-key distribution, persistent signal, kick notice — was
 // addressed to the member's ROOT mailbox, and every device polls only its
 // OWN mailbox ({ id: myId } in the poll cycle). A linked secondary device
-// therefore never received group traffic live; history sync does not cover
-// groups either (history-sync.js: "1:1 only; group history stays
-// per-device for now"), so a secondary saw only its own sends (wave 6).
+// therefore never received group traffic live. Historical backfill is
+// handled separately by history-sync.js; this path distributes live traffic.
 //
 // The fix is addressing, not new crypto — the sender-key model makes it
 // cheap: ONE ciphertext serves every copy (no per-device re-encryption),

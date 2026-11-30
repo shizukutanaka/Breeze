@@ -7,10 +7,9 @@
 // a device the signed registry verifies as the same account), so the relay
 // sees nothing new: the same envelope shape, the same ciphertext, no
 // plaintext and no new metadata fields beyond the chunk counters any
-// multi-deposit flow produces. This module is the pure half: how stored
-// records are packed into bounded chunks, how an incoming chunk is judged,
-// and which records an import may write. The wiring (collection, crypto,
-// IDB, toasts) lives in index.html.
+// multi-deposit flow produces. This module packs bounded records and
+// orchestrates missing-only import; crypto, authority and storage are injected
+// by the host in index.html.
 //
 // Byte-identity is the step's completion condition, so two rules are
 // load-bearing here:
@@ -35,6 +34,9 @@ export const HISTORY_RECORD_MAX = 340000;
 // garbled envelope must not make a device buffer unbounded state.
 export const HISTORY_MAX_CHUNKS = 512;
 export const HISTORY_MAX_RECORDS = 100000;
+// Leave room for JSON escaping and device-authority proofs in the 64 KiB channel.
+export const HISTORY_GROUP_CHUNK_MAX = 24000;
+const utf8Size = text => new TextEncoder().encode(text).length;
 
 // Pack stored records into chunk payloads, in the order given. Each
 // payload is the JSON string of { h: 1, records: [...] } with length at
@@ -42,23 +44,27 @@ export const HISTORY_MAX_RECORDS = 100000;
 // budget on its own. Records whose own serialization exceeds
 // HISTORY_RECORD_MAX are not packed; they are counted in `skipped`.
 // Returns { chunks: string[], skipped: number }.
-export function chunkHistoryRecords(records, maxChars = HISTORY_CHUNK_MAX) {
+export function chunkHistoryRecords(records, maxChars = HISTORY_CHUNK_MAX, group = null) {
   const chunks = [];
   let skipped = 0;
   let cur = [];
   let curLen = 0;
-  const frame = (recs) => JSON.stringify({ h: 1, records: recs }).length;
+  const frame = recs => JSON.stringify(group ? { h: 2, group, records: recs } : { h: 1, records: recs });
   for (const rec of records || []) {
     const recLen = JSON.stringify(rec)?.length ?? 0;
     if (!recLen || recLen > HISTORY_RECORD_MAX) { skipped++; continue; }
+    if (group) {
+      if (utf8Size(frame([rec])) > HISTORY_GROUP_CHUNK_MAX) { skipped++; continue; }
+      if (cur.length && utf8Size(frame([...cur, rec])) > HISTORY_GROUP_CHUNK_MAX) { chunks.push(frame(cur)); cur = []; curLen = 0; }
+    }
     if (cur.length && curLen + recLen + 1 > maxChars) {
-      chunks.push(JSON.stringify({ h: 1, records: cur }));
+      chunks.push(frame(cur));
       cur = []; curLen = 0;
     }
     cur.push(rec);
-    curLen = frame(cur);
+    curLen = frame(cur).length;
   }
-  if (cur.length) chunks.push(JSON.stringify({ h: 1, records: cur }));
+  if (cur.length) chunks.push(frame(cur));
   return { chunks, skipped };
 }
 
@@ -108,8 +114,94 @@ export function canonicalHistory(records) {
   return JSON.stringify(sorted);
 }
 
-// Sender side (stage 5 step 3 line-budget move): walks the 1:1
-// contacts, collects each conversation from the host's store, and
+export function historyGroup(group) {
+  if (!group?.isGroup || typeof group.id !== 'string' || !group.id || group.id.length > 64 || !Array.isArray(group.members) || !group.members.length || group.members.length > 1000) return null;
+  const members = [];
+  for (const m of group.members) {
+    if (typeof m?.pubB64 !== 'string' || !/^[A-Za-z0-9+/]{43}=$/.test(m.pubB64) || m.id !== m.pubB64.slice(0, 12)) return null;
+    members.push({ id: m.id, pubB64: m.pubB64, name: typeof m.name === 'string' ? m.name.slice(0, 64) : '' });
+  }
+  return { id: group.id, isGroup: true, name: typeof group.name === 'string' ? group.name.slice(0, 64) : '', members };
+}
+
+export async function groupHistoryAllowed(group, peer, D) {
+  try {
+    if (!historyGroup(group)) return false;
+    const cp = await D.authority?.own(false), me = D.myPubB64();
+    if (!cp || !cp.devices.some(d => d.pub === peer) || !cp.devices.some(d => d.pub === me) || cp.revoked.includes(peer) || cp.revoked.includes(me)) return false;
+    for (const pub of [me, peer]) if (pub !== cp.root && !await D.authority.authorPin(pub, cp.root)) return false;
+    return group.members.some(m => [cp.root, me, peer].includes(m.pubB64));
+  } catch (e) { D.dbg?.(e, 'history membership'); return false; }
+}
+
+export function insertHistoryRecord(db, record) {
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction('messages', 'readwrite'), store = tx.objectStore('messages');
+      let inserted = false;
+      tx.oncomplete = () => resolve(inserted);
+      tx.onerror = tx.onabort = () => reject(tx.error || new Error('history insert failed'));
+      const get = store.get(record.msgId);
+      get.onsuccess = () => { if (get.result === undefined) { store.add(record); inserted = true; } };
+    } catch (e) { reject(e); }
+  });
+}
+
+export function createHistoryReceiver(D) {
+  async function receive(msg) {
+    try {
+      if (!(await D.devices()).includes(msg.fromPub)) return;
+      const total = msg.hTotal, idx = msg.hIdx, tid = String(msg.hTid || '');
+      if (!tid || tid.length > 32 || !Number.isInteger(total) || total < 1 || total > HISTORY_MAX_CHUNKS || !Number.isInteger(idx) || idx < 0 || idx >= total) return;
+      const text = await D.decryptFrom(msg.payload, msg.fromPub);
+      let records = parseHistoryChunk(text), group = null;
+      if (!records) {
+        if (typeof text !== 'string' || utf8Size(text) > HISTORY_GROUP_CHUNK_MAX) return;
+        const frame = JSON.parse(text);
+        group = frame.h === 2 ? historyGroup(frame.group) : null;
+        if (!group || group.id !== msg.sfFor || !Array.isArray(frame.records) || frame.records.length > HISTORY_MAX_RECORDS || !await groupHistoryAllowed(group, msg.fromPub, D)) return;
+        records = frame.records;
+      }
+      const key = 'hist:' + msg.fromPub + ':' + tid;
+      const asm = await D.dbGet('settings', key) || { sfFor: msg.sfFor, total, group, parts: {} };
+      if (asm.sfFor !== msg.sfFor || asm.total !== total || JSON.stringify(asm.group) !== JSON.stringify(group)) return;
+      asm.parts[idx] = records;
+      if (Object.values(asm.parts).reduce((n, p) => n + p.length, 0) > HISTORY_MAX_RECORDS) { await D.dbDel('settings', key); return; }
+      if (Object.keys(asm.parts).length < total) { await D.dbPut('settings', asm, key); return; }
+      const all = [];
+      for (let i = 0; i < total; i++) all.push(...asm.parts[i]);
+      let target = await D.dbGet('contacts', String(msg.sfFor).slice(0, 64));
+      if (group) {
+        if (target && (!target.isGroup || !await groupHistoryAllowed(target, msg.fromPub, D))) return;
+        if (!target) { await D.dbPut('contacts', group); target = group; }
+      } else {
+        if (target?.isGroup) return;
+        if (!target && typeof msg.sfPub === 'string' && msg.sfPub.slice(0, 12) === msg.sfFor) {
+          await D.addContact(msg.sfPub, typeof msg.sfName === 'string' ? msg.sfName.slice(0, 64) : D.t('unknown'));
+          target = await D.dbGet('contacts', msg.sfFor);
+        }
+      }
+      if (!target) return;
+      const existing = new Set((await D.collect(target.id)).map(r => r.msgId));
+      const toWrite = planHistoryImport(all, target.id, existing), written = [];
+      for (const r of toWrite) if (historyRecordOk(r, target.id) && await D.insert(r)) written.push(r);
+      await D.dbDel('settings', key);
+      if (written.length) {
+        const newest = written.reduce((a, b) => a.ts > b.ts ? a : b);
+        if (typeof newest.text === 'string' && (target.lastMsgAt || 0) <= newest.ts) {
+          target.lastMsg = newest.text.slice(0, 40); target.lastMsgAt = newest.ts;
+          await D.dbPut('contacts', target);
+        }
+        if (!group) D.received(written.length);
+        D.render?.();
+      }
+      D.audit?.('history-sync', `Imported ${written.length} records in ${total} chunk(s) from a linked device`);
+    } catch (e) { D.dbg(e, 'historySync'); }
+  }
+  return { receive };
+}
+
+// Sender side: collects conversations from the host's store and
 // deposits the chunks to the sibling device. Host deps supply the
 // store walk and the crypto/relay primitives; the chunking itself is
 // the pure layer above.
@@ -120,13 +212,15 @@ export function createHistorySender(D) {
     const base = Date.now(); // chunk ts must be unique per run: the inbox dedup keys on from+ts
     const contacts = (await D.dbGetAll('contacts').catch(() => [])) || [];
     for (const c of contacts) {
-      if (!c || c.isGroup || !c.pubB64) continue; // 1:1 only; group history stays per-device for now
+      if (!c || (!c.isGroup && !c.pubB64)) continue;
+      const group = c.isGroup ? historyGroup(c) : null;
+      if (c.isGroup && (!group || !await groupHistoryAllowed(group, devPub, D))) continue;
       const now = Date.now();
       const records = (await D.collect(c.id))
-        .filter(r => !(typeof r.disappearAt === 'number' && r.disappearAt <= now))
+        .filter(r => historyRecordOk(r, c.id, now))
         .sort((a, b) => (a.ts - b.ts) || (a.msgId < b.msgId ? -1 : 1));
       if (!records.length) continue;
-      const packed = chunkHistoryRecords(records);
+      const packed = chunkHistoryRecords(records, HISTORY_CHUNK_MAX, group);
       skipped += packed.skipped;
       const tid = now.toString(36) + Math.floor(Math.random() * 1e6).toString(36);
       for (let i = 0; i < packed.chunks.length; i++) {
