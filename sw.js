@@ -29,13 +29,19 @@ const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-51
 const MAX_CACHE_ITEMS = 50; // v3.6: Prevent unbounded cache growth
 
 self.addEventListener('install', (e) => {
-  // v3.6: Static Routing API — bypass SW for API calls (Chrome 123+)
-  // Eliminates SW startup overhead for real-time messaging endpoints
-  if (e.addRoutes) {
+  // v3.6: Static Routing API — bypass SW for same-origin API & server calls (Chrome 123+)
+  // Scoped to self.location.origin so cross-origin requests (e.g. newly deployed
+  // workers.dev /api/health) are never matched by Chrome's static router.
+  if (e.addRoutes && self.location?.hostname) {
     try {
+      const originScope = {
+        protocol: (self.location.protocol || '').replace(/:$/, ''),
+        hostname: self.location.hostname,
+        port: self.location.port || '',
+      };
       e.addRoutes([
-        { condition: { urlPattern: { pathname: '/api/*' } }, source: 'network' },
-        { condition: { urlPattern: { pathname: '/server/*' } }, source: 'network' },
+        { condition: { urlPattern: { ...originScope, pathname: '/api/*' } }, source: 'network' },
+        { condition: { urlPattern: { ...originScope, pathname: '/server/*' } }, source: 'network' },
       ]);
     } catch (err) { /* Static Routing not supported */ }
   }

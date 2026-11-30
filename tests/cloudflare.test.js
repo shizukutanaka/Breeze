@@ -449,7 +449,7 @@ describe('cloudflare server provisioning', () => {
     expect(section.setupStatus.textContent).toBe('cfSetupUnverified(https://breeze.example.workers.dev|cfErrNetwork)');
     expect(section.setupStatus.textContent).not.toContain('cfSetupDone');
     const health = calls.fetch.find((c) => c.url === 'https://breeze.example.workers.dev/api/health');
-    expect(health.opts).toEqual({ method: 'GET' });
+    expect(health.opts.method).toBe('GET');
     expect(health.opts.headers).toBeUndefined();
     for (const call of nonCloudflareCalls(calls)) {
       expect(call.opts?.headers?.Authorization).toBeUndefined();

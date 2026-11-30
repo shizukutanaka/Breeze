@@ -60,6 +60,7 @@ export function createCloudflareLink(D) {
   const configuredProxyBase = () => typeof D.proxyBase === 'function' ? D.proxyBase() : D.proxyBase;
   const healthRetryAttempts = Number.isInteger(D.healthRetryAttempts) && D.healthRetryAttempts >= 1 ? D.healthRetryAttempts : 6;
   const healthRetryDelayMs = Number.isFinite(D.healthRetryDelayMs) && D.healthRetryDelayMs >= 0 ? D.healthRetryDelayMs : 1500;
+  const healthTimeoutMs = Number.isFinite(D.healthTimeoutMs) && D.healthTimeoutMs >= 0 ? D.healthTimeoutMs : 10000;
   const sleep = typeof D.sleep === 'function' ? D.sleep : (ms) => new Promise((r) => setTimeout(r, ms));
   const wired = new WeakSet();
   let observer = null;
@@ -542,11 +543,20 @@ export function createCloudflareLink(D) {
     for (let attempt = 1; attempt <= healthRetryAttempts; attempt++) {
       let resp = null;
       let retryable = false;
+      let timer = null;
+      const init = { method: 'GET' };
+      if (healthTimeoutMs > 0 && typeof AbortController === 'function') {
+        const ac = new AbortController();
+        init.signal = ac.signal;
+        timer = setTimeout(() => ac.abort(), healthTimeoutMs);
+      }
       try {
-        resp = await cfFetch(serverUrl + '/api/health', { method: 'GET' });
+        resp = await cfFetch(serverUrl + '/api/health', init);
       } catch {
         lastReason = t('cfErrNetwork');
         retryable = true;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
       if (resp) {
         if (resp.ok) {
