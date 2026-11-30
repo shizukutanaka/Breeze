@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "עפֿענט איין־קליק אַפּ־אינסטאַלאַציע ווען דער בלעטערער ביעט עס אָן. אויב יענע פֿראַגע איז נישט בנימצא, ווײַזט עס אינסטאַלאַציע־אנווייזונגען אָדער דעם דעסקטאָפּ־אָפּלאָד־באַנער.",
   "notifAskTitle": "אַרויסלייגן נאָטיפֿיקאַציעס?",
   "notifAskDesc": "Breeze קען אײַך לאָזן וויסן ווען אַ נײַע מעלדונג אָדער אַ רופֿ קומט אָן, אַפֿילו ווען איר קוקט אויף אַן אַנדער אַפּ. פֿאַר דעם גייט גאָרנישט וועגן אײַערע שמועסן אַרויס פֿון דעם געראַט, און איר קענט אויסלייגן די נאָטיפֿיקאַציעס ווידער ווען איר ווילט אין סעטטינגס.",
-  "notifAskAllow": "אַרויסלייגן"
+  "notifAskAllow": "אַרויסלייגן",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

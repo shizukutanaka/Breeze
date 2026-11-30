@@ -1219,5 +1219,11 @@
   "helpSetInstallApp": "Otvara instalaciju aplikacije jednim klikom kada je pregledač ponudi. Ako taj upit nije dostupan, umesto toga prikazuje uputstva za instalaciju ili baner za preuzimanje verzije za računar.",
   "notifAskTitle": "Turn on notifications?",
   "notifAskDesc": "Breeze can let you know when a new message or call arrives, even when you are looking at another app. Nothing about your conversations leaves this device to do this, and you can turn notifications off again any time in Settings.",
-  "notifAskAllow": "Uključi"
+  "notifAskAllow": "Uključi",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

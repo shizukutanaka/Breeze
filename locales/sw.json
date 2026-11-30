@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Hufungua usakinishaji wa programu kwa mbofyo mmoja wakati kivinjari kinapotoa. Ikiwa ombi hilo halipatikani, badala yake huonyesha maagizo ya usakinishaji au bango la kupakua la eneo-kazi.",
   "notifAskTitle": "Washa arifa?",
   "notifAskDesc": "Breeze inaweza kukufahamisha wakati ujumpe mpya au simu inapofika, hata ukiwa unaangalia programu nyingine. Kwa ajili ya hilo, hakuna chochote kuhusu mazungumzo yako kinachotoka kwenye kifaa hiki, na unaweza kuzima arifa wakati wowote katika Mipangilio.",
-  "notifAskAllow": "Washa"
+  "notifAskAllow": "Washa",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Egykattintásos alkalmazástelepítést nyit meg, ha a böngésző felajánlja. Ha ez a felugró ablak nem érhető el, telepítési útmutatót vagy az asztali letöltési bannert jeleníti meg.",
   "notifAskTitle": "Bekapcsolja az értesítéseket?",
   "notifAskDesc": "A Breeze értesítheti, amikor új üzenet vagy hívás érkezik, még akkor is, ha egy másik alkalmazást néz. Ehhez a beszélgetéseiről semmi sem hagyja el ezt az eszközt, és az értesítéseket bármikor kikapcsolhatja a Beállításokban.",
-  "notifAskAllow": "Bekapcsolás"
+  "notifAskAllow": "Bekapcsolás",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

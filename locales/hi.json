@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "जब ब्राउज़र ऑफ़र करता है तो एक क्लिक में ऐप इंस्टॉलेशन खोलता है। यदि वह प्रॉम्प्ट उपलब्ध नहीं है, तो इंस्टॉल निर्देश या डेस्कटॉप डाउनलोड बैनर दिखाता है।",
   "notifAskTitle": "सूचनाएं चालू करें?",
   "notifAskDesc": "नया संदेश या कॉल आने पर Breeze आपको सूचित कर सकता है, भले ही आप किसी दूसरे ऐप को देख रहे हों। इसके लिए आपकी बातचीत का कुछ भी इस डिवाइस से बाहर नहीं जाता, और आप सेटिंग्स में कभी भी सूचनाएं बंद कर सकते हैं।",
-  "notifAskAllow": "चालू करें"
+  "notifAskAllow": "चालू करें",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

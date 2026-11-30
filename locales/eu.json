@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Aplikazioa klik batez instalatzeko aukera irekitzen du nabigatzaileak eskaintzen duenean. Ohar hori erabilgarri ez badago, instalazio-argibideak edo mahaigaineko deskarga-banner erakusten ditu.",
   "notifAskTitle": "Jakinarazpenak aktibatu?",
   "notifAskDesc": "Breeze-ek jakinarazten zaitu mezu edo deia berria iristen denean, beste aplikazio bat begiratzen ari zarenean ere. Horretarako ez da zure elkarrizketetako ezer gailu honetatik ateratzen, eta jakinarazpenak edonoiz desaktibatu ditzakezu Ezarpenetan.",
-  "notifAskAllow": "Aktibatu"
+  "notifAskAllow": "Aktibatu",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

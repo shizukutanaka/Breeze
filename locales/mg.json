@@ -1212,5 +1212,11 @@
   "mockSeedG2": "Izany dia manampy amin'ny fanehoana ny endrik'ireo resaka vondrona.",
   "notifAskTitle": "Alefa ve ny fampandrenesana?",
   "notifAskDesc": "Afaka mampandre anao ny Breeze rehefa misy hafatra na antso vaovao tonga, na dia mijery fampiharana hafa aza ianao. Tsy misy zavatra momba ny resaka nanao mivoaka avy amin’ity fitaovana ity amin’izany, ary afaka hamono ny fampandrenesana amin’ny fotoana rehetra ao amin’ny Settings ianao.",
-  "notifAskAllow": "Alefa"
+  "notifAskAllow": "Alefa",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

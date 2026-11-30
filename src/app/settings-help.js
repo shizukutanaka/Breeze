@@ -14,6 +14,7 @@ export const SETTINGS_HELP_MAP = Object.freeze({
     'hide-typing': 'helpSetHideTyping',
     'kt-block': 'helpSetKtBlock',
     'notif-perm': 'helpSetNotifPerm',
+    'notification-privacy': 'notifPrivacyHelp',
     'notif-sound': 'helpSetNotifSound',
     'power-mode': 'helpSetPowerMode',
     'relay-only': 'helpSetRelayOnly',

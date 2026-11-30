@@ -1,5 +1,20 @@
 # Security Policy
 
+## Notification privacy
+
+Foreground messages, group mentions and calls default to a generic Breeze / New
+message notification, without names or previews. Settings can opt into names or
+names with previews. Message requests and a blocked vault always force generic
+content, regardless of that preference; vault quiescing also closes notifications
+created by the current page. Background push remains generic in every mode.
+The tab title and application badge contain only Breeze and/or unread counts,
+never account or contact names. Notification tags, routing data, timing and unread
+counts are not hidden. Opted-in content may remain in OS notification history:
+closing a notification cannot reliably erase content already observed or retained
+by the OS. The origin-wide `brz-notification-privacy` preference is intentionally
+plaintext and non-sensitive, including while the vault is locked. It stores only
+`generic`, `name` or `preview`, never message contents or names.
+
 ## Lookalike display names
 
 The deployed `src/app/lookalike-names.js` warns locally when a contact's name,
@@ -320,7 +335,7 @@ message record always remain inside the vault envelope while enabled.
 
 Drafts and all application `localStorage` / `sessionStorage` values are encrypted
 as separate authenticated local/tab snapshots. The only plaintext exceptions are
-`brz-theme`, `brz-consent`, `brz-lang` and the idle timeout `brz-vault-idle-lock`; account names, active-account IDs, lock
+`brz-theme`, `brz-consent`, `brz-lang`, `brz-notification-privacy` and the idle timeout `brz-vault-idle-lock`; account names, active-account IDs, lock
 hashes, retry queues, shared text, diagnostic counters and future private settings
 are not exceptions. Synchronous application storage calls use an unlocked memory
 view and queue encrypted writes, serialized across tabs with Web Locks. Pending

@@ -1205,5 +1205,11 @@
   "helpSetInstallApp": "បើកការដំឡើងកម្មវិធីដោយការចុចម្តងនៅពេលកម្មវិធីរុករកផ្តល់ជូន។ ប្រសិនបើការជូនដំណឹងនោះមិនអាចប្រើបាន វានឹងបង្ហាញការណែនាំដំឡើង ឬបន្ទះទាញយកផ្ទៃតុជំនួស។",
   "notifAskTitle": "បើកការជូនដំណឹង?",
   "notifAskDesc": "Breeze អាចជូនដំណឹងដល់អ្នកនៅពេលមានសារ ឬការហៅថ្មីមកដល់ ទោះបីអ្នកកំពុងមើលកម្មវិធីផ្សេងក៏ដោយ។ សម្រាប់រឿងនេះ គ្មានអ្វីអំពីការសន្ទនារបស់អ្នកចេញពីឧបករណ៍នេះទេ ហើយអ្នកអាចបិទការជូនដំណឹងបានគ្រប់ពេលនៅក្នុងការកំណត់។",
-  "notifAskAllow": "បើក"
+  "notifAskAllow": "បើក",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Obre la instal·lació de l’aplicació amb un sol clic quan el navegador l’ofereix. Si aquest avís no està disponible, mostra instruccions d’instal·lació o el bàner de descàrrega d’escriptori.",
   "notifAskTitle": "Activar les notificacions?",
   "notifAskDesc": "Breeze et pot avisar quan arribi un missatge o una trucada nova, fins i tot mentre mires una altra aplicació. Per això, res de les teves converses no surt d’aquest dispositiu, i pots desactivar les notificacions en qualsevol moment a Configuració.",
-  "notifAskAllow": "Activa"
+  "notifAskAllow": "Activa",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

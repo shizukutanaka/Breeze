@@ -1233,5 +1233,11 @@
   "helpSetInstallApp": "Osclaíonn sé seo suiteáil aonchliceáil na h-aip nuair a thairgeann an brabhsálaí é. Mura bhfuil an leid sin ar fáil, taispeánann sé treoracha suiteála nó meirge íoslódála deisce ina ionad.",
   "notifAskTitle": "Cas air fógraí?",
   "notifAskDesc": "Is féidir le Breeze a chur in iúl duit nuair a thagann teachtaireacht nó glao nua, fiú nuair atá tú ag féachaint ar aip eile. Ní fhágann aon rud faoi do chomhráite an gléas seo chun é sin a dhéanamh, agus is féidir leat fógraí a mhúchadh arís am ar bith sna Socruithe.",
-  "notifAskAllow": "Cas air"
+  "notifAskAllow": "Cas air",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

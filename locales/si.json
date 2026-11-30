@@ -1212,5 +1212,11 @@
   "mockSeedG2": "කණ්ඩායම් සංවාද කෙබඳුදැයි පෙන්වීමට මෙය උදවු කරයි.",
   "notifAskTitle": "දැනුම්දීම් සක්‍රිය කරන්නේද?",
   "notifAskDesc": "නව පණිවිඩයක් හෝ ඇමතුමක් එන විට, ඔබ වෙනත් ඇප් එකක් බලමින් සිටියත් Breeze ඔබට දැනුම් දිය හැක. ඒ සඳහා ඔබේ සංවාද ගැන කිසිවක් මෙම උපාංගයෙන් පිටතට යන්නේ නැත, ඔබට සැකසීම් වලින් ඕනෑම වේලාවක දැනුම්දීම් අක්‍රිය කළ හැක.",
-  "notifAskAllow": "සක්‍රිය කරන්න"
+  "notifAskAllow": "සක්‍රිය කරන්න",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

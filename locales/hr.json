@@ -1219,5 +1219,11 @@
   "helpSetInstallApp": "Otvara instalaciju aplikacije jednim klikom kada je preglednik ponudi. Ako taj upit nije dostupan, umjesto toga prikazuje upute za instalaciju ili baner za preuzimanje verzije za računalo.",
   "notifAskTitle": "Uključiti obavijesti?",
   "notifAskDesc": "Breeze te može obavijestiti kad stigne nova poruka ili poziv, čak i dok gledaš drugu aplikaciju. Pri tome ništa o tvojim razgovorima ne napušta ovaj uređaj, a obavijesti možeš isključiti bilo kad u Postavkama.",
-  "notifAskAllow": "Uključi"
+  "notifAskAllow": "Uključi",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

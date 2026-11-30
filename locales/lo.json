@@ -1205,5 +1205,11 @@
   "mockSeedG2": "ນີ້ຊ່ວຍສະແດງໃຫ້ເຫັນວ່າການສົນທະນາກຸ່ມເບິ່ງຄືແນວໃດ.",
   "notifAskTitle": "ເປີດການແຈ້ງເຕືອນບໍ?",
   "notifAskDesc": "Breeze ສາມາດແຈ້ງໃຫ້ທ່ານຊາບເມື່ອມີຂໍ້ຄວາມຫຼືສາຍໃໝ່ມາຮອດ, ເຖິງແມ່ນທ່ານກຳລັງເບິ່ງແອັບອື່ນຢູ່. ເພື່ອເຮັດສິ່ງນັ້ນ ບໍ່ມີຫຍັງກ່ຽວກັບການສົນທະນາຂອງທ່ານອອກຈາກອຸປະກອນນີ້, ແລະທ່ານສາມາດປິດການແຈ້ງເຕືອນໄດ້ທຸກເວລາໃນການຕັ້ງຄ່າ.",
-  "notifAskAllow": "ເປີດ"
+  "notifAskAllow": "ເປີດ",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Tarayıcı sunduğunda tek tıkla uygulama yüklemesini açar. Bu istem kullanılamıyorsa yükleme talimatlarını veya masaüstü indirme başlığını gösterir.",
   "notifAskTitle": "Bildirimler açılsın mı?",
   "notifAskDesc": "Yeni bir mesaj veya arama geldiğinde, başka bir uygulamaya bakıyor olsan bile Breeze seni bilgilendirebilir. Bunun için konuşmalarınla ilgili hiçbir şey bu cihazdan çıkmaz ve bildirimleri istediğin zaman Ayarlar’dan kapatabilirsin.",
-  "notifAskAllow": "Aç"
+  "notifAskAllow": "Aç",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

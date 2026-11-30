@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "ხსნის აპლიკაციის ერთწკაპიანი დაყენებას, როდესაც ბრაუზერი მას სთავაზობს. თუ ეს მოთხოვნა მიუწვდომელია, გამოჩნდება დაყენების ინსტრუქციები ან დესკტოპის ჩამოტვირთვის ბანერი.",
   "notifAskTitle": "ჩაირთოს შეტყობინებები?",
   "notifAskDesc": "ახალი შეტყობინების ან ზარის მისვლისას Breeze შეგატყობინებთ, მაშინაც კი, როცა სხვა აპლიკაციას უყურებთ. ამისთვის თქვენი საუბრების შესახებ არაფერი ტოვებს ამ მოწყობილობას და შეტყობინებები ნებისმიერ დროს შეგიძლიათ გამორთოთ პარამეტრებში.",
-  "notifAskAllow": "ჩართვა"
+  "notifAskAllow": "ჩართვა",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

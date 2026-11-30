@@ -1212,5 +1212,11 @@
   "mockSeedG2": "Kōkua kēia e hōʻike i ke ʻano o nā kamaʻilio pūʻulu.",
   "notifAskTitle": "E hoʻā i nā leo?",
   "notifAskDesc": "Hiki iā Breeze ke hōʻike iā ʻoe i ka wā e hiki mai ai ka leka hou a i ʻole ke kelepona, ʻoiai ʻoe e nānā ana i ka papahana ʻē aʻe. ʻAʻohe mea o kou mau kamaʻilio e puka aku ma waho o kēia hāmeʻa no kēlā, a hiki iā ʻoe ke hoʻopau i nā leo i nā manawa a pau ma nā hoʻonohonoho.",
-  "notifAskAllow": "Hoʻā"
+  "notifAskAllow": "Hoʻā",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

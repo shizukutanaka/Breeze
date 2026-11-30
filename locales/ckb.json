@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "دامەزراندنی کاربەرنامە بە یەک کرتە دەکاتەوە کاتێک وێبگەڕەکە پێشکەشی دەکات. ئەگەر ئەو داواکارییە بەردەست نەبوو، لە جیاتی ئەوە ڕێنماییەکانی دامەزراندن یان مانشێتی داگرتنی دێسکتۆپ پیشان دەدات.",
   "notifAskTitle": "ئاگادارکردنەوەکان چالاک بکرێن؟",
   "notifAskDesc": "کاتێک نامەیەک یان پەیوەندییەکی نوێ دەگات، تەنانەت ئەگەر تۆ سەیری ئەپێکی دیکەش بکەیت، Breeze دەتوانێت ئاگادارت بکاتەوە. بۆ ئەوە هیچ شتێک لە گفتوگۆکانت دەربازەی ئەم ئامێرە نابێت و دەتوانیت هەر کاتێک لە ڕێکخستنەکان ئاگادارکردنەوەکان ناچالاک بکەیت.",
-  "notifAskAllow": "چالاکی بکە"
+  "notifAskAllow": "چالاکی بکە",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

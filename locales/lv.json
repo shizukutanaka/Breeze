@@ -1219,5 +1219,11 @@
   "helpSetInstallApp": "Atver lietotnes instalēšanu ar vienu klikšķi, kad pārlūks to piedāvā. Ja šis uzvednes nav pieejams, tā vietā tiek rādīti instalēšanas norādījumi vai datora lejupielādes reklāmkarogs.",
   "notifAskTitle": "Ieslēgt paziņojumus?",
   "notifAskDesc": "Breeze var jūs informēt, kad pienāk jauns ziņojums vai zvans, pat ja skatāties citā lietotnē. Lai to izdarītu, nekas no jūsu sarunām neiziet no šīs ierīces, un jūs varat atslēgt paziņojumus jebkurā laikā Iestatījumos.",
-  "notifAskAllow": "Ieslēgt"
+  "notifAskAllow": "Ieslēgt",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }
