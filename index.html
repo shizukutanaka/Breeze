@@ -4268,7 +4268,7 @@ async function initMessenger(dbName) {
   try { _userId = localStorage.getItem('brz-uid') || ''; Object.assign(_crossAccountUnread, JSON.parse(localStorage.getItem('brz-cross-unread') || '{}')); } catch(e) { _dbg(e); }
   _perf.mark('initMessenger');
   const _ac = new AbortController(); // Abort all listeners on account switch
-  dbName = dbName || 'breeze-messenger';
+  dbName = dbName || getAccounts().find(a => a.id === getActiveAccountId())?.dbName || 'breeze-messenger';
   const DB_VER = 6; // v3.4: compound index [contactId, ts]; v6: 'calls' store (on-device call history)
 
   // v3.1: Detect X25519 WebCrypto support (Chrome 137+, Firefox 131+, Safari 18+)

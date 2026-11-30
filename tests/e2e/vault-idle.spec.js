@@ -59,7 +59,6 @@ test('vault-only idle lock: shared activity, persisted setting, two accounts and
   await expect(A.locator('#msg-contacts .self-card')).toContainText('Idle second');
 
   const B = await ctx.newPage();
-  await B.clock.install();
   await B.goto('/');
   await expect(B.locator('#vault-gate')).toBeVisible();
   await unlock(B);
@@ -68,11 +67,18 @@ test('vault-only idle lock: shared activity, persisted setting, two accounts and
   await expect(A.locator('#msg-contacts .self-card')).toContainText('Idle second');
   await expect(await settings(B)).toHaveValue('1');
   await B.locator('#b-settings-back').click();
-  const origin = Math.max(await A.evaluate(() => Date.now()), await B.evaluate(() => Date.now())) + 1000;
-  await Promise.all([A.clock.pauseAt(origin), B.clock.pauseAt(origin)]);
-  await Promise.all([A.clock.fastForward(45_000), B.clock.fastForward(45_000)]);
+  const origin = await A.evaluate(() => Date.now()) + 1000;
+  await A.clock.pauseAt(origin);
+  await A.clock.fastForward(45_000);
+  await B.evaluate(since => {
+    window.idleActivityReceived = new Promise(resolve => {
+      const channel = new BroadcastChannel('breeze-vault-idle-v1');
+      channel.onmessage = ({ data }) => { if (data >= since) { channel.close(); resolve(); } };
+    });
+  }, origin + 45_000);
   await A.keyboard.press('Shift');
-  await Promise.all([A.clock.fastForward(45_000), B.clock.fastForward(45_000)]);
+  await B.evaluate(() => window.idleActivityReceived);
+  await A.clock.fastForward(45_000);
   await expect(A.locator('#vault-gate')).toHaveCount(0);
   await expect(B.locator('#vault-gate')).toHaveCount(0);
   await expect(A.locator('#msg-main')).toBeVisible();

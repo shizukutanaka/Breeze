@@ -21,6 +21,9 @@
   the existing all-tab vault freeze/unlock gate. Power-mode timer floors and resume
   checks are respected; browser suspension remains a timing limit. Legacy opt-ins
   remain separate. EN/JA/fallback text, offline precache and regression coverage included.
+  Reload now opens the persisted active account after vault unlock, rather than opening
+  the default database and overwriting another account's name. E2E fixtures pre-grant
+  notification permission so first-conversation prompts do not intercept unrelated flows.
 
 - **Certified device revocation and group authors.** Root-signed monotonic checkpoints,
   consent-backed device ownership, bounded E2EE checkpoint/head gossip and persistent
