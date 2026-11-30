@@ -33,6 +33,7 @@ export function seedConsent(page) {
 // browsers without them skip straight to the messenger. Handle both, with the passphrase
 // left empty (optional by design).
 export async function submitSetup(page) {
+  await page.context().grantPermissions(['notifications']);
   await page.locator('#b-msg-setup').click();
   const saved = page.locator('dialog[open] .rp-saved');
   await page.locator('dialog[open] .rp-saved, #msg-main:not(.hidden)').first().waitFor();

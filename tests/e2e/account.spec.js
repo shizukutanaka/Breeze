@@ -46,6 +46,11 @@ test('a second account is reachable, isolated, and switching back restores the f
   // ...and the tab bar now exists, because two accounts is when switching becomes meaningful.
   await expect(page.locator('#acc-tabs')).toBeVisible();
   await expect(page.locator('.acc-add')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#msg-my-name')).toHaveText('Personal');
+  await expect(page.locator('#acc-tabs .acc-tab.active')).toHaveAttribute('aria-label', 'Personal');
+  await expect(page.locator('#acc-tabs .acc-tab')).toHaveCount(2);
+  await expect(page.locator('#acc-tabs .acc-tab').first()).toHaveAttribute('aria-label', 'Work');
 
   // Switching back to account 1 restores its contact — a second initMessenger() must not
   // have damaged the first account's state (the boot sequence runs again on every switch).

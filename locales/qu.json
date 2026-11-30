@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Admin hina kamaqniypa identidadninta takyachiy",
   "gpSelfConfirm": "Kay dispositivopa llaqta registronqa kay qututa ruwasqaykita nin. ¿Llaqtapi chiqaqchasqa firma identidadniyki kamachiq hina takyachiy? Chifrasqa riqsichiy: {0}. Llave de firma: {1}. Huk miembronkuna sapallankumanta chiqaqchananku tiyan chaymanta takyachinanku tiyan.",
   "gpAnchorConfirm": "{0} ({1}) kay qutu kamachiq hina takyachiy? Kay pinchasqa firma llavella saqisqa kanqa pisiyachisqa qillqaq harkayta kamachiyta.",
