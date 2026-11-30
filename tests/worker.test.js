@@ -150,6 +150,26 @@ describe('routing & request validation (export default fetch)', () => {
     expect((await res.json()).code).toBe('BODY_TOO_LARGE');
   });
 
+  it('admits backup upload bodies above 512KB on the two backup upload routes only', async () => {
+    const backup = 'x'.repeat(1024 * 1024);
+    for (const [path, body] of [
+      ['/api/backup/upload', { userId: 'backupuser1', backup }],
+      ['/api/backup/simple-upload', { locator: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', backup, pub: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }],
+    ]) {
+      const res = await worker.fetch(apiRequest(path, body, { 'CF-Connecting-IP': '203.0.113.210' }), makeEnv());
+      expect(res.status).not.toBe(413);
+      expect(res.status).toBe(403); // backup storage is opt-in; reaching this proves the router admitted the body
+      expect((await res.json()).code).toBe('BACKUP_DISABLED');
+    }
+  });
+
+  it('still rejects bodies above 512KB on ordinary routes', async () => {
+    const body = { room: 'room1', data: 'x'.repeat(1024 * 1024) };
+    const res = await worker.fetch(apiRequest('/api/signal', body, { 'CF-Connecting-IP': '203.0.113.211' }), makeEnv());
+    expect(res.status).toBe(413);
+    expect((await res.json()).code).toBe('BODY_TOO_LARGE');
+  });
+
   it('returns 503 when KV is not bound', async () => {
     const res = await worker.fetch(apiRequest('/api/presence', { userId: 'abc12345' }), {});
     expect(res.status).toBe(503);

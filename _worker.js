@@ -17,6 +17,10 @@
  */
 
 const MAX_BODY_BYTES = 524288; // 512KB max request body
+// Backup uploads may carry a 5MB encrypted backup string inside its JSON envelope.
+// Keep the 512KB ceiling on every other route and admit only the two upload paths
+// whose handlers already enforce the 5MB backup-field cap.
+const MAX_BACKUP_BODY_BYTES = 6 * 1024 * 1024;
 const MAX_STRING_LEN = 10000; // Max string field length
 const TTL = { // KV expirationTtl values (seconds)
   MIN:     60,
@@ -385,14 +389,15 @@ export default {
     // Reject oversized requests. Fast-path: check Content-Length header early to avoid
     // reading a large body. Belt-and-suspenders: also check actual body size after reading
     // (Content-Length can be omitted or spoofed to bypass the header-only check).
+    const maxBodyBytes = (path === '/api/backup/upload' || path === '/api/backup/simple-upload') ? MAX_BACKUP_BODY_BYTES : MAX_BODY_BYTES;
     const contentLength = parseInt(request.headers.get('Content-Length') || '0');
-    if (contentLength > MAX_BODY_BYTES) {
-      return json({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: MAX_BODY_BYTES }, 413, request);
+    if (contentLength > maxBodyBytes) {
+      return json({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: maxBodyBytes }, 413, request);
     }
     let bodyText;
     try { bodyText = await request.text(); } catch { return json({ error: 'Invalid body', code: 'INVALID_BODY' }, 400, request); }
-    if (bodyText.length > MAX_BODY_BYTES) {
-      return json({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: MAX_BODY_BYTES }, 413, request);
+    if (bodyText.length > maxBodyBytes) {
+      return json({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: maxBodyBytes }, 413, request);
     }
 
     let body;
