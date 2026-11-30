@@ -1,3 +1,5 @@
+import { expired } from './disappearing.js';
+
 const MARKER = 'vault:manifest';
 const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
 const done = tx => new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = tx.onerror = () => reject(tx.error || new Error('history transaction aborted')); });
@@ -57,6 +59,35 @@ export async function inspectHistory(db, snapshot, codec) {
     result.set(name, opened);
   }
   return { catalog, stores: result };
+}
+
+export async function filterHistoryExpiry(db, snapshot, codec, now = Date.now()) {
+  const opened = await inspectHistory(db, snapshot, codec);
+  const removed = [...opened.stores.get('messages')?.values() || []].filter(r => expired(r.value, now)).map(r => r.value);
+  const gone = new Set(removed.map(r => r.msgId));
+  const stalePreview = value => value?.lastDisappearAt <= now || removed.some(r => r.contactId === value?.id && r.ts === value?.lastMsgAt);
+  const needsPruning = [...opened.stores].some(([name, records]) => [...records.values()].some(({ key, value }) =>
+    name === 'messages' && expired(value?.replyTo, now) || name === 'contacts' && stalePreview(value) || name === 'settings' && (
+      key === 'retryQueue' && Array.isArray(value) && value.some(r => expired(r.payload, now)) ||
+      key === 'outbox' && value && Object.values(value).some(q => Array.isArray(q) && q.some(r => expired(r.meta, now))))));
+  if (!gone.size && !needsPruning) return snapshot;
+  const stores = [], catalog = {};
+  let changed = false;
+  for (const [name, records] of opened.stores) {
+    const rows = [];
+    for (const record of records.values()) {
+      let value = record.value;
+      if (name === 'messages' && gone.has(value.msgId)) { changed = true; continue; }
+      if (name === 'messages' && (gone.has(value.replyTo?.msgId) || expired(value.replyTo, now))) { value = { ...value }; delete value.replyTo; changed = true; }
+      if (name === 'contacts' && stalePreview(value)) { value = { ...value, lastMsg: '', lastMsgSender: '' }; changed = true; }
+      if (name === 'settings' && record.key === 'retryQueue' && Array.isArray(value)) { value = value.filter(r => !expired(r.payload, now)); changed ||= value.length !== record.value.length; }
+      if (name === 'settings' && record.key === 'outbox' && value && typeof value === 'object') { value = Object.fromEntries(Object.entries(value).map(([k, q]) => [k, Array.isArray(q) ? q.filter(r => !expired(r.meta, now)) : q])); changed ||= JSON.stringify(value) !== JSON.stringify(record.value); }
+      const opaque = crypto.randomUUID();
+      rows.push([opaque, await codec.seal(db.name, name, opaque, { key: record.key, value })]);
+    }
+    stores.push([name, rows]); catalog[name] = { revision: crypto.randomUUID(), keys: rows.map(([k]) => k) };
+  }
+  return changed ? { historyV: 2, stores, marker: await codec.seal(db.name, 'identity', MARKER, { historyV: 2, stores: catalog }) } : snapshot;
 }
 
 export async function snapshotHistory(db, codec) {

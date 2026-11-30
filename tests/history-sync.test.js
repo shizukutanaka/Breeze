@@ -86,6 +86,11 @@ describe('historyRecordOk', () => {
 });
 
 describe('planHistoryImport', () => {
+  it('drops expired attachment rows and quote excerpts without mutating live records', () => {
+    const now = 1700000100000, live = rec(1, { replyTo: { msgId: 'gone', text: 'private file', disappearAt: now } });
+    expect(planHistoryImport([rec(0, { disappearAt: now, fileData: 'private bytes' }), live], CID, new Set(), now)).toEqual([rec(1)]);
+    expect(live.replyTo.text).toBe('private file');
+  });
   it('imports everything into an empty store', () => {
     const records = [rec(0), rec(1)];
     expect(planHistoryImport(records, CID, new Set())).toEqual(records);

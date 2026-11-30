@@ -4,6 +4,13 @@
 
 ### Security
 
+- **Complete outgoing disappearing policy.** Vault-covered per-chat defaults; uniform send-time
+  expiry for text, groups, files and voice, authenticated expiry-v1 content and timed binary
+  manifests. Legacy destinations are explicitly best effort; files never silently bypass an
+  enabled timer. Expired app-held content/resources are removed and history/backup imports
+  filter expiry after authentication. No mutual timer sync or remote-erasure guarantee.
+
+
 - **Private notifications by default.** Foreground messages, group mentions and calls
   now show generic notifications. A plaintext, origin-wide setting opts into names
   or names with previews; locked vaults and message requests always stay generic.

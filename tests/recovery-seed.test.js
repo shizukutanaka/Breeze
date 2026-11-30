@@ -252,7 +252,7 @@ function buildRestoreFns(db, { promptResult = null, promptNewAnswer = 'kit-pass'
     slice('function arr(u8a)', 'function uid()'),
     slice('function _atRestIsWrapped', '// Loads the private JWK'),
     slice('async function dbGet(store, key)', 'async function dbGetAll'),
-    slice('async function dbGetAll(store)', 'async function dbGetByIndex'),
+    slice('async function dbGetAll(store, includeExpired = false)', 'async function dbGetByIndex'),
     sliceBackup('const BACKUP_FORMAT_V', 'async function backupToFile'),
     sliceBackup('async function createRecoveryKit()', '// ===== Backup & Restore (module end)'),
   ].join('\n');

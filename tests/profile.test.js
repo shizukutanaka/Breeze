@@ -203,7 +203,7 @@ describe('profile delivery never opens a session', () => {
 
   it('wiring: the host supplies hasSession, retries after a chat send, and still ratchets a greeting from an unknown sender', () => {
     expect(html).toContain('hasSession: (id) => getSession(id).then(s => !!s),');
-    expect(html).toContain("_profileUI?.sendTo(activeContact).catch(e => _dbg(e, 'profile-first'));");
+    expect(html).toContain("_profileUI?.sendTo(contact).catch(e => _dbg(e, 'profile-first'));");
     // The isProfile branch must reach decryptFrom without a stored contact.
     const branch = html.slice(html.indexOf('if (msg.isProfile) {'), html.indexOf('P.profileNewer(prof, c)'));
     expect(branch).toContain("msg.fromPub.slice(0, 12) === msg.from ? msg.fromPub : ''");

@@ -154,7 +154,7 @@ describe('action buttons use the shared line-icon family, not emoji', () => {
     expect(chunk).toContain('<span class="timer-label"></span>');
     // The click handler writes the label span, never the whole button (which
     // would erase the icon), and never an emoji glyph.
-    expect(html).toContain("timerLbl.textContent = _disappearTimer === 0 ? '' : labels[next];");
+    expect(readFileSync(new URL('../src/app/disappearing.js', import.meta.url), 'utf8')).toContain("span.textContent = value ? label : ''");
     expect(html).not.toContain("btn.textContent = _disappearTimer");
   });
 });
@@ -187,7 +187,7 @@ describe('delivery states differ by shape, not only by color or opacity', () => 
   });
 
   it('the P2P ack path updates the shared .msg-status element, creating no legacy badge', () => {
-    const src = sliceBetween('function updateDeliveryState', '// v3: BINARY FILE CHUNK');
+    const src = sliceBetween('function updateDeliveryState', 'function handleBinaryChunk');
     expect(src).toContain('.msg-status');
     expect(src).toContain("statusEl.classList.add('delivered');");
     expect(src).toContain("statusEl.classList.add('read');");

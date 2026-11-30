@@ -74,31 +74,11 @@ export function createVoiceInput(D) {
           const maxSize = config.FILE_MAX;
           if (blob.size > maxSize) { showToast(t('toastVoiceLong'), 'error'); return; }
           const file = new File([blob], 'voice-' + Date.now() + '.webm', { type: blob.type });
-          const reader = new FileReader();
-          reader.onload = async () => {
-            const b64 = reader.result.split(',')[1];
-            const filePayload = JSON.stringify({ name: file.name, type: file.type, size: file.size, data: b64 });
-            try {
-              // Backstop: the chat may have been switched to a group while recording — refuse honestly.
-              const cur = activeContact();
-              if (cur?.isGroup) { showToast(t('groupNoVoice'), 'error'); return; }
-              if (!cur) return;
-              const encrypted = await encryptFor(filePayload, cur.pubB64);
-              if (!encrypted) { dbg(null, 'encrypt failed'); return; }
-              const ts = correctedNow();
-              const text = '🎤 Voice (' + Math.ceil(blob.size / 1024) + 'KB)';
-              await dbPut('messages', { msgId: genMsgId(), contactId: cur.id, text, mine: true, ts, fileData: filePayload });
-              cur.lastMsg = text; cur.lastMsgAt = ts;
-              await dbPut('contacts', cur);
-              await relaySend(cur.id, { to: cur.id, from: myId(), fromPub: myPubB64(), fromName: myName(), payload: encrypted, ts, isFile: true }, cur.pubB64);
-              fanOut(cur, filePayload, ts, { isFile: true },
-                { isFile: true, sfFor: cur.id, sfPub: cur.pubB64, sfName: cur.name });
-              appendMsg(text, true, ts, null, filePayload, { msgId: genMsgId() });
-              renderContacts();
-              haptic.success();
-            } catch (err) { dbg(err, 'voice-send'); showToast(t('toastSendFailed'), 'error'); }
-          };
-          reader.readAsDataURL(blob);
+          const cur = activeContact();
+          if (cur?.isGroup) { showToast(t('groupNoVoice'), 'error'); return; }
+          if (!cur) return;
+          try { if (await D.sendFile(file)) haptic.success(); }
+          catch (err) { dbg(err, 'voice-send'); showToast(t('toastSendFailed'), 'error'); }
         };
         _mediaRecorder.start();
         _recStartTs = Date.now();

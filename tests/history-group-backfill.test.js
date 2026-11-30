@@ -67,6 +67,16 @@ describe('certified group backfill', () => {
     await h.receiver.receive(h.envelope(records));
     expect([...h.messages.values()]).toEqual(records.slice(1));
   });
+  it('preserves preview expiry, clears it for untimed history and skips expired previews', async () => {
+    const h = setup(), deadline = Date.now() + 30000;
+    await h.receiver.receive(h.envelope([record(1, { disappearAt: deadline })]));
+    expect(h.contacts.get(group.id)).toMatchObject({ lastMsg: 'past 1', lastDisappearAt: deadline });
+    await h.receiver.receive(h.envelope([record(2)]));
+    expect(h.contacts.get(group.id)).toMatchObject({ lastMsg: 'past 2', lastDisappearAt: undefined });
+    await h.receiver.receive(h.envelope([record(3, { disappearAt: Date.now() - 1 })]));
+    expect(h.contacts.get(group.id).lastMsg).toBe('past 2');
+    expect(h.messages.has(record(3).msgId)).toBe(false);
+  });
   it.each([{ checkpoint: false }, { consent: false }, { revoked: [device] }, { peer: stranger }])('rejects incoming groups without certified account membership (%j)', async options => {
     const h = setup(options); await h.receiver.receive(h.envelope()); expect(h.messages.size).toBe(0); expect(h.contacts.size).toBe(0);
   });
