@@ -54,12 +54,15 @@ describe('vault browser storage', () => {
   it('migrates empty stores, encrypts both scopes and restores plaintext only on authenticated disable', async () => {
     const { boot, local, session } = setup();
     local.setItem('brz-theme', 'dark'); local.setItem('brz-accounts', 'private-account');
+    boot.invoke(local, 'setItem', 'brz-vault-idle-lock', '5');
     session.setItem('brz-shared-text', 'private-share');
     const plain = await createBrowserVault(boot, null), snapshot = await plain.freeze(true);
     expect(session.getItem('brz-shared-text')).toBe('private-share');
     await commitBrowserVault(boot, snapshot, codec);
     expect(JSON.stringify([...local.rows, ...session.rows])).not.toContain('private-');
     expect(local.getItem('brz-theme')).toBe('dark');
+    expect(local.getItem('brz-vault-idle-lock')).toBe('5');
+    expect(boot.invoke(local, 'getItem', 'brz-vault-idle-lock')).toBe('5');
     const unlocked = await createBrowserVault(boot, codec);
     expect(boot.invoke(local, 'getItem', 'brz-accounts')).toBe('private-account');
     expect(boot.invoke(session, 'getItem', 'brz-shared-text')).toBe('private-share');

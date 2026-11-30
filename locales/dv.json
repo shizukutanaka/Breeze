@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "އެޑްމިން އޭ ކްރިއޭޓަރ އައިޑެންޓިޓީ ކަށަވަރު ކުރޭ",
   "gpSelfConfirm": "މި ޑިވައިސްގެ ލޯކަލް ރެކޯޑްގައި ބުނެފައި ވަނީ ތިޔަ ގްރޫޕް ހެދީފި ކަމަށެވެ. އެޑްމިނިސްޓްރޭޓަރެއްގެ ގޮތުގައި ލޯކަލް އޮތެންޓިކޭޓްކޮށްފައިވާ ސޮއި އައިޑެންޓިޓީ ކަށަވަރު ކުރޭތަ؟ އެންކްރިޕްޝަން އައިޑެންޓިޓީ: {0}. ސޮއި ކީ: {1}. އެހެން މެމްބަރުން އަމިއްލައަށް ކަށަވަރު ކުރަން ޖެހޭނެއެވެ.",
   "gpAnchorConfirm": "މި ގްރޫޕްގެ އެޑްމިނިސްޓްރޭޓަރެއްގެ ގޮތުގައި {0} ({1}) ކަށަވަރު ކުރޭތަ؟ ލިޔުންތެރިޔާ ހިމާޔަތް ކުރުމުގެ ހުއްދަ ދެވޭނީ ހަމައެކަނި މި ޕިންޑް ސޮއި ކީއަށެވެ.",

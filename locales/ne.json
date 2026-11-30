@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "अनुरोधहरू",
   "mrIntro": "तपाईंले स्वीकार नगरुन्जेल तपाईंका सम्पर्कहरू बाहिरका मानिसहरूका सन्देशहरू यहाँ रहन्छन्। नाम र आईडीहरू अप्रमाणित छन्; कसैलाई विश्वास गर्नु अघि औंठाछाप तुलना गर्नुहोस्।",
   "mrPolicy": "यस यन्त्रमा 7 दिन सम्मको लागि रिलोडहरूमा भण्डारण गरिएको छ: 20 प्रेषकहरू, 20 खामहरू प्रत्येक, 100 कुल, 2 MiB कुल (128 KiB प्रति खाम)। अत्याधिक सन्देशहरू र अनावश्यक कलहरू छोडिएका छन्। स्वीकृति अघि केहि पनि डिक्रिप्ट वा पूर्वावलोकन गरिएको छैन।",

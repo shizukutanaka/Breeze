@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Konfirmo identitetin tim krijues si administrator",
   "gpSelfConfirm": "Regjistri lokal i kësaj pajisjeje thotë që ti krijove këtë grup. Konfirmoni identitetin tuaj të nënshkrimit të autentikuar lokalisht si administrator? Identiteti i enkriptimit: {0}. Çelësi i nënshkrimit: {1}. Anëtarët e tjerë duhet të verifikojnë dhe konfirmojnë në mënyrë të pavarur.",
   "gpAnchorConfirm": "Konfirmoni {0} ({1}) si administrator i këtij grupi? Vetëm ky çelës nënshkrimi i fiksuar do të lejohet të autorizojë mbrojtje të reduktuar të autorit.",

@@ -1,5 +1,5 @@
 export const BROWSER_SLOT = 'brz-vault-browser-v1';
-export const privateBrowserKey = key => key !== BROWSER_SLOT && !['brz-theme', 'brz-consent', 'brz-lang', 'brz-notification-privacy'].includes(key);
+export const privateBrowserKey = key => key !== BROWSER_SLOT && !['brz-theme', 'brz-consent', 'brz-lang', 'brz-notification-privacy', 'brz-vault-idle-lock'].includes(key);
 const validRows = rows => Array.isArray(rows) && rows.every(r => Array.isArray(r) && r.length === 2 && typeof r[0] === 'string' && privateBrowserKey(r[0]) && typeof r[1] === 'string') && new Set(rows.map(r => r[0])).size === rows.length;
 
 export function browserBootstrap(local, session, methods, pending = [new Map(), new Map()]) {
@@ -15,7 +15,7 @@ export function browserBootstrap(local, session, methods, pending = [new Map(), 
       if (method === 'clear') {
         if (current) current.clear(i);
         else for (const name of keys(i)) this.invoke(target, 'removeItem', name);
-        for (const name of ['brz-theme', 'brz-consent', 'brz-lang', 'brz-notification-privacy']) raw[i].removeItem(name);
+        for (const name of ['brz-theme', 'brz-consent', 'brz-lang', 'brz-notification-privacy', 'brz-vault-idle-lock']) raw[i].removeItem(name);
         return;
       }
       key = String(key);

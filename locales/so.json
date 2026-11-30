@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Xaqiiji aqoonsiga abuurahayga sida maamulaha",
   "gpSelfConfirm": "Diiwaanka maxalliga ah ee qalabkan wuxuu sheegayaa inaad adigu abuurtay kooxdan. Xaqiiji aqoonsigaaga saxiixa ee maxalliga ah sida maamulaha? Aqoonsiga sirta: {0}. Furaha saxiixa: {1}. Xubnaha kale waa inay si madax-bannaan kuu xaqiijiyaan oo kuu xaqiijiyaan.",
   "gpAnchorConfirm": "Xaqiiji {0} ({1}) inuu yahay maamulaha kooxdan? Kaliya furaha saxiixa ee la xidhay ayaa loo oggolaan doonaa in la oggolaado ilaalinta qoraaga oo la dhimay.",

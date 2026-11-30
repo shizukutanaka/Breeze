@@ -1,5 +1,6 @@
 import { stageHistory, snapshotHistory, inspectHistory, commitHistory, historyDatabase } from './vault-history.js';
 import { createBrowserVault, commitBrowserVault } from './vault-browser.js';
+export { createIdleLock } from './idle-lock.js';
 
 const VERSION = 1, ITERATIONS = 600000;
 const CONTROL = 'breeze-vault', MANIFEST = 'vault:manifest';

@@ -158,6 +158,18 @@ before any identity/session work. Backup catalogs and per-account inventories ar
 authenticated; restore is fresh-account only. See SECURITY for the exact scope,
 origin lock semantics, legacy-keywrap migration and intentionally unprotected history.
 
+`src/app/idle-lock.js` drives the existing vault lock, not a second password gate.
+Vault mode defaults to 10 minutes even without `brz-lock-hash`; the origin-wide
+`brz-vault-idle-lock` browser preference (0 = explicit off, 1–120 = minutes) is
+non-sensitive plaintext and survives reload/account switches. Missing or malformed
+values use the default. Native storage events synchronize policy; activity uses
+`breeze-vault-idle-v1`. Freeze still uses the vault's existing cross-tab
+channel, key destruction, quiescence and pre-boot unlock gate. Activity timestamps
+cannot extend the deadline into the future. Timers use `MS.*` durations and the
+owner's power floor, with overdue resume/input checks; browser suspension is not
+a real-time lock guarantee. Vault-off password/tab-hide/idle opt-ins are retained.
+No wire, primitive or encrypted-record format changes are introduced.
+
 > Specifies the tested crypto reference modules and their wire formats, then maps
 > each requirement to its implementation status. "Gap" = specified but not yet
 > implemented. Complements the repo `SPEC.md` (product/compliance) and

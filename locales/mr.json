@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "विनंत्या",
   "mrIntro": "तुम्ही स्वीकार करेपर्यंत तुमच्या संपर्काबाहेरील लोकांचे मेसेज येथेच राहतात. नावे आणि आयडी असत्यापित आहेत; एखाद्यावर विश्वास ठेवण्यापूर्वी बोटांच्या ठशांची तुलना करा.",
   "mrPolicy": "या डिव्हाइसवर रीलोडमध्ये 7 दिवसांपर्यंत संग्रहित: 20 प्रेषक, प्रत्येकी 20 लिफाफे, एकूण 100, एकूण 2 MiB (प्रति लिफाफा 128 KiB). जास्तीचे मेसेज आणि अनपेक्षित कॉल्स टाकले जातात. स्वीकृतीपूर्वी काहीही डिक्रिप्ट केलेले किंवा पूर्वावलोकन केलेले नाही.",

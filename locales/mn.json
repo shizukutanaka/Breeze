@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "Хүсэлтүүд",
   "mrIntro": "Таны харилцагчдаас гадуурх хүмүүсийн мессежүүд таныг хүлээн авах хүртэл энд үлдэнэ. Нэр, үнэмлэх баталгаажуулаагүй; хэн нэгэнд итгэхээсээ өмнө хурууны хээгээ харьцуул.",
   "mrPolicy": "Энэ төхөөрөмж дээр дахин ачаалахад 7 хүртэл хоног хадгалагдана: 20 илгээгч, тус бүр 20 дугтуй, нийт 100, нийт 2 МБ (дугтуй бүрд 128 КБ). Илүүдэл мессеж, хүсээгүй дуудлагыг хасдаг. Хүлээн авахын өмнө юу ч тайлагдаагүй эсвэл урьдчилан харахгүй.",
