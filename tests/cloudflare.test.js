@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createCloudflareLink, CLOUDFLARE_LINK_KEY } from '../src/app/cloudflare.js';
+import { createCloudflareLink, CLOUDFLARE_LINK_KEY, CLOUDFLARE_TOKEN_URL } from '../src/app/cloudflare.js';
 import { settingsPanelHtml } from '../src/app/settings-panel.js';
 import worker from '../_worker.js';
 
@@ -23,6 +23,8 @@ class FakeSection {
     this.input = { value: '' };
     this.status = { textContent: '' };
     this.setupStatus = { textContent: '' };
+    this.accountPicker = { textContent: '' };
+    this.quickstart = new FakeControl();
     this.save = new FakeControl();
     this.verify = new FakeControl();
     this.setup = new FakeControl();
@@ -30,8 +32,10 @@ class FakeSection {
   }
   querySelector(sel) {
     if (sel === '.cloudflare-token-input') return this.input;
+    if (sel === '[data-cloudflare-account-picker]') return this.accountPicker;
     if (sel === '[data-cloudflare-status]') return this.status;
     if (sel === '[data-cloudflare-setup-status]') return this.setupStatus;
+    if (sel === '[data-action="cloudflare-quickstart"]') return this.quickstart;
     if (sel === '[data-action="cloudflare-save"]') return this.save;
     if (sel === '[data-action="cloudflare-verify"]') return this.verify;
     if (sel === '[data-action="cloudflare-setup"]') return this.setup;
@@ -95,7 +99,7 @@ function makeLink(fetchImpl) {
 describe('cloudflare account linking module', () => {
   it('saves the token only under its settings key, clears the input, and never exposes it in state or notices', async () => {
     const { link, store, section, calls } = makeLink(async () => { throw new Error('unused'); });
-    section.input.value = ' ' + TOKEN + ' ';
+    section.input.value = ' \n' + TOKEN + '\n ';
     section.save.click();
     await vi.waitFor(() => expect(store.get(CLOUDFLARE_LINK_KEY)?.token).toBe(TOKEN));
     expect(calls.put).toHaveLength(1);
@@ -131,7 +135,8 @@ describe('cloudflare account linking module', () => {
       expect(call.opts).toEqual({ method: 'GET', headers: { Authorization: 'Bearer ' + TOKEN } });
     }
     expect(link.snapshot()).toMatchObject({ kind: 'connected', tokenStatus: 'active', accounts: ['Example Account', 'Second Account'] });
-    expect(store.get(CLOUDFLARE_LINK_KEY)?.verified).toMatchObject({ status: 'active', accounts: ['Example Account', 'Second Account'], accountId: 'acct-first', accountName: 'Example Account' });
+    expect(store.get(CLOUDFLARE_LINK_KEY)?.verified).toMatchObject({ status: 'active', accounts: ['Example Account', 'Second Account'], accountId: '', accountName: '' });
+    expect(store.get(CLOUDFLARE_LINK_KEY)?.verified.accountChoices).toEqual([{ id: 'acct-first', name: 'Example Account' }, { id: 'acct-second', name: 'Second Account' }]);
     expect(section.status.textContent).toContain('Example Account, Second Account');
     expect(section.status.textContent).toContain('active');
     expect(JSON.stringify(link.snapshot())).not.toContain(TOKEN);
@@ -256,6 +261,7 @@ describe('cloudflare server provisioning', () => {
   }
 
   function happyProvisionFetch(options = {}) {
+    const accountId = options.accountId || ACCOUNT;
     const subdomain = options.subdomain || 'example';
     const serverUrl = `https://breeze.${subdomain}.workers.dev`;
     return async (url, opts = {}) => {
@@ -269,7 +275,7 @@ describe('cloudflare server provisioning', () => {
       }
       if (!url.startsWith(CF)) throw new Error('unexpected non-Cloudflare URL: ' + url);
       const path = url.slice(CF.length);
-      if (path.startsWith(`/accounts/${ACCOUNT}/storage/kv/namespaces`)) {
+      if (path.startsWith(`/accounts/${accountId}/storage/kv/namespaces`)) {
         if (opts.method === 'POST') {
           if (options.kvCreateError) return cfResponse({ success: false, errors: [{ message: 'kv create denied' }], messages: [], result: null }, { ok: false, status: 403 });
           return cfResponse({ success: true, result: { id: options.createdKvId || 'kv-created' }, errors: [], messages: [] });
@@ -281,14 +287,14 @@ describe('cloudflare server provisioning', () => {
         const info = options.kvInfoForPage ? options.kvInfoForPage(page) : { page, total_pages: 1 };
         return cfResponse({ success: true, result: rows, result_info: info, errors: [], messages: [] });
       }
-      if (path === `/accounts/${ACCOUNT}/workers/scripts/breeze` && opts.method === 'PUT') {
+      if (path === `/accounts/${accountId}/workers/scripts/breeze` && opts.method === 'PUT') {
         if (options.uploadError) return cfResponse({ success: false, errors: [{ message: 'workers edit denied' }], messages: [], result: null }, { ok: false, status: 403 });
         return cfResponse({ success: true, result: { id: 'script-id' }, errors: [], messages: [] });
       }
-      if (path === `/accounts/${ACCOUNT}/workers/scripts/breeze/subdomain` && opts.method === 'POST') {
+      if (path === `/accounts/${accountId}/workers/scripts/breeze/subdomain` && opts.method === 'POST') {
         return cfResponse({ success: true, result: { enabled: true }, errors: [], messages: [] });
       }
-      if (path === `/accounts/${ACCOUNT}/workers/subdomain`) {
+      if (path === `/accounts/${accountId}/workers/subdomain`) {
         return cfResponse({ success: true, result: { subdomain }, errors: [], messages: [] });
       }
       throw new Error('unexpected Cloudflare API path: ' + path);
@@ -344,6 +350,111 @@ describe('cloudflare server provisioning', () => {
     for (const call of nonCloudflareCalls(calls)) expect(call.opts?.headers?.Authorization).toBeUndefined();
   });
 
+  function verifyAndProvisionFetch(accounts, provisionOptions = {}) {
+    const provision = happyProvisionFetch(provisionOptions);
+    return async (url, opts) => {
+      if (url === CF + '/user/tokens/verify') return cfResponse({ success: true, result: { id: 'tok-1', status: 'active' }, errors: [], messages: [] });
+      if (url === CF + '/accounts') return cfResponse({ success: true, result: accounts, errors: [], messages: [] });
+      return provision(url, opts);
+    };
+  }
+
+  it('runs the whole save-verify-deploy-health chain from one quickstart click', async () => {
+    const fetchImpl = verifyAndProvisionFetch([{ id: ACCOUNT, name: 'Example Account' }]);
+    const { link, store, section, calls } = makeLink(fetchImpl);
+    section.input.value = ' \n' + TOKEN + '\n ';
+    link.scan();
+    expect(section.quickstart.disabled).toBe(false);
+    section.quickstart.click();
+    await vi.waitFor(() => expect(store.get(CLOUDFLARE_LINK_KEY)?.deployment?.verified).toBe(true));
+    expect(store.get(CLOUDFLARE_LINK_KEY)?.token).toBe(TOKEN);
+    expect(section.input.value).toBe('');
+    const paths = calls.fetch.filter((c) => c.url.startsWith(CF)).map((c) => c.url.slice(CF.length));
+    expect(paths[0]).toBe('/user/tokens/verify');
+    expect(paths[1]).toBe('/accounts');
+    expect(paths).toContain(`/accounts/${ACCOUNT}/storage/kv/namespaces`);
+    expect(paths).toContain(`/accounts/${ACCOUNT}/workers/scripts/breeze`);
+    expect(calls.fetch.some((c) => c.url === 'https://breeze.example.workers.dev/api/health')).toBe(true);
+    expect(section.setupStatus.textContent).toContain('cfSetupDone(https://breeze.example.workers.dev)');
+  });
+
+  it('disables the primary action while the input is empty and rejects overlapping chains once running', async () => {
+    const fetchImpl = verifyAndProvisionFetch([{ id: ACCOUNT, name: 'Example Account' }]);
+    const { link, section, calls } = makeLink(fetchImpl);
+    expect(section.quickstart.disabled).toBe(true);
+    const first = link.connectAndSetup(TOKEN);
+    const second = await link.connectAndSetup(TOKEN);
+    expect(second).toMatchObject({ ok: false, reason: 'cfErrBusy' });
+    expect((await first).ok).toBe(true);
+    expect(calls.fetch.filter((c) => c.url === CF + '/user/tokens/verify')).toHaveLength(1);
+  });
+
+  it('stops the one-action chain at the account step with the verification failure reason', async () => {
+    const { link, section } = makeLink(async () => cfResponse(
+      { success: false, errors: [{ message: 'Invalid API token' }], messages: [], result: null },
+      { ok: false, status: 401 },
+    ));
+    const result = await link.connectAndSetup(TOKEN);
+    expect(result).toMatchObject({ ok: false, step: 'account', reason: 'cfErrInvalidToken' });
+    expect(link.snapshot().setup).toMatchObject({ state: 'error', step: 'account', reason: 'cfErrInvalidToken' });
+    expect(section.setupStatus.textContent).toBe('cfSetupFailed(cfStepAccount|cfErrInvalidToken)');
+  });
+
+  it('does not silently choose among multiple accounts, then resumes deployment after an explicit selection', async () => {
+    const accounts = [{ id: 'acct-first', name: 'First Account' }, { id: 'acct-second', name: 'Second Account' }];
+    const fetchImpl = verifyAndProvisionFetch(accounts, { accountId: 'acct-second' });
+    const { link, store, section, calls } = makeLink(fetchImpl);
+    const first = await link.connectAndSetup(TOKEN);
+    expect(first).toMatchObject({ ok: false, step: 'account', accountRequired: true, reason: 'cfErrAccountRequired' });
+    expect(link.snapshot().accountChoices).toEqual(accounts);
+    expect(section.accountPicker.html).toContain('cfAccountChoose');
+    expect(section.accountPicker.html).toContain('First Account');
+    expect(section.accountPicker.html).toContain('Second Account');
+    expect(store.get(CLOUDFLARE_LINK_KEY).verified.accountId).toBe('');
+    expect(calls.fetch.some((c) => c.opts.method === 'PUT' && c.url.includes('/workers/scripts/'))).toBe(false);
+    const resumed = await link.selectAccount('acct-second');
+    expect(resumed).toMatchObject({ ok: true, serverUrl: 'https://breeze.example.workers.dev' });
+    expect(store.get(CLOUDFLARE_LINK_KEY).verified.accountId).toBe('acct-second');
+    expect(store.get(CLOUDFLARE_LINK_KEY).deployment.accountId).toBe('acct-second');
+    expect(calls.fetch.some((c) => c.url === CF + '/accounts/acct-second/workers/scripts/breeze' && c.opts.method === 'PUT')).toBe(true);
+  });
+
+  it('names Account Settings: Read when account resolution is rejected with 403', async () => {
+    const base = happyProvisionFetch();
+    const fetchImpl = async (url, opts) => {
+      if (url === CF + '/accounts') return cfResponse({ success: false, errors: [{ message: 'accounts denied' }], messages: [], result: null }, { ok: false, status: 403 });
+      return base(url, opts);
+    };
+    const { link, store } = makeLink(fetchImpl);
+    store.set(CLOUDFLARE_LINK_KEY, { v: 1, token: TOKEN, verified: { at: 1, status: 'active', accounts: ['Example Account'] }, deployment: null });
+    await link.refresh();
+    const result = await link.setupServer();
+    expect(result).toMatchObject({ ok: false, step: 'account', reason: 'cfErrPermissionDetail(Account Settings: Read|accounts denied)' });
+  });
+
+  it('names Workers KV Storage: Edit when namespace creation is rejected with 403', async () => {
+    const { link, store } = makeLink(happyProvisionFetch({ kvRows: [], kvCreateError: true }));
+    await seedVerified(link, store);
+    const result = await link.setupServer();
+    expect(result).toMatchObject({ ok: false, step: 'kv', reason: 'cfErrPermissionDetail(Workers KV Storage: Edit|kv create denied)' });
+    expect(store.get(CLOUDFLARE_LINK_KEY).deployment).toBe(null);
+  });
+
+  it('names Workers Scripts: Edit when the worker upload is rejected with 403', async () => {
+    const base = happyProvisionFetch();
+    const fetchImpl = async (url, opts) => {
+      if (url === CF + `/accounts/${ACCOUNT}/workers/scripts/breeze` && opts.method === 'PUT') {
+        return cfResponse({ success: false, errors: [{ message: 'script upload denied' }], messages: [], result: null }, { ok: false, status: 403 });
+      }
+      return base(url, opts);
+    };
+    const { link, store } = makeLink(fetchImpl);
+    await seedVerified(link, store);
+    const result = await link.setupServer();
+    expect(result).toMatchObject({ ok: false, step: 'upload', reason: 'cfErrPermissionDetail(Workers Scripts: Edit|script upload denied)' });
+    expect(store.get(CLOUDFLARE_LINK_KEY).deployment).toBe(null);
+  });
+
   it('creates breeze-presence when absent and uses the returned namespace id in the upload metadata', async () => {
     const { link, store, calls } = makeLink(happyProvisionFetch({ kvRows: [] }));
     await seedVerified(link, store);
@@ -373,7 +484,7 @@ describe('cloudflare server provisioning', () => {
     expect(store.get(CLOUDFLARE_LINK_KEY).deployment.kvNamespaceId).toBe('kv-page2');
   });
 
-  it('resolves and stores the first account id for a legacy verified record before provisioning', async () => {
+  it('resolves and stores the only account id for a legacy verified record before provisioning', async () => {
     const base = happyProvisionFetch();
     const fetchImpl = async (url, opts) => {
       if (url === CF + '/accounts') return cfResponse({ success: true, result: [{ id: ACCOUNT, name: 'Example Account' }], errors: [], messages: [] });
@@ -411,9 +522,9 @@ describe('cloudflare server provisioning', () => {
     const { link, store, section } = makeLink(happyProvisionFetch({ uploadError: true }));
     await seedVerified(link, store);
     const result = await link.setupServer();
-    expect(result).toMatchObject({ ok: false, step: 'upload', reason: 'workers edit denied' });
+    expect(result).toMatchObject({ ok: false, step: 'upload', reason: 'cfErrPermissionDetail(Workers Scripts: Edit|workers edit denied)' });
     expect(store.get(CLOUDFLARE_LINK_KEY).deployment).toBe(null);
-    expect(section.setupStatus.textContent).toBe('cfSetupFailed(cfStepUpload|workers edit denied)');
+    expect(section.setupStatus.textContent).toBe('cfSetupFailed(cfStepUpload|cfErrPermissionDetail(Workers Scripts: Edit|workers edit denied))');
     expect(section.setupStatus.textContent).not.toContain('cfSetupDone');
   });
 
@@ -582,7 +693,7 @@ describe('unconfigured first-run quickstart and brand-new account setup', () => 
   it('reports the Cloudflare API error honestly if registering a workers.dev subdomain fails', async () => {
     const { link } = makeLink(fullFreshFetch({ missingSubdomain: true, registerFails: true }));
     const res = await link.connectAndSetup(TOKEN);
-    expect(res).toMatchObject({ ok: false, step: 'subdomain', reason: 'subdomain denied' });
+    expect(res).toMatchObject({ ok: false, step: 'subdomain', reason: 'cfErrPermissionDetail(Workers Scripts: Edit|subdomain denied)' });
   });
 });
 
@@ -698,6 +809,9 @@ describe('cloudflare linking wiring', () => {
     expect(html).toContain("proxyBase: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? ((globalThis.__brzApiBase?.() || '') ? (globalThis.__brzApiBase?.() || '') + '/cf-proxy' : null) : (API || (location.origin + '/api')) + '/cf-proxy'");
     expect(html).toContain('onServerReady:');
     const panel = settingsPanelHtml({ t: (key) => key, esc: (x) => String(x), myName: '', fanout: 2, powerMode: 'auto', relays: [] });
+    expect(CLOUDFLARE_TOKEN_URL.startsWith('https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=')).toBe(true);
+    for (const key of ['account_settings', 'workers_scripts', 'workers_kv_storage']) expect(CLOUDFLARE_TOKEN_URL).toContain(key);
+    expect(panel).toContain('data-cloudflare-account-picker');
     for (const action of ['cloudflare-quickstart', 'cloudflare-save', 'cloudflare-verify', 'cloudflare-setup', 'cloudflare-disconnect']) {
       expect(panel).toContain(`data-action="${action}"`);
     }
