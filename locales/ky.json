@@ -1212,5 +1212,11 @@
   "mockSeedG2": "Бул топтук сүйлөшүүлөр кандай болорун көрсөтүүгө жардам берет.",
   "notifAskTitle": "Turn on notifications?",
   "notifAskDesc": "Breeze can let you know when a new message or call arrives, even when you are looking at another app. Nothing about your conversations leaves this device to do this, and you can turn notifications off again any time in Settings.",
-  "notifAskAllow": "Күйгүзүү"
+  "notifAskAllow": "Күйгүзүү",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

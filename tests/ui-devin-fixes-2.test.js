@@ -26,6 +26,7 @@ import { readFileSync } from 'node:fs';
 //  (g) The self card is the first child INSIDE the scrollable contact
 //      list, so it scrolls away instead of pinning screen height.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 const profileSrc = readFileSync(new URL('../src/app/profile.js', import.meta.url), 'utf8');
 const settingsPanelSrc = readFileSync(new URL('../src/app/settings-panel.js', import.meta.url), 'utf8');
 const settingsViewSrc = readFileSync(new URL('../src/app/settings-view.js', import.meta.url), 'utf8');
@@ -266,7 +267,7 @@ describe('(g) the self card scrolls with the contact list', () => {
   });
 
   it('renderContacts re-seats the card at the top of every render', () => {
-    const fn = sliceBetween('async function renderContacts()', 'function updateFaviconBadge');
+    const fn = contactListSrc;
     expect(fn).toContain("frag.insertBefore(selfCard, frag.firstChild);");
     expect(fn).toContain('el.replaceChildren(frag);');
   });

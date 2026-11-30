@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Brauzer taklif qilganda ilovani bir bosish bilan o‘rnatishni ochadi. Bu so‘rov mavjud bo‘lmasa, o‘rniga o‘rnatish ko‘rsatmalarini yoki kompyuter uchun yuklab olish bannerini ko‘rsatadi.",
   "notifAskTitle": "Bildirishnomalar yoqilsinmi?",
   "notifAskDesc": "Yangi xabar yoki qo‘ng‘iroq kelganda, boshqa ilovani ko‘ryotgan bo‘lsangiz ham Breeze sizga xabar berishi mumkin. Buning uchun suhbatlaringiz haqida hech narsa bu qurilmadan chiqmaydi va bildirishnomalarni istalgan vaqtda Sozlamalarda o‘chirishingiz mumkin.",
-  "notifAskAllow": "Yoqish"
+  "notifAskAllow": "Yoqish",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

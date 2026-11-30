@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Yana buɗe shigar da app ta dannawa ɗaya idan browser ya bayar. Idan wannan saƙon ba ya samuwa, yana nuna umarnin shigarwa ko banner ɗin saukar da desktop maimakon haka.",
   "notifAskTitle": "Ku kunna sanarwa?",
   "notifAskDesc": "Breeze na iya sanar da kai idan sabon saƙo ko kira ya zo, ko da yake kana kallon wani app. Babu abin da ke fita daga taɗi dinka daga wannan na’ura don wannan, kuma zaka iya kashe sanarwa a kowane lokaci a cikin Saitawa.",
-  "notifAskAllow": "Kunna"
+  "notifAskAllow": "Kunna",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

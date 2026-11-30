@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 // filtered DOM rows — on the Calls tab that recount was zero and erased the
 // correct native badge.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 
 function electronBlock() {
   const start = html.indexOf('// ELECTRON NATIVE INTEGRATION');
@@ -16,12 +17,7 @@ function electronBlock() {
 }
 
 function renderContactsBlock() {
-  const startMarker = '  async function renderContacts() {';
-  const endMarker = '\n\n  function updateFaviconBadge(count) {';
-  const start = html.indexOf(startMarker);
-  const end = html.indexOf(endMarker, start);
-  if (start < 0 || end < 0) throw Error('renderContacts markers moved');
-  return html.slice(start, end);
+  return contactListSrc;
 }
 
 describe('electron badge updates', () => {

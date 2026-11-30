@@ -1212,5 +1212,11 @@
   "mockSeedG2": "دا مرسته کوي وښيي چې ډله ایزې خبرې اترې څه ډول ښکاري.",
   "notifAskTitle": "خبرتیاوې واړو؟",
   "notifAskDesc": "کله چې نوی پیغام یا زنګ راشي، Breeze کولی شي تاسو ته خبر ورکړي، حتی کله چې تاسو بل اپلیکیشن ګورئ. د دې لپاره ستاسو د خبرو هیڅ شی له دې وسیلې بهر نه ځي، او تاسو کولی شئ په امستنې (Settings) کې هر وخت خبرتیاوې وګرځوئ.",
-  "notifAskAllow": "واړه"
+  "notifAskAllow": "واړه",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

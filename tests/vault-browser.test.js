@@ -29,6 +29,18 @@ const locks = () => {
 };
 
 describe('vault browser storage', () => {
+  it('keeps the notification preference plaintext and readable after vault freeze', async () => {
+    const { boot, local } = setup();
+    boot.invoke(local, 'setItem', 'brz-notification-privacy', 'preview');
+    expect(local.getItem('brz-notification-privacy')).toBe('preview');
+    const plain = await createBrowserVault(boot, null);
+    expect(await plain.snapshot()).toEqual([[], []]);
+    await commitBrowserVault(boot, await plain.freeze(true), codec);
+    const unlocked = await createBrowserVault(boot, codec); await unlocked.freeze();
+    expect(boot.invoke(local, 'getItem', 'brz-notification-privacy')).toBe('preview');
+    boot.invoke(local, 'setItem', 'brz-notification-privacy', 'generic');
+    expect(local.getItem('brz-notification-privacy')).toBe('generic');
+  });
   it('buffers pre-boot writes and leaves vault-off values unchanged', async () => {
     const { boot, local } = setup();
     boot.invoke(local, 'setItem', 'brz-drafts', 'draft');

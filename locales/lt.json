@@ -1226,5 +1226,11 @@
   "helpSetInstallApp": "Atidaro programos diegimą vienu spustelėjimu, kai naršyklė tai siūlo. Jei šis raginimas nepasiekiamas, rodomos diegimo instrukcijos arba darbalaukio atsisiuntimo reklamjuostė.",
   "notifAskTitle": "Įjungti pranešimus?",
   "notifAskDesc": "Breeze gali pranešti, kai atkeliauja naujas pranešimas ar skambutis, net kai žiūrite kitą programėlę. Tam nieko apie jūsų pokalbius neišeina iš šio įrenginio, o pranešimus bet kada galite išjungti Nustatymuose.",
-  "notifAskAllow": "Įjungti"
+  "notifAskAllow": "Įjungti",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

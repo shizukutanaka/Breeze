@@ -45,6 +45,14 @@ async function issuePass(env, ref = 'pay_1', eventId = 'evt_1') {
   expect(body.pass).toMatch(/^bzpass_[0-9a-f]{64}$/);
   return body.pass;
 }
+function failOnPut(env, keyPrefix) {
+  const realPut = env.KV.put.bind(env.KV);
+  env.KV.put = async (key, ...rest) => {
+    if (key.startsWith(keyPrefix)) throw new Error('KV unavailable');
+    return realPut(key, ...rest);
+  };
+  return realPut;
+}
 
 describe('billing: health advertisement', () => {
   it('advertises required + checkoutUrl + capability only when enabled', async () => {
@@ -97,6 +105,30 @@ describe('billing: webhook', () => {
     const claim = await worker.fetch(apiRequest('/api/billing/claim', { paymentRef: 'pay_dup' }), env);
     expect((await claim.json()).pass).toBe(pass);
   });
+
+  it('returns 500 STORE_FAILED without a token when the pass record write fails', async () => {
+    const env = billingEnv();
+    failOnPut(env, 'billing:pass:');
+    const res = await genericWebhook(env, { type: 'payment.succeeded', paymentRef: 'pay_fail_pass', days: 30 });
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.code).toBe('STORE_FAILED');
+    expect(body.issued).not.toBe(true);
+    expect(body.pass).toBeUndefined();
+    expect([...env.KV.store.keys()].filter(k => k.startsWith('billing:pass:'))).toHaveLength(0);
+  });
+
+  it('returns 500 STORE_FAILED without a token when the claim record write fails', async () => {
+    const env = billingEnv();
+    failOnPut(env, 'billing:claim:');
+    const res = await genericWebhook(env, { type: 'payment.succeeded', paymentRef: 'pay_fail_claim', days: 30 });
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.code).toBe('STORE_FAILED');
+    expect(body.issued).not.toBe(true);
+    expect(body.pass).toBeUndefined();
+    expect(await env.KV.get('billing:claim:pay_fail_claim')).toBeNull();
+  });
 });
 
 describe('billing: claim', () => {
@@ -111,6 +143,27 @@ describe('billing: claim', () => {
     const second = await worker.fetch(apiRequest('/api/billing/claim', { paymentRef: 'pay_claim' }), env);
     expect(second.status).toBe(410);
     expect((await second.json()).code).toBe('PASS_ALREADY_CLAIMED');
+  });
+
+  it('does not reveal the pass when marking it claimed fails; a later retry claims it once', async () => {
+    const env = billingEnv();
+    const pass = await issuePass(env, 'pay_claim_store_fail');
+    const realPut = failOnPut(env, 'billing:claim:pay_claim_store_fail');
+    const failed = await worker.fetch(apiRequest('/api/billing/claim', { paymentRef: 'pay_claim_store_fail' }), env);
+    expect(failed.status).toBe(500);
+    const failedBody = await failed.json();
+    expect(failedBody.code).toBe('STORE_FAILED');
+    expect(failedBody.pass).toBeUndefined();
+    const stored = JSON.parse(await env.KV.get('billing:claim:pay_claim_store_fail'));
+    expect(stored.claimed).toBe(false);
+    expect(stored.token).toBe(pass);
+
+    env.KV.put = realPut;
+    const retry = await worker.fetch(apiRequest('/api/billing/claim', { paymentRef: 'pay_claim_store_fail' }), env);
+    expect(retry.status).toBe(200);
+    expect((await retry.json()).pass).toBe(pass);
+    const second = await worker.fetch(apiRequest('/api/billing/claim', { paymentRef: 'pay_claim_store_fail' }), env);
+    expect(second.status).toBe(410);
   });
 });
 

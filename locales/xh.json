@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Ivula ukufakwa kweapp yonqakrazo olunye xa isikhangeli sibonelela. Ukuba loo prompt ayifumaneki, ibonisa imiyalelo yokufaka okanye ibhanile yokukhuphela desktop endaweni yoko.",
   "notifAskTitle": "Vula izaziso?",
   "notifAskDesc": "I-Breeze inokukwazisa xa kufika umyalezo omtsha okanye umnxeba, naxa ujongene nenye i-app. Akukho nto malunga neencoko zakho ephuma kwesi sixhobo ukwenza oku, kwaye unokucima izaziso nanini na kwi-Settings.",
-  "notifAskAllow": "Vula"
+  "notifAskAllow": "Vula",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "బ్రౌజర్ అందించినప్పుడు వన్-క్లిక్ యాప్ ఇన్‌స్టాలేషన్‌ను తెరుస్తుంది. ఆ ప్రాంప్ట్ అందుబాటులో లేకపోతే, దాని స్థానంలో ఇన్‌స్టాలేషన్ సూచనలు లేదా డెస్క్‌టాప్ డౌన్‌లోడ్ బ్యానర్‌ను చూపిస్తుంది.",
   "notifAskTitle": "నోటిఫికేషన్‌లు ఆన్ చేయాలా?",
   "notifAskDesc": "కొత్త సందేశం లేదా కాల్ వచ్చినప్పుడు, మీరు మరో యాప్ చూస్తున్నప్పటికీ Breeze మీకు తెలియజేయగలదు. దీని కోసం మీ సంభాషణల గురించి ఏమీ ఈ పరికరం నుండి బయటకు వెళ్లదు, మరియు మీరు సెట్టింగ్‌లలో ఎప్పుడైనా నోటిఫికేషన్‌లను ఆఫ్ చేయవచ్చు.",
-  "notifAskAllow": "ఆన్ చేయండి"
+  "notifAskAllow": "ఆన్ చేయండి",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

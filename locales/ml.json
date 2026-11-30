@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "ബ്രൗസർ വാഗ്ദാനം ചെയ്യുമ്പോൾ ഒറ്റക്ലിക്ക് ആപ്പ് ഇൻസ്റ്റലേഷൻ തുറക്കുന്നു. ആ പ്രോംപ്റ്റ് ലഭ്യമല്ലെങ്കിൽ, പകരം ഇൻസ്റ്റലേഷൻ നിർദ്ദേശങ്ങളോ ഡെസ്ക്ടോപ്പ് ഡൗൺലോഡ് ബാനറോ കാണിക്കുന്നു.",
   "notifAskTitle": "അറിയിപ്പുകൾ ഓണാക്കട്ടെ?",
   "notifAskDesc": "പുതിയ സന്ദേശമോ വിളിയോ വരുമ്പോൾ, നിങ്ങൾ മറ്റൊരാൾ ആപ്പ് നോക്കുമ്പോഴും Breeze അറിയിക്കും. ഇതിനായി നിങ്ങളുടെ സംഭാഷണങ്ങളിൽ ഒന്നും ഈ ഉപകരണത്തിന് പുറത്തേക്ക് പോകുന്നില്ല, ക്രമീകരണങ്ങളിൽ എപ്പോൾ വേണമെങ്കിലും അറിയിപ്പുകൾ ഓഫ് ചെയ്യാം.",
-  "notifAskAllow": "ഓണാക്കുക"
+  "notifAskAllow": "ഓണാക്കുക",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

@@ -15,6 +15,7 @@ import { settingsPanelHtml } from '../src/app/settings-panel.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(HERE, '..', 'index.html'), 'utf8');
+const contactListSrc = readFileSync(join(HERE, '..', 'src/app/contact-list.js'), 'utf8').replace(/\bD\./g, '');
 const sw = readFileSync(join(HERE, '..', 'sw.js'), 'utf8');
 const settingsPanelRendered = settingsPanelHtml({ t: (key) => key, esc: (x) => String(x), myName: '', fanout: 2, powerMode: 'auto', relays: [] });
 const settingsViewSrc = readFileSync(join(HERE, '..', 'src', 'app', 'settings-view.js'), 'utf8');
@@ -218,9 +219,9 @@ describe('surfacing wiring (index.html / sw.js / locales)', () => {
     // Since round 39 the zero-contacts empty state is onboarding with a
     // single action — the invite door. The migrate door lives on in the
     // settings panel (asserted below), and Add friend in the header.
-    const at = html.indexOf('if (contacts.length === 0) actions = [');
+    const at = contactListSrc.indexOf('if (contacts.length === 0) actions = [');
     expect(at).toBeGreaterThan(-1);
-    const block = html.slice(at, html.indexOf('];', at));
+    const block = contactListSrc.slice(at, contactListSrc.indexOf('];', at));
     expect(block).toContain("label: t('btnInviteFriend'), primary: true");
     expect(block).toContain('onClick: () => shareInvite()');
     expect(block).not.toContain('btnMigrateApps');

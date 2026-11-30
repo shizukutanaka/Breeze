@@ -11,6 +11,7 @@ import { ICON_SHAPES, createIcon, hydrateIcons, icon, iconSlot } from '../src/ap
 // the same shape as the crypto mirrors and is pinned here. These are source-
 // structure tests in the style of tests/ui-components.test.js.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 const SRC_DIR = fileURLToPath(new URL('../src', import.meta.url));
 function walk(dir) {
   return readdirSync(dir).flatMap(name => {
@@ -172,10 +173,10 @@ describe('functional emoji icons are replaced', () => {
   it('the replacement rendering paths are wired through icons with accessible state text', () => {
     expect(html).toContain('function _setThemeIcon(btn)');
     expect(html).toContain('function _statusIcon(name, key)');
-    expect(html).toContain("c.isGroup ? _iconSlot('users')");
-    expect(html).toContain("_statusIcon('block', 'infoBlocked')");
-    expect(html).toContain("_statusIcon('pin', 'infoPinned')");
-    expect(html).toContain("_statusIcon('mute', 'infoMuted')");
+    expect(contactListSrc).toContain("c.isGroup ? _iconSlot('users')");
+    expect(contactListSrc).toContain("_statusIcon('block', 'infoBlocked')");
+    expect(contactListSrc).toContain("_statusIcon('pin', 'infoPinned')");
+    expect(contactListSrc).toContain("_statusIcon('mute', 'infoMuted')");
     expect(readFileSync(new URL('../src/app/call.js', import.meta.url), 'utf8')).toContain("createIcon('phone')");
     expect(readFileSync(new URL('../src/app/group-call.js', import.meta.url), 'utf8')).toContain("createIcon('phone')");
     expect(readFileSync(new URL('../src/app/call-history.js', import.meta.url), 'utf8')).toContain("createIcon('phone')");

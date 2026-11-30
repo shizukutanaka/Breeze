@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "ਜਦੋਂ ਬ੍ਰਾਊਜ਼ਰ ਪੇਸ਼ਕਸ਼ ਕਰੇ ਤਾਂ ਇੱਕ-ਕਲਿੱਕ ਐਪ ਇੰਸਟਾਲੇਸ਼ਨ ਖੋਲ੍ਹਦਾ ਹੈ। ਜੇ ਉਹ ਸੁਨੇਹਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਤਾਂ ਇਸਦੀ ਬਜਾਏ ਇੰਸਟਾਲੇਸ਼ਨ ਨਿਰਦੇਸ਼ ਜਾਂ ਡੈਸਕਟਾਪ ਡਾਊਨਲੋਡ ਬੈਨਰ ਦਿਖਾਉਂਦਾ ਹੈ।",
   "notifAskTitle": "ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰਨੀਆਂ?",
   "notifAskDesc": "ਨਵਾਂ ਸੁਨੇਹਾ ਜਾਂ ਕਾਲ ਆਉਣ ਤੇ, ਤੁਸੀਂ ਹੋਰ ਐਪ ਵੇਖ ਰਹੇ ਹੋਵੋ ਤਾਂ ਵੀ Breeze ਤੁਹਾਨੂੰ ਸੂਚਿਤ ਕਰ ਸਕਦਾ ਹੈ। ਇਸ ਲਈ ਤੁਹਾਡੀਆਂ ਗੱਲਬਾਤਾਂ ਦਾ ਕੁਝ ਵੀ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ, ਅਤੇ ਤੁਸੀਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਸੂਚਨਾਵਾਂ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।",
-  "notifAskAllow": "ਚਾਲੂ ਕਰੋ"
+  "notifAskAllow": "ਚਾਲੂ ਕਰੋ",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

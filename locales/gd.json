@@ -1226,5 +1226,11 @@
   "helpSetTabOrder": "Changes the order of the bottom tabs. Drag a row, or use the arrow buttons; the tab bar updates immediately. Chats can be reordered but is always shown.",
   "notifAskTitle": "Cur air fiosan?",
   "notifAskDesc": "Faodaidh Breeze innse dhut nuair a thig teachdaireachd no gairm ùr, eadhon nuair a tha thu a’ coimhead air aplacaid eile. Chan fhàg dad mun na còmhraidhean agad an inneal seo airson sin, agus faodaidh tu fiosan a chur dheth a-rithist uair sam bith anns na Roghainnean.",
-  "notifAskAllow": "Cuir air"
+  "notifAskAllow": "Cuir air",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

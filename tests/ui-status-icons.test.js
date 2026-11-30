@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 //      the two leftovers PR #519 deferred: light --y as small-glyph text
 //      color, and the 10px + opacity .ts rules.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 
 // ── contrast helpers (same math as ui-contrast.test.js) ─────────────
 function blockAfter(selector, fromIndex = 0) {
@@ -245,12 +246,12 @@ describe('status colors reach WCAG AA (same math as ui-contrast)', () => {
 // ── presence: readable without color ────────────────────────────────
 describe('presence is announced, not just colored', () => {
   it('the contact row aria-label names online AND offline (existing keys)', () => {
-    expect(html).toContain("isOnline ? ', ' + t('statusOnline') : ', ' + t('statusOffline')");
+    expect(contactListSrc).toContain("isOnline ? ', ' + t('statusOnline') : ', ' + t('statusOffline')");
   });
 
   it('the dot itself is an img-role span labelled with the state text', () => {
-    expect(html).toContain('class="presence-dot ${presenceClass}" role="img" aria-label="${presenceTitle}"');
-    expect(html).toContain("presenceTitle = t('statusOffline');");
+    expect(contactListSrc).toContain('class="presence-dot ${presenceClass}" role="img" aria-label="${presenceTitle}"');
+    expect(contactListSrc).toContain("presenceTitle = t('statusOffline');");
   });
 
   it('the offline dot is hollow (shape), not just a dimmer fill', () => {

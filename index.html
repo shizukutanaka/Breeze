@@ -1497,6 +1497,7 @@ import { createBackupTools } from './src/app/backup.js';
 window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
+import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };
 import { createQRHelper } from './src/app/qr.js';
 window.__breezeQR = createQRHelper();
 import * as importParsers from './src/app/import-parsers.js';
@@ -1514,8 +1515,8 @@ window.__breezeRendezvous = { createRendezvous, attachManualPeer };
 import { createOfflinePairing } from './src/app/offline-pairing.js';
 import { classifyRelayRejection, createQuotaNotice } from './src/app/quota.js';
 window.__breezeQuota = { classifyRelayRejection, createQuotaNotice };
-import { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, HISTORY_MAX_CHUNKS } from './src/app/history-sync.js';
-window.__breezeHistory = { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, HISTORY_MAX_CHUNKS };
+import { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, createHistoryReceiver, insertHistoryRecord, HISTORY_MAX_CHUNKS } from './src/app/history-sync.js';
+window.__breezeHistory = { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, createHistoryReceiver, insertHistoryRecord, HISTORY_MAX_CHUNKS };
 import { createDataLifecycle } from './src/app/data-lifecycle.js'; window.__breezeDataLifecycle = { createDataLifecycle };
 import { createVoiceInput } from './src/app/voice-input.js'; window.__breezeVoiceInput = { createVoiceInput };
 import { createEmojiPicker } from './src/app/emoji-picker.js'; window.__breezeEmojiPicker = { createEmojiPicker };
@@ -1526,7 +1527,7 @@ import { createSmartReplies } from './src/app/smart-replies.js'; window.__breeze
 import { createChatSearch } from './src/app/chat-search.js'; window.__breezeChatSearch = { createChatSearch };
 import { createMock, createMockApi, mockEnabled, mockApi } from './src/app/mock.js'; window.__breezeMock = { createMock, createMockApi, enabled: mockEnabled, api: mockApi };
 import { createAccountTabs } from './src/app/account-tabs.js'; window.__breezeAccountTabs = { createAccountTabs };
-import { createSettingsView } from './src/app/settings-view.js'; window.__breezeSettingsView = { createSettingsView };
+import { createSettingsView } from './src/app/settings-view.js'; window.__breezeSettingsView = { createSettingsView }; import { createNotificationPrivacy } from './src/app/notification-privacy.js'; window.__breezeNotificationPrivacy = { createNotificationPrivacy };
 import { createCallHistory } from './src/app/call-history.js'; window.__breezeCallHistory = { createCallHistory }; import { installSettingsHelp } from './src/app/settings-help.js'; window.__breezeSettingsHelp = { installSettingsHelp }; import { createCloudflareLink } from './src/app/cloudflare.js'; window.__breezeCloudflare = { createCloudflareLink }; import { settingsPanelHtml } from './src/app/settings-panel.js'; window.__breezeSettingsPanel = { settingsPanelHtml };
 window.__breezeOfflinePairing = { createOfflinePairing, blockedPeerIds: new Set() };
 </script>
@@ -1578,7 +1579,7 @@ for (const method of ['getItem', 'setItem', 'removeItem', 'clear']) Storage.prot
   if (_browserBoot.current) return _browserBoot.current.invoke(this, method, key, value);
   if (method === 'clear') throw new Error('storage not ready');
   const i = this === localStorage ? 0 : 1, pending = _browserBoot.pending[i]; key = String(key);
-  if (['brz-theme', 'brz-consent', 'brz-lang', 'brz-vault-browser-v1'].includes(key)) return _browserBoot.methods[method].call(this, key, value);
+  if (['brz-theme', 'brz-consent', 'brz-lang', 'brz-vault-browser-v1', 'brz-notification-privacy'].includes(key)) return _browserBoot.methods[method].call(this, key, value);
   if (method === 'getItem') return pending.has(key) ? pending.get(key) : _browserBoot.methods.getItem.call(this, key);
   pending.set(key, method === 'removeItem' ? null : String(value));
 };
@@ -1741,6 +1742,7 @@ const _scrollBehavior = () => _prefersReducedMotion() ? 'auto' : 'smooth';
 
 const _I = {
   en: {
+    notifPrivacyLabel: "Notification content", notifPrivacyGeneric: "Generic (default)", notifPrivacyName: "Name only", notifPrivacyPreview: "Name and preview", notifPrivacyHelp: "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.", notifGeneric: "New message",
 mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay here until you accept. Names and IDs are unverified; compare fingerprints before trusting someone.", mrPolicy: "Stored on this device across reloads for up to 7 days: 20 senders, 20 envelopes each, 100 total, 2 MiB total (128 KiB per envelope). Excess messages and unsolicited calls are dropped. Nothing is decrypted or previewed before acceptance.", mrNew: "New message request", mrCount: "{0} queued envelopes", mrFull: "Storage limit reached; newer messages dropped", mrAccept: "Accept", mrBlock: "Block", mrDelete: "Delete", mrUnblock: "Unblock", mrEmpty: "No message requests", mrFailed: "Could not update message requests. Please retry.",
     lnSimilar: "“{0}” resembles existing contact “{1}” ({2}). Compare fingerprints before trusting this name.", lnUnsafe: "“{0}” contains hidden/control characters or a risky mixture of scripts. Compare fingerprints before trusting this name.", lnContinue: "Add anyway",
     daTitle: "Account security alert",     daLinked: "Previously unseen linked device (root signature verified)",     daSession: "Another installation used this identity (signature verified)",     daPush: "Another installation announced a push subscription (signature verified)",     daRelayKeys: "Relay reports different or missing account keys — unverified discrepancy",     daAck: "Acknowledge",     daReview: "Review devices",     daRevoke: "Unlink",     daUnavailable: "Account activity checking is unavailable or incomplete. The relay may be withholding activity. This is not proof of a new device.",     daLimit: "Only signed, observed activity can be verified. The relay can withhold records. Session and push reports require upgraded, cooperating clients.",     daRecovery: "Unlinking revokes certified device keys on capable peers and consent-bound push subscriptions. Uncertified subscriptions are controlled only by their own signing identity. A copied identity cannot be remotely invalidated: recover onto a fresh identity and notify contacts.", pushReview: "Push subscriptions", pushEmpty: "No push subscriptions", pushLabel: "Subscription {0}", pushTimes: "Created: {0} · Last seen: {1}", pushRevoked: "Revoked", pushRevoke: "Revoke push", pushConfirm: "Stop wakeups to this subscription? This cannot be undone for this subscription. KV propagation can take about 60 seconds.",
@@ -2739,7 +2741,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     mockSeedG1: 'Welcome to the sample group.',
     mockSeedG2: 'This helps show what group conversations look like.',
   },
-  ja: { notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
+  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
   // Other ja strings and future locales live in locales/<lang>.json, fetched at boot and merged here; these three ship inline because the ask can precede that fetch. English remains the reference/fallback; locale files are validated by tools/i18n-check.mjs.
 };
 // Locales with a full translation file in locales/. Everything else falls back to English.
@@ -3916,12 +3918,9 @@ async function postAPIRaw(path, body, opts = {}) {
   return globalThis.__breezeNoteBillingBlock ? globalThis.__breezeNoteBillingBlock(_rawRes) : _rawRes;
 }
 
-// ═══ Title helper — Account name + unread count ═══
+// ═══ Title helper — Unread count ═══
 function _updateTitle(unreadCount) {
-  const accs = getAccounts();
-  const activeAcc = accs.find(a => a.id === getActiveAccountId());
-  const accName = accs.length > 1 && activeAcc ? ` — ${activeAcc.name}` : '';
-  document.title = (unreadCount > 0 ? `(${unreadCount}) ` : '') + 'Breeze' + accName;
+  document.title = (unreadCount > 0 ? `(${unreadCount}) ` : '') + 'Breeze';
 }
 
 // v3.5: SECURITY — Validate URL scheme for OGP/external content
@@ -4261,14 +4260,15 @@ async function initMessenger(dbName) {
   const _vault = globalThis.__breezeVault.getVault({ t, dbg: _dbg, accounts: getAccounts, restoreAccounts: saveAccounts, reload: () => location.reload(),
     prompt: text => showPrompt(text, '', { type: 'password', autocomplete: 'current-password' }), confirm: text => showConfirm(text), toast: text => showToast(text, 'error'),
     gate: unlock => globalThis.__breezeVault.vaultGate({ t }, unlock),
-    quiesce: () => { try { _messengerCleanup?.(); } finally { _cryptoWorker?.terminate(); _cryptoWorker = null; for (const p of Object.values(_cwPending)) p.reject(new Error(t('vaultFailed'))); _cwPending = {}; } },
+    quiesce: () => { try { _notificationPrivacy?.clear(); _messengerCleanup?.(); } finally { _cryptoWorker?.terminate(); _cryptoWorker = null; for (const p of Object.values(_cwPending)) p.reject(new Error(t('vaultFailed'))); _cwPending = {}; } },
   });
-  initMessenger._vault = _vault;
+  const _notificationPrivacy = globalThis.__breezeNotificationPrivacy?.createNotificationPrivacy({ t, blocked: () => _vault.isBlocked(), dbg: _dbg }); initMessenger._vault = _vault;
   if (!initMessenger._vaultGuards) { _vault.installGuards(); initMessenger._vaultGuards = true; }
   await _vault.boot();
   try { _userId = localStorage.getItem('brz-uid') || ''; Object.assign(_crossAccountUnread, JSON.parse(localStorage.getItem('brz-cross-unread') || '{}')); } catch(e) { _dbg(e); }
   _perf.mark('initMessenger');
   const _ac = new AbortController(); // Abort all listeners on account switch
+  _ac.signal.addEventListener('abort', () => _notificationPrivacy?.clear(), { once: true });
   dbName = dbName || getAccounts().find(a => a.id === getActiveAccountId())?.dbName || 'breeze-messenger';
   const DB_VER = 6; // v3.4: compound index [contactId, ts]; v6: 'calls' store (on-device call history)
 
@@ -6764,8 +6764,10 @@ async function initMessenger(dbName) {
     return dbGetByIndex('messages', 'contact', contactId);
   }
   const _sendHistoryTo = (devPub) => globalThis.__breezeHistory?.createHistorySender
-    ? globalThis.__breezeHistory.createHistorySender({ collect: _collectHistory, dbGetAll, encryptFor, relaySend, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName }).sendHistoryTo(devPub)
+    ? globalThis.__breezeHistory.createHistorySender({ collect: _collectHistory, dbGetAll, encryptFor, relaySend, authority: _deviceRevocation, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName }).sendHistoryTo(devPub)
     : Promise.resolve({ sent: 0, skipped: 0 });
+  const _historyReceiver = globalThis.__breezeHistory?.createHistoryReceiver({ dbGet, dbPut, dbDel, collect: _collectHistory, decryptFrom, addContact, t, devices: _myOtherDevices, authority: _deviceRevocation, myPubB64: () => myPubB64, dbg: _dbg, render: () => _renderContactsThrottled(), received: n => showToast(t('histReceived').replace('{0}', String(n)), 'success', 6 * MS.SEC), audit: auditLog,
+    insert: async r => { try { const saved = await globalThis.__breezeHistory.insertHistoryRecord(db, await _msgSealRecord(r)); if (saved) _notifyBackupDirty('messages', r.msgId); return saved; } catch (e) { _dbg(e, 'history insert'); throw e; } } });
   // Device linking lives in src/app/device-link.js.
   const _deviceLink = globalThis.__breezeDeviceLink?.createDeviceLink({
     dbGet, dbPut, postAPIRaw, signMessage, sigPub: () => _signingPubB64, showToast, showConfirm, t, esc, safeSetHTML,
@@ -7573,7 +7575,7 @@ async function initMessenger(dbName) {
     root: () => _myAcctRoot, devices: _myOtherDevices, attribution: _deviceAttributionOk, receive: msg => handleIncoming(msg), render: () => renderContacts(),
     lock: fn => navigator.locks ? navigator.locks.request('breeze-requests:' + dbName, fn) : Promise.reject(new Error('request lock unavailable')),
     makeDialog: _makeDialog, showDialog: _showDialog, dismiss: _wireDialogDismiss, warning: c => _nameTools?.warningHtml(c) || '',
-    notify: () => { showToast(t('mrNew'), 'info'); if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(t('mrNew'), { tag: 'breeze-requests' }); },
+    notify: () => { showToast(t('mrNew'), 'info'); _notificationPrivacy?.show('', '', { tag: 'breeze-requests' }, true); },
   });
   globalThis.__breezeRequests?.installNotificationActions({ serviceWorker: navigator.serviceWorker, signal: _ac.signal, blocked: () => _vault.isBlocked(), get: dbGet, put: dbPut, dom: id => _DOM.get(id), open: c => openConversation(c), send: () => sendMessage(), render: () => renderContacts(), dbg: _dbg, flush: () => { if (_retryQueue.length) scheduleRetry(); } });
 
@@ -8688,327 +8690,24 @@ async function initMessenger(dbName) {
     d.appendChild(row); return d;
   }
 
-  async function renderContacts() {
-    _requests?.refresh().catch(e => _dbg(e, 'requests-refresh'));
-    renderSelfCard().catch(e => _dbg(e, 'self-card-render')); if (_listTab === 'calls') { await globalThis.__breezeCallHistoryUI?.render(); return; } // Calls mode: the history module owns the list surface
-    const contacts = await dbGetAll('contacts'); _nameTools?.setContacts(contacts);
-    const el = _DOM.get('msg-contacts');
-    // v3.3: PERFORMANCE — Use DocumentFragment for batch DOM insertion
-    const frag = document.createDocumentFragment();
-    // v3.1: Sort by selected mode (the Contacts tab forces name order)
-    const _effSort = _listTab === 'contacts' ? 'name' : _contactSort;
-    if (_effSort === 'name') contacts.sort((a, b) => _collator.compare(contactDisplayName(a), contactDisplayName(b)));
-    else if (_effSort === 'unread') contacts.sort((a, b) => (b.unread || 0) - (a.unread || 0) || (b.lastMsgAt || 0) - (a.lastMsgAt || 0));
-    else contacts.sort((a, b) => (b.lastMsgAt || b.addedAt) - (a.lastMsgAt || a.addedAt));
-    // Pinned contacts always on top
-    contacts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-    // v3.1: Apply folder filter
-    let filtered = contacts.filter(c => {
-      if (_listTab === 'contacts') return !c.archived && !c.isGroup; // Contacts tab: friends only, the folder filter belongs to Chats
-      if (c.archived && _activeFolder !== 'all') return false;
-      if (_activeFolder === 'unread') return c.unread > 0;
-      if (_activeFolder === 'groups') return c.isGroup;
-      if (_activeFolder === 'labels') {
-        if (_activeLabel) return (c.labels || []).includes(_activeLabel);
-        return (c.labels || []).length > 0;
-      }
-      return !c.archived;
-    });
-    // v3.2: Apply text search filter
-    if (_contactFilter) {
-      const words = _contactFilter.split(/\s+/).filter(Boolean);
-      filtered = filtered.filter(c => {
-        // v3.6: Search includes @alias, notes, and Breeze ID
-        const haystack = [(c.name || ''), (c.profileName || ''), (c.alias ? '@' + c.alias : ''), (c.id || ''), (c.notes || ''), (c.lastMsg || ''), (_drafts[c.id] || ''), ...(c.labels || [])].join(' ').toLowerCase();
-        return words.every(w => haystack.includes(w));
-      });
-    }
-    // Update folder tab counts
-    const counts = { all: contacts.filter(c => !c.archived).length, unread: contacts.filter(c => c.unread > 0).length, groups: contacts.filter(c => c.isGroup).length, labels: contacts.filter(c => (c.labels || []).length > 0).length };
-    document.querySelectorAll('.folder-tab').forEach(tab => {
-      const f = tab.dataset.folder;
-      const cnt = counts[f] || 0;
-      const existing = tab.querySelector('.bdg-count');
-      if (cnt > 0 && f !== 'all') {
-        if (existing) existing.textContent = cnt; else { const s = document.createElement('span'); s.className = 'bdg bdg-count'; s.textContent = cnt; tab.appendChild(s); }
-      } else if (existing) existing.remove();
-    });
-    // v3.4: Section headers (Gmail-style time grouping) for "All" tab
-    let _lastSection = '';
-    let _contactIdx = 0;
-    for (let ci = 0; ci < filtered.length; ci++) {
-      const c = filtered[ci];
-      // Section header — only in All/Labels view, when sorted by recent
-      if ((_activeFolder === 'all' || _activeFolder === 'labels') && _effSort === 'recent' && !_contactFilter) {
-        const section = c.pinned ? t('infoPinned') : getTimeSection(c.lastMsgAt || c.addedAt);
-        if (section !== _lastSection) {
-          _lastSection = section;
-          const hdr = document.createElement('div');
-          hdr.className = 'section-header';
-          hdr.textContent = section;
-          frag.appendChild(hdr);
-        }
-      }
-      const isOnline = !c.isGroup && (peers[c.pubB64]?.connected || _presenceCache[c.id] || false);
-      const div = document.createElement('div');
-      div.className = 'contact' + (activeContact?.id === c.id ? ' active' : '') + (c.blocked ? ' contact-blocked' : '') + (c.unread > 0 ? ' unread' : ''); if (activeContact?.id === c.id) div.setAttribute('aria-current', 'true');
-      // v3.3: Roving tabindex (WCAG 2.1.1 keyboard navigation)
-      div.tabIndex = (activeContact?.id === c.id || (!activeContact && ci === 0)) ? 0 : -1;
-      div.setAttribute('role', 'listitem');
-      div.setAttribute('aria-label', contactDisplayName(c) + (c.unread ? ', ' + t('ariaUnread', c.unread) : '') + (c.isGroup ? '' : isOnline ? ', ' + t('statusOnline') : ', ' + t('statusOffline')));
-      // v3.5: Presence dot (online/away/offline)
-      // v3.6: Enhanced presence dot — shows P2P quality when connected
-      const initial = c.isGroup ? _iconSlot('users') : (c.avatarImg ? `<img class="avatar-img" src="${esc(c.avatarImg)}" alt="">` : esc((contactDisplayName(c) || '?')[0].toUpperCase()));
-      const avatarBg = c.isGroup ? 'var(--gd)' : `hsl(${(c.name||'').charCodeAt(0) * 37 % 360}, 40%, 30%)`;
-      let presenceClass = '';
-      let presenceTitle = '';
-      if (!c.isGroup) {
-        const peer = peers[c.pubB64];
-        if (peer?.connected) {
-          presenceClass = 'p2p';
-          presenceTitle = t('connP2P');
-        } else if (isOnline) {
-          presenceClass = 'online';
-          presenceTitle = t('connRelay');
-        } else {
-          presenceClass = 'offline';
-          presenceTitle = t('statusOffline');
-        }
-      }
-      const presenceDot = presenceClass ? `<span class="presence-dot ${presenceClass}" role="img" aria-label="${presenceTitle}" title="${presenceTitle}"></span>` : '';
-      const pinLabel = c.pinned ? t('unpin') : t('pin');
-      const prefix = (c.blocked ? _statusIcon('block', 'infoBlocked') : '') + (c.pinned ? _statusIcon('pin', 'infoPinned') : '') + (c.muted ? _statusIcon('mute', 'infoMuted') : '');
-      // v3.4: Label chips for contact
-      const labelHtml = (c.labels || []).map((l, i) => `<span class="contact-label" data-color="${LABEL_COLORS[i % LABEL_COLORS.length]}">${esc(l)}</span>`).join('');
-      // LINE-style calendar time for last activity (see listTime)
-      const lastTime = c.lastMsgAt ? listTime(c.lastMsgAt) : '';
-      const draftText = _drafts[c.id];
-      let previewText;
-      // v3.6: Typing indicator in contact list (highest priority preview)
-      const isTyping = _typingContacts[c.id] && (Date.now() - _typingContacts[c.id]) < 5000;
-      if (isTyping) previewText = `<span class="color-g"><em>${t('typing')}</em></span>`;
-      else if (draftText) previewText = `<span class="color-r">${t('draftLabel')}:</span> ${esc(draftText.slice(0, 30))}`;
-      else if (c.isGroup && c.lastMsgSender && c.lastMsg) previewText = `<span class="color-t2">${esc(contactDisplayName({ name: c.lastMsgSender }))}:</span> ${esc(c.lastMsg)}`;
-      else previewText = esc(c.lastMsg || '');
-      safeSetHTML(div, `<div class="avatar" style="background:${avatarBg}">${initial}${presenceDot}</div><div class="info"><div class="name">${typeof _contactVerify !== 'undefined' && _contactVerify ? await _contactVerify.label(c, true) : ''}${prefix}${esc(contactDisplayName(c))}${contactPeerNameHtml(c)}${_nameTools?.warningHtml(c) || ''}${labelHtml}</div><div class="preview">${previewText}</div></div><div class="meta">${lastTime ? `<div class="time">${lastTime}</div>` : ''}${c.unread > 0 ? `<span class="bdg bdg-row">${c.unread}</span>` : ''}</div>`);
-      div.onclick = () => openConversation(c);
-      // v3.6: Swipe-left-to-archive on contact (iOS Mail/WhatsApp pattern)
-      if (IS_TOUCH) {
-        let _cx = 0, _cdx = 0, _cswiping = false;
-        div.addEventListener('touchstart', (e) => { _cx = e.touches[0].clientX; _cdx = 0; _cswiping = false; }, { passive: true });
-        div.addEventListener('touchmove', (e) => {
-          _cdx = e.touches[0].clientX - _cx;
-          if (_cdx < -15) _cswiping = true;
-          if (_cswiping) {
-            const dx = Math.max(_cdx, -100);
-            div.classList.add('swiping');
-            div.style.transform = `translateX(${dx}px)`;
-          }
-        }, { passive: true });
-        div.addEventListener('touchend', () => {
-          if (_cswiping && _cdx < -60) {
-            haptic.tap();
-            c.archived = !c.archived;
-            dbPut('contacts', c).then(() => renderContacts()).catch(err => _dbg(err, 'archive-swipe'));
-            showToast(c.archived ? (t('archived')) : (t('unarchived')), 'info');
-          }
-          div.classList.remove('swiping');
-          div.classList.add('swipe-back');
-          // Same reassert-on-mask-removal bug as the message swipe-to-reply handler
-          // above: .swipe-back's !important only hides the inline translateX(dx) set
-          // during the drag, it never clears it, so the row snaps back OUT once the
-          // class comes off. Worse here than for messages: crossing the archive
-          // threshold re-renders the list (renderContacts()), which happens to paper
-          // over the bug — a swipe released BELOW threshold never re-renders, so that
-          // row is permanently offset with no other code path that would ever fix it.
-          div.style.transform = '';
-          setTimeout(() => div.classList.remove('swipe-back'), CONFIG.SWIPE_BACK_MS);
-          _cswiping = false;
-        }, { passive: true });
-      }
-      div.onkeydown = (e) => {
-        if (e.key === 'Enter') openConversation(c);
-        // v3.3: Roving tabindex arrow navigation
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          const items = [...el.querySelectorAll('.contact')];
-          const idx = items.indexOf(div);
-          const next = e.key === 'ArrowDown' ? items[idx + 1] : items[idx - 1];
-          if (next) { div.tabIndex = -1; next.tabIndex = 0; next.focus(); }
-        }
-      };
-      div.oncontextmenu = async (e) => {
-        e.preventDefault();
-        const blockLabel = c.blocked ? t('unblockContact') : t('blockContact');
-        const muteLabel = c.muted ? t('unmuteContact') : t('muteContact');
-        const archiveLabel = c.archived ? t('unarchived') : t('archived');
-        // VIP = "this person still reaches me in focus mode". The inverse of mute, and the
-        // only input the local importance rule takes from the user.
-        const vipLabel = c.vip ? t('vipOff') : t('vipOn');
-        const menuItems = c.isGroup ? [
-          { label: t('rename'), action: 'rename' },
-          { label: pinLabel, action: 'pin' },
-          { label: muteLabel, action: 'mute' },
-          { label: vipLabel, action: 'vip' },
-          { label: archiveLabel, action: 'archive' },
-          { label: t('labelContact'), action: 'label' },
-          ...(c.unread > 0 ? [{ label: t('markRead'), action: 'markread' }] : []),
-          '---',
-          { label: t('delete'), action: 'delete', danger: true },
-        ] : [
-          { label: t('rename'), action: 'rename' },
-          { label: t('contactInfo'), action: 'info' },
-          { label: t('safetyNumber'), action: 'safety' },
-          { label: t('contactHomeBtn'), action: 'home' },
-          { label: pinLabel, action: 'pin' },
-          { label: muteLabel, action: 'mute' },
-          { label: vipLabel, action: 'vip' },
-          { label: archiveLabel, action: 'archive' },
-          { label: blockLabel, action: 'block' },
-          { label: t('labelContact'), action: 'label' },
-          ...(c.unread > 0 ? [{ label: t('markRead'), action: 'markread' }] : []),
-          '---',
-          { label: t('delete'), action: 'delete', danger: true },
-        ];
-        const action = await showContextMenu(e.clientX, e.clientY, menuItems);
-        if (action === 'rename') {
-          const newName = await showPrompt(t('newNamePrompt'), c.name);
-          if (newName && newName.trim()) await setContactNickname(c, newName);
-        } else if (action === 'info') {
-          showContactInfo(c);
-        } else if (action === 'delete') {
-          if (!await showConfirm(t('confirmDeleteContact', c.name), { danger: true, okText: t('delete') })) return;
-          // Server-backed groups must leave/delete server-side too, or member id/pub/name stay readable in KV for the full 30-day TTL to anyone holding the invite token.
-          if (c.isGroup && c.joinToken && (globalThis.__brzApiReady?.() ?? !!API)) {
-            try {
-              const isCreator = c.createdBy === myId;
-              const gTs = Date.now();
-              const gAction = isCreator ? 'delete' : 'leave';
-              const gSig = await signMessage(`breeze-group-${gAction}:${c.joinToken}:${myId}:${gTs}:`);
-              const gBody = isCreator ? { token: c.joinToken, adminId: myId, ts: gTs } : { token: c.joinToken, memberId: myId, ts: gTs };
-              if (gSig) gBody.sig = gSig;
-              const gResp = await postAPIRaw('/group/' + gAction, gBody);
-              showToast(t(gResp.ok ? (isCreator ? 'toastGroupDeleted' : 'toastGroupLeft') : (isCreator ? 'toastGroupDeleteFail' : 'toastGroupLeaveFail')), gResp.ok ? 'info' : 'error');
-            } catch(e) { _dbg(e, 'group-leave-delete'); showToast(t(c.createdBy === myId ? 'toastGroupDeleteFail' : 'toastGroupLeaveFail'), 'error'); }
-          }
-          const msgs = await dbGetByIndex('messages', 'contact', c.id);
-          const tx = db.transaction('messages', 'readwrite');
-          for (const m of msgs) tx.objectStore('messages').delete(m.msgId);
-          const tx2 = db.transaction('contacts', 'readwrite');
-          tx2.objectStore('contacts').delete(c.id);
-          // Clean up the ratchet session key material stored in the identity store — the
-          // session is no longer needed and leaving it orphaned wastes IDB space.
-          dbDel('identity', 'sess:' + c.id).catch(() => {});
-          auditLog('contact', 'Deleted contact: ' + c.name + ' (' + msgs.length + ' messages removed)', 'warn');
-          if (activeContact?.id === c.id) {
-            activeContact = null;
-            safeSetHTML(_DOM.get('msg-messages'), '<div class="cmd-center">' + esc(t('contactDeleted')) + '</div>');
-            _DOM.get('msg-conv-name').textContent = t('uiSelectContact');
-            _DOM.get('msg-input-bar').classList.add('hidden');
-          }
-          if (peers[c.pubB64]) { peers[c.pubB64].transition('CLOSED'); peers[c.pubB64].pc?.close(); delete peers[c.pubB64]; }
-          delete _peerRelayQueue[c.id]; // Remove orphaned relay queue entries for deleted contact
-          renderContacts();
-        } else if (action === 'safety') {
-          showSafetyNumber(c);
-        } else if (action === 'home') {
-          await _setContactHomeFlow(c);
-        } else if (action === 'pin') {
-          c.pinned = !c.pinned;
-          await dbPut('contacts', c);
-          renderContacts();
-        } else if (action === 'block') {
-          c.blocked = !c.blocked;
-          await dbPut('contacts', c);
-          auditLog('contact', (c.blocked ? 'Blocked' : 'Unblocked') + ' ' + c.name, c.blocked ? 'warn' : 'info');
-          if (c.blocked && peers[c.pubB64]) { peers[c.pubB64].transition('CLOSED'); peers[c.pubB64].pc?.close(); delete peers[c.pubB64]; }
-          if (c.blocked && c.pubB64) { _outbox.delete(c.pubB64); _persistOutbox(); }
-          renderContacts();
-        } else if (action === 'vip') {
-          c.vip = !c.vip;
-          if (c.vip) c.muted = false; // VIP and mute are opposites — holding both is incoherent
-          await dbPut('contacts', c);
-          showToast(t(c.vip ? 'vipSet' : 'vipCleared', c.name), 'info');
-          renderContacts();
-        } else if (action === 'mute') {
-          c.muted = !c.muted;
-          if (c.muted) c.vip = false;
-          await dbPut('contacts', c);
-          renderContacts();
-        } else if (action === 'label') {
-          const current = (c.labels || []).join(', ');
-          const val = await showPrompt(t('labelPrompt') + ' — ' + esc(contactDisplayName(c)) + ':', current, { placeholder: t('labelPrompt') });
-          if (val !== null) {
-            c.labels = val.split(',').map(s => s.trim()).filter(Boolean);
-            await dbPut('contacts', c);
-            auditLog('contact', 'Labels updated for ' + c.name + ': ' + (c.labels.join(', ') || 'none'));
-            renderContacts();
-            if (_activeFolder === 'labels') renderLabelFilter();
-          }
-        } else if (action === 'archive') {
-          c.archived = !c.archived;
-          await dbPut('contacts', c);
-          renderContacts();
-          showToast(c.archived ? t('archived') : t('unarchived'), 'info');
-        } else if (action === 'markread') {
-          c.unread = 0;
-          await dbPut('contacts', c);
-          renderContacts();
-        }
-      };
-      frag.appendChild(div);
-    }
-    // v3.3: Empty state when no contacts in current filter/folder
-    if (filtered.length === 0) {
-      const folder = _activeFolder;
-      const showAllAction = { label: t('emptyShowAllChats'), primary: true, onClick: () => document.querySelector('.folder-tab[data-folder="all"]')?.click() };
-      let text, actions = [];
-      if (_contactFilter) {
-        text = t('uiNoMatches', '"' + _contactFilter + '"');
-        const input = _DOM.get('contact-filter');
-        actions = [{ label: t('emptyClearSearch'), primary: true, onClick: () => { input.value = ''; _contactFilter = ''; renderContacts(); input.focus(); } }];
-      } else if (folder === 'unread') { text = t('uiAllCaughtUp'); actions = [showAllAction]; }
-      else if (folder === 'groups') { text = t('uiNoGroups'); actions = [{ label: t('addOptionGroup'), primary: true, onClick: () => _showAddContactPanel('group') }]; }
-      else if (folder === 'labels') { text = _activeLabel ? t('labelFilterEmpty', _activeLabel) : t('labelNoneContacts'); actions = [showAllAction]; }
-      else {
-        text = contacts.length === 0 ? t('emptyOnboard') : t('uiAddFirst');
-        if (contacts.length === 0) actions = [
-          { label: t('btnInviteFriend'), primary: true, onClick: () => shareInvite() },
-        ];
-      }
-      frag.appendChild(_emptyState(text, actions));
-    }
-    // The self card lives INSIDE the list (first child) so it scrolls with
-    // it; move it into the fragment so replaceChildren keeps it on top.
-    const selfCard = _DOM.get('msg-self-card');
-    if (selfCard) frag.insertBefore(selfCard, frag.firstChild);
-    // v3.3: PERFORMANCE — Single DOM mutation (replaceChildren flushes layout once)
-    el.replaceChildren(frag);
-    // v3.5: Update folder tab badges
-    const totalUnread = contacts.reduce((s, c) => s + (c.unread || 0), 0);
-    const unreadContacts = contacts.filter(c => c.unread > 0).length;
-    const groupUnread = contacts.filter(c => c.isGroup && c.unread > 0).length;
-    const b1 = _DOM.get('badge-all');
-    const b2 = _DOM.get('badge-unread');
-    const b3 = _DOM.get('badge-groups'); const b4 = _DOM.get('tab-badge-chats');
-    if (b1) b1.textContent = totalUnread > 0 ? totalUnread : '';
-    if (b2) b2.textContent = unreadContacts > 0 ? unreadContacts : '';
-    if (b3) b3.textContent = groupUnread > 0 ? groupUnread : ''; if (b4) b4.textContent = totalUnread > 0 ? totalUnread : ''; // Chats bottom tab rides the same total
-    // v3.1: Update page title + favicon with unread count
-    _updateTitle(totalUnread);
-    updateFaviconBadge(totalUnread);
-    // v3.1: Update P2P connection count
-    const peerCount = Object.values(peers).filter(p => p.connected).length;
-    const pcEl = _DOM.get('peer-count');
-    if (pcEl) pcEl.textContent = peerCount > 0 ? '🟢' + peerCount : '';
-    // v3.2: Update app badge (PWA)
-    if (navigator.setAppBadge) {
-      try { totalUnread > 0 ? navigator.setAppBadge(totalUnread) : navigator.clearAppBadge(); } catch(e) {}
-    }
-    if (window.breeze?.setBadge) {
-      try { window.breeze.setBadge(totalUnread); } catch(e) {}
-    }
-  }
+  const _contactList = globalThis.__breezeContactList?.createContactList({
+    get _requests() { return _requests; }, get renderSelfCard() { return renderSelfCard; }, get _listTab() { return _listTab; }, get dbGetAll() { return dbGetAll; },
+    get _nameTools() { return _nameTools; }, get _DOM() { return _DOM; }, get _contactSort() { return _contactSort; }, get _collator() { return _collator; },
+    get contactDisplayName() { return contactDisplayName; }, get _activeFolder() { return _activeFolder; }, get _activeLabel() { return _activeLabel; }, get _contactFilter() { return _contactFilter; }, set _contactFilter(v) { _contactFilter = v; },
+    get _drafts() { return _drafts; }, get peers() { return peers; }, get _presenceCache() { return _presenceCache; }, get activeContact() { return activeContact; }, set activeContact(v) { activeContact = v; },
+    get t() { return t; }, get getTimeSection() { return getTimeSection; }, get _iconSlot() { return _iconSlot; }, get esc() { return esc; },
+    get _statusIcon() { return _statusIcon; }, get LABEL_COLORS() { return LABEL_COLORS; }, get listTime() { return listTime; }, get _typingContacts() { return _typingContacts; },
+    get safeSetHTML() { return safeSetHTML; }, get _contactVerify() { return _contactVerify; }, get contactPeerNameHtml() { return contactPeerNameHtml; }, get openConversation() { return openConversation; },
+    get IS_TOUCH() { return IS_TOUCH; }, get haptic() { return haptic; }, get dbPut() { return dbPut; }, get showToast() { return showToast; },
+    get _dbg() { return _dbg; }, get CONFIG() { return CONFIG; }, get showContextMenu() { return showContextMenu; }, get showPrompt() { return showPrompt; },
+    get setContactNickname() { return setContactNickname; }, get showContactInfo() { return showContactInfo; }, get showConfirm() { return showConfirm; }, get API() { return API; },
+    get myId() { return myId; }, get signMessage() { return signMessage; }, get postAPIRaw() { return postAPIRaw; }, get dbGetByIndex() { return dbGetByIndex; },
+    get db() { return db; }, get dbDel() { return dbDel; }, get auditLog() { return auditLog; }, get _peerRelayQueue() { return _peerRelayQueue; },
+    get showSafetyNumber() { return showSafetyNumber; }, get _setContactHomeFlow() { return _setContactHomeFlow; }, get _outbox() { return _outbox; }, get _persistOutbox() { return _persistOutbox; },
+    get renderLabelFilter() { return renderLabelFilter; }, get _showAddContactPanel() { return _showAddContactPanel; }, get shareInvite() { return shareInvite; }, get _emptyState() { return _emptyState; },
+    get _updateTitle() { return _updateTitle; }, get updateFaviconBadge() { return updateFaviconBadge; },
+  });
+  async function renderContacts() { return _contactList?.renderContacts(); }
 
   function updateFaviconBadge(count) {
     updateFaviconBadge._n = count;
@@ -11544,44 +11243,7 @@ async function initMessenger(dbName) {
     // signature-verified registry); chunks are buffered in the settings
     // store so a reload mid-transfer loses nothing.
     if (msg.selfSync && msg.historySync && msg.fromPub && msg.sfFor) {
-      try {
-        const H = globalThis.__breezeHistory;
-        if (!H) return;
-        const mine = await _myOtherDevices();
-        if (!mine.includes(msg.fromPub)) { _dbg(null, 'historySync from non-account device — dropped'); return; }
-        const total = msg.hTotal, idx = msg.hIdx, tid = String(msg.hTid || '');
-        if (!tid || tid.length > 32 || !Number.isInteger(total) || total < 1 || total > H.HISTORY_MAX_CHUNKS || !Number.isInteger(idx) || idx < 0 || idx >= total) return;
-        const text = await decryptFrom(msg.payload, msg.fromPub);
-        const records = text ? H.parseHistoryChunk(text) : null;
-        if (!records) return;
-        const key = 'hist:' + tid;
-        const asm = (await dbGet('settings', key).catch(() => null)) || { sfFor: msg.sfFor, total, parts: {} };
-        if (asm.sfFor !== msg.sfFor || asm.total !== total) return;
-        asm.parts[idx] = records;
-        if (Object.keys(asm.parts).length < total) { await dbPut('settings', asm, key); return; }
-        await dbDel('settings', key);
-        const all = [];
-        for (let i = 0; i < total; i++) all.push(...(asm.parts[i] || []));
-        let target = await dbGet('contacts', String(msg.sfFor).slice(0, 64));
-        if (!target && typeof msg.sfPub === 'string' && msg.sfPub.slice(0, 12) === msg.sfFor) {
-          await addContact(msg.sfPub, typeof msg.sfName === 'string' ? msg.sfName.slice(0, 64) : t('unknown'));
-          target = await dbGet('contacts', msg.sfFor);
-        }
-        if (!target) return;
-        const existing = new Set((await _collectHistory(target.id)).map(r => r.msgId));
-        const toWrite = H.planHistoryImport(all, target.id, existing);
-        for (const r of toWrite) await dbPut('messages', r);
-        if (toWrite.length) {
-          const newest = toWrite[toWrite.length - 1];
-          if (typeof newest.text === 'string' && (target.lastMsgAt || 0) <= newest.ts) {
-            target.lastMsg = newest.text.slice(0, 40); target.lastMsgAt = newest.ts;
-            await dbPut('contacts', target);
-          }
-          showToast(t('histReceived').replace('{0}', String(toWrite.length)), 'success', 6000);
-        }
-        auditLog('history-sync', `Imported ${toWrite.length} records in ${total} chunk(s) from a linked device`);
-      } catch(e) { _dbg(e, 'historySync'); }
-      return;
+      return _historyReceiver?.receive(msg);
     }
     // Multi-device self-sync: a copy of a message I SENT from another of my own devices.
     // Handled before contact resolution — the sending device is not a contact and must never
@@ -11675,7 +11337,7 @@ async function initMessenger(dbName) {
       // A ringing call is inherently important; only strict focus ("/focus N all") silences it.
       if (!(_focusActive() && _settings.focusStrict)) playNotif();
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        new Notification(contactDisplayName(contact), { body: msg.isVideoCall ? t('videoCall') : t('voiceCall'), tag: 'breeze-call' });
+        _notificationPrivacy?.show(contactDisplayName(contact), msg.isVideoCall ? t('videoCall') : t('voiceCall'), { tag: 'breeze-call' });
       }
       return;
     }
@@ -11934,7 +11596,7 @@ async function initMessenger(dbName) {
         // mention (or a VIP group) gets through, and never in strict mode.
         if (_shouldAlert(group, mentionsMe ? '@' + myName : text)) playNotif();
         if (mentionsMe && _shouldAlert(group, '@' + myName) && Notification?.permission === 'granted') {
-          new Notification(contactDisplayName(group), { body: `@${contactDisplayName({ name: senderName })}: ${text.slice(0, 80)}`, tag: 'breeze-' + msg.groupId });
+          _notificationPrivacy?.show(contactDisplayName(group), `@${contactDisplayName({ name: senderName })}: ${text.slice(0, 80)}`, { tag: 'breeze-' + msg.groupId });
         }
       }
       await dbPut('contacts', group);
@@ -12190,8 +11852,8 @@ async function initMessenger(dbName) {
           const body = unread > 1
             ? `(${unread}) ${text.slice(0, 60)}`
             : text.slice(0, 80);
-          new Notification(contactDisplayName(contact), {
-            body, tag: 'breeze-' + contactId, renotify: true, silent: false,
+          _notificationPrivacy?.show(contactDisplayName(contact), body, {
+            tag: 'breeze-' + contactId, renotify: true, silent: false,
             data: { contactId, url: '/?open=' + contactId }
           });
         }

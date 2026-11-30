@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Opnar uppsetningu appsins með einum smelli þegar vafrinn býður það upp. Ef sú beiðni er ekki tiltæk, sýnir það í staðinn uppsetningarleiðbeiningar eða borða fyrir niðurhal á tölvu.",
   "notifAskTitle": "Kveikja á tilkynningum?",
   "notifAskDesc": "Breeze getur látið þig vita þegar ný skilaboð eða símtal berast, jafnvel þótt þú sért að skoða annað forrit. Ekkert um samtölin þín fer út af þessu tæki til að gera það, og þú getur slökkt á tilkynningum hvenær sem er í Stillingum.",
-  "notifAskAllow": "Kveikja"
+  "notifAskAllow": "Kveikja",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

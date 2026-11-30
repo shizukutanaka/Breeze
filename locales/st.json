@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "E bula ho kenya ts'ebeliso ea ho tobetsa e le 'ngoe ha sebatli se fana ka sona. Haeba prompt eo e sa fumanehe, bonts'a litaelo tsa ho kenya kapa banner ea download ea desktop ho e-na le hoo.",
   "notifAskTitle": "Butse ditsebiso?",
   "notifAskDesc": "Breeze e ka o tsebisa ha molaetsa o motjha kapa mohala o fihla, le ha o sheba app e nngwe. Ha ho letho mabapi le puisano ya hao le tswang sedulong sena bakeng sa sena, mme o ka tima ditsebiso ka nako efe kapa efe ka Settings.",
-  "notifAskAllow": "Butse"
+  "notifAskAllow": "Butse",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

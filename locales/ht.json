@@ -1212,5 +1212,11 @@
   "helpSetInstallApp": "Louvri enstalasyon aplikasyon ak yon sèl klik lè navigatè a ofri li. Si demann sa a pa disponib, li montre enstriksyon enstalasyon oswa banyè telechajman sou biwo a pito.",
   "notifAskTitle": "Aktive notifikasyon yo?",
   "notifAskDesc": "Breeze ka fè ou konnen lè yon nouvo mesaj oswa apèl rive, menm lè w ap gade yon lòt aplikasyon. Pa gen anyen sou konvèsasyon ou yo ki soti nan aparèy sa a pou sa, epi ou ka etenn notifikasyon yo nenpòt lè nan Paramèt.",
-  "notifAskAllow": "Aktive"
+  "notifAskAllow": "Aktive",
+  "notifPrivacyLabel": "Notification content",
+  "notifPrivacyGeneric": "Generic (default)",
+  "notifPrivacyName": "Name only",
+  "notifPrivacyPreview": "Name and preview",
+  "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
+  "notifGeneric": "New message"
 }

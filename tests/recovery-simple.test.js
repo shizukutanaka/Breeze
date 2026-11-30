@@ -197,6 +197,25 @@ describe('simple-mode worker endpoints (BACKUP_STORAGE_ENABLED opt-in)', () => {
     expect(again.status).toBe(200); // nothing to erase is still success
   });
 
+  it('delete returns 500 STORE_FAILED when the KV delete fails and keeps the slot', async () => {
+    const fx = await edFixture();
+    const e = makeEnv({ BACKUP_STORAGE_ENABLED: 'true' });
+    await handleBackupSimpleUpload(await uploadBody(fx), e, upReq({}));
+    const realDelete = e.KV.delete.bind(e.KV);
+    e.KV.delete = async (key) => {
+      if (key === `sbackup:${LOCATOR}`) throw new Error('KV unavailable');
+      return realDelete(key);
+    };
+    const ts = Date.now();
+    const res = await handleBackupSimpleDelete(
+      { locator: LOCATOR, ts, sig: await fx.sign(`breeze-backup-simple-delete:${LOCATOR}:${ts}`) }, e, delReq({}));
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.code).toBe('STORE_FAILED');
+    expect(body.ok).not.toBe(true);
+    expect(await e.KV.get(`sbackup:${LOCATOR}`)).not.toBeNull();
+  });
+
   it('health advertises backupStorage as the exact opt-in predicate', async () => {
     const getHealth = (env) => worker.fetch(new Request('https://breeze.test/api/health'), env).then(r => r.json());
     expect((await getHealth(makeEnv())).features.backupStorage).toBe(false);
