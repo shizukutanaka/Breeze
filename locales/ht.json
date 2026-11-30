@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Konfime idantite kreyatè mwen kòm admin",
   "gpSelfConfirm": "Dosye lokal aparèy sa a di ou te kreye gwoup sa a. Konfime idantite siyati lokal ou kòm administratè? Idantite ankriptaj: {0}. Kle siyati: {1}. Lòt manm yo dwe verifye epi konfime ou endepandamman.",
   "gpAnchorConfirm": "Konfime {0} ({1}) kòm administratè gwoup sa a? Sèlman kle siyati fikse sa a ki pral pèmèt otorize yon pwoteksyon otè ki redwi.",

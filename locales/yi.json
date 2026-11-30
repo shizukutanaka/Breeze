@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "באַשטעטיקן מיין באשעפער אידענטיטעט ווי אַדמין",
   "gpSelfConfirm": "די היגע רעקאָרד פון דעם מיטל זאגט אַז איר האָט באשאפן דעם גרופּע. באַשטעטיקן דיין לאָוקאַלי אָטענטאַקייטאַד סיינינג אידענטיטעט ווי אַדמיניסטראַטאָר? ענקריפּשאַן אידענטיטעט: {0}. סיינינג שליסל: {1}. אנדערע מיטגלידער מוזן ינדיפּענדאַנטלי באַשטעטיקן און באַשטעטיקן איר.",
   "gpAnchorConfirm": "באַשטעטיקן {0} ({1}) ווי דער אַדמיניסטראַטאָר פון דער גרופּע? בלויז דעם פּינד סיינינג שליסל וועט זיין ערלויבט צו דערלויבן רידוסט מחבר שוץ.",

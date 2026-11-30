@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "Dearbhaich féiniúlacht mo chruthadair mar admin",
   "gpSelfConfirm": "This device’s local record says you created this group. Confirm your locally authenticated signing identity as administrator? Encryption identity: {0}. Signing key: {1}. Other members must independently verify and confirm you.",
   "gpAnchorConfirm": "Confirm {0} ({1}) as this group’s administrator? Only this pinned signing key will be allowed to authorize reduced author protection.",

@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "ವಿನಂತಿಗಳು",
   "mrIntro": "ನೀವು ಸ್ವೀಕರಿಸುವವರೆಗೆ ನಿಮ್ಮ ಸಂಪರ್ಕಗಳ ಹೊರಗಿನ ಜನರಿಂದ ಸಂದೇಶಗಳು ಇಲ್ಲಿಯೇ ಇರುತ್ತವೆ. ಹೆಸರುಗಳು ಮತ್ತು ಐಡಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ; ಯಾರನ್ನಾದರೂ ನಂಬುವ ಮೊದಲು ಬೆರಳಚ್ಚುಗಳನ್ನು ಹೋಲಿಕೆ ಮಾಡಿ.",
   "mrPolicy": "ಈ ಸಾಧನದಲ್ಲಿ 7 ದಿನಗಳವರೆಗೆ ಮರುಲೋಡ್‌ಗಳಾದ್ಯಂತ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ: 20 ಕಳುಹಿಸುವವರು, ತಲಾ 20 ಲಕೋಟೆಗಳು, ಒಟ್ಟು 100, ಒಟ್ಟು 2 MiB (ಪ್ರತಿ ಲಕೋಟೆಗೆ 128 ಕಿಬಿ). ಹೆಚ್ಚುವರಿ ಸಂದೇಶಗಳು ಮತ್ತು ಅಪೇಕ್ಷಿಸದ ಕರೆಗಳನ್ನು ಕೈಬಿಡಲಾಗಿದೆ. ಸ್ವೀಕರಿಸುವ ಮೊದಲು ಯಾವುದನ್ನೂ ಡೀಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ ಅಥವಾ ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾಡಲಾಗುವುದಿಲ್ಲ.",

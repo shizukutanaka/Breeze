@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "অনুৰোধ",
   "mrIntro": "আপোনাৰ যোগাযোগৰ বাহিৰৰ লোকৰ পৰা অহা বাৰ্তাসমূহ আপুনি গ্ৰহণ নকৰালৈকে ইয়াতে থাকে। নাম আৰু আইডিসমূহ পৰীক্ষা নকৰা; কাৰোবাক বিশ্বাস কৰাৰ আগতে আঙুলিৰ ছাপ তুলনা কৰক।",
   "mrPolicy": "এই ডিভাইচত পুনৰ লোডসমূহৰ মাজেৰে 7 দিনলৈকে সংৰক্ষণ কৰা হয়: 20 প্ৰেৰক, 20 টা খাম প্ৰতিটো, 100 টা মুঠ, 2 MiB মুঠ (128 KiB প্ৰতি খামত)। অতিৰিক্ত বাৰ্তা আৰু অনাকাংক্ষিত কল বাদ দিয়া হয়। গ্ৰহণ কৰাৰ আগতে একো ডিক্ৰিপ্ট বা পূৰ্বদৰ্শন কৰা নহয়।",

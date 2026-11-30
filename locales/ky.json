@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "Сураныч",
   "mrIntro": "Сиздин байланыштарыңыздан тышкаркы адамдардын билдирүүлөрү сиз кабыл алганга чейин бул жерде калат. Аты-жөнү жана идентификаторлору текшерилбеген; бирөөгө ишенүүдөн мурун манжа издерин салыштыруу.",
   "mrPolicy": "Бул түзмөктө кайра жүктөөдө 7 күнгө чейин сакталат: 20 жөнөтүүчү, ар бири 20 конверт, жалпысынан 100, жалпысынан 2 МБ (бир конвертке 128 КБ). Ашыкча билдирүүлөр жана керексиз чалуулар жокко чыгарылат. Кабыл алынганга чейин эч нерсе чечмеленбейт же алдын ала каралбайт.",

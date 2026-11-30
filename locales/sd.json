@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "gpSelfAdmin": "منهنجي تخليقڪار جي سڃاڻپ کي ايڊمن طور تصديق ڪريو",
   "gpSelfConfirm": "هن ڊوائيس جو مقامي رڪارڊ چوي ٿو ته توهان هي گروپ ٺاهيو آهي. ڇا توهان پنهنجي مقامي تصديق ٿيل دستخط جي سڃاڻپ کي ايڊمنسٽريٽر طور تصديق ڪريو؟ انڪرپشن سڃاڻپ: {0}. دستخط ڪرڻ واري چاٻي: {1}. ٻيا ميمبر آزادانه طور تي توهان جي تصديق ۽ تصديق ڪرڻا پوندا.",
   "gpAnchorConfirm": "{0} ({1}) کي هن گروپ جو ايڊمنسٽريٽر طور تصديق ڪريو؟ صرف هي پن ٿيل سائننگ ڪي گهٽ ليکڪ تحفظ جي اجازت ڏيندو.",

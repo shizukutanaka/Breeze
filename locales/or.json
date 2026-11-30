@@ -1,4 +1,8 @@
 {
+  "vaultIdleLabel": "Vault auto-lock after inactivity",
+  "vaultIdleMinutes": "{0} min",
+  "vaultIdleOff": "Off",
+  "vaultIdleHelp": "Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.",
   "mrTitle": "ଅନୁରୋଧ",
   "mrIntro": "ତୁମର ସମ୍ପର୍କ ବାହାରେ ଥିବା ଲୋକଙ୍କଠାରୁ ବାର୍ତ୍ତା ତୁମେ ଗ୍ରହଣ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଏଠାରେ ରୁହ | ନାମ ଏବଂ ID ଗୁଡିକ ଯାଞ୍ଚ କରାଯାଇ ନାହିଁ; କାହାକୁ ବିଶ୍ୱାସ କରିବା ପୂର୍ବରୁ ଫିଙ୍ଗର ପ୍ରିଣ୍ଟ ତୁଳନା କରନ୍ତୁ |",
   "mrPolicy": "ଏହି ଡିଭାଇସରେ 7 ଦିନ ପର୍ଯ୍ୟନ୍ତ ପୁନ o ଲୋଡ୍ ଉପରେ ଗଚ୍ଛିତ: 20 ପ୍ରେରକ, ପ୍ରତ୍ୟେକ 20 ଟି ଏନଭଲପ୍, 100 ଟି ମୋଟ, 2 ମିବି ମୋଟ (ଏକ ଏନଭଲପ୍ ପାଇଁ 128 KiB) | ଅତ୍ୟଧିକ ବାର୍ତ୍ତା ଏବଂ ଅବାଞ୍ଛିତ କଲ୍ ଡ୍ରପ୍ ହୋଇଗଲା | ଗ୍ରହଣ ପୂର୍ବରୁ କିଛି ଡିକ୍ରିପ୍ଟ କିମ୍ବା ପୂର୍ବାବଲୋକନ କରାଯାଏ ନାହିଁ |",
