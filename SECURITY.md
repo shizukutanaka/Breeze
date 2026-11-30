@@ -114,7 +114,7 @@ views only after an independent authenticated path delivers newer evidence. Boun
 gossip can temporarily deliver a head before its full checkpoint, intentionally
 pausing device traffic rather than guessing freshness. Legacy peers ignore this
 protocol. New root-signed evidence cannot erase prior plaintext, invalidate copied
-root keys, revoke remote push subscriptions, or protect a compromised browser/root.
+root keys or protect a compromised browser/root. Push revocation is a separate relay-side control described below.
 Checkpoint history is bounded to 256 tombstoned keys; exhausting it requires moving
 to a fresh identity, not silently dropping old revocations. A crash/network failure
 after local unlink commits can leave the relay registry stale; local/peer enforcement
@@ -187,11 +187,51 @@ normal prekey upload/refresh is intentionally not treated as a new device (that 
 ordinary rotation). Likewise, an old relay cannot supply the new activity/status fields.
 This feature is detection with explicit limits, not remote session invalidation or an
 anti-takeover guarantee. For legacy peers `/unlink` only stops linked-device fan-out;
-it cannot invalidate copied identity keys or a push subscription belonging to another browser.
+it cannot invalidate copied identity keys. Subscription revocation is separate from key revocation.
 The review dialog explains the boundary and recommends moving to a fresh identity and notifying
-contacts after identity theft. Per-session tokens, authenticated key-transition proofs,
-remote push-subscription revocation remain deferred. Certified device signing keys
+contacts after identity theft. Per-session tokens remain deferred. Certified device signing keys
 and checkpoint-based revocation are described above.
+
+### Push-subscription review and revocation
+
+`/devices` and the security-alert review dialog list opaque subscription labels, creation
+and last-seen times (last successful registration, not a delivery/read receipt). Records
+predating this feature show unknown times until re-registration. Listing requires a signature
+against the account signing pin and does not mutate state; endpoints and subscription keys
+are never returned. Account devices may read the list with a valid certificate, device
+consent proof and current signed registry membership. The root may revoke any subscription
+in that account; an uncertified/legacy identity can manage only its own subscriptions.
+
+Cross-identity authority requires the existing root-signed device certificate **and** the
+device's countersigned consent, plus a registration signature binding the endpoint, keys,
+certificate and consent. Unilateral registry membership grants no push-revocation authority.
+Unlink and signed device checkpoint revocation tombstone only consent-bound subscriptions.
+Registration refresh after certified linking establishes this association. Unsupported or
+uncooperating legacy devices retain the old subscribe/unsubscribe behavior and are not
+retroactively assigned to a root by relay data.
+
+Revocations only add durable per-endpoint and account/device-pair tombstones; they never clear them.
+Re-registering, replaying old requests, concurrent array writes and unlink/relink cannot
+restore a tombstoned subscription. A device unlinked from an account needs a fresh device
+identity for push under that account; a new certificate cannot clear the pair's tombstone.
+Pair tombstones affect only subscriptions with valid device consent to that account, never
+uncertified subscriptions or subscriptions bound to a different root. Management signatures bind action, account, target,
+subscription, timestamp (±5 minutes) and a random nonce. KV nonces reject observed duplicates
+on a best-effort basis, not as an atomic global replay ledger: concurrent replays remain
+harmless, idempotent additions. Tombstones intentionally outlive subscription expiry and
+account deletion; they hold only opaque subscription/account/device IDs, not endpoints or push keys.
+
+**KV propagation may let a revoked subscription receive generic, content-free wakeups for
+up to about 60 seconds for certified subscriptions.** This is not an immediate-consensus guarantee; already submitted
+pushes cannot be recalled. Delivery checks tombstones separately from the subscription
+array and fails closed on state-read errors. Certified subscriptions receive only generic Breeze
+wakeup text, never sender/contact/message metadata. Legacy push payloads, encryption and
+subscription APIs are unchanged; their previous notification metadata may remain visible
+during the same propagation window. The relay/push service
+still learns endpoint and timing, and a malicious relay can ignore this policy or withhold
+listing records. A copied root signing key can create new subscriptions and cannot be
+remotely invalidated by this feature. Review applies to the serving relay; other home relays
+must be reviewed separately.
 
 ## Persisted contact verification
 

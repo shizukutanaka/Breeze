@@ -10,6 +10,14 @@
   Vault locking closes current-page notifications, background push stays generic,
   and tab titles no longer include account names. EN/JA/fallback settings included.
 
+- **Remote push-subscription review and revocation.** `/devices` lists opaque labels and
+  creation/last-registration times. Signing-pin-authenticated, timestamped/nonce-bearing root
+  requests add permanent tombstones; concurrent replays cannot restore subscriptions. Certified
+  devices opt in using their existing certificate and device consent proof; unlink/checkpoint
+  revocation automatically stops their bound subscriptions. Uncertified subscriptions remain
+  controlled only by their own signing identity. Generic content-free wakeups can continue for
+  about 60 seconds during KV propagation for certified subscriptions. Legacy push is unchanged;
+  certified payloads omit sender/contact metadata. Includes Worker, unlink, browser and EN/JA/fallback coverage.
 - **Authenticated group legacy admission.** Sticky strict signed-author groups require a pinned administrator's signed roster and explicit default-cancel warning before admitting legacy members. Creator-signed E2EE invitations and share links establish new anchors; existing groups require safety-number verification and explicit group-screen admin confirmation, never relay roles. A locally recorded creator may explicitly confirm its own authenticated signing identity; other members still verify its contact. Persistent vault-covered drop/restoration notices, exact-roster exceptions, replay/forgery rejection, legacy interoperability and EN/JA/fallback locale coverage.
 
 - **Negotiated safety-number v2.** Supporting contacts compare the single-sourced, identifier-bound 5200-round SHA-512 reference's 60 digits; mixed or unknown capabilities retain the 96-bit legacy number. Versioned verification QRs include the separate both-key comparison; display upgrades preserve verification. The v1 in-person QR/transcript bootstrap remains compatible, with contact verification available afterwards. Includes EN/JA/fallback text, ESM/SW/CSP deployment and negotiation/persistence/browser tests.
