@@ -40,6 +40,8 @@ describe('disappearing-message cleanup deduplication', () => {
   it('preserves stored authenticated content and its deadline for a manual retry', () => {
     const retry = html.slice(html.indexOf("if (e.target.closest('[data-action=\"retry-msg\"]'))"), html.indexOf('// Backup/Restore'));
     expect(retry).toContain("_expiryModule.encodeExpiry(stored.text, stored, 'text')");
-    expect(retry).toContain('disappearAt: stored.disappearAt');
+    expect(retry).toContain("queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored)");
+    const outbox = readFileSync(new URL('../src/app/outbox.js', import.meta.url), 'utf8');
+    expect(outbox).toContain('disappearAt: item.meta?.disappearAt');
   });
 });

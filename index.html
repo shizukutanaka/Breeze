@@ -1510,6 +1510,8 @@ import { createShareTools } from './src/app/share.js';
 window.__breezeShare = { createShareTools };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
+import { createAppOutbox } from './src/app/outbox.js';
+window.__breezeOutbox = { createAppOutbox };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
 window.__breezeP2pStats = { createP2pStats, classifyCandidateType, extractPairSample };
 import { createRendezvous, attachManualPeer } from './src/app/rendezvous.js';
@@ -4028,13 +4030,18 @@ const _rateLimiter = {
 // v3.5 SPEC: Message outbox — persistent (IDB) retry queue for offline peers, auto-sent on reconnect.
 const _outbox = new Map(); // peerId → [{text, ts, attempts}]
 
-function queueOutbox(peerId, text, meta) {
+function queueOutbox(peerId, text, meta, env) {
   if (!_outbox.has(peerId)) _outbox.set(peerId, []);
   const queue = _outbox.get(peerId);
-  if (queue.length >= 50) queue.shift(); // Limit queue size
-  queue.push({ text, meta, ts: meta?.ts || Date.now(), attempts: 0 });
+  const ts = env?.ts || meta?.ts || Date.now();
+  const existing = queue.find(item => meta?.msgId ? item.meta?.msgId === meta.msgId : item.ts === ts);
+  if (existing) return existing;
+  if (queue.length >= 50) return null;
+  const item = { text, meta, ts, attempts: 0, ...(env ? { env } : {}) };
+  queue.push(item);
   _persistOutbox();
   _dbg(null, `Outbox: queued for ${peerId.slice(0, 8)} (${queue.length} pending)`);
+  return item;
 }
 
 // The per-account settings store holds the outbox; vault interception seals it.
@@ -4266,6 +4273,7 @@ document.addEventListener('keydown', (e) => {
 
 // ======================== MESSENGER ========================
 async function initMessenger(dbName) {
+  let _outboxDelivery = null;
   // Still locked from before this page load (reload, reopened tab): lock before anything renders.
   try { if (localStorage.getItem('brz-locked')) showLockScreen(); } catch(e) { _dbg(e, 'lock-restore'); }
   try { await _appModulesReady; if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast(t('toastModulesFailed'), 'error', MS.MIN); } catch(e) { _dbg(e, 'app-modules-ready'); } // either bridge unset ⇒ its module block aborted: /security, calls, backup or the dialog foundation would otherwise do nothing, silently
@@ -7855,6 +7863,7 @@ async function initMessenger(dbName) {
       // across initMessenger calls; without clearing it here, pending P2P messages from
       // the old account would be sent under the new account's identity if both accounts
       // share a contact by public key. Messages were already persisted to this account's IDB.
+      _outboxDelivery?.stop();
       _outbox.clear();
       Object.values(peers).forEach(p => {
         p.transition('CLOSED');
@@ -8307,64 +8316,27 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'p2p-stats'); }
   }
   // v3.6: Flush queued outbox on reconnect (needs closure-local peers/encryptFor/myPubB64/myName).
-  async function flushOutbox(peerId) {
-    const queue = _outbox.get(peerId);
-    if (!queue || queue.length === 0) return;
-    const peer = peers[peerId];
-    if (!peer?.connected || peer.dc?.readyState !== 'open') return;
-    if (typeof _contactVerify !== 'undefined' && _contactVerify && !await _contactVerify.permit(await dbGet('contacts', peerId.slice(0, 12)))) return;
-    const toSend = [...queue];
-    _outbox.set(peerId, []);
-    _persistOutbox();
-    // D4 honesty fix: entries older than 7 days are discarded — but
-    // never silently. The sender is told (toast), the audit log
-    // records it, and each message is marked failed (✗, tap to
-    // retry) in its conversation, so the loss stays visible after
-    // the toast fades.
-    const nowTs = Date.now();
-    const fresh = [], expired = [];
-    for (const item of toSend) { if (globalThis.__breezeDisappearing?.expired(item.meta, Date.now())) continue; (nowTs - item.ts > 7 * MS.DAY ? expired : fresh).push(item); }
-    let sent = 0;
-    for (const item of fresh) {
-      try {
-        // Re-encrypt and send
-        const encrypted = await encryptFor(item.text, peerId);
-        if (encrypted && peer.dc?.readyState === 'open') {
-          const envelope = { v: CONFIG.PROTOCOL_VERSION, type: 'msg', payload: encrypted, ts: item.ts, sender: myPubB64, name: myName, disappearAt: item.meta?.disappearAt };
-          peer.dc.send(JSON.stringify(envelope));
-          sent++;
-        }
-      } catch(e) { _dbg(e, 'outbox-flush'); }
+  async function flushOutbox(peerId, retryItem) {
+    if (!_outboxDelivery) {
+      const accountDb = _currentAccountDb;
+      _outboxDelivery = globalThis.__breezeOutbox.createAppOutbox({
+        queue: _outbox, persist: () => _persistOutbox(accountDb), now: correctedNow, retryMs: 5 * MS.SEC, maxAge: 7 * MS.DAY,
+        expired: (meta, now) => _expiryModule.expired(meta, now), encrypt: encryptFor, version: CONFIG.PROTOCOL_VERSION,
+        identity: () => ({ id: myId, pub: myPubB64, name: myName }), db: { get: dbGet, put: dbPut },
+        peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, stat: _p2pDirectStat,
+        permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
+        canRelay: () => !_isOffline && (globalThis.__brzApiReady?.() ?? !!API),
+        homeMetadata: () => _settings.relays?.length ? { fromRelays: _myHomeWire() } : {},
+        buildWire: _buildWire, homes: _resolveHomeCandidates, origin: isOriginRelay, verdict: _contactRelayVerdict,
+        post: (entry, path, body) => isOriginRelay(entry) ? postAPIRaw(path, body) : _contactRelayPost(entry, path, body),
+        quota: body => { const rej = _classifyRejection(body); if (rej?.kind === 'quota') _quotaNotice?.note(rej); },
+        contact: () => activeContact, dom: id => _DOM.get(id), t, log: e => _dbg(e, 'outbox-flush'),
+        stale: pub => { showToast(t('toastOutboxExpired', 1), 'error'); auditLog('msg', `Outbox: message to ${pub.slice(0, 8)} expired undelivered (>7 days)`); },
+      });
     }
-    if (sent > 0) {
-      _dbg(null, `Outbox: flushed ${sent} messages to ${peerId.slice(0, 8)}`);
-      auditLog('msg', `Outbox flushed: ${sent} msgs`);
-    }
-    if (expired.length > 0) {
-      showToast(t('toastOutboxExpired', expired.length), 'error');
-      auditLog('msg', `Outbox: ${expired.length} message(s) to ${peerId.slice(0, 8)} expired undelivered (>7 days)`);
-      try {
-        const stored = await dbGetByIndex('messages', 'contact', peerId.slice(0, 12)).catch(() => []);
-        for (const item of expired) {
-          const m = (stored || []).find(x => x.mine && Math.abs((x.ts || 0) - item.ts) < 5 * MS.SEC);
-          if (!m || m.ack || m.readAt || m.failed) continue;
-          m.failed = true;
-          await dbPut('messages', m);
-          if (activeContact?.pubB64 === peerId && m.msgId) {
-            const box = _DOM.get('msg-messages');
-            const el = box ? [...box.querySelectorAll('.msg.me')].find(e => e.dataset.msgid === m.msgId) : null;
-            const statusEl = el?.querySelector('.msg-status');
-            if (statusEl) {
-              statusEl.className = 'msg-status failed';
-              statusEl.textContent = '✗';
-              statusEl.title = t('sendFailed');
-              statusEl.setAttribute('data-action', 'retry-msg'); statusEl.setAttribute('role', 'button'); statusEl.setAttribute('tabindex', '0'); // S04: keyboard-activatable like the template-rendered one
-            }
-          }
-        }
-      } catch(e) { _dbg(e, 'outbox-expire'); }
-    }
+    return retryItem ? _outboxDelivery.retry(peerId, retryItem) : _outboxDelivery.flush(peerId);
   }
+  _intervals.push(setInterval(() => { for (const pub of _outbox.keys()) flushOutbox(pub).catch(e => _dbg(e, 'outbox-retry')); }, 5 * MS.SEC));
 
   // ═══ DRY: Signal helper (13 calls → 1 helper) ═══
   // _signal(room, type, data) — fire-and-forget POST to /signal
@@ -10210,7 +10182,8 @@ async function initMessenger(dbName) {
       } else {
         // v3.5 SPEC: Queue to outbox for later delivery when peer reconnects
         if (contact.pubB64) {
-          queueOutbox(contact.pubB64, wireText, meta);
+          const queued = queueOutbox(contact.pubB64, wireText, { ...meta, ts }, envelope);
+          if (!queued) { await dbPut('messages', { ...msgRecord, failed: true }); updateMsgStatus(ts, 'failed'); showToast(t('toastSendFail'), 'error'); return; }
         }
         // Peer relay: try relaying via connected peers
         for (const [pubB64, p] of Object.entries(peers)) {
@@ -10230,7 +10203,8 @@ async function initMessenger(dbName) {
       // is a separate path (the contact's other devices hold their own
       // mailboxes) and runs either way.
       if (!directAcked) {
-        await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName,
+        if (_outbox.get(contact.pubB64)?.some(item => item.meta?.msgId === msgId)) await flushOutbox(contact.pubB64);
+        else await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName,
           payload: encrypted, ts, replyTo: envelope.replyTo, disappearAt: envelope.disappearAt,
           sig: envelope.sig, sigPub: envelope.sigPub, acctRoot: envelope.acctRoot, nrn: envelope.nrn }, contact.pubB64);
       }
@@ -11738,7 +11712,7 @@ async function initMessenger(dbName) {
     // attributed messages these differ, and mutation signals look up the sender's
     // `${senderId}:${ts}` id. Non-attributed senders: msg.from === contactId, unchanged.
     const msgId = msg.from + ':' + msg.ts;
-    if (_replayCache.has(msgId)) return; // Fast in-memory dedup
+    if (_replayCache.has(msgId)) { if (ackOut && await dbGet('messages', msgId)) ackOut.stored = true; return; }
     _replayCache.add(msgId); // Speculative mark before first await — blocks concurrent-path duplicates
     if (await dbGet('messages', msgId)) { if (ackOut) ackOut.stored = true; return; } // Already persisted
 
@@ -12174,7 +12148,7 @@ async function initMessenger(dbName) {
             // inside (decrypt failure, oversize) must not ack, or the
             // sender would skip the deposit that would have saved it.
             const ackOut = {};
-            await handleIncoming({ from: contact.id, fromPub: contact.pubB64, fromName: contact.name, payload: msg.payload, ts: msg.ts, sig: msg.sig, sigPub: msg.sigPub }, ackOut);
+            await handleIncoming({ from: contact.id, fromPub: contact.pubB64, fromName: contact.name, payload: msg.payload, ts: msg.ts, sig: msg.sig, sigPub: msg.sigPub, disappearAt: msg.disappearAt }, ackOut);
             if (ackOut.stored) { try { ch.send(JSON.stringify({ type: 'ack', i: msg.ts + '', st: 0 })); } catch(e) { _dbg(e); } }
           }
           if (msg.type === 'file') {
@@ -13446,12 +13420,9 @@ async function initMessenger(dbName) {
             const stored = await dbGet('messages', msgEl.dataset.msgid);
             if (stored && stored.mine && activeContact && !activeContact.isGroup && !stored.fileData) {
               const retryContact = { ...activeContact };
-              const encrypted = await encryptFor(_expiryModule.encodeExpiry(stored.text, stored, 'text'), retryContact.pubB64);
-              if (encrypted) {
-                await relaySend(retryContact.id, { to: retryContact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: stored.ts, disappearAt: stored.disappearAt }, retryContact.pubB64);
-                const statusEl = msgEl.querySelector('.msg-status');
-                if (statusEl) { statusEl.className = 'msg-status sent'; statusEl.textContent = '✓'; statusEl.title = t('sent'); statusEl.removeAttribute('data-action'); statusEl.removeAttribute('role'); statusEl.removeAttribute('tabindex'); }
-              }
+              const item = queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
+              if (!item) return;
+              await flushOutbox(retryContact.pubB64, item);
             }
           } catch(err) { _dbg(err, 'retry-msg'); }
         })();

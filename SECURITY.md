@@ -1,5 +1,19 @@
 # Security Policy
 
+## Offline outbox
+
+Queued direct-message text, metadata and cached envelopes use the account's existing
+vault-aware IndexedDB settings storage. A socket write is not delivery: removal requires
+the peer's direct storage acknowledgement or a successful `/sealed/send` deposit. Deposits
+are shown as deposited, never delivered. The outbox owns its retries (no parallel relay
+retry entry), retaining ciphertext and the original message ID and disappearing deadline.
+Five attempts use 5/10/20/40-second bounded backoff; terminal failures remain available
+through the existing retry affordance. Reload preserves attempt counts and retry times;
+closed/suspended apps cannot run retries. Entries older than seven days fail visibly,
+and disappearing content is discarded once expired. Receiver deduplication remains by
+message ID; persisted duplicates can be acknowledged again after a lost acknowledgement.
+This is at-least-once handoff, not a guarantee a relay will retain or deliver its deposit.
+
 ## Disappearing content
 
 The chat timer is a vault-covered, local outgoing default on the contact record. It affects
