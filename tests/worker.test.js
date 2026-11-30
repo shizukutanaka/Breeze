@@ -150,6 +150,26 @@ describe('routing & request validation (export default fetch)', () => {
     expect((await res.json()).code).toBe('BODY_TOO_LARGE');
   });
 
+  it('admits backup upload bodies above 512KB on the two backup upload routes only', async () => {
+    const backup = 'x'.repeat(1024 * 1024);
+    for (const [path, body] of [
+      ['/api/backup/upload', { userId: 'backupuser1', backup }],
+      ['/api/backup/simple-upload', { locator: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', backup, pub: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }],
+    ]) {
+      const res = await worker.fetch(apiRequest(path, body, { 'CF-Connecting-IP': '203.0.113.210' }), makeEnv());
+      expect(res.status).not.toBe(413);
+      expect(res.status).toBe(403); // backup storage is opt-in; reaching this proves the router admitted the body
+      expect((await res.json()).code).toBe('BACKUP_DISABLED');
+    }
+  });
+
+  it('still rejects bodies above 512KB on ordinary routes', async () => {
+    const body = { room: 'room1', data: 'x'.repeat(1024 * 1024) };
+    const res = await worker.fetch(apiRequest('/api/signal', body, { 'CF-Connecting-IP': '203.0.113.211' }), makeEnv());
+    expect(res.status).toBe(413);
+    expect((await res.json()).code).toBe('BODY_TOO_LARGE');
+  });
+
   it('returns 503 when KV is not bound', async () => {
     const res = await worker.fetch(apiRequest('/api/presence', { userId: 'abc12345' }), {});
     expect(res.status).toBe(503);
@@ -1755,6 +1775,28 @@ describe('account deletion (server-side erasure, GDPR Art. 17)', () => {
     // Prekey fetch after deletion behaves like an unknown user.
     const fetch2 = await handlePreKeyFetch({ userId }, env, apiRequest('/api/prekey/fetch', {}));
     expect(fetch2.status).toBe(404);
+  });
+
+  it('returns 500 and reports only the stores actually erased when a KV delete fails', async () => {
+    const env = makeEnv();
+    const userId = 'delfail01';
+    const { ed } = await registeredAccount(env, userId);
+    const realDelete = env.KV.delete.bind(env.KV);
+    env.KV.delete = async (key) => {
+      if (key === `backup:${userId}`) throw new Error('KV unavailable');
+      return realDelete(key);
+    };
+    const ts = Date.now();
+    const res = await handleAccountDelete({ userId, ts, sig: await signDelete(ed, userId, ts) }, env, req({}));
+    expect(res.status).toBe(500);
+    const j = await res.json();
+    expect(j.ok).toBe(false);
+    expect(j.code).toBe('STORE_FAILED');
+    expect(j.erased).not.toContain('backup');
+    for (const store of ['inbox', 'sealed', 'prekeys', 'ktlog', 'push', 'presence', 'devices']) {
+      expect(j.erased).toContain(store);
+    }
+    expect(await env.KV.get(`backup:${userId}`)).toBe('encrypted-backup-blob');
   });
 
   // The relay has no reverse index from a user to their @alias or their groups, so a wipe
