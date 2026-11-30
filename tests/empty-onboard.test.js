@@ -26,9 +26,10 @@ function extractBracedBlock(src, start) {
 }
 
 function extractFunction(name) {
-  const start = INDEX.indexOf(`function ${name}(`);
-  expect(start, `function ${name} present in index.html`).toBeGreaterThan(-1);
-  return extractBracedBlock(INDEX, start);
+  const src = fs.readFileSync(path.join(ROOT, 'src/app/contact-list.js'), 'utf8').replace(/\bD\./g, '');
+  const start = src.indexOf(`function ${name}(`);
+  expect(start, `function ${name} present in contact-list.js`).toBeGreaterThan(-1);
+  return extractBracedBlock(src, start);
 }
 
 function extractEnglishTable() {

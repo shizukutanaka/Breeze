@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 // sits at the top of the list so your own name/ID are one tap from the
 // profile panel.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const contactListSrc = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8').replace(/\bD\./g, '');
 
 // Evaluate the real listTime() out of index.html with stubbed t/MS so the
 // calendar bucketing is tested as behaviour, not as source text. Dates are
@@ -67,14 +68,14 @@ describe('listTime — LINE-style calendar buckets', () => {
   });
 
   it('renderContacts renders lastTime through listTime', () => {
-    expect(html).toContain("const lastTime = c.lastMsgAt ? listTime(c.lastMsgAt) : '';");
+    expect(contactListSrc).toContain("const lastTime = c.lastMsgAt ? listTime(c.lastMsgAt) : '';");
   });
 });
 
 describe('unread rows are emphasised, not only badged', () => {
   it('the row carries an unread class while unread > 0', () => {
-    expect(html).toContain("(c.unread > 0 ? ' unread' : '')");
-    expect(html).toContain("${c.unread > 0 ? `<span class=\"bdg bdg-row\">${c.unread}</span>` : ''}");
+    expect(contactListSrc).toContain("(c.unread > 0 ? ' unread' : '')");
+    expect(contactListSrc).toContain("${c.unread > 0 ? `<span class=\"bdg bdg-row\">${c.unread}</span>` : ''}");
   });
   it('CSS bolds the name/preview and accents the time for unread rows', () => {
     expect(html).toContain('.contact.unread .info .name { font-weight: 700 }');
@@ -98,8 +99,8 @@ describe('self profile card at the top of the contact list', () => {
   });
 
   it('renderContacts refreshes the card on every render', () => {
-    const rc = html.indexOf('async function renderContacts() {');
-    expect(html.slice(rc, rc + 200)).toContain('renderSelfCard()');
+    const rc = contactListSrc.indexOf('async function renderContacts() {');
+    expect(contactListSrc.slice(rc, rc + 200)).toContain('renderSelfCard()');
   });
 
   it('the card shows the profile name/avatar and the short ID (alias wins, as in the sidebar header)', () => {

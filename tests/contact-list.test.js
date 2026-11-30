@@ -1,0 +1,140 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createContactList } from '../src/app/contact-list.js';
+
+const source = readFileSync(new URL('../src/app/contact-list.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+afterEach(() => vi.unstubAllGlobals());
+
+function node() {
+  return {
+    children: [], attrs: {}, classList: { add: vi.fn(), remove: vi.fn() },
+    appendChild(child) { this.children.push(child); },
+    insertBefore(child) { this.children.unshift(child); },
+    replaceChildren(frag) { this.children = [...frag.children]; },
+    setAttribute(key, value) { this.attrs[key] = value; },
+    querySelectorAll() { return this.children.filter(c => c.className?.startsWith('contact')); },
+    focus: vi.fn(), addEventListener: vi.fn(),
+  };
+}
+
+function harness(contacts = []) {
+  const nodes = new Map(['msg-contacts', 'msg-self-card', 'badge-all', 'badge-unread', 'badge-groups', 'tab-badge-chats', 'peer-count', 'contact-filter', 'msg-messages', 'msg-conv-name', 'msg-input-bar'].map(id => [id, node()]));
+  vi.stubGlobal('document', { createDocumentFragment: node, createElement: node, querySelectorAll: () => [] });
+  vi.stubGlobal('navigator', { setAppBadge: vi.fn(), clearAppBadge: vi.fn() });
+  vi.stubGlobal('window', { breeze: { setBadge: vi.fn() } });
+  const D = {
+    _requests: { refresh: vi.fn(async () => {}) }, renderSelfCard: vi.fn(async () => {}),
+    dbGetAll: vi.fn(async () => [...contacts]), _DOM: { get: id => nodes.get(id) },
+    _nameTools: { setContacts: vi.fn(), warningHtml: () => '' },
+    _listTab: 'chats', _contactSort: 'recent', _collator: new Intl.Collator(),
+    _activeFolder: 'all', _activeLabel: '', _contactFilter: '', _drafts: {}, _presenceCache: {}, _typingContacts: {},
+    activeContact: null, peers: {}, contactDisplayName: c => c.name || '', contactPeerNameHtml: () => '',
+    _contactVerify: { label: vi.fn(async () => '') },
+    t: (k, ...args) => [k, ...args].join(':'), getTimeSection: () => 'today', listTime: () => '12:00',
+    _iconSlot: () => '', _statusIcon: () => '', LABEL_COLORS: ['green'], esc: s => String(s).replaceAll('<', '&lt;'),
+    safeSetHTML: (el, value) => { el.html = value; },
+    openConversation: vi.fn(), IS_TOUCH: false, haptic: { tap: vi.fn() },
+    dbPut: vi.fn(async () => {}), showToast: vi.fn(), _dbg: vi.fn(), CONFIG: {},
+    showContextMenu: vi.fn(async () => null), showPrompt: vi.fn(async () => null), showConfirm: vi.fn(async () => false),
+    setContactNickname: vi.fn(async () => {}), showContactInfo: vi.fn(), showSafetyNumber: vi.fn(), _setContactHomeFlow: vi.fn(async () => {}),
+    _showAddContactPanel: vi.fn(), shareInvite: vi.fn(), renderLabelFilter: vi.fn(), _updateTitle: vi.fn(), updateFaviconBadge: vi.fn(),
+    _emptyState: (text, actions) => ({ text, actions }),
+  };
+  return { D, nodes, render: createContactList(D).renderContacts, rows: () => nodes.get('msg-contacts').querySelectorAll('.contact') };
+}
+
+describe('contact-list extraction contract', () => {
+  it('keeps the original function verbatim apart from dependency qualification', () => {
+    const start = source.indexOf('  async function renderContacts() {');
+    const end = source.indexOf('  return { renderContacts };', start);
+    const body = source.slice(start, end).replace(/\bD\./g, '');
+    expect(createHash('sha256').update(body).digest('hex')).toBe('b12a3500c7c24ba0102398a405aca02e449d94fdb0206d62a61ce9e7ccbed8ee');
+  });
+
+  it('creates the factory without eagerly reading closure bindings, and wires an inert absent bridge', () => {
+    expect(typeof createContactList(new Proxy({}, { get() { throw Error('eager dependency read'); } })).renderContacts).toBe('function');
+    expect(html).toContain("import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };");
+    expect(html).toContain('const _contactList = globalThis.__breezeContactList?.createContactList({');
+    expect(html).toContain('async function renderContacts() { return _contactList?.renderContacts(); }');
+    expect(html).toContain('set activeContact(v) { activeContact = v; }');
+    expect(html).toContain('set _contactFilter(v) { _contactFilter = v; }');
+  });
+
+  it('renders sorted rows and live active state, refreshes the self card and counts all unread', async () => {
+    const friend = { id: 'f', pubB64: 'pub', name: '<Friend>', unread: 2, lastMsgAt: 5, lastMsg: '<secret>' };
+    const group = { id: 'g', name: 'Group', isGroup: true, unread: 3, lastMsgAt: 8 };
+    const h = harness([friend, group, { id: 'a', name: 'Archived', archived: true, unread: 4 }]);
+    h.D.activeContact = friend;
+    await h.render();
+    expect(h.rows()).toHaveLength(2);
+    expect(h.rows()[0].attrs['aria-label']).toContain('Group');
+    expect(h.rows()[1].attrs['aria-current']).toBe('true');
+    expect(h.rows()[1].html).toContain('&lt;secret>');
+    expect(h.nodes.get('msg-contacts').children[0]).toBe(h.nodes.get('msg-self-card'));
+    expect(h.D._updateTitle).toHaveBeenCalledWith(9);
+    expect(navigator.setAppBadge).toHaveBeenCalledWith(9);
+    expect(window.breeze.setBadge).toHaveBeenCalledWith(9);
+    h.rows()[1].onclick();
+    expect(h.D.openConversation).toHaveBeenCalledWith(friend);
+    h.D._listTab = 'contacts';
+    await h.render();
+    expect(h.rows()).toHaveLength(1);
+    expect(h.D.renderSelfCard).toHaveBeenCalledTimes(2);
+  });
+
+  it('preserves zero-contact invite onboarding and empty-search clearing through live state', async () => {
+    const h = harness();
+    await h.render();
+    let empty = h.nodes.get('msg-contacts').children[1];
+    expect(empty.text).toBe('emptyOnboard');
+    expect(empty.actions).toHaveLength(1);
+    empty.actions[0].onClick();
+    expect(h.D.shareInvite).toHaveBeenCalledOnce();
+    expect(navigator.clearAppBadge).toHaveBeenCalledOnce();
+    h.D._contactFilter = 'missing';
+    await h.render();
+    empty = h.nodes.get('msg-contacts').children[1];
+    expect(empty.text).toBe('uiNoMatches:"missing"');
+    empty.actions[0].onClick();
+    expect(h.D._contactFilter).toBe('');
+    expect(h.nodes.get('contact-filter').focus).toHaveBeenCalledOnce();
+  });
+
+  it('delegates calls mode without reading contacts or changing badges', async () => {
+    const h = harness();
+    h.D._listTab = 'calls';
+    const calls = { render: vi.fn(async () => {}) };
+    vi.stubGlobal('__breezeCallHistoryUI', calls);
+    await h.render();
+    expect(calls.render).toHaveBeenCalledOnce();
+    expect(h.D.dbGetAll).not.toHaveBeenCalled();
+    expect(h.D._updateTitle).not.toHaveBeenCalled();
+    vi.stubGlobal('__breezeCallHistoryUI', undefined);
+    await expect(h.render()).resolves.toBeUndefined();
+  });
+
+  it('keeps refresh error reporting and database failure propagation', async () => {
+    const h = harness();
+    const error = Error('offline');
+    h.D._requests.refresh.mockRejectedValue(error);
+    h.D.renderSelfCard.mockRejectedValue(error);
+    h.D.dbGetAll.mockRejectedValue(error);
+    await expect(h.render()).rejects.toBe(error);
+    expect(h.D._dbg).toHaveBeenCalledWith(error, 'requests-refresh');
+    expect(h.D._dbg).toHaveBeenCalledWith(error, 'self-card-render');
+    expect(h.nodes.get('msg-contacts').children).toEqual([]);
+  });
+
+  it.each(['info', 'safety', 'home', 'rename'])('preserves the %s row action', async action => {
+    const contact = { id: 'f', name: 'Friend', pubB64: 'pub' };
+    const h = harness([contact]);
+    await h.render();
+    h.D.showContextMenu.mockResolvedValue(action);
+    h.D.showPrompt.mockResolvedValue('Nickname');
+    await h.rows()[0].oncontextmenu({ preventDefault() {}, clientX: 1, clientY: 2 });
+    const target = { info: h.D.showContactInfo, safety: h.D.showSafetyNumber, home: h.D._setContactHomeFlow, rename: h.D.setContactNickname }[action];
+    expect(target).toHaveBeenCalledWith(contact, ...(action === 'rename' ? ['Nickname'] : []));
+  });
+});
