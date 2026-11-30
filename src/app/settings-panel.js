@@ -1,3 +1,5 @@
+import { CLOUDFLARE_TOKEN_URL } from './cloudflare.js';
+
 // Settings-screen markup (UI/UX stage 4): grouped sections and row-shaped
 // controls. Pure presentation — the caller passes the current values and all
 // behaviour stays in the existing delegated handlers in index.html.
@@ -42,14 +44,14 @@ export function settingsPanelHtml(v) {
   const installStandalone = typeof window !== 'undefined' && ((typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) || window.navigator?.standalone);
   const installElectron = typeof window !== 'undefined' && window.process?.versions?.electron;
   const installRow = installStandalone || installElectron ? '' : action('install-app', 'arrow-down', t('settingsInstallApp'), '', 'settings-install-btn');
-  const cloudflare = `<div class="settings-note">${esc(t('cfNote'))}</div><div class="settings-note">${esc(t('cfGuideText'))} <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer">${esc(t('cfCreateTokenLink'))}</a></div>`
+  const cloudflare = `<div class="settings-note">${esc(t('cfNote'))}</div><div class="settings-note">${esc(t('cfGuideText'))} <a href="${CLOUDFLARE_TOKEN_URL}" target="_blank" rel="noopener noreferrer">${esc(t('cfCreateTokenLink'))}</a></div>`
     + `<div class="settings-row settings-row-stack"><label class="settings-row-main">${ico('lock')}<span class="settings-row-label">${esc(t('cfTokenLabel'))}</span><input type="password" class="field cloudflare-token-input" autocomplete="off" placeholder="${esc(t('cfTokenPlaceholder'))}"></label></div>`
     + action('cloudflare-quickstart', 'check', t('cfQuickSetup'))
     + action('cloudflare-save', 'check', t('cfSave'))
     + action('cloudflare-verify', 'check', t('cfVerify'))
     + action('cloudflare-setup', 'globe', t('cfSetup'))
     + action('cloudflare-disconnect', 'x', t('cfDisconnect'), ' settings-danger-row')
-    + '<div class="settings-status" data-cloudflare-status></div><div class="settings-status" data-cloudflare-setup-status></div>';
+    + '<div class="settings-status" data-cloudflare-account-picker></div><div class="settings-status" data-cloudflare-status></div><div class="settings-status" data-cloudflare-setup-status></div>';
 
   return `<section class="settings-profile"><div class="settings-profile-card">${ico('user')}<label class="settings-profile-main"><span>${esc(t('yourDisplayName'))}</span><input type="text" class="field settings-name-input" maxlength="64" value="${esc(v.myName)}"></label><button type="button" class="btn btn-g btn-sm" data-action="save-display-name">${esc(t('profileSave'))}</button></div></section>`
     + (installRow ? section(t('installBannerTitle'), installRow) : '')
