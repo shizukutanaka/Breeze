@@ -227,6 +227,40 @@ describe('sw.js fetch — method guard (only GET is intercepted/cached)', () => 
     expect(fireFetch(ctx, { method: 'GET' })).toBe(true);
   });
 
+  it('does NOT intercept /api/*, /server/*, or cross-origin GET requests', () => {
+    expect(fireFetch(ctx, { url: `${ORIGIN}/api/health`, method: 'GET' })).toBe(false);
+    expect(fireFetch(ctx, { url: `${ORIGIN}/server/breeze-worker.js`, method: 'GET' })).toBe(false);
+    expect(fireFetch(ctx, { url: 'https://breeze.example.workers.dev/api/health', method: 'GET' })).toBe(false);
+    expect(fireFetch(ctx, { url: 'https://other.example/x.js', method: 'GET' })).toBe(false);
+  });
+
+  it('scopes install addRoutes static rules to self.location.origin so cross-origin /api/* is not matched', async () => {
+    class FakeRequest { constructor(url, init) { this.url = url; this.cache = init?.cache; } }
+    vi.stubGlobal('Request', FakeRequest);
+    try {
+      const handlers = {};
+      const routes = [];
+      const self = {
+        location: { origin: 'http://localhost:8787', protocol: 'http:', hostname: 'localhost', port: '8787' },
+        addEventListener: (t, fn) => { handlers[t] = fn; },
+        skipWaiting: () => {},
+      };
+      const caches = { open: () => Promise.resolve({ addAll: () => Promise.resolve() }) };
+      // eslint-disable-next-line no-new-func
+      new Function('self', 'clients', 'caches', swSource)(self, {}, caches);
+      let waited;
+      handlers.install({
+        addRoutes: (list) => routes.push(...list),
+        waitUntil: (p) => { waited = p; },
+      });
+      await waited;
+      expect(routes).toEqual([
+        { condition: { urlPattern: { protocol: 'http', hostname: 'localhost', port: '8787', pathname: '/api/*' } }, source: 'network' },
+        { condition: { urlPattern: { protocol: 'http', hostname: 'localhost', port: '8787', pathname: '/server/*' } }, source: 'network' },
+      ]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
     it(`does NOT intercept a ${method} request (passes through to the network)`, () => {
       // Cache.put() throws on non-GET and a cached 200 must never satisfy a mutating

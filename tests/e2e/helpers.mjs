@@ -43,6 +43,58 @@ export async function submitSetup(page) {
   }
 }
 
+export function readMyPub(page) {
+  return page.evaluate(version => new Promise((resolve, reject) => {
+    const req = indexedDB.open('breeze-messenger', version);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const getReq = req.result.transaction('identity', 'readonly')
+        .objectStore('identity').get('keys');
+      getReq.onsuccess = () => resolve(getReq.result?.pubB64);
+      getReq.onerror = () => reject(getReq.error);
+    };
+  }), dbVersion);
+}
+
+// Drives the current primary one-tap setup CTA (#msg-name-random + #b-msg-setup-random),
+// which creates a random identity without a recovery-phrase modal.
+export async function createRandomIdentity(page, name, { navigate = true } = {}) {
+  await seedConsent(page);
+  if (navigate) await page.goto('/');
+  await page.locator('#msg-name-random').fill(name);
+  await page.locator('#b-msg-setup-random').click();
+  await expect(page.locator('#msg-main')).toBeVisible();
+  return readMyPub(page);
+}
+
+// Drives the distribution-mode server gate's "Add your server" flow against a
+// real attesting relay URL: prompt -> Ed25519 attestation -> fingerprint confirm
+// -> post-add invite prompt -> gate cleared.
+export async function addServerViaGate(page, relayUrl, { expectedFingerprint, acceptInvitePrompt = false } = {}) {
+  const gate = page.locator('#msg-server-gate-panel');
+  await expect(gate).toBeVisible();
+  await gate.locator('.server-gate-add').click();
+
+  const urlPrompt = page.locator('dialog[open]').filter({ has: page.locator('.modal-input') });
+  await expect(urlPrompt).toBeVisible();
+  await urlPrompt.locator('.modal-input').fill(relayUrl);
+  await urlPrompt.locator('button[value="ok"]').click();
+
+  const fpDialog = page.locator('dialog[open]').filter({ hasText: expectedFingerprint || relayUrl });
+  await expect(fpDialog).toBeVisible({ timeout: 15_000 });
+  if (expectedFingerprint) await expect(fpDialog).toContainText(expectedFingerprint);
+  await fpDialog.locator('button[value="ok"]').click();
+
+  const invitePrompt = page.locator('dialog[open]').filter({ hasText: 'Server added' });
+  await expect(invitePrompt).toBeVisible({ timeout: 15_000 });
+  await invitePrompt.locator(acceptInvitePrompt ? 'button[value="ok"]' : 'button[value="cancel"]').click();
+  await expect(invitePrompt).toBeHidden();
+
+  await expect(gate).toBeHidden();
+  await expect(page.locator('#msg-server-banner')).toBeHidden();
+  await expect(page.locator('#b-msg-setup-random')).toBeVisible();
+}
+
 // Drives the real identity-creation UI and returns the new identity's pubB64 read straight
 // from IndexedDB (app internals live inside initMessenger()'s closure — unreachable from
 // page.evaluate — but IndexedDB is a standard Web API). Mirrors initMessenger's own open
@@ -60,16 +112,7 @@ export async function createIdentity(page, name, { navigate = true, alias = '' }
   if (alias) await page.locator('#msg-alias').fill(alias);
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible(alias ? { timeout: 60_000 } : {});
-  return page.evaluate(version => new Promise((resolve, reject) => {
-    const req = indexedDB.open('breeze-messenger', version);
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const getReq = req.result.transaction('identity', 'readonly')
-        .objectStore('identity').get('keys');
-      getReq.onsuccess = () => resolve(getReq.result?.pubB64);
-      getReq.onerror = () => reject(getReq.error);
-    };
-  }), dbVersion);
+  return readMyPub(page);
 }
 
 // Every stored message, with its body opened. Since D23 (C9) the 'messages' store holds
