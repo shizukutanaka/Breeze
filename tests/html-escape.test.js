@@ -71,31 +71,34 @@ describe('a received message cannot add attributes to its own link', () => {
   });
 });
 
-describe('file bubble: a peer-supplied blobUrl must be a real blob: URL', () => {
-  // The 1:1 path stores the peer's decrypted file JSON verbatim; appendMsg used to copy
-  // f.blobUrl straight into src="…" / href="…", so `x"><img src="https://…">` injected markup.
-  const cond = html.match(/\} else if \(typeof f\.blobUrl === 'string' && (\/\^blob:.*?\/)\.test\(f\.blobUrl\)\) \{/);
-
-  it('the guard is in place on the only branch that reads f.blobUrl', () => {
-    expect(cond).not.toBeNull();
-    expect(html.match(/f\.blobUrl/g)).toHaveLength(3); // typeof, test, and the one use inside the guarded branch
-    expect(html).not.toContain('} else if (f.blobUrl) {');
+describe('file bubble: peer-supplied blob URLs are never rendered', () => {
+  it('only recreates owned URLs from stored bytes', () => {
+    expect(html).not.toContain('f.blobUrl');
   });
 
-  it('accepts browser blob URLs and rejects anything that could leave the attribute', () => {
-    // eslint-disable-next-line no-new-func
-    const re = new Function('return ' + cond[1])();
-    expect(re.test('blob:https://breeze.pages.dev/3f6c1c0e-8a7b-4a53-9d0e-1b2c3d4e5f60')).toBe(true);
-    expect(re.test('blob:null/3f6c1c0e-8a7b-4a53-9d0e-1b2c3d4e5f60')).toBe(true);
+  it('preserves download links without admitting executable href schemes', () => {
+    const attrs = new RegExp(html.match(/const SAFE_ATTRS = \/(.*?)\/i;/)[1], 'i');
+    const href = new RegExp(html.match(/if \(!\/(.*?)\/i\.test\(href\)\)/)[1], 'i');
+    expect(attrs.test('download')).toBe(true);
+    for (const value of ['blob:https://breeze.pages.dev/owned', 'blob:null/owned']) expect(href.test(value)).toBe(true);
+    for (const value of ['javascript:alert(1)', 'data:text/html,unsafe', '//evil.example/pixel']) expect(href.test(value)).toBe(false);
+  });
+
+  it('ignores both obsolete local URLs and attribute-injection payloads', () => {
+    const start = html.indexOf('else if (fileData) {');
+    const branch = html.slice(start, html.indexOf('// v3.1: Poll message', start));
+    const render = new Function('fileData', 'esc', '_dbg', "let content = ''; if (false) {} " + branch + '; return content;');
     for (const bad of [
       'https://evil.example/pixel.gif',
+      'blob:https://breeze.pages.dev/obsolete',
+      'blob:null/obsolete',
       'x"><img src="https://evil.example/p">',
       'blob:x" style="position:fixed',
       "blob:x' onerror='y",
       'blob:x><b>',
       'blob:x y',
       '',
-    ]) expect(re.test(bad), bad).toBe(false);
+    ]) expect(render({ name: 'file', blobUrl: bad }, esc, () => {}), bad).toBe('<span class="msg-file">📎 file</span>');
   });
 });
 

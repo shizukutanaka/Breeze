@@ -4,6 +4,11 @@
 
 ### Security
 
+- **Durable direct attachments.** Sent and received binary DataChannel files now store
+  their bytes in the same vault-aware message records as relay files. Reopening a chat
+  or reloading recreates download URLs; leaving releases them. Existing size limits,
+  group file storage, transport formats and disappearing-content deletion are unchanged.
+
 - **Complete outgoing disappearing policy.** Vault-covered per-chat defaults; uniform send-time
   expiry for text, groups, files and voice, authenticated expiry-v1 content and timed binary
   manifests. Legacy destinations are explicitly best effort; files never silently bypass an

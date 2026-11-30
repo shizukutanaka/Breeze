@@ -16,6 +16,14 @@ Unknown timed chunks are dropped rather than buffered. Partial transfers are bou
 expire. Unsupported binary delivery can use a capped, timed encrypted relay file, otherwise
 it fails visibly without disabling the timer. Group-author signatures cover ciphertext unchanged.
 
+Direct binary attachments persist base64 bytes in the same message `fileData` records as
+relay attachments, not transient blob URLs. The existing 50 MiB direct and capped relay/
+group transfer limits remain; render-time decoding is bounded by the direct limit.
+Vault history encrypts the complete record, including file bytes, while enabled. Without
+the vault, file bytes have the same local-storage exposure as relay attachments (message
+body encryption alone does not cover `fileData`). Reopening recreates owned blob URLs;
+leaving the conversation revokes them. Already-lost blob-only attachments cannot be recovered.
+
 Expired records are filtered before display/search/export/history import. The vault-aware
 sweep deletes persisted content and reply/last-message excerpts and releases owned URLs,
 lightboxes and buffers. Disk deletion waits for unlock; power saving/suspension can delay

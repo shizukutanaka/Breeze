@@ -3413,7 +3413,7 @@ _appModulesReady.then(() => {
 const _ttPolicy = (() => {
   // Sanitizer: strip dangerous tags/attrs while keeping safe markdown output
   const SAFE_TAGS = /^(p|br|strong|em|b|i|a|code|pre|blockquote|ul|ol|li|span|div|img|del|s|sub|sup|h[1-6]|table|thead|tbody|tr|td|th|mark|button|input|label|select|option|section)$/i;
-  const SAFE_ATTRS = /^(href|target|rel|class|title|data-[a-z-]+|loading|alt|src|id|aria-[a-z]+|role|style|type|checked|selected|placeholder|maxlength|rows|cols|for|name|value|min|max|step|disabled|readonly|autocomplete|enterkeyhint|spellcheck|wrap|tabindex|draggable)$/i;
+  const SAFE_ATTRS = /^(href|download|target|rel|class|title|data-[a-z-]+|loading|alt|src|id|aria-[a-z]+|role|style|type|checked|selected|placeholder|maxlength|rows|cols|for|name|value|min|max|step|disabled|readonly|autocomplete|enterkeyhint|spellcheck|wrap|tabindex|draggable)$/i;
 
   // DOMParser.parseFromString(str,'text/html') is ITSELF TT-guarded: the browser auto-
   // invokes 'default's createHTML (= this function) on the string first, which calls
@@ -3438,11 +3438,11 @@ const _ttPolicy = (() => {
         for (const attr of [...el.attributes]) {
           if (attr.name.startsWith('on') || !SAFE_ATTRS.test(attr.name)) el.removeAttribute(attr.name);
         }
-        // Sanitize href: allow https:, mailto:, #anchors, and absolute paths (/foo).
+        // Sanitize href: allow web/blob URLs, mailto:, #anchors, and absolute paths (/foo).
         // Exclude protocol-relative (//evil.com) which browsers open as https://evil.com.
         if (el.hasAttribute('href')) {
           const href = el.getAttribute('href');
-          if (!/^(https?:|mailto:|#|\/[^\/])/i.test(href)) el.removeAttribute('href');
+          if (!/^(https?:|blob:|mailto:|#|\/[^\/])/i.test(href)) el.removeAttribute('href');
         }
         // Sanitize src: allow only blob:, data:image/, https:
         if (el.hasAttribute('src')) {
@@ -9173,14 +9173,11 @@ async function initMessenger(dbName) {
       try {
         const f = typeof fileData === 'string' ? JSON.parse(fileData) : fileData;
         let href = '';
-        if (f.data) {
+        if (typeof f.data === 'string' && f.data.length <= Math.ceil(CONFIG.FILE_MAX / 3) * 4) {
           const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+          if (bytes.byteLength > CONFIG.FILE_MAX) throw new Error('file too large');
           const blob = new Blob([bytes], { type: f.mime || 'application/octet-stream' });
           href = URL.createObjectURL(blob);
-          _blobUrls.add(href); _expiry?.track(meta.msgId, href, meta.disappearAt);
-        } else if (typeof f.blobUrl === 'string' && /^blob:[^\s"'<>]+$/.test(f.blobUrl)) { // peer-supplied JSON: only a real blob: URL may reach src/href
-          // v3.6: P2P binary received files — blob URL created in handleBinaryChunk
-          href = f.blobUrl;
           _blobUrls.add(href); _expiry?.track(meta.msgId, href, meta.disappearAt);
         }
         if (href) {
@@ -9977,7 +9974,7 @@ async function initMessenger(dbName) {
     config: CONFIG, ms: MS, now: correctedNow, timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
     myId: () => myId, myPub: () => myPubB64, myName: () => myName, active: () => activeContact, peers: () => peers,
     permit: c => _contactVerify.permit(c), compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
-    relayMax: 44 * 1024, track: (id, url, at) => { _blobUrls.add(url); _expiry.track(id, url, at); }, wait: waitForBuffer,
+    relayMax: 44 * 1024, wait: waitForBuffer,
     expect: (pub, ts) => _directAck?.expect(pub, ts) || Promise.resolve(false), toast: showToast, t, dbg: _dbg,
     progress: name => { const el = document.createElement('div'); el.className = 'msg me transfer-progress'; el.textContent = t('expiryTransferring', name); _DOM.get('msg-messages')?.appendChild(el); return el; },
     group: (c, f, ts) => globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = v; }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f),
