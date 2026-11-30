@@ -5463,7 +5463,7 @@ async function initMessenger(dbName) {
       if (localStorage.getItem('brz-notif-sound') === '0') _settings.sound = false;
       if (localStorage.getItem('brz-hide-rr') === '1') _settings.hideReadReceipts = true;
       if (localStorage.getItem('brz-hide-typing') === '1') _settings.hideTyping = true;
-      if (localStorage.getItem('brz-relay-only') === '1') _settings.relayOnly = true;
+      const relayOnlyPref = localStorage.getItem('brz-relay-only'); if (relayOnlyPref !== null) _settings.relayOnly = relayOnlyPref === '1';
       if (localStorage.getItem('brz-autolock') === '1') _settings.autoLock = true;
       if (localStorage.getItem('brz-wallpaper')) _settings.wallpaper = localStorage.getItem('brz-wallpaper');
       if (document.body.classList.contains('light')) _settings.theme = 'light';
@@ -10950,7 +10950,7 @@ async function initMessenger(dbName) {
   // Absent module ⇒ stubs keep the closure whole (calls unavailable,
   // everything else boots) — the pq-facade degradation doctrine.
   const _callMgr = globalThis.__breezeCall?.createCallManager({
-    encryptFor, decryptFrom, fetchCaps: _fetchMemberCapsBatch, _signal, _signalAwait, relaySend, _intervals, _ac, _settings,
+    encryptFor, decryptFrom, fetchCaps: _fetchMemberCapsBatch, _signal, _signalAwait, relaySend, _intervals, _ac, settings: () => _settings,
     noteCallSample: (pc, seconds) => _p2pStats?.sampleCall(pc, seconds),
     myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, onCallEvent: (e) => globalThis.__breezeCallHistoryUI?.onCallEvent(e),
   }) || { startCall() {}, handleCallOffer() {}, endCall() {}, pollCallSignals() {},
