@@ -10,6 +10,14 @@
   Vault locking closes current-page notifications, background push stays generic,
   and tab titles no longer include account names. EN/JA/fallback settings included.
 
+- **Certified linked-device group history.** Opt-in encrypted history transfer now includes
+  eligible groups, gated by root-signed checkpoints and device consent. Versioned group
+  frames are safely ignored by old receivers. Imports preserve recorded author-signature
+  labels, skip expired messages, leave local records and rosters intact, and never run live
+  message ACK/notification/group-ratchet processing. Missing-only inserts use per-device
+  sealing and the vault's encrypted adapter; group metadata does not grant admin trust.
+  Includes authorization, local-wins, expiry, legacy and real linked-device/vault coverage.
+
 - **Remote push-subscription review and revocation.** `/devices` lists opaque labels and
   creation/last-registration times. Signing-pin-authenticated, timestamped/nonce-bearing root
   requests add permanent tombstones; concurrent replays cannot restore subscriptions. Certified
