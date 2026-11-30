@@ -159,6 +159,7 @@ export function createDeviceLink(D) {
       return;
     }
     if (val === '/devices') {
+      if (D.review) { await D.review(); return; }
       const [box, d] = D.cmdPanel('cmd-panel');
       const acct = await D.dbGet('identity', 'account');
       const rootPub = acct?.root || D.myPubB64();

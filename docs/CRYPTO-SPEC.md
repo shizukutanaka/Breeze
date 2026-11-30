@@ -643,6 +643,26 @@ Covered by `tests/worker.test.js` (197 tests):
 - Signal relay: store/poll, filters own-signals, 50-msg cap.
 - Presence: heartbeat + single/batch check, online counter.
 - Push subscribe: trusted endpoint allow/deny.
+- Push management: `/push/manage` is signed against `prekey-owner` pins. The transcript is
+  `BreezePushManage/v1:` + JSON `[accountId, reader, action, target || '', id || '', ts, nonce]`.
+  `list` is read-only; `revoke` and `revoke-device` add permanent tombstones. Requests require
+  ±5-minute freshness and a 128-bit hex nonce; the ten-minute KV nonce record is best-effort
+  duplicate rejection, while add-only tombstones make concurrent replays harmless.
+  Subscription IDs are the first 128 SHA-256 bits of the endpoint, scoped to the signing identity.
+  Listings expose only opaque labels/IDs, target identity, creation/last-registration times
+  (unknown for unrefreshed legacy records) and revoked status, never endpoint or keys.
+  Existing `BreezeDeviceBinding/v1` certificates and `BreezeDeviceConsent/v1` proofs authorize
+  cross-device access, not unilateral legacy registry membership. Registration additionally signs
+  `BreezePushAssociation/v1:` + JSON `[userId, ts, endpoint, p256dh || '', auth || '', binding.sig, binding.deviceSig]`.
+  The Worker verifies both pinned keys, both proofs and current signed registry membership;
+  unlink/checkpoint revocation tombstones only subscriptions with this consent-bound association.
+  Associations are written separately from last-seen metadata, so concurrent legacy refreshes
+  cannot erase device consent. Tombstones are separate from the expiring subscription array and cannot be overwritten by
+  legacy registration or lost-write repair. Read errors suppress delivery. KV propagation permits
+  generic content-free wakeups to certified subscriptions for about 60 seconds after revocation; this is not strong global
+  consistency. Device-pair tombstones are permanent for that root/device identity; a new certificate
+  cannot restore its push authority. Already submitted pushes cannot be recalled. Legacy Web Push payloads, encryption and APIs
+  are unchanged; certified subscriptions' encrypted wakeups omit sender/contact/message metadata.
 - Push encryption (C12): RFC 8291 round-trip decrypt, VAPID JWT ES256 verify.
 - TURN credentials: missing-userId, openrelay fallback, HMAC, static.
 **Implemented.** Gaps: §8.

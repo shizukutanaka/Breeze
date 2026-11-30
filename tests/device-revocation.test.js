@@ -218,9 +218,9 @@ describe('deployed device-authority boundaries', () => {
     const group = { id: 'unlink-group', isGroup: true, members: [{ id: s.root.pub.slice(0, 12), pubB64: s.root.pub }] };
     s.primary.rows.set('contacts:' + group.id, group);
     s.primary.rows.set('identity:gsk:' + group.id, { v: 5, chainKey: Array(32).fill(3), epoch: 4, counter: 3, authorSigV: 1 });
-    const send = vi.fn(), dbg = vi.fn(); let author, live;
+    const send = vi.fn(), dbg = vi.fn(), revokePushDevice = vi.fn(); let author, live;
     const host = createDeviceRevocationHost({ ...s.primary.D, all: async () => [group], peerInfo: async () => ({ caps: ['device-revocation-v1'] }), groupAuthor: () => author, dbg,
-      encrypt: async (body, pub) => host.wrap(body, pub), send });
+      encrypt: async (body, pub) => host.wrap(body, pub), send, revokePushDevice });
     author = createGroupAuthor({ ...s.primary.D, sigPub: () => s.root.ed, supported: () => true, negotiate: negotiateGroup, dbg,
       revocationKey: (g, sk) => host.keyFor(g, sk), distribute: gid => live.distributeOwnKey(gid) });
     live = createGroupLive({ myPubB64: () => s.root.pub, myId: () => s.root.pub.slice(0, 12), myName: () => 'Root', acctRoot: () => null,
@@ -231,6 +231,7 @@ describe('deployed device-authority boundaries', () => {
       signMessage: s.root.sign, fetchDeviceList: async () => cp.devices.map(d => d.pub), checkpoint: devices => host.checkpoint(devices), postAPIRaw: post,
       showConfirm: async () => true, showToast: vi.fn(), t: k => k, bustDevCache: vi.fn(), dbg });
     await link.handleCommand('/unlink 2');
+    expect(revokePushDevice).toHaveBeenCalledWith(s.device.pub);
     expect((await host.state(s.root.pub)).revoked).toContain(s.device.pub);
     const sk = await s.primary.D.get('identity', 'gsk:' + group.id); expect(sk.epoch).toBe(5); expect(sk.counter).toBe(0); expect(sk.chainKey).not.toEqual(Array(32).fill(3));
     const deliveries = send.mock.calls.filter(([, msg]) => msg.isSenderKey);
