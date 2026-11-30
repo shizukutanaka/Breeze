@@ -5,7 +5,15 @@
 export const CLOUDFLARE_LINK_KEY = 'cloudflareLink';
 
 const CF_API = 'https://api.cloudflare.com/client/v4';
-const CF_TOKEN_URL = 'https://dash.cloudflare.com/profile/api-tokens';
+const CF_TOKEN_PERMISSIONS = encodeURIComponent(JSON.stringify([
+  { key: 'account_settings', type: 'read' },
+  { key: 'workers_scripts', type: 'edit' },
+  { key: 'workers_kv_storage', type: 'edit' },
+]));
+export const CLOUDFLARE_TOKEN_URL = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${CF_TOKEN_PERMISSIONS}&accountId=*&zoneId=all&name=Breeze%20server`;
+const PERMISSION_ACCOUNT = 'Account Settings: Read';
+const PERMISSION_WORKERS = 'Workers Scripts: Edit';
+const PERMISSION_KV = 'Workers KV Storage: Edit';
 const SECTION_SEL = '[data-cloudflare-section]';
 const SETUP_ENTRY_SEL = '[data-cloudflare-setup-entry]';
 const KV_TITLE = 'breeze-presence';
@@ -34,6 +42,14 @@ function cleanDeployment(raw) {
   return out.serverUrl && out.accountId && out.scriptName && out.kvNamespaceId ? out : null;
 }
 
+function cleanAccountChoices(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((a) => {
+    if (!a || typeof a !== 'object' || typeof a.id !== 'string' || !a.id) return null;
+    return { id: a.id, name: typeof a.name === 'string' && a.name ? a.name : a.id };
+  }).filter(Boolean).slice(0, 50);
+}
+
 function cleanRecord(raw) {
   if (typeof raw === 'string' && raw) return { v: 1, token: raw, verified: null, deployment: null };
   if (!raw || typeof raw !== 'object' || typeof raw.token !== 'string' || !raw.token) return null;
@@ -46,6 +62,7 @@ function cleanRecord(raw) {
       accounts: Array.isArray(v.accounts) ? v.accounts.filter((a) => typeof a === 'string' && a).slice(0, 50) : [],
       accountId: typeof v.accountId === 'string' ? v.accountId : '',
       accountName: typeof v.accountName === 'string' ? v.accountName : '',
+      accountChoices: cleanAccountChoices(v.accountChoices),
     };
   }
   return out;
@@ -59,19 +76,23 @@ export function createCloudflareLink(D) {
   const configuredProxyBase = () => typeof D.proxyBase === 'function' ? D.proxyBase() : D.proxyBase;
   const wired = new WeakSet();
   let observer = null;
-  let view = { kind: 'none', hasToken: false, accounts: [], tokenStatus: '', reason: '', setup: emptySetup(), deployment: null };
+  let opBusy = false;
+  const newView = (over = {}) => ({
+    kind: 'none', hasToken: false, accounts: [], accountChoices: [], accountId: '', tokenStatus: '', reason: '', setup: emptySetup(), deployment: null, ...over,
+  });
+  let view = newView();
 
   function sectionHtml() {
     return `<b class="i-g">${esc(t('settingsCloudflare'))}</b><br><span class="i-t3-10">${esc(t('cfNote'))}</span><br>`
       + `<span class="i-t3-10">${esc(t('cfGuideText'))} `
-      + `<a href="${CF_TOKEN_URL}" target="_blank" rel="noopener noreferrer">${esc(t('cfCreateTokenLink'))}</a></span><br>`
+      + `<a href="${CLOUDFLARE_TOKEN_URL}" target="_blank" rel="noopener noreferrer">${esc(t('cfCreateTokenLink'))}</a></span><br>`
       + `<label class="i-cur">${esc(t('cfTokenLabel'))} <input type="password" class="cloudflare-token-input" autocomplete="off" placeholder="${esc(t('cfTokenPlaceholder'))}"></label><br>`
       + `<button type="button" class="btn btn-g btn-sm" data-action="cloudflare-quickstart">${esc(t('cfQuickSetup'))}</button> `
       + `<button type="button" class="btn btn-o btn-sm" data-action="cloudflare-save">${esc(t('cfSave'))}</button> `
       + `<button type="button" class="btn btn-o btn-sm" data-action="cloudflare-verify">${esc(t('cfVerify'))}</button> `
       + `<button type="button" class="btn btn-o btn-sm" data-action="cloudflare-setup">${esc(t('cfSetup'))}</button> `
       + `<button type="button" class="btn btn-o btn-sm" data-action="cloudflare-disconnect">${esc(t('cfDisconnect'))}</button><br>`
-      + '<span class="i-t3-10" data-cloudflare-status></span><br><span class="i-t3-10" data-cloudflare-setup-status></span>';
+      + '<span class="i-t3-10" data-cloudflare-account-picker></span><br><span class="i-t3-10" data-cloudflare-status></span><br><span class="i-t3-10" data-cloudflare-setup-status></span>';
   }
 
   const body = () => domGet?.('settings-body') || null;
@@ -117,18 +138,40 @@ export function createCloudflareLink(D) {
     return '';
   }
 
-  function render(section) {
-    const status = section?.querySelector('[data-cloudflare-status]');
-    if (status) safeSetHTML(status, esc(statusText()));
-    const setupStatus = section?.querySelector('[data-cloudflare-setup-status]');
-    if (setupStatus) safeSetHTML(setupStatus, esc(setupStatusText()));
-    const busy = view.kind === 'verifying' || view.setup?.state === 'running';
+  function operationBusy() {
+    return opBusy;
+  }
+
+  function busyResult() {
+    return { ok: false, reason: t('cfErrBusy') };
+  }
+
+  function setOpBusy(value) {
+    opBusy = value;
+    renderAll();
+  }
+
+  function accountPickerHtml(busy) {
+    const choices = Array.isArray(view.accountChoices) ? view.accountChoices : [];
+    if (choices.length < 2) return '';
+    const options = [`<option value="">${esc(t('cfAccountChoose'))}</option>`]
+      .concat(choices.map((a) => `<option value="${esc(a.id)}"${a.id === view.accountId ? ' selected' : ''}>${esc(a.name)}</option>`))
+      .join('');
+    return `<label class="i-cur">${esc(t('cfAccountLabel'))} <select data-cloudflare-account-select${busy ? ' disabled' : ''}>${options}</select></label>`;
+  }
+
+  function updateButtons(section) {
+    const busy = operationBusy();
     const disconnected = !view.hasToken;
+    const input = section?.querySelector('.cloudflare-token-input');
+    const hasInputToken = Boolean(String(input?.value || '').trim());
     const quickBtn = section?.querySelector('[data-action="cloudflare-quickstart"]');
+    const saveBtn = section?.querySelector('[data-action="cloudflare-save"]');
     const verifyBtn = section?.querySelector('[data-action="cloudflare-verify"]');
     const setupBtn = section?.querySelector('[data-action="cloudflare-setup"]');
     const disconnectBtn = section?.querySelector('[data-action="cloudflare-disconnect"]');
-    if (quickBtn) quickBtn.disabled = busy;
+    if (quickBtn) quickBtn.disabled = busy || !hasInputToken;
+    if (saveBtn) saveBtn.disabled = busy || !hasInputToken;
     if (verifyBtn) verifyBtn.disabled = busy || disconnected;
     if (setupBtn) {
       setupBtn.disabled = busy || disconnected;
@@ -137,6 +180,16 @@ export function createCloudflareLink(D) {
       else setupBtn.textContent = view.deployment ? t('cfUpdate') : t('cfSetup');
     }
     if (disconnectBtn) disconnectBtn.disabled = busy || disconnected;
+  }
+
+  function render(section) {
+    const status = section?.querySelector('[data-cloudflare-status]');
+    if (status) safeSetHTML(status, esc(statusText()));
+    const setupStatus = section?.querySelector('[data-cloudflare-setup-status]');
+    if (setupStatus) safeSetHTML(setupStatus, esc(setupStatusText()));
+    const picker = section?.querySelector('[data-cloudflare-account-picker]');
+    if (picker) safeSetHTML(picker, accountPickerHtml(operationBusy()));
+    updateButtons(section);
   }
 
   function renderAll() { for (const section of sections()) render(section); }
@@ -165,6 +218,12 @@ export function createCloudflareLink(D) {
       section.querySelector('[data-action="cloudflare-verify"]')?.addEventListener('click', (ev) => { ev.preventDefault(); verify(); });
       section.querySelector('[data-action="cloudflare-setup"]')?.addEventListener('click', (ev) => { ev.preventDefault(); setupServer(); });
       section.querySelector('[data-action="cloudflare-disconnect"]')?.addEventListener('click', (ev) => { ev.preventDefault(); disconnect(); });
+      section.addEventListener?.('input', (ev) => {
+        if (ev.target?.classList?.contains('cloudflare-token-input')) updateButtons(section);
+      });
+      section.addEventListener?.('change', (ev) => {
+        if (ev.target?.matches?.('[data-cloudflare-account-select]')) selectAccount(ev.target.value);
+      });
     }
     render(section);
   }
@@ -232,7 +291,7 @@ export function createCloudflareLink(D) {
   }
 
   function setError(reason, hasToken = view.hasToken) {
-    view = { kind: 'error', hasToken, accounts: [], tokenStatus: '', reason, setup: view.setup || emptySetup(), deployment: view.deployment || null };
+    view = newView({ kind: 'error', hasToken, reason, setup: view.setup || emptySetup(), deployment: view.deployment || null });
     renderAll();
     return { ok: false, reason };
   }
@@ -265,18 +324,27 @@ export function createCloudflareLink(D) {
     let data = null;
     try { data = await resp.json(); } catch { data = null; }
     if (!resp.ok || !data || data.success !== true) {
-      const errorKey = (resp.status === 401 || resp.status === 403) ? 'cfErrInvalidToken' : 'cfErrApi';
-      let errorDetail = errorKey === 'cfErrInvalidToken' && !honestStatus ? '' : cloudflareMessage(data, token);
+      const authFailure = resp.status === 401 || resp.status === 403;
+      const detail = cloudflareMessage(data, token);
+      if (authFailure && opts.permission) {
+        return {
+          errorKey: 'cfErrPermission',
+          errorDetail: detail ? t('cfErrPermissionDetail', opts.permission, detail) : t('cfErrPermission', opts.permission),
+          status: resp.status,
+        };
+      }
+      const errorKey = authFailure ? 'cfErrInvalidToken' : 'cfErrApi';
+      let errorDetail = errorKey === 'cfErrInvalidToken' && !honestStatus ? '' : detail;
       if (!errorDetail && honestStatus) errorDetail = t('cfErrHttp', resp.status || t('unknown'));
       return { errorKey, errorDetail, status: resp.status };
     }
     return { data };
   }
 
-  const cfGet = (path, token) => cfRequest(path, token, { method: 'GET' });
+  const cfGet = (path, token, permission = '') => cfRequest(path, token, { method: 'GET', permission });
   const reasonFor = (r) => r.errorDetail || t(r.errorKey || 'cfErrApi');
 
-  async function saveToken(rawToken) {
+  async function saveTokenImpl(rawToken) {
     const token = String(rawToken || '').trim();
     if (!token) {
       showToast(t('cfErrTokenRequired'), 'error');
@@ -292,14 +360,14 @@ export function createCloudflareLink(D) {
       showToast(t('cfErrStorage'), 'error');
       return setError(t('cfErrStorage'));
     }
-    view = { kind: 'saved', hasToken: true, accounts: [], tokenStatus: '', reason: '', setup: emptySetup(), deployment: null };
+    view = newView({ kind: 'saved', hasToken: true });
     clearInputs();
     renderAll();
     showToast(t('cfSaved'), 'success');
     return { ok: true };
   }
 
-  async function verify() {
+  async function verifyImpl() {
     if (view.kind === 'verifying') return { ok: false, reason: t('cfStatusVerifying') };
     let rec = null;
     try {
@@ -308,7 +376,7 @@ export function createCloudflareLink(D) {
       return setError(t('cfErrStorage'));
     }
     if (!rec?.token) return setError(t('cfErrNoToken'), false);
-    view = { kind: 'verifying', hasToken: true, accounts: [], tokenStatus: '', reason: '', setup: view.setup || emptySetup(), deployment: view.deployment || null };
+    view = newView({ kind: 'verifying', hasToken: true, setup: view.setup || emptySetup(), deployment: view.deployment || null });
     renderAll();
 
     let tokenRes;
@@ -320,7 +388,7 @@ export function createCloudflareLink(D) {
     if (tokenRes.errorKey) return setError(reasonFor(tokenRes));
     let accountRes;
     try {
-      accountRes = await cfGet('/accounts', rec.token);
+      accountRes = await cfGet('/accounts', rec.token, PERMISSION_ACCOUNT);
     } catch {
       return setError(t('cfErrApi'));
     }
@@ -330,44 +398,71 @@ export function createCloudflareLink(D) {
     const tokenStatus = typeof result?.status === 'string' && result.status ? result.status : t('unknown');
     const accountObjs = (Array.isArray(accountRes.data?.result) ? accountRes.data.result : []).filter((a) => a && typeof a === 'object').slice(0, 50);
     const accounts = accountObjs.map((a) => typeof a?.name === 'string' ? a.name : '').filter(Boolean);
-    const firstWithId = accountObjs.find((a) => typeof a?.id === 'string' && a.id);
+    const choices = cleanAccountChoices(accountObjs);
     if (tokenStatus !== 'active') return setError(t('cfErrTokenNotActive', tokenStatus));
+    let selected = null;
+    if (choices.length === 1) selected = choices[0];
+    else selected = choices.find((a) => a.id === rec.verified?.accountId) || null;
     const verified = {
       at: Date.now(),
       status: tokenStatus,
       accounts,
-      accountId: firstWithId?.id || '',
-      accountName: typeof firstWithId?.name === 'string' ? firstWithId.name : '',
+      accountId: selected?.id || '',
+      accountName: selected?.name || '',
+      accountChoices: choices,
     };
     const written = await writeRecord({ v: 1, token: rec.token, verified, deployment: rec.deployment || null });
     if (!written) return setError(t('cfErrStorage'));
-    view = { kind: 'connected', hasToken: true, accounts, tokenStatus, reason: '', setup: view.setup || emptySetup(), deployment: rec.deployment || null };
+    view = newView({ kind: 'connected', hasToken: true, accounts, accountChoices: choices, accountId: selected?.id || '', tokenStatus, setup: view.setup || emptySetup(), deployment: rec.deployment || null });
     renderAll();
-    return { ok: true, accounts, tokenStatus };
+    return { ok: true, accounts, tokenStatus, accountRequired: choices.length > 1 && !selected };
+  }
+
+  function adoptVerifiedView(verified) {
+    view.accounts = [...(verified?.accounts || [])];
+    view.accountChoices = cleanAccountChoices(verified?.accountChoices);
+    view.accountId = typeof verified?.accountId === 'string' ? verified.accountId : '';
+  }
+
+  async function persistAccountResolution(rec, choices, selected, accounts = null) {
+    rec.verified = {
+      at: rec.verified?.at || 0,
+      status: rec.verified?.status || '',
+      accounts: accounts || (Array.isArray(rec.verified?.accounts) ? rec.verified.accounts : choices.map((a) => a.name)).slice(0, 50),
+      accountId: selected?.id || '',
+      accountName: selected?.name || '',
+      accountChoices: choices,
+    };
+    if (!(await writeRecord(rec))) return false;
+    adoptVerifiedView(rec.verified);
+    renderAll();
+    return true;
   }
 
   async function resolveAccount(rec) {
     if (rec.verified?.accountId) return { accountId: rec.verified.accountId, accountName: rec.verified.accountName || '' };
+    const storedChoices = cleanAccountChoices(rec.verified?.accountChoices);
+    if (storedChoices.length) {
+      const only = storedChoices.length === 1 ? storedChoices[0] : null;
+      if (!(await persistAccountResolution(rec, storedChoices, only))) return { error: t('cfErrStorage') };
+      if (!only) return { error: t('cfErrAccountRequired'), accountRequired: true };
+      return { accountId: only.id, accountName: only.name };
+    }
     let res;
     try {
-      res = await cfRequest('/accounts', rec.token, { method: 'GET' }, true);
+      res = await cfRequest('/accounts', rec.token, { method: 'GET', permission: PERMISSION_ACCOUNT }, true);
     } catch {
       return { error: t('cfErrApi') };
     }
     if (res.errorKey) return { error: reasonFor(res) };
     const rows = Array.isArray(res.data?.result) ? res.data.result : [];
-    const first = rows.find((a) => typeof a?.id === 'string' && a.id);
-    if (!first) return { error: t('cfErrNoAccount') };
-    const accountName = typeof first.name === 'string' ? first.name : '';
-    rec.verified = {
-      at: rec.verified?.at || 0,
-      status: rec.verified?.status || '',
-      accounts: Array.isArray(rec.verified?.accounts) ? rec.verified.accounts : rows.map((a) => typeof a?.name === 'string' ? a.name : '').filter(Boolean).slice(0, 50),
-      accountId: first.id,
-      accountName,
-    };
-    if (!(await writeRecord(rec))) return { error: t('cfErrStorage') };
-    return { accountId: first.id, accountName };
+    const choices = cleanAccountChoices(rows);
+    if (!choices.length) return { error: t('cfErrNoAccount') };
+    const accounts = rows.map((a) => typeof a?.name === 'string' ? a.name : '').filter(Boolean).slice(0, 50);
+    const only = choices.length === 1 ? choices[0] : null;
+    if (!(await persistAccountResolution(rec, choices, only, accounts))) return { error: t('cfErrStorage') };
+    if (!only) return { error: t('cfErrAccountRequired'), accountRequired: true };
+    return { accountId: only.id, accountName: only.name };
   }
 
   async function findOrCreateKv(accountId, token) {
@@ -375,7 +470,7 @@ export function createCloudflareLink(D) {
     for (let page = 1; page <= 100; page++) {
       let res;
       try {
-        res = await cfRequest(page === 1 ? base : `${base}?page=${page}`, token, { method: 'GET' }, true);
+        res = await cfRequest(page === 1 ? base : `${base}?page=${page}`, token, { method: 'GET', permission: PERMISSION_KV }, true);
       } catch {
         return { error: t('cfErrApi') };
       }
@@ -390,7 +485,7 @@ export function createCloudflareLink(D) {
     }
     let created;
     try {
-      created = await cfRequest(base, token, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ title: KV_TITLE }) }, true);
+      created = await cfRequest(base, token, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ title: KV_TITLE }), permission: PERMISSION_KV }, true);
     } catch {
       return { error: t('cfErrApi') };
     }
@@ -427,7 +522,7 @@ export function createCloudflareLink(D) {
     form.append('worker.js', new Blob([source], { type: 'application/javascript+module' }), 'worker.js');
     let res;
     try {
-      res = await cfRequest(`/accounts/${encodeURIComponent(accountId)}/workers/scripts/${SCRIPT_NAME}`, token, { method: 'PUT', body: form }, true);
+      res = await cfRequest(`/accounts/${encodeURIComponent(accountId)}/workers/scripts/${SCRIPT_NAME}`, token, { method: 'PUT', body: form, permission: PERMISSION_WORKERS }, true);
     } catch {
       return { error: t('cfErrApi') };
     }
@@ -450,7 +545,7 @@ export function createCloudflareLink(D) {
     const candidate = makeSubdomainName();
     let created;
     try {
-      created = await cfRequest(`${base}/workers/subdomain`, token, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ subdomain: candidate }) }, true);
+      created = await cfRequest(`${base}/workers/subdomain`, token, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ subdomain: candidate }), permission: PERMISSION_WORKERS }, true);
     } catch {
       return { error: t('cfErrApi') };
     }
@@ -462,7 +557,7 @@ export function createCloudflareLink(D) {
 
   async function enableSubdomain(accountId, token) {
     const base = `/accounts/${encodeURIComponent(accountId)}`;
-    const enableScript = () => cfRequest(`${base}/workers/scripts/${SCRIPT_NAME}/subdomain`, token, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ enabled: true }) }, true);
+    const enableScript = () => cfRequest(`${base}/workers/scripts/${SCRIPT_NAME}/subdomain`, token, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ enabled: true }), permission: PERMISSION_WORKERS }, true);
     let enable;
     try {
       enable = await enableScript();
@@ -472,7 +567,7 @@ export function createCloudflareLink(D) {
     let sub = null;
     if (!enable.errorKey) {
       try {
-        sub = await cfRequest(`${base}/workers/subdomain`, token, { method: 'GET' }, true);
+        sub = await cfRequest(`${base}/workers/subdomain`, token, { method: 'GET', permission: PERMISSION_WORKERS }, true);
       } catch {
         return { error: t('cfErrApi') };
       }
@@ -526,8 +621,7 @@ export function createCloudflareLink(D) {
     return { ok: false, step, reason };
   }
 
-  async function setupServer() {
-    if (view.setup?.state === 'running') return { ok: false, reason: t('cfSetupRunning', stepLabel(view.setup.step)) };
+  async function setupServerImpl() {
     let rec = null;
     try {
       rec = await readRecord();
@@ -543,7 +637,11 @@ export function createCloudflareLink(D) {
     } catch {
       account = { error: t('cfErrApi') };
     }
-    if (account.error) return failSetup('account', account.error);
+    if (account.error) {
+      const failed = failSetup('account', account.error);
+      if (account.accountRequired) failed.accountRequired = true;
+      return failed;
+    }
 
     startSetupStep('kv');
     let kv;
@@ -614,36 +712,104 @@ export function createCloudflareLink(D) {
       : { ok: false, deployed: true, unverified: true, step: 'health', reason: health.reason || t('cfErrHealth'), serverUrl: sub.serverUrl, deployment };
   }
 
+  async function saveToken(rawToken) {
+    if (operationBusy()) return busyResult();
+    setOpBusy(true);
+    try {
+      return await saveTokenImpl(rawToken);
+    } finally {
+      setOpBusy(false);
+    }
+  }
+
+  async function verify() {
+    if (operationBusy()) return busyResult();
+    setOpBusy(true);
+    try {
+      return await verifyImpl();
+    } finally {
+      setOpBusy(false);
+    }
+  }
+
+  async function setupServer() {
+    if (operationBusy()) return busyResult();
+    setOpBusy(true);
+    try {
+      return await setupServerImpl();
+    } finally {
+      setOpBusy(false);
+    }
+  }
+
+  async function selectAccount(accountId) {
+    if (operationBusy()) return busyResult();
+    setOpBusy(true);
+    try {
+      let rec = null;
+      try {
+        rec = await readRecord();
+      } catch {
+        return setError(t('cfErrStorage'));
+      }
+      const choices = cleanAccountChoices(rec?.verified?.accountChoices);
+      const choice = choices.find((a) => a.id === accountId);
+      if (!rec?.token || !choice) return setError(t('cfErrAccountRequired'), Boolean(rec?.token));
+      rec.verified = { ...rec.verified, accountId: choice.id, accountName: choice.name, accountChoices: choices };
+      if (!(await writeRecord(rec))) return setError(t('cfErrStorage'));
+      adoptVerifiedView(rec.verified);
+      renderAll();
+      if (view.setup?.state === 'error' && view.setup.step === 'account') return await setupServerImpl();
+      return { ok: true, accountId: choice.id, accountName: choice.name };
+    } finally {
+      setOpBusy(false);
+    }
+  }
+
   async function connectAndSetup(rawToken) {
-    if (view.kind === 'verifying' || view.setup?.state === 'running') {
-      return { ok: false, reason: view.setup?.state === 'running' ? t('cfSetupRunning', stepLabel(view.setup.step)) : t('cfStatusVerifying') };
+    if (operationBusy()) return busyResult();
+    setOpBusy(true);
+    try {
+      const trimmed = typeof rawToken === 'string' ? rawToken.trim() : '';
+      let freshlySaved = false;
+      if (trimmed) {
+        const saved = await saveTokenImpl(trimmed);
+        if (!saved?.ok) return saved;
+        freshlySaved = true;
+      } else if (!view.hasToken) {
+        let existing = null;
+        try { existing = await readRecord(); } catch { existing = null; }
+        if (!existing) return saveTokenImpl('');
+      }
+      if (freshlySaved || view.kind !== 'connected') {
+        startSetupStep('account');
+        const verified = await verifyImpl();
+        if (!verified?.ok) return failSetup('account', verified?.reason || t('cfErrApi'));
+      }
+      return await setupServerImpl();
+    } finally {
+      setOpBusy(false);
     }
-    const trimmed = typeof rawToken === 'string' ? rawToken.trim() : '';
-    let freshlySaved = false;
-    if (trimmed) {
-      const saved = await saveToken(trimmed);
-      if (!saved?.ok) return saved;
-      freshlySaved = true;
-    } else if (!view.hasToken) {
-      let existing = null;
-      try { existing = await readRecord(); } catch { existing = null; }
-      if (!existing) return saveToken('');
-    }
-    if (freshlySaved || view.kind !== 'connected') {
-      const verified = await verify();
-      if (!verified?.ok) return verified;
-    }
-    return setupServer();
   }
 
   async function disconnect() {
+    if (operationBusy()) return busyResult();
+    setOpBusy(true);
+    try {
+      return await disconnectImpl();
+    } finally {
+      setOpBusy(false);
+    }
+  }
+
+  async function disconnectImpl() {
     try {
       await dbDel('settings', CLOUDFLARE_LINK_KEY);
     } catch {
       showToast(t('cfErrStorage'), 'error');
       return setError(t('cfErrStorage'));
     }
-    view = { kind: 'none', hasToken: false, accounts: [], tokenStatus: '', reason: '', setup: emptySetup(), deployment: null };
+    view = newView();
     clearInputs();
     renderAll();
     showToast(t('cfDisconnected'), 'success');
@@ -655,15 +821,15 @@ export function createCloudflareLink(D) {
     try {
       rec = await readRecord();
     } catch {
-      view = { kind: 'error', hasToken: view.hasToken, accounts: [], tokenStatus: '', reason: t('cfErrStorage'), setup: view.setup || emptySetup(), deployment: view.deployment || null };
+      view = newView({ kind: 'error', hasToken: view.hasToken, reason: t('cfErrStorage'), setup: view.setup || emptySetup(), deployment: view.deployment || null });
       renderAll();
       return snapshot();
     }
     const setup = view.setup?.state === 'running' ? view.setup : emptySetup();
-    if (!rec) view = { kind: 'none', hasToken: false, accounts: [], tokenStatus: '', reason: '', setup: emptySetup(), deployment: null };
+    if (!rec) view = newView();
     else if (rec.verified?.status) {
-      view = { kind: 'connected', hasToken: true, accounts: [...rec.verified.accounts], tokenStatus: rec.verified.status, reason: '', setup, deployment: rec.deployment || null };
-    } else view = { kind: 'saved', hasToken: true, accounts: [], tokenStatus: '', reason: '', setup, deployment: rec.deployment || null };
+      view = newView({ kind: 'connected', hasToken: true, accounts: [...rec.verified.accounts], accountChoices: cleanAccountChoices(rec.verified.accountChoices), accountId: rec.verified.accountId || '', tokenStatus: rec.verified.status, setup, deployment: rec.deployment || null });
+    } else view = newView({ kind: 'saved', hasToken: true, setup, deployment: rec.deployment || null });
     renderAll();
     return snapshot();
   }
@@ -673,6 +839,8 @@ export function createCloudflareLink(D) {
       kind: view.kind,
       hasToken: view.hasToken,
       accounts: [...view.accounts],
+      accountChoices: cleanAccountChoices(view.accountChoices),
+      accountId: view.accountId || '',
       tokenStatus: view.tokenStatus,
       reason: view.reason,
       setup: { ...(view.setup || emptySetup()) },
@@ -703,6 +871,7 @@ export function createCloudflareLink(D) {
     setup: setupServer,
     connectAndSetup,
     quickstart: connectAndSetup,
+    selectAccount,
     disconnect,
     snapshot,
     statusText,
