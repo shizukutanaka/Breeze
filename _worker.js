@@ -5180,7 +5180,8 @@ async function handleBackupSimpleDelete(body, env, request) {
   if (!existing) return json({ ok: true }, 200, request); // idempotent: nothing to erase
   const authErr = await _simpleOwnerAuth(body, `breeze-backup-simple-delete:${locator}:${body.ts}`, existing.pub, request);
   if (authErr) return authErr;
-  await kvDel(env, `sbackup:${locator}`);
+  const deleted = await kvDel(env, `sbackup:${locator}`);
+  if (!deleted) return json({ error: 'Failed to delete backup', code: 'STORE_FAILED' }, 500, request);
   return json({ ok: true }, 200, request);
 }
 
