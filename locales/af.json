@@ -235,7 +235,7 @@
   "backupFailed": "Rugsteun gevaal",
   "backupRelayDisabled": "Hierdie terugvoer stoor nie rugsteunlêers nie. Stoor 'n rugsteunlêer in plaas daarvan, of gebruik 'n herlaai besig om uit te voer.",
   "toastRecoveryNoneBackup": "Hierdie identiteit is weg gesteekte (geen herstel) sodat rugsteun lêers kan nie wees geskep.",
-  "backupRestored": "Herstel herroep! Herlaai tans.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Verkeerde wagwoord of korrupte rugsteun.",
   "backupPassPrompt": "Invoer rugsteun wagwoord:",
   "backupPassMin": "Die wagwoord moet ten minste 6 karakters wees.",

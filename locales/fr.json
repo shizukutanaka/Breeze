@@ -236,7 +236,7 @@
   "backupFailed": "Échec de la sauvegarde",
   "backupRelayDisabled": "Ce relais ne stocke pas les sauvegardes. Enregistrez plutôt un fichier de sauvegarde, ou utilisez un relais que vous exploitez.",
   "toastRecoveryNoneBackup": "Cette identité est jetable (sans récupération), donc aucune sauvegarde ne peut être créée.",
-  "backupRestored": "Restauration terminée ! Rechargement.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Phrase secrète incorrecte ou sauvegarde corrompue.",
   "backupPassPrompt": "Saisissez la phrase secrète de sauvegarde :",
   "backupPassMin": "La phrase secrète doit comporter au moins 6 caractères.",

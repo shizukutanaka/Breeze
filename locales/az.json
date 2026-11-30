@@ -236,7 +236,7 @@
   "backupFailed": "Ehtiyat nüsxə uğursuz oldu",
   "backupRelayDisabled": "Bu rele ehtiyat nüsxələri saxlamır. Əvəzində ehtiyat nüsxə faylı yadda saxlayın və ya özünüz işlətdiyiniz reledən istifadə edin.",
   "toastRecoveryNoneBackup": "Bu şəxsiyyət birdəfəlikdir (bərpa yoxdur), ona görə ehtiyat nüsxələr yaradıla bilməz.",
-  "backupRestored": "Bərpa tamamlandı! Yenidən yüklənir.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Yanlış parol ifadəsi və ya zədələnmiş ehtiyat nüsxə.",
   "backupPassPrompt": "Ehtiyat nüsxə parol ifadəsini daxil edin:",
   "backupPassMin": "Parol ifadəsi ən azı 6 simvol olmalıdır.",

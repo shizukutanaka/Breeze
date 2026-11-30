@@ -202,7 +202,7 @@
   "backupFailed": "Babeskopiak huts egin du",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Leheneratzea amaitu da! Birkargatzen.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Pasaesaldi okerra edo hondatutako babeskopia.",
   "backupPassPrompt": "Sartu babeskopiaren pasaesaldia:",
   "backupPassMin": "Pasaesaldiak gutxienez 6 karaktere izan behar ditu.",

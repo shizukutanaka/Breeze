@@ -236,7 +236,7 @@
   "backupFailed": "Sovgad la echwe",
   "backupRelayDisabled": "Relè sa a pa estoke sovgad. Sove yon fichye sovgad pito, oswa itilize yon relè ou itilize.",
   "toastRecoveryNoneBackup": "Idantite sa a jetab (pa gen rekiperasyon), kidonk sovgad pa ka kreye.",
-  "backupRestored": "Restorasyon fini! Rechaje.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Move modpas oswa sovgad ki korompi.",
   "backupPassPrompt": "Antre fraz modpas sovgad:",
   "backupPassMin": "Modpas la dwe gen omwen 6 karaktè.",

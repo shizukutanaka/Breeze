@@ -201,7 +201,7 @@
   "backupFailed": "ການສຳຮອງຂໍ້ມູນລົ້ມເຫລວ",
   "backupRelayDisabled": "relay ນີ້ບໍ່ໄດ້ເກັບຮັກສາສໍາຮອງຂໍ້ມູນ. ບັນທຶກໄຟລ໌ສຳຮອງແທນ, ຫຼືໃຊ້ relay ທີ່ທ່ານແລ່ນ.",
   "toastRecoveryNoneBackup": "ຕົວຕົນນີ້ແມ່ນໃຊ້ແລ້ວຖິ້ມໄດ້ (ບໍ່ມີການກູ້ຂໍ້ມູນ), ສະນັ້ນການສຳຮອງຂໍ້ມູນບໍ່ສາມາດສ້າງໄດ້.",
-  "backupRestored": "ການ​ຟື້ນ​ຟູ​ສໍາ​ເລັດ​! ກຳລັງໂຫຼດໃໝ່.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ວະລີຜ່ານຜິດ ຫຼືການສຳຮອງຂໍ້ມູນເສຍຫາຍ.",
   "backupPassPrompt": "ໃສ່ລະຫັດຜ່ານສຳຮອງ:",
   "backupPassMin": "ວະລີຜ່ານຕ້ອງມີຢ່າງໜ້ອຍ 6 ຕົວອັກສອນ.",

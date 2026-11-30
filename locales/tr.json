@@ -236,7 +236,7 @@
   "backupFailed": "Yedekleme başarısız",
   "backupRelayDisabled": "Bu aktarıcı yedek saklamıyor. Bunun yerine bir yedek dosyası kaydedin veya kendi çalıştırdığınız bir aktarıcı kullanın.",
   "toastRecoveryNoneBackup": "Bu kimlik tek kullanımlıktır (kurtarma yok), bu yüzden yedek oluşturulamaz.",
-  "backupRestored": "Geri yükleme tamamlandı! Yeniden yükleniyor.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Yanlış parola veya bozuk yedek.",
   "backupPassPrompt": "Yedek parolasını girin:",
   "backupPassMin": "Parola en az 6 karakter olmalıdır.",

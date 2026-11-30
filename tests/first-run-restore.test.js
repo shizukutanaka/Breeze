@@ -17,6 +17,8 @@
 //   - a file that is not a Breeze backup at all is named as such
 //     (toastInvalidBackup), distinct from a passphrase failure;
 //   - cancelling the passphrase prompt is a silent no-op.
+import { mockDb } from './helpers/mockIDB.js';
+import { expired, filterBackupExpiry } from '../src/app/disappearing.js';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -43,39 +45,6 @@ function sliceBackup(from, to) {
 }
 
 
-// Minimal IndexedDB stand-in (the backup-keymaterial.test.js pattern).
-function mockDb() {
-  const stores = { identity: new Map(), contacts: new Map(), messages: new Map() };
-  const req = (produce, done) => {
-    const r = {};
-    queueMicrotask(() => { try { r.result = produce(); if (r.onsuccess) r.onsuccess(); } catch (e) { r.error = e; if (r.onerror) r.onerror({ target: r }); } finally { done(); } });
-    return r;
-  };
-  return {
-    _stores: stores,
-    transaction(store) {
-      const m = stores[store];
-      let pending = 0;
-      const request = produce => {
-        pending++;
-        return req(produce, () => {
-          if (--pending === 0) queueMicrotask(() => { if (pending === 0) tx.oncomplete?.(); });
-        });
-      };
-      const tx = {
-        objectStore: () => ({
-          get: (key) => request(() => m.get(key)),
-          // The contacts store has keyPath 'id', so dbPut calls put(val) with
-          // no explicit key there — key the record by val.id like real IDB.
-          put: (val, key) => request(() => { const k = key !== undefined ? key : val?.id; m.set(k, val); return k; }),
-          getAllKeys: () => request(() => [...m.keys()]),
-        }),
-      };
-      return tx;
-    },
-  };
-}
-
 const CONFIG = { PBKDF2_ITERATIONS: 100000, IV_BYTES: 12, AES_KEY_BITS: 256 };
 const PASS = 'drill-passphrase';
 
@@ -95,7 +64,7 @@ function buildRestore(db, promptResult = PASS) {
     sliceBackup('const BACKUP_FORMAT_V', 'async function backupToFile'),
     sliceBackup('async function restoreBackup(file)', '// ===== Backup & Restore (module end)'),
   ].join('\n');
-  const factory = new Function('db', 'CONFIG', '_dbg', 'showPrompt', 'showToast', 't', 'MS', 'location', 'setTimeout',
+  const factory = new Function('db', 'CONFIG', '_dbg', 'showPrompt', 'showToast', 't', 'MS', 'location', 'setTimeout', 'expired', 'filterBackupExpiry',
     src + '; return { encrypt, restoreBackup };');
   const api = factory(
     db, CONFIG, () => {},
@@ -105,6 +74,7 @@ function buildRestore(db, promptResult = PASS) {
     { SEC: 1000 },
     { reload: () => { reloads++; } },
     (fn, delay) => { timers.push({ fn, delay }); return timers.length; },
+    expired, filterBackupExpiry,
   );
   return { api, toasts, timers, reloadCount: () => reloads };
 }
@@ -142,7 +112,7 @@ describe('first-run restore — the drill (empty stores, no identity yet)', () =
     expect(id.get('pq-priv')).toEqual(KEY_MATERIAL.pqPriv);
     expect(db._stores.contacts.get('c1')).toEqual(CONTACT);
 
-    expect(toasts).toEqual([{ msg: 'toastRestoredReload', type: 'success', duration: undefined }]);
+    expect(toasts).toEqual([{ msg: 'backupRestored', type: 'success', duration: undefined }]);
     expect(timers).toHaveLength(1);
     expect(timers[0].delay).toBe(1500); // 1.5 * MS.SEC, the established toast-then-reload delay
     expect(reloadCount()).toBe(0);
@@ -162,7 +132,7 @@ describe('first-run restore — the drill (empty stores, no identity yet)', () =
     expect(db._stores.identity.has('signing')).toBe(false);
     expect(db._stores.identity.has('account')).toBe(false);
 
-    expect(toasts).toContainEqual({ msg: 'toastRestoredReload', type: 'success', duration: undefined });
+    expect(toasts).toContainEqual({ msg: 'backupRestored', type: 'success', duration: undefined });
     expect(toasts).toContainEqual({ msg: 'toastRestoredLegacy', type: 'warn', duration: 9000 });
     expect(timers).toHaveLength(1);
     expect(timers[0].delay).toBe(6000); // held so the limit notice can be read

@@ -202,7 +202,7 @@
   "backupFailed": "بیک اپ ناکام شو",
   "backupRelayDisabled": "دا ریل بیک اپ نه ذخیره کوي. پرځای یې د بیک اپ فایل خوندي کړئ، یا هغه ریل وکاروئ چې تاسو یې چلوئ.",
   "toastRecoveryNoneBackup": "دا هویت د ضایع کیدو وړ دی (هیڅ بیا رغونه)، نو بیک اپ نشي رامینځته کیدی.",
-  "backupRestored": "بیا رغونه بشپړه شوه! بیا پورته کول.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "غلط پاسفریس یا فاسد بیک اپ.",
   "backupPassPrompt": "بیک اپ پاسفریس داخل کړئ:",
   "backupPassMin": "پاسفریج باید لږترلږه 6 حروف وي.",

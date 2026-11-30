@@ -204,7 +204,7 @@
   "backupFailed": "Nepavyko saugoti",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Atkūrimas baigtas! Atkūrimas.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Neteisingas slaptažas arba sutrikusi kopija.",
   "backupPassPrompt": "Įveskite kopijos slaptažodį:",
   "backupPassMin": "Pasaulis turi būti bent 6 raidų.",

@@ -237,7 +237,7 @@
   "backupFailed": "Izrada sigurnosne kopije nije uspjela",
   "backupRelayDisabled": "Ovaj relej ne pohranjuje sigurnosne kopije. Umjesto toga spremite datoteku sigurnosne kopije ili upotrijebite relej koji sami vodite.",
   "toastRecoveryNoneBackup": "Ovaj je identitet jednokratan (bez oporavka), pa se sigurnosne kopije ne mogu izrađivati.",
-  "backupRestored": "Vraćanje je dovršeno! Ponovno učitavanje.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Pogrešna zaporka ili oštećena sigurnosna kopija.",
   "backupPassPrompt": "Unesite zaporku sigurnosne kopije:",
   "backupPassMin": "Zaporka mora imati najmanje 6 znakova.",

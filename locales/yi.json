@@ -236,7 +236,7 @@
   "backupFailed": "באַקקופּ דורכפאַל",
   "backupRelayDisabled": "דעם רעלע טוט נישט קראָם באַקאַפּס. היט אַ באַקאַפּ טעקע אַנשטאָט, אָדער נוצן אַ רעלע איר לויפן.",
   "toastRecoveryNoneBackup": "די אידענטיטעט איז דיספּאָוזאַבאַל (קיין אָפּזוך), אַזוי באַקאַפּס קענען ניט זיין באשאפן.",
-  "backupRestored": "ריסטאָר גאַנץ! רילאָודינג.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "פאַלש פּאַסספראַסע אָדער פאַרדאָרבן באַקאַפּ.",
   "backupPassPrompt": "אַרייַן באַקאַפּ פּאַסספראַסע:",
   "backupPassMin": "די פּאַספראַסע מוזן זיין לפּחות 6 אותיות.",

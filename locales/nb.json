@@ -236,7 +236,7 @@
   "backupFailed": "Sikkerhetskopi mislyktes",
   "backupRelayDisabled": "Dette reléet lagrer ikke sikkerhetskopier. Lagre en sikkerhetskopifil i stedet, eller bruk et relé du driver selv.",
   "toastRecoveryNoneBackup": "Denne identiteten er engangs (ingen gjenoppretting), så sikkerhetskopier kan ikke opprettes.",
-  "backupRestored": "Gjenoppretting fullført! Laster på nytt.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Feil passfrase eller skadet sikkerhetskopi.",
   "backupPassPrompt": "Skriv inn passfrase for sikkerhetskopi:",
   "backupPassMin": "Passfrasen må være minst 6 tegn.",

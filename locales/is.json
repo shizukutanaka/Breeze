@@ -202,7 +202,7 @@
   "backupFailed": "Mistókst á öryggi",
   "backupRelayDisabled": "This relay does not store backups. Save a backup file instead, or use a relay you run.",
   "toastRecoveryNoneBackup": "This identity is disposable (no recovery), so backups cannot be created.",
-  "backupRestored": "Endurheimta lokið! Endurhlaða.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Rangt lykilorð eða spillt af öryggi.",
   "backupPassPrompt": "Sláðu inn lykilorð fyrir öryggi:",
   "backupPassMin": "Lykilorð verður að vera að minnsta kosti 6 stafa.",

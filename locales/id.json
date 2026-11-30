@@ -776,7 +776,7 @@
   "uiUsagePoll": "Cara pakai: /poll Pertanyaan? | Opsi 1 | Opsi 2 | Opsi 3",
   "statusActive": "Aktif",
   "statusNoSession": "Tidak ada sesi",
-  "backupRestored": "Pemulihan selesai! Memuat ulang.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Frasa sandi salah atau cadangan rusak.",
   "backupPassPrompt": "Masukkan frasa sandi cadangan:",
   "backupPassMin": "Frasa sandi minimal 6 karakter.",

@@ -239,7 +239,7 @@
   "backupFailed": "Cadw copi wrth gefn",
   "backupRelayDisabled": "Nid yw'r relai yma yn cadw copïau wrth gefn. Cadw ffeil wrth gefn yn lle hynny, neu'n defnyddio ail-osodiad rydych yn ei rhedeg.",
   "toastRecoveryNoneBackup": "Mae' r hunaniaeth yma' n bosib ei waredu (dim adferiad), felly ni ellir creu copïau wrth gefn.",
-  "backupRestored": "Adfer yn gyflawn! Yn ail-lwytho.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Cyfrinymadrodd anghywir neu gopi wrth gefn wedi'i lygru.",
   "backupPassPrompt": "Rhowch gymal wrth gefn:",
   "backupPassMin": "Rhaid i'r cyfrinymadrodd fod o leiaf 6 nod.",

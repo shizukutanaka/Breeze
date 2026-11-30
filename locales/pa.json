@@ -236,7 +236,7 @@
   "backupFailed": "ਬੈਕਅੱਪ ਅਸਫਲ",
   "backupRelayDisabled": "ਇਹ ਰਿਲੇਅ ਬੈਕਅੱਪ ਸਟੋਰ ਨਹੀਂ ਕਰਦਾ। ਇਸ ਦੀ ਬਜਾਏ ਬੈਕਅੱਪ ਫ਼ਾਈਲ ਸੰਭਾਲੋ, ਜਾਂ ਆਪਣਾ ਚਲਾਇਆ ਰਿਲੇਅ ਵਰਤੋ।",
   "toastRecoveryNoneBackup": "ਇਹ ਪਛਾਣ ਇੱਕ ਵਾਰ ਦੀ ਹੈ (ਕੋਈ ਰਿਕਵਰੀ ਨਹੀਂ), ਇਸ ਲਈ ਬੈਕਅੱਪ ਨਹੀਂ ਬਣਾਇਆ ਜਾ ਸਕਦਾ।",
-  "backupRestored": "ਬਹਾਲੀ ਪੂਰੀ! ਦੁਬਾਰਾ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ।",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ਗਲਤ ਪਾਸਫ਼ਰੇਜ਼ ਜਾਂ ਖਰਾਬ ਬੈਕਅੱਪ।",
   "backupPassPrompt": "ਬੈਕਅੱਪ ਪਾਸਫ਼ਰੇਜ਼ ਦਰਜ ਕਰੋ:",
   "backupPassMin": "ਪਾਸਫ਼ਰੇਜ਼ ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।",

@@ -16,6 +16,8 @@
 //      recovery-kit round trip restores a legacy (random-key) identity;
 //      a bad phrase, a wrong kit passphrase, and a wrong passphrase
 //      caught by the alias guard all create NOTHING.
+import { mockDb } from './helpers/mockIDB.js';
+import { expired, filterBackupExpiry } from '../src/app/disappearing.js';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -52,39 +54,6 @@ function sliceBackup(from, to) {
   return backupMod.slice(a, b);
 }
 
-
-// Minimal IndexedDB stand-in (the backup-keymaterial.test.js pattern,
-// plus getAll for dbGetAll).
-function mockDb() {
-  const stores = { identity: new Map(), contacts: new Map(), messages: new Map() };
-  const req = (produce, done) => {
-    const r = {};
-    queueMicrotask(() => { try { r.result = produce(); if (r.onsuccess) r.onsuccess(); } catch (e) { r.error = e; if (r.onerror) r.onerror({ target: r }); } finally { done(); } });
-    return r;
-  };
-  return {
-    _stores: stores,
-    transaction(store) {
-      const m = stores[store];
-      let pending = 0;
-      const request = produce => {
-        pending++;
-        return req(produce, () => {
-          if (--pending === 0) queueMicrotask(() => { if (pending === 0) tx.oncomplete?.(); });
-        });
-      };
-      const tx = {
-        objectStore: () => ({
-          get: (key) => request(() => m.get(key)),
-          put: (val, key) => request(() => { const k = key !== undefined ? key : val?.id; m.set(k, val); return k; }),
-          getAll: () => request(() => [...m.values()]),
-          getAllKeys: () => request(() => [...m.keys()]),
-        }),
-      };
-      return tx;
-    },
-  };
-}
 
 describe('BIP39 wordlist — the canonical list, vendored verbatim', () => {
   it('has 2,048 unique words in alphabetical order', () => {
@@ -257,7 +226,7 @@ function buildRestoreFns(db, { promptResult = null, promptNewAnswer = 'kit-pass'
     sliceBackup('async function createRecoveryKit()', '// ===== Backup & Restore (module end)'),
   ].join('\n');
   const factory = new Function('db', '_dbg', 'showToast', 't', '_DOM', '_promptRecoveryPhraseRestore',
-    '_promptRecoveryPhraseNew', 'downloadBlob', 'API', 'postAPIRaw', 'authFields', 'MS', 'location', 'setTimeout',
+    '_promptRecoveryPhraseNew', 'downloadBlob', 'API', 'postAPIRaw', 'authFields', 'MS', 'location', 'setTimeout', 'expired', 'filterBackupExpiry',
     src + '; return { restoreFromPhrase, createRecoveryKit };');
   const api2 = factory(
     db, () => {}, (msg, type) => { toasts.push({ msg, type }); }, (k) => k,
@@ -271,6 +240,7 @@ function buildRestoreFns(db, { promptResult = null, promptNewAnswer = 'kit-pass'
     { SEC: 1000 },
     { reload: () => { reloads++; } },
     (fn, delay) => { timers.push({ fn, delay }); return timers.length; },
+    expired, filterBackupExpiry,
   );
   return { ...api2, toasts, timers, downloads, shown, reloadCount: () => reloads };
 }
@@ -416,7 +386,7 @@ describe('index.html — recovery kit for a legacy (random-key) identity', () =>
     expect(fresh._stores.identity.get('keys')).toEqual(LEGACY_KEYS);
     expect(fresh._stores.identity.get('signing')).toEqual(LEGACY_SIGNING);
     expect(fresh._stores.contacts.get('c1')).toEqual(CONTACT);
-    expect(restore.toasts).toContainEqual({ msg: 'toastRestoredReload', type: 'success' });
+    expect(restore.toasts).toContainEqual({ msg: 'backupRestored', type: 'success' });
   });
 
   it('wrong kit passphrase / wrong phrase / not-a-kit create nothing', async () => {

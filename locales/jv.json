@@ -201,7 +201,7 @@
   "backupFailed": "Gawe serep gagal",
   "backupRelayDisabled": "Relay iki ora nyimpen serep. Simpen file serep wae, utawa gunakake relay sing sampeyan lakoni.",
   "toastRecoveryNoneBackup": "Identitas iki bisa digunakake (ora ana pemulihan), mula serep ora bisa digawe.",
-  "backupRestored": "Mulihake rampung! Ngundhuh maneh.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Tembung sandhi sing salah utawa serep rusak.",
   "backupPassPrompt": "Ketik tembung sandhi serep:",
   "backupPassMin": "Tembung sandhi kudu paling sethithik 6 karakter.",

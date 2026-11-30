@@ -783,7 +783,7 @@
   "uiUsagePoll": "Uso: /poll Pergunta? | Opção 1 | Opção 2 | Opção 3",
   "statusActive": "Ativo",
   "statusNoSession": "Sem sessão",
-  "backupRestored": "Restauração concluída! Recarregando.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Frase-senha incorreta ou backup corrompido.",
   "backupPassPrompt": "Digite a frase-senha do backup:",
   "backupPassMin": "A frase-senha deve ter pelo menos 6 caracteres.",

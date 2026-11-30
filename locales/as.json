@@ -202,7 +202,7 @@
   "backupFailed": "বেকআপ বিফল হ'ল",
   "backupRelayDisabled": "এই ৰিলেই বেকআপসমূহ সংৰক্ষণ নকৰে। ইয়াৰ পৰিবৰ্তে এটা বেকআপ নথিপত্ৰ সংৰক্ষণ কৰক, বা আপুনি চলোৱা এটা ৰিলে ব্যৱহাৰ কৰক ।",
   "toastRecoveryNoneBackup": "এই পৰিচয় ডিচপ'জেবল (কোনো পুনৰুদ্ধাৰ নাই), গতিকে বেকআপ সৃষ্টি কৰিব নোৱাৰি।",
-  "backupRestored": "পুনৰুদ্ধাৰ সম্পূৰ্ণ! পুনৰ লোড কৰা হৈছে।",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "ভুল পাছফ্ৰেজ বা নষ্ট বেকআপ।",
   "backupPassPrompt": "বেকআপ পাছফ্ৰেজ সুমুৱাওক:",
   "backupPassMin": "পাছফ্ৰেজ অন্ততঃ ৬টা আখৰ হ’ব লাগিব।",

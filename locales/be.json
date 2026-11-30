@@ -237,7 +237,7 @@
   "backupFailed": "Рэзервовыя копіі",
   "backupRelayDisabled": "Рэлея не захоўвае рэзервовую копію. Захоўвайце рэзервовую копію або выкарыстайце яе.",
   "toastRecoveryNoneBackup": "Гэтае профіль адсутнічае (без аднаўлення), таму рэзервовая копія немагчыма стварыць.",
-  "backupRestored": "Прыбраць паспяхова! Абнаўленне.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Няслушны пароль, альбо пашкоджаная рэзервовая копія.",
   "backupPassPrompt": "Увядзіце пароль рэзервовых дзід:",
   "backupPassMin": "Пароль павінен быць не менш за 6 знакаў.",

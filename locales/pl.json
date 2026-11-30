@@ -238,7 +238,7 @@
   "backupFailed": "Kopia zapasowa nie powiodła się",
   "backupRelayDisabled": "Ten przekaźnik nie przechowuje kopii zapasowych. Zapisz zamiast tego plik kopii lub użyj własnego przekaźnika.",
   "toastRecoveryNoneBackup": "Ta tożsamość jest jednorazowa (bez odzyskiwania), więc nie można tworzyć kopii zapasowych.",
-  "backupRestored": "Przywracanie zakończone! Odświeżanie.",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Błędne hasło lub uszkodzona kopia zapasowa.",
   "backupPassPrompt": "Wpisz hasło kopii zapasowej:",
   "backupPassMin": "Hasło musi mieć co najmniej 6 znaków.",

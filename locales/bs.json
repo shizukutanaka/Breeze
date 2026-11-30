@@ -236,7 +236,7 @@
   "backupFailed": "sigurnosna kopija nije uspjela",
   "backupRelayDisabled": "Ovaj relej ne pohranjuje sigurnosne kopije. Snimite umjesto toga sigurnosnu kopiju datoteke ili koristite relej koji pokrenete.",
   "toastRecoveryNoneBackup": "Ovaj identitet je jednokratna (nema oporavka), pa se sigurnosne kopije ne mogu napraviti.",
-  "backupRestored": "Ponovno učitavanje završeno!",
+  "backupRestored": "Contacts/messages: {0} added, {1} skipped. Reloading.",
   "backupWrongPass": "Pogrešna šifra ili oštećena sigurnosna kopija.",
   "backupPassPrompt": "Unesite šifru za sigurnosnu kopiju:",
   "backupPassMin": "Pasfraza mora biti najmanje 6 znakova.",
