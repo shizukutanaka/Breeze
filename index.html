@@ -13212,6 +13212,7 @@ async function initMessenger(dbName) {
         } else { showToast(t('toastAliasNotFound'), 'error'); return; }
       } catch(e) { _dbg(e,'alias'); showToast(t('toastAliasResolveFail'), 'error'); return; }
     } else {
+      if (input.startsWith('@')) { showToast(t('toastAliasResolveFail'), 'error'); return; }
       pubB64 = input;
     }
     if (!pubB64 || pubB64 === myPubB64) return;
