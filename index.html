@@ -2902,7 +2902,9 @@ window.addEventListener('unhandledrejection', (event) => {
 });
 
 // v3.5: Auto theme (respect system preference)
-if (localStorage.getItem('brz-theme') === 'auto' || !localStorage.getItem('brz-theme')) {
+let _bootTheme = null;
+try { _bootTheme = localStorage.getItem('brz-theme'); } catch {}
+if (_bootTheme === 'auto' || !_bootTheme) {
   document.documentElement.classList.add('auto-theme');
 }
 
@@ -2914,7 +2916,9 @@ function _diagBump(field, n) { try { const d = JSON.parse(localStorage.getItem('
 
 // v3.5: GDPR/CCPA data consent banner
 (() => {
-  if (localStorage.getItem('brz-consent')) return; // Already consented
+  let consent = null;
+  try { consent = localStorage.getItem('brz-consent'); } catch {}
+  if (consent) return; // Already consented
   const banner = document.createElement('div');
   banner.className = 'consent-banner';
   banner.setAttribute('role', 'dialog');
@@ -2930,7 +2934,7 @@ function _diagBump(field, n) { try { const d = JSON.parse(localStorage.getItem('
   const acceptBtn = document.createElement('button');
   acceptBtn.className = 'btn btn-g btn-sm';
   acceptBtn.textContent = t('uiAccept');
-  acceptBtn.onclick = () => { localStorage.setItem('brz-consent', Date.now()); banner.remove(); };
+  acceptBtn.onclick = () => { try { localStorage.setItem('brz-consent', Date.now()); } catch {} banner.remove(); };
   banner.appendChild(acceptBtn);
   document.body.appendChild(banner);
 })();
@@ -3346,14 +3350,17 @@ document.addEventListener('visibilitychange', () => {
 
 // Theme: auto-detect or restore preference
 (() => {
-  const saved = localStorage.getItem('brz-theme');
+  let saved = null;
+  try { saved = localStorage.getItem('brz-theme'); } catch {}
   const isLight = saved === 'light' || (!saved && window.matchMedia?.('(prefers-color-scheme: light)').matches);
   if (isLight) document.documentElement.classList.add('light');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && isLight) meta.content = '#fafafa';
   // v3: Listen for OS theme changes (realtime)
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener('change', (e) => {
-    if (localStorage.getItem('brz-theme')) return; // User has manual preference
+    let manualTheme = null;
+    try { manualTheme = localStorage.getItem('brz-theme'); } catch {}
+    if (manualTheme) return; // User has manual preference
     if (e.matches) document.documentElement.classList.add('light');
     else document.documentElement.classList.remove('light');
     const btn = _DOM.get('b-msg-theme');

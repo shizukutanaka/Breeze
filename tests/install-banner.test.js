@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { initInstallBanner } from '../src/app/install-banner.js';
 import { settingsPanelHtml } from '../src/app/settings-panel.js';
 
@@ -37,7 +38,7 @@ describe('src/app/install-banner.js — initInstallBanner', () => {
     }
   });
 
-  function setup({ ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', standalone = false, dismissedAt = null } = {}) {
+  function setup({ ua = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', standalone = false, dismissedAt = null, storageThrows = false } = {}) {
     const store = new Map();
     if (dismissedAt !== null) store.set('brz-install-dismissed', String(dismissedAt));
     const winListeners = {};
@@ -55,7 +56,10 @@ describe('src/app/install-banner.js — initInstallBanner', () => {
       onclick: null,
     };
 
-    setGlobal('localStorage', {
+    setGlobal('localStorage', storageThrows ? {
+      getItem: () => { throw new Error('SecurityError'); },
+      setItem: () => { throw new Error('SecurityError'); },
+    } : {
       getItem: (k) => (store.has(k) ? store.get(k) : null),
       setItem: (k, v) => { store.set(k, String(v)); },
     });
@@ -102,6 +106,13 @@ describe('src/app/install-banner.js — initInstallBanner', () => {
     h.appended[0].querySelector('#install-dl-btn').onclick();
     expect(h.opened[0][0]).toContain('Breeze-mac.dmg');
     expect(h.appended[0].removed).toBe(true);
+  });
+
+  it('initializes without throwing when localStorage throws on reads and writes', () => {
+    let h;
+    expect(() => { h = setup({ storageThrows: true }); }).not.toThrow();
+    expect(h.api).toBeTruthy();
+    expect(h.winListeners.beforeinstallprompt).toHaveLength(1);
   });
 
   it('respects 7-day dismiss cooldown and standalone suppression', () => {
@@ -186,5 +197,88 @@ describe('src/app/install-banner.js — initInstallBanner', () => {
   it('wiring: index.html exposes window.__breezeInstallBanner and runs it after _appModulesReady', () => {
     expect(html).toContain("import { initInstallBanner } from './src/app/install-banner.js'; window.__breezeInstallBanner = { initInstallBanner };");
     expect(html).toContain('globalThis.__breezeInstallBanner?.initInstallBanner({ DOM: _DOM, MS, t, esc, safeSetHTML, showToast, dbg: _dbg });');
+  });
+});
+
+describe('index.html boot storage guards', () => {
+  function bootSlice(startMarker, endMarker) {
+    const start = html.indexOf(startMarker);
+    const end = html.indexOf(endMarker, start + startMarker.length);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    return html.slice(start, end);
+  }
+
+  function makeElement(tagName) {
+    return {
+      tagName,
+      children: [],
+      removed: false,
+      className: '',
+      textContent: '',
+      href: '',
+      onclick: null,
+      setAttribute() {},
+      appendChild(child) { this.children.push(child); },
+      remove() { this.removed = true; },
+    };
+  }
+
+  function makeBootContext() {
+    const classes = new Set();
+    const appended = [];
+    const mediaListeners = [];
+    return {
+      context: {
+        localStorage: {
+          getItem: () => { throw new Error('SecurityError'); },
+          setItem: () => { throw new Error('SecurityError'); },
+        },
+        document: {
+          documentElement: {
+            classList: {
+              add: (name) => { classes.add(name); },
+              remove: (name) => { classes.delete(name); },
+            },
+          },
+          createElement: (tag) => makeElement(tag),
+          querySelector: () => null,
+          body: { appendChild: (el) => { appended.push(el); } },
+        },
+        window: {
+          matchMedia: () => ({
+            matches: false,
+            addEventListener: (type, fn) => { mediaListeners.push(fn); },
+          }),
+        },
+        t: (key) => key,
+        _DOM: { get: () => null },
+        _setThemeIcon: () => {},
+      },
+      classes,
+      appended,
+      mediaListeners,
+    };
+  }
+
+  it('theme and consent boot paths do not propagate storage exceptions', () => {
+    const autoTheme = bootSlice('// v3.5: Auto theme', 'const _DBG');
+    const consent = bootSlice('// v3.5: GDPR/CCPA data consent banner', '// P3 FIX:');
+    const restoreTheme = bootSlice('// Theme: auto-detect or restore preference', 'function toggleTheme()');
+    const { context, classes, appended, mediaListeners } = makeBootContext();
+
+    expect(() => vm.runInNewContext(autoTheme, context)).not.toThrow();
+    expect(classes.has('auto-theme')).toBe(true);
+
+    expect(() => vm.runInNewContext(consent, context)).not.toThrow();
+    expect(appended).toHaveLength(1);
+    const accept = appended[0].children.find((el) => el.tagName === 'button');
+    expect(accept).toBeTruthy();
+    expect(() => accept.onclick()).not.toThrow();
+    expect(appended[0].removed).toBe(true);
+
+    expect(() => vm.runInNewContext(restoreTheme, context)).not.toThrow();
+    expect(mediaListeners).toHaveLength(1);
+    expect(() => mediaListeners[0]({ matches: true })).not.toThrow();
   });
 });
