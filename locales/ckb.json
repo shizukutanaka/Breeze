@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "کارتی پەیوەندی",
+  "ccIntro": "ئەمە کارتێکی JSONیە ڕاستەوخۆ بگۆڕە بۆ ئامێرێکی تر.",
+  "ccExportMine": "کارتەکەم هەناردە بکە",
+  "ccImport": "کارتی هاوردە",
+  "ccExportStored": "کارتی پەیوەندی هەناردەکردنی نوێ",
+  "ccNoStored": "هیچ کارتێکی هاوردە بۆ ئەم پەیوەندییە نەنێردرێت.",
+  "ccExported": "کارتی پەیوەندی هەناردەکراوە.",
+  "ccImported": "کارتێکی پەیوەندی هاوردە کراوە.",
+  "ccMailIdentity": "ناسنامەی لایەنی ئیمەیل",
+  "ccInvalidJson": "کارتی پەیوەندیدارەکە بە شێوەی JSON هەڵناگرێت.",
+  "ccTooLarge": "کارتی پەیوەندیکردن زۆر گەورە (زیاترین ٦٤ کی بی)",
+  "ccUnsupportedVersion": "ئەم وەشانە کارتەی پەیوەندییە پشتگیری ناکرێت.",
+  "ccNoSections": "کارتەکە نە ناسنامەی Breeze و نە ناسنامەی Kaname هەیە.",
+  "ccInvalidField": "فیلدی کارتەکانی پەیوەندی {0} هەڵەیە.",
+  "ccNoBreeze": "ئەم کارتەش هیچ ناسنامەیەکی بریز نییە بۆ زیادکردنی وەک پەیوەندییە چاتەکە.",
+  "ccSafetyMismatch": "ژمارەی سەلامەتی (براز) لەگەڵ کلیلە گشتییەکە ناگونجێت.",
+  "ccKeyConflict": "کلیلێکی جیاواز بۆ ئەم ناسنامەی پەیوەندیە لەئێستادا پارێزراوە."
 }

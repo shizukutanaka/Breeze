@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Байланыш картасы",
+  "ccIntro": "Бул JSON картасын башка түзмөк менен түз алмаштыруу. Breeze эч качан серверге жүктөп бербейт.",
+  "ccExportMine": "Картамды экспорттоо",
+  "ccImport": "Импорттук карта",
+  "ccExportStored": "Кайра экспорттоо боюнча контакттык карта",
+  "ccNoStored": "Бул байланыш үчүн импорттолгон карта сакталбайт.",
+  "ccExported": "Контакттык карта экспорттолду.",
+  "ccImported": "Байланыш картасы импорттолду.",
+  "ccMailIdentity": "Электрондук почтанын идентификациясы",
+  "ccInvalidJson": "Байланыш картасы JSON-да жок.",
+  "ccTooLarge": "Контакт картасы өтө чоң (64 КиБ максималдуу).",
+  "ccUnsupportedVersion": "Бул байланыш картасынын версиясы колдоого алынбайт.",
+  "ccNoSections": "Контакт картасында \"Бриз\" же \"Канам\" идентификациясы жок.",
+  "ccInvalidField": "Колдонуучу картанын талаасы {0} жараксыз.",
+  "ccNoBreeze": "Бул картада чат байланышы катары кошуу үчүн Breeze идентификациясы жок.",
+  "ccSafetyMismatch": "Breeze коопсуздук номери коомдук ачкыч менен дал келбейт.",
+  "ccKeyConflict": "Бул байланыш ID үчүн башка ачкыч сакталган."
 }

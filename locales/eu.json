@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Harremanetarako txartela",
+  "ccIntro": "JSON txartela beste gailu batekin trukatu zuzenean.",
+  "ccExportMine": "Atera nire txartela.",
+  "ccImport": "Inportazio txartela",
+  "ccExportStored": "Berriz esportatzeko kontaktu txartela",
+  "ccNoStored": "Ez dago txartelik.",
+  "ccExported": "Kontaktua-txartela esportatua.",
+  "ccImported": "-Kartel inprimatua.",
+  "ccMailIdentity": "E-mail-aren aldean dagoen identitatea",
+  "ccInvalidJson": "Harremanetarako txartela ez da JSON baliozkoa.",
+  "ccTooLarge": "Kontaktu txartela handiegia da (gehienez 64 KiB).",
+  "ccUnsupportedVersion": "Ez dago kontaktu txartela bertsio hau babestuta.",
+  "ccNoSections": "Kontaktu-txartelak ez du Breeze edo Kaname identitatea.",
+  "ccInvalidField": "Kontaktu txartela {0} eremua ez da baliozkoa.",
+  "ccNoBreeze": "Txartel honek ez du Breeze-ren nortasun-agiririk.",
+  "ccSafetyMismatch": "Breeze segurtasun zenbakiak ez du funtzionatzen.",
+  "ccKeyConflict": "Beste giltza bat dago gordeta kontaktu-identitate horretarako."
 }

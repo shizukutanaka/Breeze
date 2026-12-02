@@ -1235,5 +1235,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "כרטיס קשר",
+  "ccIntro": "חילופי את כרטיס JSON הזה ישירות עם מכשיר אחר. בריז אף פעם לא מעלה אותו לשרת.",
+  "ccExportMine": "-תוציאי את הכרטיס שלי .",
+  "ccImport": "כרטיס ייבוא",
+  "ccExportStored": "כרטיס קשר לסחוב מחדש",
+  "ccNoStored": "לא נשמר כרטיס מובטח עבור הקשר הזה.",
+  "ccExported": "כרטיס קשר מוציא.",
+  "ccImported": "כרטיס קשר מובטח.",
+  "ccMailIdentity": "זהות בצד הדואר האלקטרוני",
+  "ccInvalidJson": "כרטיס הקשר אינו JSON תקף.",
+  "ccTooLarge": "כרטיס הקשר גדול מדי (מגובה 64 KiB).",
+  "ccUnsupportedVersion": "גרסה זו של כרטיס הקשר לא תומכת.",
+  "ccNoSections": "כרטיס הקשר אין אישיות של בריז או קנאם.",
+  "ccInvalidField": "שדה כרטיס הקשר {0} אינו חוקי.",
+  "ccNoBreeze": "כרטיס זה אין זהות בריז כדי להוסיף כשינוי.",
+  "ccSafetyMismatch": "מספר הבטיחות של בריז לא מתאים למפתח הציבורי.",
+  "ccKeyConflict": "מפתח שונה כבר נשמר עבור תעודת זהות הקשר."
 }

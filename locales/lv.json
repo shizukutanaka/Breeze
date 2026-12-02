@@ -1235,5 +1235,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontaktkartes",
+  "ccIntro": "JSON karti izmainīs tieši ar citu ierīci.",
+  "ccExportMine": "Eksporti manu karti.",
+  "ccImport": "Importa karte",
+  "ccExportStored": "Atkārtotas eksporta kontaktkarte",
+  "ccNoStored": "Šim kontaktam nav glabāta importēta karte.",
+  "ccExported": "Eksportēta kontaktkarte.",
+  "ccImported": "Kontakta karte importēta.",
+  "ccMailIdentity": "E-pastu identitātes",
+  "ccInvalidJson": "Kontaktkartes nav spēkā JSON.",
+  "ccTooLarge": "Kontaktkartes ir pārāk liela (maksimāli 64 KiB).",
+  "ccUnsupportedVersion": "Šī kontaktkarte versija nav atbalstīta.",
+  "ccNoSections": "Kontaktkartē nav ne Breeze, ne Kaname identitātes.",
+  "ccInvalidField": "Kontakta kartes laukums {0} ir nepareizi.",
+  "ccNoBreeze": "Šai kartei nav Breeze identitātes, ko pievienot kā klepu kontaktam.",
+  "ccSafetyMismatch": "Brīzes drošības numurs neatbilst publiskai.",
+  "ccKeyConflict": "Šī kontaktatestība jau ir savākta ar citu klavieru."
 }

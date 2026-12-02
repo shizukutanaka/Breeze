@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kartu kontak",
+  "ccIntro": "Bertukar kartu JSON ini langsung dengan perangkat lain. Breeze tidak pernah mengunggahnya ke server.",
+  "ccExportMine": "Ekspor kartu saya",
+  "ccImport": "Kartu impor",
+  "ccExportStored": "Kartu kontak ekspor kembali",
+  "ccNoStored": "Tidak ada kartu impor yang disimpan untuk kontak ini.",
+  "ccExported": "Kartu kontak diekspor.",
+  "ccImported": "Kartu kontak diimpor.",
+  "ccMailIdentity": "Identitas email",
+  "ccInvalidJson": "Kartu kontak tidak valid JSON.",
+  "ccTooLarge": "Kartu kontak terlalu besar (maksimum 64 KiB).",
+  "ccUnsupportedVersion": "Versi kartu kontak ini tidak didukung.",
+  "ccNoSections": "Kartu kontak tidak memiliki identitas Breeze atau Kaname.",
+  "ccInvalidField": "Lapangan kartu kontak {0} tidak valid.",
+  "ccNoBreeze": "Kartu ini tidak memiliki identitas Breeze untuk ditambahkan sebagai kontak obrolan.",
+  "ccSafetyMismatch": "Nomor keselamatan Breeze tidak sesuai dengan kunci publik.",
+  "ccKeyConflict": "Kunci yang berbeda sudah disimpan untuk ID kontak ini."
 }

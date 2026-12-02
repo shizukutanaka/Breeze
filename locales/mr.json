@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "संपर्क कार्ड",
+  "ccIntro": "या JSON कार्डला थेट दुसर्या डिव्हाइसवर बदला. Breeze कधीही सर्व्हरवर अपलोड करत नाही.",
+  "ccExportMine": "माझे कार्ड निर्यात करा",
+  "ccImport": "आयात कार्ड",
+  "ccExportStored": "पुन्हा निर्यात करण्यासाठी संपर्क कार्ड",
+  "ccNoStored": "या संपर्कात येण्यासाठी आयात केलेले कार्ड साठवलेले नाही.",
+  "ccExported": "संपर्क कार्ड निर्यात केले.",
+  "ccImported": "संपर्क कार्ड आयात केले.",
+  "ccMailIdentity": "ई-मेल साइड ओळख",
+  "ccInvalidJson": "संपर्क कार्ड JSON वैध नाही.",
+  "ccTooLarge": "संपर्क कार्ड खूप मोठे आहे (जास्तीत जास्त 64 किब).",
+  "ccUnsupportedVersion": "या संपर्क कार्ड आवृत्तीला समर्थन नाही.",
+  "ccNoSections": "संपर्क कार्डमध्ये ब्रीझ किंवा कानॅमची ओळख नाही.",
+  "ccInvalidField": "संपर्क कार्ड फील्ड {0} अमान्य आहे.",
+  "ccNoBreeze": "या कार्डमध्ये चॅट संपर्क म्हणून जोडण्यासाठी ब्रीझची ओळख नाही.",
+  "ccSafetyMismatch": "ब्रीझ सुरक्षा क्रमांक सार्वजनिक कळाशी जुळत नाही.",
+  "ccKeyConflict": "या संपर्क ओळखपत्रासाठी आधीच वेगळी चावी जतन केली आहे."
 }

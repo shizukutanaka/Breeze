@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kaadị ịkpọtụrụ",
+  "ccIntro": "Gbanwee kaadị JSON a ozugbo na ngwaọrụ ọzọ. Breeze adịghị bulite ya na ihe nkesa.",
+  "ccExportMine": "Bịanụ nyefee kaadị m",
+  "ccImport": "Kaadị mbubata",
+  "ccExportStored": "Kaadị ịkpọtụrụ maka mbupụ ọzọ",
+  "ccNoStored": "A naghị edebe kaadị ọ bụla e si n'ebe ahụ nweta maka kọntaktị a.",
+  "ccExported": "E bupụrụ kaadị kọntaktị.",
+  "ccImported": "E wetara kaadị kọntaktị.",
+  "ccMailIdentity": "Nkọwapụta nke email",
+  "ccInvalidJson": "Kaadị kọntaktị abụghị JSON dị irè.",
+  "ccTooLarge": "Kaadị kọntaktị ahụ buru ibu (karịa 64 KiB).",
+  "ccUnsupportedVersion": "A naghị akwado ụdị kaadị kọntaktị a.",
+  "ccNoSections": "Kaadị ahụ enweghị ụdị onye Breeze ma ọ bụ nke Kaname.",
+  "ccInvalidField": "Ubi kaadị kọntaktị {0} adịghị irè.",
+  "ccNoBreeze": "Kaadị a enweghị ihe ọ bụla Breeze na-ekwu banyere ya iji tinye ya dị ka kọntaktị nkata.",
+  "ccSafetyMismatch": "Nọmba nchekwa Breeze ekwekọghị na isi ihe.",
+  "ccKeyConflict": "A na-echekwa igodo dị iche maka njirimara kọntaktị a."
 }

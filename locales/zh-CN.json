@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "联系卡",
+  "ccIntro": "直接将JSON卡交换到其他设备.Breeze从来没有上传到服务器.",
+  "ccExportMine": "输出我的卡片",
+  "ccImport": "进口卡",
+  "ccExportStored": "转出口联系卡",
+  "ccNoStored": "没有进口卡存储用于此联系.",
+  "ccExported": "联系卡出口.",
+  "ccImported": "联系卡进口.",
+  "ccMailIdentity": "电子邮件侧身份",
+  "ccInvalidJson": "联系卡不是有效的JSON.",
+  "ccTooLarge": "联系卡太大 (最高64 KiB).",
+  "ccUnsupportedVersion": "这种联系卡版本不支持.",
+  "ccNoSections": "联系卡没有Breeze或Kaname身份.",
+  "ccInvalidField": "联系卡的字段 {0} 是无效的.",
+  "ccNoBreeze": "这张卡没有Breeze身份,可以作为聊天联系人添加.",
+  "ccSafetyMismatch": "风气安全号码不符合公钥.",
+  "ccKeyConflict": "已保存了不同的密钥,"
 }

@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Samskiptabréf",
+  "ccIntro": "Skipta um þetta JSON kort beint með öðrum tæki. Breeze aldrei hlaða það upp á netþjón.",
+  "ccExportMine": "Færðu út kortinu mitt.",
+  "ccImport": "Innflutningskort",
+  "ccExportStored": "Tilkynningarskort til endurflutningi",
+  "ccNoStored": "Ekki er geymt innfluttað kort fyrir þessa tengingu.",
+  "ccExported": "Kynningarkortur er útflutinn.",
+  "ccImported": "Finnabréf innfluttað.",
+  "ccMailIdentity": "E-post-síða auðkenni",
+  "ccInvalidJson": "Kynningskorturinn er ekki gildur JSON.",
+  "ccTooLarge": "Nánar er að finna að umfjöllunarsetningin er of stór (64 KiB að hámarki).",
+  "ccUnsupportedVersion": "Þessi útgáfa af sambandskortinu er ekki styððð.",
+  "ccNoSections": "Viðtölukorturinn hefur hvorki Breeze né Kaname.",
+  "ccInvalidField": "Fylkið í sambandskorti {0} er ónýtt.",
+  "ccNoBreeze": "Þetta kort hefur ekki nafn Breeze til að bæta við sem spjall samband.",
+  "ccSafetyMismatch": "Öryggisnúmer Breeze samsvarar ekki opinberum lyklinum.",
+  "ccKeyConflict": "Önnur lykill er þegar geymdur fyrir þessa sambandsmerki."
 }

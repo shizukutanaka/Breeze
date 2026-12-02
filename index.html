@@ -1508,6 +1508,8 @@ import { createSoundHelper } from './src/app/sound.js';
 window.__breezeSound = createSoundHelper();
 import { createShareTools } from './src/app/share.js';
 window.__breezeShare = { createShareTools };
+import { createContactCardTools } from './src/app/contact-card.js';
+window.__breezeContactCard = { createContactCardTools };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
@@ -2143,6 +2145,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     cvBlocked: "Sending blocked: a contact’s keys changed. Compare safety numbers and re-verify, or turn off strict mode in /verify.",
     cvAuditChanged: "Contact verification invalidated:",
     cvAuditVerified: "Contact verified:",
+    ccTitle: 'Contact card', ccIntro: 'Exchange this JSON card directly with another device. Breeze never uploads it to a server.', ccExportMine: 'Export my card', ccImport: 'Import card', ccExportStored: 'Re-export contact card', ccNoStored: 'No imported card is stored for this contact.', ccExported: 'Contact card exported.', ccImported: 'Contact card imported.', ccMailIdentity: 'Email-side identity', ccInvalidJson: 'The contact card is not valid JSON.', ccTooLarge: 'The contact card is too large (64 KiB maximum).', ccUnsupportedVersion: 'This contact card version is not supported.', ccNoSections: 'The contact card has neither a Breeze nor a Kaname identity.', ccInvalidField: 'The contact card field {0} is invalid.', ccNoBreeze: 'This card has no Breeze identity to add as a chat contact.', ccSafetyMismatch: 'The Breeze safety number does not match the public key.', ccKeyConflict: 'A different key is already saved for this contact ID.',
     vaultTitle: 'Vault locked',
     vaultIdleLabel: 'Vault auto-lock after inactivity', vaultIdleMinutes: '{0} min', vaultIdleOff: 'Off', vaultIdleHelp: 'Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.',
     vaultUnlock: 'Enter the separate vault passphrase',
@@ -13278,6 +13281,7 @@ async function initMessenger(dbName) {
       <div class="fw-700 text-sm mb-2">${esc(contactDisplayName(contact))}</div>
       ${contact.alias ? '<div class="text-xs color-t3 mb-2">@' + esc(contactDisplayName({ name: contact.alias })) + '</div>' : ''}
       ${peerName ? '<div class="text-xs color-t3 mb-2">' + esc(t('peerNameLabel')) + ': ' + esc(peerName) + '</div>' : ''}
+      ${contact.kaname ? '<div class="text-xs color-t3 mb-2">' + esc(t('ccMailIdentity')) + ': ' + esc([contact.kaname.email, typeof contact.kaname.identity_pub === 'string' ? contact.kaname.identity_pub.slice(0, 24) + '…' : ''].filter(Boolean).join(' · ')) + '</div>' : ''}
       <label class="i-tiny-meta">${esc(t('nicknameLabel'))}</label>
       <input class="field modal-input" type="text" maxlength="64" value="${contact.nameLocked ? esc(contactDisplayName(contact)) : ''}" placeholder="${esc(contactDisplayName({ name: contact.profileName || contact.name || '' }))}" autocomplete="off">
       <div class="i-tiny-meta">${esc(t('nicknameLocalNote'))}</div>
@@ -13700,6 +13704,14 @@ async function initMessenger(dbName) {
   const shareInvite = _shareTools?.shareInvite || (async () => {});
   const showMigratePanel = _shareTools?.showMigratePanel || (() => {});
 
+  // Contact-card compatibility stays device-to-device: the module only reads
+  // and writes local files/IndexedDB records through these closure deps.
+  const _contactCards = globalThis.__breezeContactCard?.createContactCardTools({
+    identityPub: () => myPubB64, myName: () => myName, activeContact: () => activeContact,
+    dbGet, dbPut, addContact, renderContacts, downloadBlob, auditLog,
+    t, esc, safeSetHTML, showToast, dbg: _dbg,
+  });
+
   const _offlinePairing = globalThis.__breezeOfflinePairing?.createOfflinePairing({
     MS, t, esc, safeSetHTML, sign: signMessage, verify: verifySignature,
     me: () => myPubB64, sigPub: () => _signingPubB64, name: () => myName,
@@ -13964,6 +13976,29 @@ async function initMessenger(dbName) {
       input.type = 'file'; input.accept = '.txt,.json,.zip';
       input.onchange = async (ev) => { if (ev.target.files[0]) await importChat(ev.target.files[0]); };
       input.click();
+      return;
+    }
+
+    // /card — mi-contact-card v1 compatibility files. Export/import are
+    // strictly local file operations; no relay or server endpoint is involved.
+    if (val === '/card') {
+      e.preventDefault(); clearInput();
+      _contactCards?.showPanel();
+      return;
+    }
+    if (val === '/card export') {
+      e.preventDefault(); clearInput();
+      await _contactCards?.exportMine();
+      return;
+    }
+    if (val === '/card import') {
+      e.preventDefault(); clearInput();
+      _contactCards?.pickImportFile();
+      return;
+    }
+    if (val === '/card export-contact') {
+      e.preventDefault(); clearInput();
+      _contactCards?.exportStored(activeContact);
       return;
     }
 

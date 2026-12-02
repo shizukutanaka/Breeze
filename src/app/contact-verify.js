@@ -134,6 +134,14 @@ export function createContactVerify(D) {
     D.safeSetHTML(overlay, `<div class="modal verification-modal"><div class="i-emoji-lg">${iconSlot('lock')}</div><div class="fw-700 text-sm mb-2">${D.t('safetyNumber')}</div><div class="i-safety-num">${D.esc(num || '')}</div><div class="text-xs color-t3 mb-3">${D.t('safetyDesc')}</div><div class="text-xs mb-3" id="kt-audit-status">${D.esc(D.t('ktChecking'))}</div></div>`);
     const modal = overlay.firstElementChild;
     const both = document.createElement('p'); both.className = 'text-xs'; both.textContent = D.t('cvCompare') + (combined ? '\n' + combined : '\n' + D.t('cvMissingPin')); modal.appendChild(both);
+    if (fresh.kaname && typeof fresh.kaname === 'object') {
+      const mail = document.createElement('p'); mail.className = 'text-xs color-t3';
+      const parts = [];
+      if (typeof fresh.kaname.email === 'string' && fresh.kaname.email) parts.push(fresh.kaname.email.slice(0, 254));
+      if (typeof fresh.kaname.identity_pub === 'string' && fresh.kaname.identity_pub) parts.push(fresh.kaname.identity_pub.slice(0, 24) + '…');
+      if (typeof fresh.kaname.safety_number === 'string' && fresh.kaname.safety_number) parts.push(fresh.kaname.safety_number.slice(0, 128));
+      if (parts.length) { mail.textContent = D.t('ccMailIdentity') + ': ' + parts.join(' · '); modal.appendChild(mail); }
+    }
     const strict = document.createElement('label'), checkbox = document.createElement('input'); strict.className = 'verification-strict'; checkbox.type = 'checkbox'; checkbox.checked = s.strict !== false;
     strict.append(checkbox, document.createTextNode(D.t('cvStrict'))); modal.appendChild(strict);
     const result = document.createElement('p'); result.setAttribute('role', 'status'); result.textContent = D.t(labelKey(s)); modal.appendChild(result);

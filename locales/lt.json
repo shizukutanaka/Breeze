@@ -1242,5 +1242,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontaktinė kortelė",
+  "ccIntro": "JSON kortelę tiesiog keičiame su kitu įrenginiu.",
+  "ccExportMine": "Išvežk mano kortelę.",
+  "ccImport": "Importos kortelė",
+  "ccExportStored": "Atkūrimo kontaktinė kortelė",
+  "ccNoStored": "Šiam kontaktui nėra saugoma importuota kortelė.",
+  "ccExported": "Išvežta kontaktinė kortelė.",
+  "ccImported": "Importuota kontaktinė kortelė.",
+  "ccMailIdentity": "Pašto pusės tapatybė",
+  "ccInvalidJson": "Kontaktinė kortelė nėra galiojanti JSON.",
+  "ccTooLarge": "Kontaktinė kortelė yra per didelė (mažiausiai 64 KiB).",
+  "ccUnsupportedVersion": "Ši kontaktinės kortelės versija nėra palaikoma.",
+  "ccNoSections": "Kontaktinė kortelė neturi nei \"Breeze\" nei \"Kaname\" tapatybės.",
+  "ccInvalidField": "Kontaktinės kortelės laukas {0} yra negaliojamas.",
+  "ccNoBreeze": "Ši kortelė neturi Breeze tapatybės, kurią galima pridėti kaip pokalbio kontaktą.",
+  "ccSafetyMismatch": "Saugumo numeris \"Breeze\" neatitinka viešosios raktos.",
+  "ccKeyConflict": "Užsirašyti kitas raktas už šį kontaktinį ID."
 }

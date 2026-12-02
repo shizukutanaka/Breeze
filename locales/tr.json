@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "İletişim kartı",
+  "ccIntro": "Bu JSON kartını doğrudan başka bir cihazla değiştir. Breeze asla bir sunucuya yüklemez.",
+  "ccExportMine": "Kartımı dışarı çıkar .",
+  "ccImport": "İçe aktarma kartı",
+  "ccExportStored": "Yeniden ihracat için iletişim kartı",
+  "ccNoStored": "Bu bağlantı için ithal edilmiş bir kart saklanmaz.",
+  "ccExported": "İletişim kartı ihraç edildi.",
+  "ccImported": "İletişim kartı ithal edildi.",
+  "ccMailIdentity": "E-posta tarafı kimliği",
+  "ccInvalidJson": "İletişim kartı geçerli JSON değil.",
+  "ccTooLarge": "İletişim kartı çok büyüktür (maksimum 64 KiB).",
+  "ccUnsupportedVersion": "Bu iletişim kartı sürümü desteklenmiyor.",
+  "ccNoSections": "İletişim kartında ne bir Breeze ne de bir Kaname kimliği yok.",
+  "ccInvalidField": "İletişim kartı alanı {0} geçersiz.",
+  "ccNoBreeze": "Bu kartın sohbet bağlantısı olarak eklenecek bir Breeze kimliği yok.",
+  "ccSafetyMismatch": "Breeze güvenlik numarası kamu anahtarıyla eşleşmiyor.",
+  "ccKeyConflict": "Bu iletişim kimliği için farklı bir anahtar zaten kaydedilmiştir."
 }

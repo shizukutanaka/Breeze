@@ -5,7 +5,7 @@ import { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, SLASH_FEATURED, SLASH_E
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
-const COMMANDS_70 = ['/help', '/search', '/searchall', '/pins', '/bookmarks', '/reply', '/poll', '/timer', '/schedule', '/clear', '/export', '/import', '/summarize', '/reactions', '/compact', '/files', '/print', '/rendezvous', '/offlinepair', '/info', '/note', '/pin', '/mute', '/archive', '/unblock', '/members', '/admin', '/add', '/label', '/sort', '/newgroup', '/rename', '/invite', '/qr', '/share', '/contacts', '/focus', '/settings', '/theme', '/wallpaper', '/lock', '/sound', '/compress', '/alias', '/whoami', '/who', '/debug', '/security', '/verify', '/audit', '/retention', '/backup', '/keywrap', '/vault', '/sessions', '/wipe', '/gdpr', '/panic', '/devices', '/link', '/linkto', '/unlink', '/history', '/migrate', '/profile', '/stickers', '/location', '/retry', '/drop', '/room'];
+const COMMANDS_71 = ['/help', '/search', '/searchall', '/pins', '/bookmarks', '/reply', '/poll', '/timer', '/schedule', '/clear', '/export', '/import', '/summarize', '/reactions', '/compact', '/files', '/print', '/rendezvous', '/offlinepair', '/info', '/note', '/pin', '/mute', '/archive', '/unblock', '/members', '/admin', '/add', '/label', '/sort', '/newgroup', '/rename', '/invite', '/qr', '/share', '/contacts', '/card', '/focus', '/settings', '/theme', '/wallpaper', '/lock', '/sound', '/compress', '/alias', '/whoami', '/who', '/debug', '/security', '/verify', '/audit', '/retention', '/backup', '/keywrap', '/vault', '/sessions', '/wipe', '/gdpr', '/panic', '/devices', '/link', '/linkto', '/unlink', '/history', '/migrate', '/profile', '/stickers', '/location', '/retry', '/drop', '/room'];
 
 const EN_DESCS = {
   cmdDescHelp: 'List all commands',
@@ -248,7 +248,7 @@ describe('slash-help extraction and unknown-command fallback', () => {
       '<b>CONTACTS</b>',
       '/info · /note · /pin · /mute · /archive · /unblock · /members · /admin',
       '/add · /label · /sort · /newgroup · /rename · /invite · /qr · /share',
-      '/contacts export · /contacts import',
+      '/contacts export · /contacts import · /card · /card export · /card import · /card export-contact',
       '',
       '<b>SETTINGS</b>',
       '/focus [min] [all]',
@@ -314,9 +314,9 @@ describe('slash-help extraction and unknown-command fallback', () => {
 });
 
 describe('slash-picker exported data', () => {
-  it('keeps the original 70 commands in the original order', () => {
-    expect(SLASH_COMMANDS).toEqual(COMMANDS_70);
-    expect(SLASH_COMMANDS).toHaveLength(70);
+  it('keeps the 71 commands in the original order', () => {
+    expect(SLASH_COMMANDS).toEqual(COMMANDS_71);
+    expect(SLASH_COMMANDS).toHaveLength(71);
   });
 
   it('keeps featured commands valid and examples within the command inventory', () => {

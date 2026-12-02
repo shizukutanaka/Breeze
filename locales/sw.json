@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kadi ya mawasiliano",
+  "ccIntro": "Kubadilishana kadi hii JSON moja kwa moja na kifaa kingine. Breeze kamwe uploads yake kwa server.",
+  "ccExportMine": "Kupeleka kadi yangu nje",
+  "ccImport": "Kadi ya kuagiza",
+  "ccExportStored": "Kadi ya mawasiliano ya kusafirisha tena",
+  "ccNoStored": "Hakuna kadi ya kuagiza iliyohifadhiwa kwa ajili ya kuwasiliana na mtu huyo.",
+  "ccExported": "Kadi ya mawasiliano iliyotumwa.",
+  "ccImported": "Kadi ya mawasiliano imeingizwa.",
+  "ccMailIdentity": "Utambulisho wa upande wa barua pepe",
+  "ccInvalidJson": "Kadi ya mawasiliano si halali JSON.",
+  "ccTooLarge": "Kadi ya kuwasiliana ni kubwa mno (kiasi cha juu cha KiB 64).",
+  "ccUnsupportedVersion": "Toleo hili la kadi ya mawasiliano halitegemezwi.",
+  "ccNoSections": "Kadi ya mawasiliano haina Breeze wala Kaname utambulisho.",
+  "ccInvalidField": "uwanja wa kadi ya kuwasiliana {0} ni batili.",
+  "ccNoBreeze": "Kadi hii haina kitambulisho Breeze kuongeza kama mawasiliano chat.",
+  "ccSafetyMismatch": "Nambari ya usalama ya Breeze haifai ufunguo wa umma.",
+  "ccKeyConflict": "Ufunguo tofauti tayari umehifadhiwa kwa kitambulisho hiki cha mawasiliano."
 }

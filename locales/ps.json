@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "د اړیکو کارت",
+  "ccIntro": "د JSON کارت مستقیم د بل وسیلې سره بدل کړئ. بریز هیڅکله دا سرور ته نه پورته کوي.",
+  "ccExportMine": "زما کارت صادر کړئ",
+  "ccImport": "د وارداتو کارت",
+  "ccExportStored": "د بیا صادراتو د اړیکو کارت",
+  "ccNoStored": "د دې تماس لپاره هیڅ وارد شوي کارت نه ساتل کیږي.",
+  "ccExported": "د اړیکو کارت صادر شوی.",
+  "ccImported": "د تماس کارت وارد شوی.",
+  "ccMailIdentity": "د بریښنالیک اړخ هویت",
+  "ccInvalidJson": "د اړیکې کارت د JSON اعتبار نلري.",
+  "ccTooLarge": "د تماس کارت ډیر لوی دی (زیات 64 KiB).",
+  "ccUnsupportedVersion": "د تماس کارت د دې نسخه ملاتړ نه کیږي.",
+  "ccNoSections": "د تماس کارت نه د بريز او نه د Kaname هویت لري.",
+  "ccInvalidField": "د تماس کارت ساحه {0} بې ځایه ده.",
+  "ccNoBreeze": "دا کارت د چیټ اړیکې په توګه د Breeze پیژندنه نلري.",
+  "ccSafetyMismatch": "د بريز د خوندیتوب شمیره د عامه کلید سره مطابقت نلري.",
+  "ccKeyConflict": "د دې اړیکې پیژندګلوي لپاره یو بل کلید لا دمخه خوندي شوی."
 }

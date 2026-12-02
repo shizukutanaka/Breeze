@@ -1235,5 +1235,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Karta za kontakt",
+  "ccIntro": "Breeze ga nikada ne uplađuje na server.",
+  "ccExportMine": "Izvezite moju karticu.",
+  "ccImport": "Karta za uvoz",
+  "ccExportStored": "Kontaktna kartica za ponovnu izvoz",
+  "ccNoStored": "Za ovaj kontakt ne skladišten je nijedna uvožena kartica.",
+  "ccExported": "Kontaktna karta je izvođena.",
+  "ccImported": "-Importirana kontaktna karta.",
+  "ccMailIdentity": "Identitet na strani e-pošte",
+  "ccInvalidJson": "Kontaktna kartica nije važna JSON.",
+  "ccTooLarge": "Kontaktna kartica je prevelika (maksimalno 64 KiB).",
+  "ccUnsupportedVersion": "Ova verzija kartice za kontakt nije podržana.",
+  "ccNoSections": "Karta za kontakt nema ni Breeze ni Kaname identitet.",
+  "ccInvalidField": "Polje za kontakt karticu {0} je nevažeće.",
+  "ccNoBreeze": "Ova karta nema Breeze identitet da se doda kao kontakt.",
+  "ccSafetyMismatch": "Breeze broj bezbednosti ne odgovara javnom ključu.",
+  "ccKeyConflict": "Drugi ključ je već sačuvani za ovaj kontaktni ID."
 }

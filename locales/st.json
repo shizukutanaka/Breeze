@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Karete ea ho ikopanya",
+  "ccIntro": "Fetola karete ena ea JSON ka kotloloho ka sesebelisoa se seng. Breeze ha e e-s'o e romelle ho seva.",
+  "ccExportMine": "Romella karete ea ka kantle ho naha",
+  "ccImport": "Karete ea ho kenya",
+  "ccExportStored": "Karete ea ho ikopanya le ba rekisang thepa",
+  "ccNoStored": "Ha ho na karete e tsoang linaheng tse ling e bolokiloeng bakeng sa ho ikopanya le motho enoa.",
+  "ccExported": "Karete ea ho ikopanya e romelletsoe kantle ho naha.",
+  "ccImported": "Karete ea ho ikopanya e tlisitsoe.",
+  "ccMailIdentity": "Boitsebiso ba lehlakoreng la imeile",
+  "ccInvalidJson": "Karete ea ho ikopanya ha e sebetse JSON.",
+  "ccTooLarge": "Karete ea ho ikopanya le motho e kholo haholo (e ka ba 64 KiB ka ho fetisisa).",
+  "ccUnsupportedVersion": "Mofuta ona oa karete ea ho ikopanya ha o tšehetsoe.",
+  "ccNoSections": "Karete ea ho ikopanya ha e na boitsebiso ba Breeze kapa Kaname.",
+  "ccInvalidField": "Tšimo ea karete ea ho ikopanya {0} ha e sebetse.",
+  "ccNoBreeze": "Karete ena ha e na boitsebiso ba Breeze boo u ka bo kenyang e le motho eo u ka buang le eena.",
+  "ccSafetyMismatch": "Nomoro ea polokeho ea Breeze ha e tšoane le senotlolo sa sechaba.",
+  "ccKeyConflict": "Selemo sena se se se bolokiloe ka senotlolo se fapaneng."
 }

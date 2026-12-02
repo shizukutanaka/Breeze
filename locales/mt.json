@@ -1249,5 +1249,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Karta ta' kuntatt",
+  "ccIntro": "Skambja din il-karta JSON direttament ma 'mezz ieħor. Breeze qatt ma tniżżelha għal server.",
+  "ccExportMine": "Esporta l-karta tiegħi",
+  "ccImport": "Karta ta' importazzjoni",
+  "ccExportStored": "Karta ta' kuntatt għar-riesportazzjoni",
+  "ccNoStored": "L- ebda karta importata ma tinħażen għal dan il- kuntatt.",
+  "ccExported": "Karta ta' kuntatt esportata.",
+  "ccImported": "Karta ta' kuntatt importata.",
+  "ccMailIdentity": "Id-data tal-ħruġ",
+  "ccInvalidJson": "Il-karta tal-kuntatt mhix valida JSON.",
+  "ccTooLarge": "Il-karta tal-kuntatt hija kbira wisq (64 KiB massimu).",
+  "ccUnsupportedVersion": "Din il- verżjoni tal- karta tal- kuntatt mhix appoġġjata.",
+  "ccNoSections": "Il-karta tal-kuntatt m'għandha l-ebda Breeze jew l-identità Kaname.",
+  "ccInvalidField": "Il-qasam tal-karta tal-kuntatt {0} huwa involu.",
+  "ccNoBreeze": "Din il-karta m'għandhiex l-identità Breeze biex iżżid bħala kuntatt tal-chat.",
+  "ccSafetyMismatch": "In-numru tas-sigurtà tal-Breeze ma jaqbilx mal-iskema pubblika.",
+  "ccKeyConflict": "Il-kodiċi ta' identifikazzjoni tal-kuntatt diġà ġie maħżun."
 }

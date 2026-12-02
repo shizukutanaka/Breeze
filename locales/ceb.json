@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontak card",
+  "ccIntro": "Ang Breeze dili gayod mag-upload niini sa server.",
+  "ccExportMine": "I-export ang akong kard",
+  "ccImport": "Import card",
+  "ccExportStored": "Kontakto nga kard sa pag-export",
+  "ccNoStored": "Walay importadong kard ang gitipigan alang niining kontak.",
+  "ccExported": "Ang contact card gi-export.",
+  "ccImported": "Imported contact card.",
+  "ccMailIdentity": "Email-side identity",
+  "ccInvalidJson": "Ang contact card dili balido nga JSON.",
+  "ccTooLarge": "Ang contact card dako kaayo (mahimungkot 64 KiB).",
+  "ccUnsupportedVersion": "Kini nga bersyon sa contact card dili suportado.",
+  "ccNoSections": "Ang contact card walay Breeze o Kaname identity.",
+  "ccInvalidField": "Ang haligi sa contact card {0} dili mabilugan.",
+  "ccNoBreeze": "Kining kardha walay Breeze nga idente aron madugang ingong chat contact.",
+  "ccSafetyMismatch": "Ang numero sa seguridad sa Breeze dili mosangpot sa publikong yawe.",
+  "ccKeyConflict": "Ang laing yawe na-save alang niining contact ID."
 }

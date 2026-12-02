@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontaktkaard",
+  "ccIntro": "vahetage JSON-kaard otse teise seadmega.",
+  "ccExportMine": "Ekspordi oma kaardi",
+  "ccImport": "Impordi kaard",
+  "ccExportStored": "Reeksportkontaktikaart",
+  "ccNoStored": "Selle kontaktis ei ole impordi kaarti.",
+  "ccExported": "Ekspordieritud kontaktkaard.",
+  "ccImported": "Kontaktikaart importitud.",
+  "ccMailIdentity": "E-posti kõrvalseisund",
+  "ccInvalidJson": "Kontaktkaart ei ole kehtiv JSON.",
+  "ccTooLarge": "Kontaktkaard on liiga suur (maksimaalselt 64 KiB).",
+  "ccUnsupportedVersion": "Seda kontaktkaardi versiooni ei toeta.",
+  "ccNoSections": "Kontaktkaardil ei ole Breeze ega Kaname identiteeti.",
+  "ccInvalidField": "Kontaktikaardi väljapunkt {0} on kehtetu.",
+  "ccNoBreeze": "Selle kaardiga pole Breeze'i identiteeti, mida lisada chati kontaktina.",
+  "ccSafetyMismatch": "Breeze ohutusnumber ei vasta avalikku võti.",
+  "ccKeyConflict": "Selle kontakt-ID jaoks on juba salvestatud teine võtm."
 }

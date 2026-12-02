@@ -1256,5 +1256,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "بطاقة الاتصال",
+  "ccIntro": "تبادل هذه بطاقة JSON مباشرة مع جهاز آخر. بريز أبدا تحميل إلى خادم.",
+  "ccExportMine": "أصدري بطاقتي",
+  "ccImport": "بطاقة الاستيراد",
+  "ccExportStored": "بطاقة الاتصال لإعادة التصدير",
+  "ccNoStored": "لا يتم تخزين بطاقة استيرادية لهذا الاتصال.",
+  "ccExported": "بطاقة الاتصال المصدرة",
+  "ccImported": "بطاقة الاتصال المستوردة",
+  "ccMailIdentity": "هوية جانب البريد الإلكتروني",
+  "ccInvalidJson": "بطاقة الاتصال ليست JSON صالحة.",
+  "ccTooLarge": "بطاقة الاتصال كبيرة جداً (حوالي 64 كيب).",
+  "ccUnsupportedVersion": "هذه النسخة من بطاقة الاتصال غير مدعومة.",
+  "ccNoSections": "بطاقة الاتصال لا تملك هوية بريز أو كانام",
+  "ccInvalidField": "حقل بطاقة الاتصال {0} غير صالح.",
+  "ccNoBreeze": "هذه البطاقة لا تملك هوية بريز لإضافة كوسيلة اتصال",
+  "ccSafetyMismatch": "رقم سلامة بريز لا يطابق المفتاح العام",
+  "ccKeyConflict": "مفتاح مختلف محفوظ بالفعل لهذا الهوية"
 }

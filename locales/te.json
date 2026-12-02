@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "సంప్రదింపు కార్డు",
+  "ccIntro": "ఈ JSON కార్డును నేరుగా మరొక పరికరంతో మార్పిడి చేయండి. బ్రీజ్ దానిని సర్వర్కు ఎప్పుడూ అప్లోడ్ చేయదు.",
+  "ccExportMine": "నా కార్డు ఎగుమతి",
+  "ccImport": "దిగుమతి కార్డు",
+  "ccExportStored": "పునః ఎగుమతి సంప్రదింపు కార్డు",
+  "ccNoStored": "ఈ పరిచయానికి దిగుమతి చేసుకున్న కార్డులు నిల్వ చేయబడవు.",
+  "ccExported": "సంప్రదింపు కార్డు ఎగుమతి చేయబడింది.",
+  "ccImported": "పరిచయ కార్డు దిగుమతి.",
+  "ccMailIdentity": "ఇమెయిల్ సైడ్ గుర్తింపు",
+  "ccInvalidJson": "సంప్రదింపు కార్డు JSON చెల్లుబాటు కాదు.",
+  "ccTooLarge": "పరిచయ కార్డు చాలా పెద్దది (గరిష్టంగా 64 కిబి).",
+  "ccUnsupportedVersion": "ఈ కాంటాక్ట్ కార్డ్ వెర్షన్ మద్దతు లేదు.",
+  "ccNoSections": "పరిచయ కార్డులో బ్రీజ్ లేదా కనామ్ గుర్తింపు లేదు.",
+  "ccInvalidField": "పరిచయ కార్డు ఫీల్డ్ {0} చెల్లదు.",
+  "ccNoBreeze": "ఈ కార్డులో చాట్ పరిచయానికి జోడించడానికి బ్రీజ్ గుర్తింపు లేదు.",
+  "ccSafetyMismatch": "బ్రీజ్ భద్రతా సంఖ్య పబ్లిక్ కీతో సరిపోలడం లేదు.",
+  "ccKeyConflict": "ఈ పరిచయ ID కోసం వేరే కీ ఇప్పటికే సేవ్ చేయబడింది."
 }

@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Կապային քարտ",
+  "ccIntro": "JSON քարտը փոխանակեք ուղղակիորեն այլ սարքի հետ: Breeze- ն երբեք չի բեռնում այն սերվերին:",
+  "ccExportMine": "Արտահանեք իմ քարտը",
+  "ccImport": "Արտահանման քարտ",
+  "ccExportStored": "Վերարտահանման կապի քարտ",
+  "ccNoStored": "Այս կապի համար չի պահվում ներմուծված քարտ:",
+  "ccExported": "Արտահանված կոնտակտային քարտ:",
+  "ccImported": "Ներկրված կոնտակտային քարտ:",
+  "ccMailIdentity": "Էլեկտրոնային փոստի կողմի ինքնությունը",
+  "ccInvalidJson": "Կապային քարտը JSON- ի համար չի գործում:",
+  "ccTooLarge": "Կապային քարտը չափազանց մեծ է (մաքսimal 64 KiB):",
+  "ccUnsupportedVersion": "Այս կոնտակտային քարտի տարբերակը չի աջակցվում:",
+  "ccNoSections": "Կապի քարտը չունի ո՛չ Բրիզ, ո՛չ էլ Կանամեն ինքնությունը:",
+  "ccInvalidField": "Կապային քարտի {0} դաշտը անվավեր է:",
+  "ccNoBreeze": "Այս քարտը չունի Breeze ինքնությունը, որը կարող է ավելացնել որպես զրուցային կապ:",
+  "ccSafetyMismatch": "Breeze անվտանգության համարը չի համապատասխանում հանրային բանալին:",
+  "ccKeyConflict": "Այս կոնտակտային ID-ի համար արդեն պահպանվել է այլ բանալին:"
 }

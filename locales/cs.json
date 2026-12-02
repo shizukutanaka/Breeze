@@ -1242,5 +1242,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontaktní karta",
+  "ccIntro": "Breeze ho nikdy neuhradí na server.",
+  "ccExportMine": "Vyveďte mou kartu .",
+  "ccImport": "Importační karta",
+  "ccExportStored": "Kontaktní karta pro zpětný vývoz",
+  "ccNoStored": "Žádná dovážená karta není uložena pro tento kontakt.",
+  "ccExported": "Kontaktní karta vyvezená.",
+  "ccImported": "Kontaktní karta importovaná.",
+  "ccMailIdentity": "Identifikace na straně e-mailu",
+  "ccInvalidJson": "Kontaktní karta není platná JSON.",
+  "ccTooLarge": "Kontaktní karta je příliš velká (nejvíce 64 KiB).",
+  "ccUnsupportedVersion": "Tato verze kontaktní karty není podporována.",
+  "ccNoSections": "Kontaktní karta nemá ani identitu Breeze ani Kaname.",
+  "ccInvalidField": "Pole kontaktní karty {0} je neplatné.",
+  "ccNoBreeze": "Tato karta nemá Breeze identitu, kterou by se mohla přidat jako kontakt.",
+  "ccSafetyMismatch": "Bezpečnostní číslo Breeze se neslučuje s veřejným klíčem.",
+  "ccKeyConflict": "Pro toto kontaktní číslo je už uložen jiný klíč."
 }

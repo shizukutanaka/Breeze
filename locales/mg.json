@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Karatra fifandraisana",
+  "ccIntro": "Ovao mivantana amin'ny fitaovana hafa ity karatra JSON ity.",
+  "ccExportMine": "Afaho any ivelany ny karatrao.",
+  "ccImport": "Karatra fanafarana",
+  "ccExportStored": "Karatra fifandraisana amin'ny fanondranana indray",
+  "ccNoStored": "Tsy misy karatra nafarana voatahiry ho an'ity fifandraisana ity.",
+  "ccExported": "Nandefa karatra fifandraisana.",
+  "ccImported": "Voafatra ny karatra fifandraisana.",
+  "ccMailIdentity": "Ny mombamomba ny mailaka",
+  "ccInvalidJson": "Tsy manan-kery ny karatra fifandraisana JSON.",
+  "ccTooLarge": "Be loatra ny karatra fifandraisana (fahatapitry ny 64 KiB).",
+  "ccUnsupportedVersion": "Tsy tohanana ity kinova karatra fifandraisana ity.",
+  "ccNoSections": "Tsy manana ny mombamomba ny Breeze na ny Kaname ny karatra fifandraisana.",
+  "ccInvalidField": "Tsy manan-kery ny saha karatra fifandraisana {0}.",
+  "ccNoBreeze": "Tsy misy ny maha-Breeze an'ity karatra ity mba hampidirana azy ho fifandraisana amin'ny chat.",
+  "ccSafetyMismatch": "Tsy mifanaraka amin'ny lakilen'ny besinimaro ny laharana fiarovana Breeze.",
+  "ccKeyConflict": "Efa voatahiry fanalahidy hafa ho an'ity adiresy ity."
 }

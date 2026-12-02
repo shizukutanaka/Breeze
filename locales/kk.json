@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Байланыс карточкасы",
+  "ccIntro": "JSON картасын басқа құрылғымен тікелей алмастыру. Breeze оны серверге жүктемейді.",
+  "ccExportMine": "Картамды экспорттау",
+  "ccImport": "Импорт картасы",
+  "ccExportStored": "Қайта экспорттау контакт картасы",
+  "ccNoStored": "Бұл байланыс үшін импортталған карта сақталмайды.",
+  "ccExported": "Контакт картасы экспортталды.",
+  "ccImported": "Контакт картасы импортталған.",
+  "ccMailIdentity": "Электрондық поштаның бетіндегі сәйкестік",
+  "ccInvalidJson": "Контакт картасы жарамды JSON емес.",
+  "ccTooLarge": "Контакт картасы тым үлкен (64 KiB жоғары).",
+  "ccUnsupportedVersion": "Бұл байланыс картасының нұсқасы қолдауға алынбайды.",
+  "ccNoSections": "Контакт картасында не Breeze, не Kaname жеке куәлігі жоқ.",
+  "ccInvalidField": "Контакт картасы {0} өрісі жарамсыз.",
+  "ccNoBreeze": "Бұл картада шатақтағы байланыс ретінде қосуға болатын Брейз жеке басын жоқ.",
+  "ccSafetyMismatch": "Breeze қауіпсіздік нөмірі қоғамдық кілтімен сәйкес келмейді.",
+  "ccKeyConflict": "Бұл байланыс ID-і үшін басқа кілті сақталған."
 }

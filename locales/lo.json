@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "ບັດຕິດຕໍ່",
+  "ccIntro": "ແລກປ່ຽນບັດ JSON ນີ້ໂດຍກົງກັບອຸປະກອນອື່ນ. Breeze ບໍ່ເຄີຍອັບໂຫລດມັນໃສ່ເຄື່ອງແມ່ຂ່າຍ.",
+  "ccExportMine": "ສົ່ງອອກບັດຂອງຂ້ອຍ",
+  "ccImport": "ບັດນໍາເຂົ້າ",
+  "ccExportStored": "ບັດຕິດຕໍ່ການສົ່ງອອກຄືນ",
+  "ccNoStored": "ບໍ່ມີບັດທີ່ ນໍາ ເຂົ້າຖືກເກັບໄວ້ ສໍາ ລັບການຕິດຕໍ່ນີ້.",
+  "ccExported": "ບັດຕິດຕໍ່ສົ່ງອອກ.",
+  "ccImported": "ບັດຕິດຕໍ່ທີ່ນໍາເຂົ້າ.",
+  "ccMailIdentity": "ຕົວຕົນທາງອີເມວ",
+  "ccInvalidJson": "ບັດຕິດຕໍ່ແມ່ນ JSON ທີ່ຖືກຕ້ອງບໍ່ໄດ້.",
+  "ccTooLarge": "ບັດຕິດຕໍ່ແມ່ນໃຫຍ່ເກີນໄປ (ສູງສຸດ 64 KiB).",
+  "ccUnsupportedVersion": "ຮູບແບບບັດຕິດຕໍ່ນີ້ບໍ່ໄດ້ສະຫນັບສະຫນູນ.",
+  "ccNoSections": "ບັດຕິດຕໍ່ບໍ່ມີຕົວຕົນ Breeze ຫຼື Kaname.",
+  "ccInvalidField": "ຂະແຫນງບັດຕິດຕໍ່ {0} ແມ່ນບໍ່ຖືກຕ້ອງ.",
+  "ccNoBreeze": "ບັດນີ້ບໍ່ມີຕົວຕົນ Breeze ເພື່ອເພີ່ມເປັນການສົນທະນາຕິດຕໍ່.",
+  "ccSafetyMismatch": "ເລກຄວາມປອດໄພຂອງ Breeze ບໍ່ເຫມາະສົມກັບປຸ່ມທີ່ເປີດເຜີຍ.",
+  "ccKeyConflict": "ປິດປຸ່ມທີ່ແຕກຕ່າງກັນ ສໍາ ລັບ ID ຕິດຕໍ່ນີ້ແລ້ວ."
 }

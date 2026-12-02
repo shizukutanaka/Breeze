@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontaktkaart",
+  "ccIntro": "Ännerung dës JSON Karte direkt mat engem aneren Apparat. Breeze ni op e Server eroplueden.",
+  "ccExportMine": "Exportéiert meng Kaart",
+  "ccImport": "Importkaart",
+  "ccExportStored": "Reexportkontaktkaart",
+  "ccNoStored": "Et gëtt keng importéiert Karte fir dëse Kontakt gespäichert.",
+  "ccExported": "Kontaktkaart exportéiert.",
+  "ccImported": "Kontaktkaart importéiert.",
+  "ccMailIdentity": "E-Mail-Säit Identitéit",
+  "ccInvalidJson": "D'Kontaktkaart ass net gülteg JSON.",
+  "ccTooLarge": "D'Kontaktkaart ass ze grouss (64 KiB maximal).",
+  "ccUnsupportedVersion": "Dës Kontakterkaartversioun gëtt net ënnerstëtzt.",
+  "ccNoSections": "D'Kontaktkaart huet weder eng Breeze nach eng Kaname Identitéit.",
+  "ccInvalidField": "De Kontaktkaartfeld {0} ass onrechtméisseg.",
+  "ccNoBreeze": "Dës Kaart huet keng Breeze Identitéit fir als Chatkontakt bäizefügen.",
+  "ccSafetyMismatch": "D'Breeze Sécherheetsnummer passt net mam ëffentlechen Schlëssel.",
+  "ccKeyConflict": "Eng aner Schlëssel ass scho fir dës Kontakt ID gespäichert."
 }

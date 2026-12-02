@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "যোগাযোগের কার্ড",
+  "ccIntro": "এই JSON কার্ড সরাসরি অন্য ডিভাইস সঙ্গে বিনিময়. ব্রিজ এটা সার্ভারে আপলোড করে না.",
+  "ccExportMine": "আমার কার্ডটি রপ্তানি করুন",
+  "ccImport": "আমদানি কার্ড",
+  "ccExportStored": "পুনরায় রপ্তানি সংক্রান্ত যোগাযোগ কার্ড",
+  "ccNoStored": "এই যোগাযোগের জন্য কোনো আমদানি করা কার্ড সংরক্ষণ করা হয় না।",
+  "ccExported": "যোগাযোগ কার্ড রপ্তানি করা হয়েছে।",
+  "ccImported": "কন্টাক্ট কার্ড আমদানি করা হয়েছে।",
+  "ccMailIdentity": "ইমেইল সাইড পরিচয়",
+  "ccInvalidJson": "যোগাযোগ কার্ডটি JSON বৈধ নয়।",
+  "ccTooLarge": "যোগাযোগের কার্ডটি খুব বড় (সর্বোচ্চ ৬৪ কিবি) ।",
+  "ccUnsupportedVersion": "এই কন্টাক্ট কার্ডের সংস্করণ সমর্থিত নয়।",
+  "ccNoSections": "যোগাযোগ কার্ডে কোন ব্রীজ বা কানাম পরিচয় নেই।",
+  "ccInvalidField": "যোগাযোগ কার্ড ক্ষেত্র {0} অবৈধ।",
+  "ccNoBreeze": "এই কার্ডে কোনো চ্যাট যোগাযোগের জন্য ব্রেজ পরিচয় নেই।",
+  "ccSafetyMismatch": "ব্রেজ নিরাপত্তা নম্বর পাবলিক কী এর সাথে মিলছে না।",
+  "ccKeyConflict": "এই যোগাযোগ আইডি এর জন্য একটি ভিন্ন কী ইতিমধ্যেই সংরক্ষিত আছে।"
 }

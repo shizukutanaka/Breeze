@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontakt karta",
+  "ccIntro": "JSON kartasini boshqa qurilma bilan to'g'ridan-to'g'ri almashting. Breeze uni hech qachon serverga yuklamaydi.",
+  "ccExportMine": "Kartamni eksport qiling",
+  "ccImport": "Import karta",
+  "ccExportStored": "Qaytarib eksport qilish uchun kontakt karta",
+  "ccNoStored": "Ushbu kontakt uchun import qilingan karta saqlanmaydi.",
+  "ccExported": "Kontakt karta eksport qilindi.",
+  "ccImported": "Kontakt karta import qilindi.",
+  "ccMailIdentity": "Elektron pochta boʻyicha identifikatsiya",
+  "ccInvalidJson": "Kontakt karta JSON-da haqiqiy emas.",
+  "ccTooLarge": "Kontakt karta juda katta (64 KiB maksimal).",
+  "ccUnsupportedVersion": "Ushbu kontakt karta versiyasi qo'llab-quvvatlanmaydi.",
+  "ccNoSections": "Kontakt kartalarida Breeze yoki Kaname kimligi yo'q.",
+  "ccInvalidField": "Kontakt karta maydoni {0} haqiqiy emas.",
+  "ccNoBreeze": "Ushbu kartaga chat kontakt sifatida qo'shish uchun Breeze kimligi yo'q.",
+  "ccSafetyMismatch": "Breeze xavfsizligi raqami jamoatchilik kalitini o'zlashtirmaydi.",
+  "ccKeyConflict": "Ushbu aloqa identifikatori uchun boshqa kalit allaqachon saqlangan."
 }

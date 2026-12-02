@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Contact card",
+  "ccIntro": "JSON cartata waj computadorwan qhawariy. Breezeqa mana serviqmanchu qhawarichin.",
+  "ccExportMine": "Kartidaykuta exportay",
+  "ccImport": "Importacion kartakuna",
+  "ccExportStored": "Rikuchikuq tarpu",
+  "ccNoStored": "Kay llamkayta mana apaykachaspa, mana imatapis tarikunchu.",
+  "ccExported": "Contact cardta eksportarqanku.",
+  "ccImported": "Importacionta apaykachaspa.",
+  "ccMailIdentity": "Email-pi kaq identidad",
+  "ccInvalidJson": "Contact cardqa mana JSONchu.",
+  "ccTooLarge": "Chay tarjetanqa ancha hatunmi (64 KiB aswan).",
+  "ccUnsupportedVersion": "Kay tarpuy tarpuy versiyupiqa mana churanchu.",
+  "ccNoSections": "Chay tarjetapiqa manam Breeze nisqaqa ni Kaname nisqaqa.",
+  "ccInvalidField": "Contact card field {0} nisqaqa mana allinchu.",
+  "ccNoBreeze": "Kay tarjetapiqa manam Breeze nisqa personajninchu tiyan.",
+  "ccSafetyMismatch": "Chay kʼacha llajtamantaqa mana allinchu.",
+  "ccKeyConflict": "Kay ID-piqa huk llajtata saqerqanku."
 }

@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Κάρτα επαφής",
+  "ccIntro": "Ανταλλάξτε αυτή την κάρτα JSON απευθείας με άλλη συσκευή.",
+  "ccExportMine": "Εξαγωγήστε την κάρτα μου .",
+  "ccImport": "Εισαγωγική κάρτα",
+  "ccExportStored": "Κάρτα επαφής επανεξαγωγής",
+  "ccNoStored": "Δεν αποθηκεύεται καμιά εισαγόμενη κάρτα για αυτή την επαφή.",
+  "ccExported": "Εξαγωγές καρτών επικοινωνίας.",
+  "ccImported": "Εισαγόμενη κάρτα επικοινωνίας.",
+  "ccMailIdentity": "Ταυτότητα στην πλευρά του ηλεκτρονικού ταχυδρομείου",
+  "ccInvalidJson": "Η κάρτα επικοινωνίας δεν είναι έγκυρη JSON.",
+  "ccTooLarge": "Η κάρτα επαφής είναι πολύ μεγάλη (μέγιστο 64 KiB).",
+  "ccUnsupportedVersion": "Αυτή η έκδοση κάρτας επαφής δεν υποστηρίζεται.",
+  "ccNoSections": "Η κάρτα επικοινωνίας δεν έχει ούτε ταυτότητα Breeze ούτε κανάμε.",
+  "ccInvalidField": "Το πεδίο κάρτας επαφής {0} είναι άκυρο.",
+  "ccNoBreeze": "Αυτή η κάρτα δεν έχει ταυτότητα Breeze να προσθέσει ως επικοινωνία.",
+  "ccSafetyMismatch": "Ο αριθμός ασφαλείας του Μπρίζ δεν ταιριάζει με το δημόσιο κλειδί.",
+  "ccKeyConflict": "Ένα διαφορετικό κλειδί έχει ήδη αποθηκευτεί για αυτό το αναγνωριστικό επαφής."
 }
