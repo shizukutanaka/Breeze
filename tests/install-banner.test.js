@@ -281,4 +281,100 @@ describe('index.html boot storage guards', () => {
     expect(mediaListeners).toHaveLength(1);
     expect(() => mediaListeners[0]({ matches: true })).not.toThrow();
   });
+
+  function throwingStorage() {
+    return {
+      getItem: () => { throw new Error('SecurityError'); },
+      setItem: () => { throw new Error('SecurityError'); },
+      removeItem: () => { throw new Error('SecurityError'); },
+    };
+  }
+
+  function runMultiAccountBoot(storage) {
+    const context = { localStorage: storage, _dbg: () => {} };
+    vm.runInNewContext(bootSlice('// Multi-account system:', 'let _currentAccountDb'), context);
+    return context;
+  }
+
+  it('multi-account migration and active-account boot paths do not propagate storage exceptions', () => {
+    let context;
+    expect(() => { context = runMultiAccountBoot(throwingStorage()); }).not.toThrow();
+    expect(context.getAccounts()).toEqual([]);
+    expect(context.getActiveAccountId()).toBe('0');
+  });
+
+  it('multi-account migration keeps its readable-storage behavior', () => {
+    const memoryStorage = (store) => ({
+      getItem: (key) => (store.has(key) ? store.get(key) : null),
+      setItem: (key, value) => { store.set(key, String(value)); },
+      removeItem: (key) => { store.delete(key); },
+    });
+
+    const empty = new Map();
+    runMultiAccountBoot(memoryStorage(empty));
+    expect(empty.has('brz-accounts')).toBe(false);
+    expect(empty.has('brz-active')).toBe(false);
+
+    const legacy = new Map([['brz-uid', 'legacy-user']]);
+    const context = runMultiAccountBoot(memoryStorage(legacy));
+    expect(JSON.parse(legacy.get('brz-accounts'))).toEqual([
+      expect.objectContaining({ id: '0', name: 'Account 1', dbName: 'breeze-messenger', createdAt: expect.any(Number) }),
+    ]);
+    expect(legacy.get('brz-active')).toBe('0');
+    expect(context.getActiveAccountId()).toBe('0');
+  });
+
+  function preferenceBootContext(storage) {
+    const classes = new Set();
+    const messagesEl = { style: {} };
+    return {
+      classes,
+      messagesEl,
+      context: {
+        localStorage: storage,
+        document: { body: { classList: { add: (name) => { classes.add(name); } } } },
+        _DOM: { get: (id) => (id === 'msg-messages' ? messagesEl : null) },
+      },
+    };
+  }
+
+  function preferenceSlices() {
+    return {
+      wallpaper: bootSlice('// v3.3: Restore wallpaper from settings', '\n  }\n  // Auto-open settings from URL'),
+      imageCompress: bootSlice('// v3.6: Image compression setting', '  async function _compressImage'),
+      compact: bootSlice('// Restore compact mode', '\n\n  // v1 INTEGRATION: Message Search'),
+    };
+  }
+
+  it('non-security boot preference reads do not propagate storage exceptions', () => {
+    const { context, classes, messagesEl } = preferenceBootContext(throwingStorage());
+    const slices = preferenceSlices();
+
+    expect(() => vm.runInNewContext(slices.wallpaper, context)).not.toThrow();
+    expect(messagesEl.style.background).toBeUndefined();
+    expect(vm.runInNewContext(slices.imageCompress + '\n;_imgCompress', context)).toBe('off');
+    expect(() => vm.runInNewContext(slices.compact, context)).not.toThrow();
+    expect(classes.has('compact')).toBe(false);
+  });
+
+  it('boot preference guards preserve readable-storage behavior', () => {
+    const store = new Map([
+      ['brz-wallpaper', '#aabbcc'],
+      ['brz-img-compress', 'auto'],
+      ['brz-compact', '1'],
+    ]);
+    const storage = {
+      getItem: (key) => (store.has(key) ? store.get(key) : null),
+      setItem: (key, value) => { store.set(key, String(value)); },
+      removeItem: (key) => { store.delete(key); },
+    };
+    const { context, classes, messagesEl } = preferenceBootContext(storage);
+    const slices = preferenceSlices();
+
+    vm.runInNewContext(slices.wallpaper, context);
+    expect(messagesEl.style.background).toBe('#aabbcc');
+    expect(vm.runInNewContext(slices.imageCompress + '\n;_imgCompress', context)).toBe('auto');
+    vm.runInNewContext(slices.compact, context);
+    expect(classes.has('compact')).toBe(true);
+  });
 });
