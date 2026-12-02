@@ -10,9 +10,12 @@ export function initInstallBanner(D) {
   let _installBannerDismissed = false;
 
   // v3.6: Engagement gate (3+ msgs or 2+ visits), computed once so this + the fallback below don't double-count a visit.
-  const _visits = parseInt(localStorage.getItem('brz-visit-count') || '0') + 1;
-  localStorage.setItem('brz-visit-count', String(_visits));
-  const _isEngagedVisitor = _visits >= 2 || parseInt(localStorage.getItem('brz-msgs-sent') || '0') >= 3;
+  let _visits = 1;
+  try { _visits = parseInt(localStorage.getItem('brz-visit-count') || '0') + 1; } catch {}
+  try { localStorage.setItem('brz-visit-count', String(_visits)); } catch {}
+  let _msgsSent = 0;
+  try { _msgsSent = parseInt(localStorage.getItem('brz-msgs-sent') || '0'); } catch {}
+  const _isEngagedVisitor = _visits >= 2 || _msgsSent >= 3;
 
   function isInstalledRuntime() {
     if (typeof window === 'undefined') return false;
