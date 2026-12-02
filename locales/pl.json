@@ -1242,5 +1242,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Karty kontaktowe",
+  "ccIntro": "Wymienisz kartę JSON bezpośrednio z innym urządzeniem.",
+  "ccExportMine": "Wywoż moją kartę.",
+  "ccImport": "Karty importowe",
+  "ccExportStored": "Kartę kontaktową na powrót do eksportu",
+  "ccNoStored": "Żadna z importowanych kart nie jest przechowywana w celu tego kontaktu.",
+  "ccExported": "Wywieziono kartę kontaktową.",
+  "ccImported": "Importuje się karta kontaktowa.",
+  "ccMailIdentity": "Tożsamość strony e-maila",
+  "ccInvalidJson": "Kartka kontaktowa nie jest ważna JSON.",
+  "ccTooLarge": "Karta kontaktowa jest zbyt duża (maksymalnie 64 KiB).",
+  "ccUnsupportedVersion": "Ta wersja karty kontaktowej nie jest obsługiwana.",
+  "ccNoSections": "Kartka kontaktowa nie ma ani identyfikatu Breeze, ani Kaname.",
+  "ccInvalidField": "Pole karty kontaktowej {0} jest nieważne.",
+  "ccNoBreeze": "Ta karta nie ma identyfikatu Breeze do dodania jako kontakt czatu.",
+  "ccSafetyMismatch": "Numer bezpieczeństwa Breeze nie pasuje do klucza publicznego.",
+  "ccKeyConflict": "Zatrzymany jest inny klucz do identyfikatu kontaktowego."
 }

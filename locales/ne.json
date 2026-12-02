@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "सम्पर्क कार्ड",
+  "ccIntro": "यो JSON कार्डलाई अर्को उपकरणसँग सिधै बदल्नुहोस्. Breeze ले यसलाई कहिल्यै सर्भरमा अपलोड गर्दैन.",
+  "ccExportMine": "मेरो कार्ड निर्यात गर्नुहोस्",
+  "ccImport": "आयात कार्ड",
+  "ccExportStored": "पुनः निर्यात सम्पर्क कार्ड",
+  "ccNoStored": "यस सम्पर्कको लागि कुनै आयातित कार्ड भण्डारण गरिएको छैन।",
+  "ccExported": "सम्पर्क कार्ड निर्यात गरियो।",
+  "ccImported": "सम्पर्क कार्ड आयात गरिएको छ।",
+  "ccMailIdentity": "इमेल साइड पहिचान",
+  "ccInvalidJson": "सम्पर्क कार्ड JSON मान्य छैन।",
+  "ccTooLarge": "सम्पर्क कार्ड धेरै ठूलो छ (अधिकतम ६४ KiB) ।",
+  "ccUnsupportedVersion": "यो सम्पर्क कार्ड संस्करण समर्थित छैन।",
+  "ccNoSections": "सम्पर्क कार्डमा न ब्रीज छ न त कानमको पहिचान छ।",
+  "ccInvalidField": "सम्पर्क कार्ड क्षेत्र {0} अमान्य छ।",
+  "ccNoBreeze": "यो कार्डमा कुनै ब्रीज पहिचान छैन जो च्याट सम्पर्कको रूपमा थप्न सकिन्छ।",
+  "ccSafetyMismatch": "ब्रीज सुरक्षा नम्बर सार्वजनिक कुञ्जीसँग मेल खाँदैन।",
+  "ccKeyConflict": "यस सम्पर्क आईडीको लागि पहिले नै फरक कुञ्जी बचत गरिएको छ।"
 }

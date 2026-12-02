@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "የእውቂያ ካርድ",
+  "ccIntro": "ይህ JSON ካርድ በቀጥታ ሌላ መሣሪያ ጋር ይለዋወጡ. ብሪዝ ወደ አገልጋይ በጭራሽ አይጫንም.",
+  "ccExportMine": "ካርዴን ላክ",
+  "ccImport": "የመግቢያ ካርድ",
+  "ccExportStored": "ዳግም ወደ ውጭ መላክ የሚደረግበት የእውቂያ ካርድ",
+  "ccNoStored": "ለዚህ ግንኙነት ምንም የተላከ ካርድ አይቀመጥም።",
+  "ccExported": "የግንኙነት ካርድ ወደ ውጭ ተላከ።",
+  "ccImported": "የተላከ የእውቂያ ካርድ።",
+  "ccMailIdentity": "የኢሜይል ጎን ማንነት",
+  "ccInvalidJson": "የግንኙነት ካርድ ትክክለኛ JSON አይደለም.",
+  "ccTooLarge": "የእውቂያ ካርድ በጣም ትልቅ ነው (በጣም 64 ኪቢ) ።",
+  "ccUnsupportedVersion": "ይህ የእውቂያ ካርድ ስሪት አይደገፍም።",
+  "ccNoSections": "የእውቂያ ካርድ የ Breeze ወይም Kaname ማንነት የለውም.",
+  "ccInvalidField": "የግንኙነት ካርድ መስክ {0} ልክ ያልሆነ ነው.",
+  "ccNoBreeze": "ይህ ካርድ እንደ የውይይት ግንኙነት ለማከል የብሪዝ ማንነት የለውም.",
+  "ccSafetyMismatch": "የ \"ብሪዝ\" የደህንነት ቁጥር ከሕዝብ ቁልፍ ጋር አይጣጣምም።",
+  "ccKeyConflict": "ለዚህ የእውቂያ መታወቂያ የተለየ ቁልፍ ቀድሞውኑ ተቀምጧል።"
 }

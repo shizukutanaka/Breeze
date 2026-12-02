@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "کارت تماس",
+  "ccIntro": "اين کارت JSON رو به طور مستقیم با دستگاه ديگه اي مبادله کن بريز هرگز آن را به سرور اپلود نميکنه",
+  "ccExportMine": "کارت من رو صادر کن",
+  "ccImport": "کارت واردات",
+  "ccExportStored": "کارت تماس برای صادرات مجدد",
+  "ccNoStored": "هیچ کارت وارداتی برای این تماس ذخیره نمی شود.",
+  "ccExported": "کارت تماس صادر شده",
+  "ccImported": "کارت تماس وارد شده",
+  "ccMailIdentity": "هویت در طرف ایمیل",
+  "ccInvalidJson": "کارت تماس JSON معتبر نیست.",
+  "ccTooLarge": "کارت تماس خیلی بزرگ است (زیاتر 64 کیبایت).",
+  "ccUnsupportedVersion": "این نسخه کارت تماس پشتیبانی نمی شود.",
+  "ccNoSections": "کارت تماس نه بريز و نه کنامي هست",
+  "ccInvalidField": "فیلدی از کارت تماس {0} غیرفعال است.",
+  "ccNoBreeze": "اين کارت هيچ هویت بريزي براي اضافه کردن به عنوان تماس چيت نداره",
+  "ccSafetyMismatch": "شماره امنيتي بريز با کليد عمومي مطابقت نداره",
+  "ccKeyConflict": "کليد مختلف براي اين شناسه تماس قبلاً ذخیره شده"
 }

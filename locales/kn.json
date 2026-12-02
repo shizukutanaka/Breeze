@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "ಸಂಪರ್ಕ ಕಾರ್ಡ್",
+  "ccIntro": "ಈ JSON ಕಾರ್ಡ್ ಅನ್ನು ನೇರವಾಗಿ ಮತ್ತೊಂದು ಸಾಧನದೊಂದಿಗೆ ವಿನಿಮಯ ಮಾಡಿಕೊಳ್ಳಿ. ಬ್ರೀಜ್ ಅದನ್ನು ಸರ್ವರ್ಗೆ ಎಂದಿಗೂ ಅಪ್ಲೋಡ್ ಮಾಡುವುದಿಲ್ಲ.",
+  "ccExportMine": "ನನ್ನ ಕಾರ್ಡ್ ಅನ್ನು ರಫ್ತು ಮಾಡಿ",
+  "ccImport": "ಆಮದು ಕಾರ್ಡ್",
+  "ccExportStored": "ಮರು ರಫ್ತು ಸಂಪರ್ಕ ಕಾರ್ಡ್",
+  "ccNoStored": "ಈ ಸಂಪರ್ಕಕ್ಕಾಗಿ ಯಾವುದೇ ಆಮದು ಕಾರ್ಡ್ಗಳನ್ನು ಸಂಗ್ರಹಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "ccExported": "ಸಂಪರ್ಕ ಕಾರ್ಡ್ ರಫ್ತು.",
+  "ccImported": "ಸಂಪರ್ಕ ಕಾರ್ಡ್ ಆಮದು ಮಾಡಲಾಗಿದೆ.",
+  "ccMailIdentity": "ಇಮೇಲ್ ಸೈಡ್ ಗುರುತಿನ",
+  "ccInvalidJson": "ಸಂಪರ್ಕ ಕಾರ್ಡ್ ಮಾನ್ಯ JSON ಅಲ್ಲ.",
+  "ccTooLarge": "ಸಂಪರ್ಕ ಕಾರ್ಡ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ (ಗರಿಷ್ಠ 64 ಕಿ. ಬಿ).",
+  "ccUnsupportedVersion": "ಈ ಸಂಪರ್ಕ ಕಾರ್ಡ್ ಆವೃತ್ತಿಯನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.",
+  "ccNoSections": "ಸಂಪರ್ಕ ಕಾರ್ಡ್ನಲ್ಲಿ ಬ್ರೀಜ್ ಅಥವಾ ಕನಾಮ್ ಗುರುತಿನ ಚೀಟಿ ಇಲ್ಲ.",
+  "ccInvalidField": "ಸಂಪರ್ಕ ಕಾರ್ಡ್ ಕ್ಷೇತ್ರ {0} ಅಮಾನ್ಯವಾಗಿದೆ.",
+  "ccNoBreeze": "ಈ ಕಾರ್ಡ್ಗೆ ಚಾಟ್ ಸಂಪರ್ಕವಾಗಿ ಸೇರಿಸಲು ಬ್ರೀಸ್ ಗುರುತನ್ನು ಹೊಂದಿಲ್ಲ.",
+  "ccSafetyMismatch": "ಬ್ರೀಜ್ ಸುರಕ್ಷತಾ ಸಂಖ್ಯೆ ಸಾರ್ವಜನಿಕ ಕೀಲಿಗೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ.",
+  "ccKeyConflict": "ಈ ಸಂಪರ್ಕ ಗುರುತಿನ ಚೀಟಿಗೆ ಬೇರೆ ಕೀಲಿ ಈಗಾಗಲೇ ಉಳಿಸಲಾಗಿದೆ."
 }

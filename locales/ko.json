@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "연락처 카드",
+  "ccIntro": "이 JSON 카드를 다른 장치로 직접 교환합니다. 브리즈는 서버에 업로드하지 않습니다.",
+  "ccExportMine": "내 카드를 가져와",
+  "ccImport": "수입 카드",
+  "ccExportStored": "재출산 연락처 카드",
+  "ccNoStored": "이 접촉을 위해 수입된 카드도 저장되지 않습니다.",
+  "ccExported": "연락처 카드 수출",
+  "ccImported": "연락처 카드 수입",
+  "ccMailIdentity": "이메일 측 아이덴티티",
+  "ccInvalidJson": "연락처 카드는 유효 JSON가 아닙니다.",
+  "ccTooLarge": "연락처 카드의 크기는 너무 크다 (최고 64 KiB).",
+  "ccUnsupportedVersion": "이 연락처 카드 버전은 지원되지 않습니다.",
+  "ccNoSections": "연락처 카드에는 브리즈나 카나메 신원이 없습니다.",
+  "ccInvalidField": "연락처 카드 필드 {0}는 무효입니다.",
+  "ccNoBreeze": "이 카드에는 채팅 연락처로 추가할 수 있는 브리즈 아이덴티티가 없습니다.",
+  "ccSafetyMismatch": "브리즈 안전 번호는 공개 열쇠와 일치하지 않습니다.",
+  "ccKeyConflict": "이 연락처 ID에 다른 키가 이미 저장되어 있습니다."
 }

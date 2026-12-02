@@ -1249,5 +1249,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Cárta teagmhála",
+  "ccIntro": "Athrú an cárta JSON go díreach le feiste eile. Breeze riamh a uaslódáil go dtí an fhostóir.",
+  "ccExportMine": "Cuir mo chárta ar fáil",
+  "ccImport": "Cárta allmhairithe",
+  "ccExportStored": "Cárta teagmhála ath-onnmhairithe",
+  "ccNoStored": "Ní stóráiltear aon chárta allmhairithe don nasc seo.",
+  "ccExported": "Cárta teagmhála ar onnmhairí.",
+  "ccImported": "Cárta teagmhála in allmhairithe.",
+  "ccMailIdentity": "Seoladh ríomhphoist",
+  "ccInvalidJson": "Ní bheidh an cárta teagmhála bailí JSON.",
+  "ccTooLarge": "Tá an cárta teagmhála ró-mhór (mhiomlán 64 KiB).",
+  "ccUnsupportedVersion": "Ní thacaítear leis an leagan seo de chárta teagmhála.",
+  "ccNoSections": "Níl aon Breeze ná aon aitheantas Kaname sa chárta teagmhála.",
+  "ccInvalidField": "Tá an réimse cárta teagmhála {0} neamhbhailí.",
+  "ccNoBreeze": "Níl aon aitheantas Breeze ag an gcárta seo a chur leis mar chuntas comhrá.",
+  "ccSafetyMismatch": "Ní chomhlíonann uimhir sábháilteachta Breeze leis an eochair phoiblí.",
+  "ccKeyConflict": "Tá claíomh difriúil curtha ar fáil cheana féin don ID teagmhála seo."
 }

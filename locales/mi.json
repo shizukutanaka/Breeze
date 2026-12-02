@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kaari whakapā",
+  "ccIntro": "Whakawhiti i tēnei kāri JSON tika ki tētahi atu pūrere.",
+  "ccExportMine": "Whakatau atu taku kaari",
+  "ccImport": "Kaari kawemai",
+  "ccExportStored": "Kaari whakapā ki te kaweake",
+  "ccNoStored": "Kaore he kāri kawemai e rongoa ana mo tenei whakapiri.",
+  "ccExported": "Kua kawea mai te kāri whakapā.",
+  "ccImported": "Kua kawemaihia te kāri whakapā.",
+  "ccMailIdentity": "Te tuakiri o te taha īmēra",
+  "ccInvalidJson": "Ehara te kāri whakapā i te JSON whaimana.",
+  "ccTooLarge": "He nui rawa te kāri whakapā (64 KiB nui rawa).",
+  "ccUnsupportedVersion": "Kāore tēnei putanga kāri whakapā e tautokohia ana.",
+  "ccNoSections": "Kaore i te tohu te kāri whakapā, te tohu Kaname rānei.",
+  "ccInvalidField": "Ko te āpure kāri whakapā {0} he kore.",
+  "ccNoBreeze": "Kaore i te tohu te tuakiri o te Breeze hei taapiri hei whakapā kōrerorero.",
+  "ccSafetyMismatch": "Kaore te tau haumaru o te hau e ōrite ana ki te kī tūmatanui.",
+  "ccKeyConflict": "He kī rerekē kua tiakina kē mō tēnei ID whakapā."
 }

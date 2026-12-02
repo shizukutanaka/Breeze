@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Yhteyskortti",
+  "ccIntro": "JSON-kortti vaihdetaan suoraan toiseen laitteeseen.",
+  "ccExportMine": "Vietäkää korttini.",
+  "ccImport": "Importaatiokortti",
+  "ccExportStored": "Vientiä koskeva yhteykortti",
+  "ccNoStored": "Tätä yhteydenpitoa varten ei ole tallennettu mitään tuotuja kortteja.",
+  "ccExported": "Yhteyskortti vietiin.",
+  "ccImported": "- Yhteyskortti on tuotu.",
+  "ccMailIdentity": "E-postiviestiä koskeva henkilöllisyys",
+  "ccInvalidJson": "Yhteystietokortti ei ole voimassa JSON.",
+  "ccTooLarge": "Yhteyskortti on liian suuri (enintään 64 KiB).",
+  "ccUnsupportedVersion": "Tämä yhteystietokorttiversio ei ole tukematon.",
+  "ccNoSections": "Yhteystietokortissa ei ole Breezin tai Kanamen henkilöllisyys.",
+  "ccInvalidField": "Yhteyskortin kenttä {0} on epätodennäköinen.",
+  "ccNoBreeze": "Tällä kortilla ei ole Breezin henkilöllisyys chat-yhteys.",
+  "ccSafetyMismatch": "Breezin turvallisuusnumero ei vastaa avainta.",
+  "ccKeyConflict": "Tämä yhteystieto on jo tallennettu eri avaimen avulla."
 }

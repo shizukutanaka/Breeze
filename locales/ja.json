@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "名前のみ",
   "notifPrivacyPreview": "名前とプレビュー",
   "notifPrivacyHelp": "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。",
-  "notifGeneric": "新しいメッセージ"
+  "notifGeneric": "新しいメッセージ",
+  "ccTitle": "連絡先カード",
+  "ccIntro": "この JSON カードを相手の端末と直接交換してください。Breeze がサーバーへアップロードすることはありません。",
+  "ccExportMine": "自分のカードを書き出す",
+  "ccImport": "カードを読み込む",
+  "ccExportStored": "保存済みの連絡先カードを再書き出し",
+  "ccNoStored": "この連絡先には読み込み済みのカードが保存されていません。",
+  "ccExported": "連絡先カードを書き出しました。",
+  "ccImported": "連絡先カードを読み込みました。",
+  "ccMailIdentity": "メール側の身元",
+  "ccInvalidJson": "連絡先カードは有効な JSON ではありません。",
+  "ccTooLarge": "連絡先カードが大きすぎます（最大 64 KiB）。",
+  "ccUnsupportedVersion": "この連絡先カードの版には対応していません。",
+  "ccNoSections": "連絡先カードに Breeze 側・Kaname 側のどちらの身元もありません。",
+  "ccInvalidField": "連絡先カードの項目 {0} が不正です。",
+  "ccNoBreeze": "このカードにはチャット連絡先として追加できる Breeze 側の身元がありません。",
+  "ccSafetyMismatch": "Breeze の安全番号が公開鍵と一致しません。",
+  "ccKeyConflict": "この連絡先 ID には別の鍵がすでに保存されています。"
 }

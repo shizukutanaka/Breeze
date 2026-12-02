@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Ikhadi lokuxhumana",
+  "ccIntro": "Shintshana leli khadi le-JSON ngqo nenye idivayisi.",
+  "ccExportMine": "Hambisa ikhadi lami",
+  "ccImport": "Ikhadi lokungenisa",
+  "ccExportStored": "Ikhadi lokuxhumana lokuphinde lithunyelwe",
+  "ccNoStored": "Ayikho ikhadi elithunyelwe kuleli khasi eligcinwe ukuze kuthintwe.",
+  "ccExported": "Ikhadi lokuxhumana lithunyelwe.",
+  "ccImported": "Ikhadi lokuxhumana elithunyelwe.",
+  "ccMailIdentity": "Ubunikazi obuseceleni kwe-imeyili",
+  "ccInvalidJson": "Ikhadi lokuxhumana alivumelekile JSON.",
+  "ccTooLarge": "Ikhadi lokuxhumana likhulu kakhulu (kuphezulu kwama-64 KiB).",
+  "ccUnsupportedVersion": "Le nguqulo yekhadi lokuxhumana ayisekelwa.",
+  "ccNoSections": "Ikhadi lokuxhumana alibonisi noma ubani i-Breeze noma i-Kaname.",
+  "ccInvalidField": "Inkambu yekhadi lokuxhumana {0} ayisebenzi.",
+  "ccNoBreeze": "Leli khadi alinalo igama likaBreeze lokungeza njengesixhumanisi sokuxoxa.",
+  "ccSafetyMismatch": "Inombolo yokuphepha yeBreeze ayifani nesibonakaliso somphakathi.",
+  "ccKeyConflict": "Isihluthulelo esihlukile sesivele sigcinwe kule nkomba yokuxhumana."
 }

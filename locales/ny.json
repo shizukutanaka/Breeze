@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Khadi la munthu wothandizila",
+  "ccIntro": "Sinthani khadi la JSON limeneli mwachindunji ndi chipangizo china. Breeze sazitumiza konse ku seva.",
+  "ccExportMine": "Tumizani khadi langa",
+  "ccImport": "Khadi loitanitsa",
+  "ccExportStored": "Khadi la anthu olankhulana ndi anthu oitanitsa katundu ku mayiko ena",
+  "ccNoStored": "Palibe khadi loitanidwa limene limasungidwa kuti lizichita zimenezi.",
+  "ccExported": "Khadi la kulankhula linachotsedwa.",
+  "ccImported": "Khadi la munthu wothandizana naye linaitanidwa.",
+  "ccMailIdentity": "Kulembetsa kwa imelo",
+  "ccInvalidJson": "Khadi la kulankhula siligwirizana ndi JSON.",
+  "ccTooLarge": "Khadi la munthu wothandizirana nalo ndi lalikulu kwambiri (pafupifupi 64 KiB).",
+  "ccUnsupportedVersion": "Baibulo la khadi la kulankhula ili silothandizidwa.",
+  "ccNoSections": "Khadi la munthu amene mumakhala nayeyo lilibe dzina la Breeze kapena la Kaname.",
+  "ccInvalidField": "Gawo la khadi la kulankhula {0} ndi lopanda pake.",
+  "ccNoBreeze": "Khadi limeneli lilibe chizindikiritso cha Breeze choti muwonjezere ngati munthu amene mukukambirana naye.",
+  "ccSafetyMismatch": "Nambala ya Breeze ya chitetezo siigwirizana ndi kiyi wa anthu onse.",
+  "ccKeyConflict": "Chinsinsi china cha ID ya munthu ameneyu chapezedwa kale."
 }

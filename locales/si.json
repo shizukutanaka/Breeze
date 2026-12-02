@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "සම්බන්ධතා කාඩ්පත",
+  "ccIntro": "මේ JSON කාඩ් එක වෙන උපාංගයක් එක්ක කෙලින්ම හුවමාරු කරගන්න. බ් රිස් ඒක කවදාවත් සර්වර් එකකට උඩුගත කරන්නේ නෑ.",
+  "ccExportMine": "මගේ කාඩ් එක පිටත් කරන්න",
+  "ccImport": "ආනයන කාඩ්පත",
+  "ccExportStored": "නැවත අපනයනය කිරීමේ සම්බන්ධතා කාඩ්පත",
+  "ccNoStored": "මේ සම්බන්ධතාවය සඳහා ආනයනය කරන ලද කාඩ්පතක් ගබඩා කර නැහැ.",
+  "ccExported": "සම්බන්ධතා කාඩ්පතක් පිටත් කර තිබෙනවා.",
+  "ccImported": "ආනයනය කරන ලද සම්බන්ධතා කාඩ්පතක්.",
+  "ccMailIdentity": "ඊමේල් පිටුවේ හැඳුනුම්පත",
+  "ccInvalidJson": "සම්බන්ධතා කාඩ්පත වලංගු JSON එකක් නෙවෙයි.",
+  "ccTooLarge": "සම්බන්ධතා කාඩ්පත ඉතා විශාලයි (උපරිම 64 KiB).",
+  "ccUnsupportedVersion": "මෙම සම්බන්ධතා කාඩ්පත අනුවාදය සහාය නොදක්වයි.",
+  "ccNoSections": "සම්බන්ධතා කාඩ්පතට බ් රිස් හෝ කැනේම් හැඳුනුම්පතක් නැහැ.",
+  "ccInvalidField": "සම්බන්ධතා කාඩ් ක්ෂේත් රය {0} වලංගු නොවේ.",
+  "ccNoBreeze": "මේ කාඩ් එකට චැට් සම්බන්ධයක් විදියට එකතු කරන්න බ් රිස් හැඳුනුම්පතක් නෑ.",
+  "ccSafetyMismatch": "බ් රිස් ආරක්ෂක අංකය පොදු යතුරට ගැලපෙන්නේ නැහැ.",
+  "ccKeyConflict": "මේ සම්බන්ධතා හැඳුනුම්පතට වෙනම යතුරක් දැනටමත් සුරකින ලදී."
 }

@@ -1235,5 +1235,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Контактна картица",
+  "ccIntro": "Биржавајте ову JSON картицу директно са другим уређајем.",
+  "ccExportMine": "Извези моју картицу.",
+  "ccImport": "Карта увоза",
+  "ccExportStored": "Контактна картица за реекспорт",
+  "ccNoStored": "Никаква уведена картица није чувана за овај контакт.",
+  "ccExported": "Изведена контактна картица.",
+  "ccImported": "Импортована контактна картица.",
+  "ccMailIdentity": "Идентичност на страни е-пошта",
+  "ccInvalidJson": "Контактна картица није валидна JSON.",
+  "ccTooLarge": "Контактна картица је превелика (максимално 64 КиБ).",
+  "ccUnsupportedVersion": "Ова верзија контактне картице није подржана.",
+  "ccNoSections": "Контактна картица нема ни Бризе ни Канам идентитет.",
+  "ccInvalidField": "Поље за контактну картицу {0} је неважно.",
+  "ccNoBreeze": "У овој картици нема идентитета Бризеа да додате као контакт.",
+  "ccSafetyMismatch": "Број безбедности Бризе није сагласан са јавним кључем.",
+  "ccKeyConflict": "Друг кључ је већ чуван за овај идентификатор контакта."
 }

@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "ئالاقە كارتىسى",
+  "ccIntro": "بۇ JSON كارتىنى بىۋاستە باشقا بىر ئۈسكۈنىگە ئالماشتۇرۇڭ. Breeze بۇنى ھەرگىز مۇلازىمەتچىگە يوللىمايدۇ.",
+  "ccExportMine": "كارتىمنى ئېكسپورت قىلىڭ",
+  "ccImport": "ئىمپورت كارتىسى",
+  "ccExportStored": "قايتا ئېكسپورت قىلىش ئالاقە كارتىسى",
+  "ccNoStored": "بۇ ئالاقە ئۈچۈن ئىمپورت كارتىسى ساقلانمايدۇ.",
+  "ccExported": "ئېكسپورت قىلىنغان ئالاقە كارتىسى.",
+  "ccImported": "ئالاقە كارتىسى ئىمپورت قىلىندى.",
+  "ccMailIdentity": "ئېلخەت ياندىكى كىملىك",
+  "ccInvalidJson": "ئالاقە كارتىسى JSON تەستىقلىمايدۇ.",
+  "ccTooLarge": "ئالاقە كارتىسى بەك چوڭ (ئەڭ چوڭ بولغاندا 64 كيبېل).",
+  "ccUnsupportedVersion": "بۇ ئالاقە كارتىسى نۇسخىسى قوللانمايدۇ.",
+  "ccNoSections": "ئالاقە كارتىسىدا بىراز ۋە كانامە كىملىكى يوق.",
+  "ccInvalidField": "ئالاقە كارتىسى {0} مەيدانى كۈچسىز.",
+  "ccNoBreeze": "بۇ كارتاغا \"برىز\" نىڭ ئالاقىدارى قوشۇشقا ھېچقانداق كىملىكى يوق.",
+  "ccSafetyMismatch": "\"برىز\" نىڭ بىخەتەرلىك نومۇرى \"ئادەملىك ئاچقۇچ\"قا ماس كەلمەيدۇ.",
+  "ccKeyConflict": "بۇ ئالاقە كىملىكى ئۈچۈن باشقا بىر ئاچقۇچ ئاللىقاچان ساقلانغان."
 }

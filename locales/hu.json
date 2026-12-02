@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontaktkártyák",
+  "ccIntro": "A Breeze soha nem tölt fel egy szerverre.",
+  "ccExportMine": "Kivezze a kártyámat!",
+  "ccImport": "Behozatali kártyák",
+  "ccExportStored": "Újjávezérlő kontaktkártyája",
+  "ccNoStored": "A kapcsolathoz nem tárolható importált kártyát.",
+  "ccExported": "A kontaktkártyát exportálták.",
+  "ccImported": "Behozott kapcsolattartás.",
+  "ccMailIdentity": "E-mail oldal azonosítója",
+  "ccInvalidJson": "A kapcsolatkártya nem érvényes JSON.",
+  "ccTooLarge": "A kontaktkártyát túl nagy (64 KiB maximum).",
+  "ccUnsupportedVersion": "Ez a kapcsolatkártyás verzió nem támogatott.",
+  "ccNoSections": "A kontaktkártyán nincs Breeze vagy Kaname azonosítója.",
+  "ccInvalidField": "A kapcsolatkártya mező {0} érvénytelennek tűnik.",
+  "ccNoBreeze": "A kártya nem tartalmaz Breeze-t, hogy a chat-kontaktusként hozzon hozzá.",
+  "ccSafetyMismatch": "A Breeze biztonsági száma nem egyezik a közszöri kulcsmal.",
+  "ccKeyConflict": "Egy másik kulcsot már megőriztek a kapcsolat azonosítójára."
 }

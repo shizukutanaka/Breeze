@@ -1235,5 +1235,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Card de contact",
+  "ccIntro": "Schimbă această carte JSON direct cu un alt dispozitiv. Breeze nu o încărcă niciodată pe un server.",
+  "ccExportMine": "Exportă-mi cardul .",
+  "ccImport": "Carte de import",
+  "ccExportStored": "Card de contact pentru reexportare",
+  "ccNoStored": "Nu se stochează nici o carte importată pentru acest contact.",
+  "ccExported": "Cardul de contact exportat.",
+  "ccImported": "Cardul de contact importat.",
+  "ccMailIdentity": "Identitatea laterală a e-mailului",
+  "ccInvalidJson": "Cardul de contact nu este valid JSON.",
+  "ccTooLarge": "Cardul de contact este prea mare (maximum 64 KiB).",
+  "ccUnsupportedVersion": "Această versiune a cardului de contact nu este suportată.",
+  "ccNoSections": "Cardul de contact nu are nici o identitate Breeze, nici o identitate Kaname.",
+  "ccInvalidField": "Câmpul cardului de contact {0} este invalid.",
+  "ccNoBreeze": "Această carte nu are identitate Breeze pentru a adăuga ca un contact de chat.",
+  "ccSafetyMismatch": "Numărul de siguranţă Breeze nu se potriveşte cu cheia publică.",
+  "ccKeyConflict": "O cheie diferită este deja salvată pentru această identificare de contact."
 }

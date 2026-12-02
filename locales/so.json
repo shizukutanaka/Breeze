@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kaarka xiriirka",
+  "ccIntro": "Si toos ah u beddela kaarka JSON qalab kale. Breeze marnaba ma soo dejiso server.",
+  "ccExportMine": "Kaarka ii soo dhoofi",
+  "ccImport": "Kaarka soo dejinta",
+  "ccExportStored": "Kaarka xiriirka dib u dhoofinta",
+  "ccNoStored": "Kaarka laga soo dhoofiyo lama kaydiyo xiriirkaas.",
+  "ccExported": "Kaarka xiriirka la dhoofiyay.",
+  "ccImported": "Kaarka xiriirka ayaa la soo dhoofiyay.",
+  "ccMailIdentity": "aqoonsiga emailka",
+  "ccInvalidJson": "Kaarka xiriirka ma aha mid sax ah JSON.",
+  "ccTooLarge": "Kaarka xiriirka waa mid aad u weyn (ugu badnaan 64 KiB).",
+  "ccUnsupportedVersion": "Nooca kaarka xiriirka lama taageero.",
+  "ccNoSections": "Kaarka xiriirka ma laha aqoonsi Breeze ama Kaname ah.",
+  "ccInvalidField": "Beerta kaarka xiriirka {0} waa mid aan sax ahayn.",
+  "ccNoBreeze": "Kaarkaani ma laha aqoonsi Breeze ah oo lagu daro xiriir wada sheekaysi.",
+  "ccSafetyMismatch": "Lambarka badbaadada ee Breeze ma aha mid la mid ah furaha dadweynaha.",
+  "ccKeyConflict": "Furaha kale ayaa horey loo badbaadiyay aqoonsiga xiriirka."
 }

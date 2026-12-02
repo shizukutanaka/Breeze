@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontakta kort",
+  "ccIntro": "Breeze laddar aldrig upp det till en server.",
+  "ccExportMine": "Exporterar mitt kort.",
+  "ccImport": "Importråd",
+  "ccExportStored": "Kontaktackort för återexport",
+  "ccNoStored": "Inga importkort lagras för denna kontakt.",
+  "ccExported": "Kontakttort exporterat.",
+  "ccImported": "Kontakttkort importerat.",
+  "ccMailIdentity": "E-postsidens identitet",
+  "ccInvalidJson": "Kontaktskortet är inte giltigt JSON.",
+  "ccTooLarge": "Kontaktkortet är för stort (maximal 64 KiB).",
+  "ccUnsupportedVersion": "Denna version av kontaktkortet stöds inte.",
+  "ccNoSections": "Kontakttkortet har varken en Breeze eller en Kaname identitet.",
+  "ccInvalidField": "Fältet för kontaktkortet {0} är ogiltigt.",
+  "ccNoBreeze": "Det här kortet har ingen Breeze-identitet att lägga till som en chattkontakt.",
+  "ccSafetyMismatch": "Breeze-nummeret motsvarar inte den offentliga nyckeln.",
+  "ccKeyConflict": "En ny nyckel är redan lagrad för kontaktidentiteten."
 }

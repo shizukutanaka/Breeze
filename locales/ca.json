@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Carte de contacte",
+  "ccIntro": "Intercanviar aquesta targeta JSON directament amb un altre dispositiu. Breeze mai carrega al servidor.",
+  "ccExportMine": "Exportar la meva targeta",
+  "ccImport": "Carte d'import",
+  "ccExportStored": "Carte de contacte de reexportació",
+  "ccNoStored": "No es guarda cap targeta importada per a aquest contacte.",
+  "ccExported": "Carnet de contacte exportat.",
+  "ccImported": "Cartera de contacte importada.",
+  "ccMailIdentity": "Identificació de l'e-mail",
+  "ccInvalidJson": "La targeta de contacte no és JSON válida.",
+  "ccTooLarge": "La targeta de contacte és massa gran (64 KiB màxim).",
+  "ccUnsupportedVersion": "Aquesta versió de targeta de contacte no està suportada.",
+  "ccNoSections": "La targeta de contacte no té una identitat Breeze ni Kaname.",
+  "ccInvalidField": "El camp de la targeta de contacte {0} és invalide.",
+  "ccNoBreeze": "Aquesta targeta no té identitat Breeze per afegir com a contacte de chat.",
+  "ccSafetyMismatch": "El número de seguretat de Breeze no coincideix amb la clau pública.",
+  "ccKeyConflict": "Una clau diferent ja està guardada per a aquesta identificació de contacte."
 }

@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "رابطہ کارڈ",
+  "ccIntro": "براہ راست کسی دوسرے آلہ کے ساتھ اس JSON کارڈ کا تبادلہ. برز کبھی بھی سرور پر اپ لوڈ نہیں کرتا.",
+  "ccExportMine": "میرا کارڈ برآمد کریں",
+  "ccImport": "درآمد کارڈ",
+  "ccExportStored": "دوبارہ برآمد کرنے کا رابطہ کارڈ",
+  "ccNoStored": "اس رابطے کے لیے کوئی درآمد شدہ کارڈ محفوظ نہیں ہے۔",
+  "ccExported": "رابطہ کارڈ برآمد کیا گیا.",
+  "ccImported": "رابطہ کارڈ درآمد کیا گیا.",
+  "ccMailIdentity": "ای میل کے ساتھ شناخت",
+  "ccInvalidJson": "رابطہ کارڈ درست JSON نہیں ہے.",
+  "ccTooLarge": "رابطہ کارڈ بہت بڑا ہے (زیادہ سے زیادہ 64 کلو بیٹر) ۔",
+  "ccUnsupportedVersion": "اس رابطہ کارڈ ورژن کی حمایت نہیں کی جاتی ہے۔",
+  "ccNoSections": "رابطہ کارڈ میں نہ تو ایک برز اور نہ ہی ایک Kaname شناخت ہے.",
+  "ccInvalidField": "رابطہ کارڈ فیلڈ {0} غلط ہے۔",
+  "ccNoBreeze": "اس کارڈ میں چیٹ رابطہ کے طور پر شامل کرنے کے لئے کوئی Breeze شناخت نہیں ہے.",
+  "ccSafetyMismatch": "بریز سیفٹی نمبر عوامی کلید سے مطابقت نہیں رکھتا.",
+  "ccKeyConflict": "اس رابطہ ID کے لئے ایک مختلف کلید پہلے ہی محفوظ ہے."
 }

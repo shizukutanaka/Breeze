@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Contactkaart",
+  "ccIntro": "Breeze uploadt deze kaart nooit naar een server.",
+  "ccExportMine": "Exporteer mijn kaart .",
+  "ccImport": "Importkaart",
+  "ccExportStored": "Contactkaart voor heruitvoer",
+  "ccNoStored": "Er wordt geen ingevoerde kaart opgeslagen voor dit contact.",
+  "ccExported": "Contactkaart uitgevoerd.",
+  "ccImported": "Contactkaart ingevoerd.",
+  "ccMailIdentity": "Identiteit aan de e-mailzijde",
+  "ccInvalidJson": "De contactkaart is niet geldig JSON.",
+  "ccTooLarge": "De contactkaart is te groot (maximaal 64 KiB).",
+  "ccUnsupportedVersion": "Deze contactkaartversie wordt niet ondersteund.",
+  "ccNoSections": "De contactkaart heeft geen Breeze of Kaname identiteit.",
+  "ccInvalidField": "Het contactkaartveld {0} is ongeldig.",
+  "ccNoBreeze": "Deze kaart heeft geen Breeze-identiteit om toe te voegen als een chat contact.",
+  "ccSafetyMismatch": "Het veiligheidsnummer van Breeze past niet bij de openbare sleutel.",
+  "ccKeyConflict": "Er is al een andere sleutel opgeslagen voor deze contact ID."
 }

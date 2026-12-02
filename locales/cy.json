@@ -1256,5 +1256,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Cerdyn cyswllt",
+  "ccIntro": "Gwerthuso'r cerdyn JSON hwn yn uniongyrchol â dyfais arall.",
+  "ccExportMine": "Export fy cerdyn",
+  "ccImport": "Cerdyn importio",
+  "ccExportStored": "Cerdyn cyswllt ad-dros-dros-dros-dros-dros-dros-dros",
+  "ccNoStored": "Nid oes unrhyw cerdyn wedi'i ddwyn yn cael ei storio ar gyfer y cysylltiad hwn.",
+  "ccExported": "Cerdyn cyswllt wedi'i allforio.",
+  "ccImported": "Cerdyn cyswllt wedi'i ddoni.",
+  "ccMailIdentity": "Identity ochr e-bost",
+  "ccInvalidJson": "Nid yw'r cerdyn cyswllt yn ddilys JSON.",
+  "ccTooLarge": "Mae'r cerdyn cyswllt yn rhy fawr (hau uchaf 64 KiB).",
+  "ccUnsupportedVersion": "Nid yw'r fersiwn cerdyn cyswllt hwn yn cael ei gefnogi.",
+  "ccNoSections": "Nid oes gan y cerdyn cyswllt unrhyw Breeze na hunaniaeth Kaname.",
+  "ccInvalidField": "Mae'r maes cerdyn cyswllt {0} yn anghywir.",
+  "ccNoBreeze": "Nid oes gan y cerdyn hwn unrhyw hunaniaeth Breeze i ychwanegu fel cyswllt sgwrs.",
+  "ccSafetyMismatch": "Nid yw rhif diogelwch Breeze yn cyd-fynd â'r allweddol cyhoeddus.",
+  "ccKeyConflict": "Mae allweddol gwahanol eisoes wedi'i gadw ar gyfer ID cyswllt hwn."
 }

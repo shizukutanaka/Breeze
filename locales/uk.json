@@ -1242,5 +1242,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Карта зв'язку",
+  "ccIntro": "Вимінити цю картку JSON безпосередньо з іншим пристроєм. Breeze ніколи не завантажує її на сервер.",
+  "ccExportMine": "Виведіть мою картку",
+  "ccImport": "Карта імпорту",
+  "ccExportStored": "Карта контактної інформації щодо перевизу",
+  "ccNoStored": "Для цього контактного об'єкта не зберігається імпортна карта.",
+  "ccExported": "Контактна карта експортується.",
+  "ccImported": "Контактна карта імпортувана.",
+  "ccMailIdentity": "Ідентифікація на сторінці електронної пошти",
+  "ccInvalidJson": "Карта контакту не є дійсним JSON.",
+  "ccTooLarge": "Контактна карта занадто велика (максимум 64 КБ).",
+  "ccUnsupportedVersion": "Ця версія контактної картки не підтримується.",
+  "ccNoSections": "У контактній картці немає ні Бріз, ні Канам.",
+  "ccInvalidField": "Полі з контактної картки {0} недійсне.",
+  "ccNoBreeze": "У цій картці немає ідентичності Breeze, щоб додати в контакт.",
+  "ccSafetyMismatch": "Номер безпеки Breeze не відповідає загальному ключу.",
+  "ccKeyConflict": "Інший ключ вже збережений для цього ідентифікатора."
 }

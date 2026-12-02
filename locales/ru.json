@@ -1242,5 +1242,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Контактная карта",
+  "ccIntro": "Обменять эту карту JSON прямо с другим устройством.",
+  "ccExportMine": "Выведи мою карту.",
+  "ccImport": "Импортная карта",
+  "ccExportStored": "Контактная карта реэкспорта",
+  "ccNoStored": "Для этого контактного обращения не хранится никакая импортная карта.",
+  "ccExported": "Контактная карта экспортирована.",
+  "ccImported": "Импортирована контактная карта.",
+  "ccMailIdentity": "Идентификация электронной почты",
+  "ccInvalidJson": "Контактная карта не является действительной JSON.",
+  "ccTooLarge": "Контактная карта слишком большая (максимум 64 КиБ).",
+  "ccUnsupportedVersion": "Эта версия контактной карты не поддерживается.",
+  "ccNoSections": "В контактной карте нет ни Брейза, ни Канамэ.",
+  "ccInvalidField": "Поле контактной карты {0} недействительно.",
+  "ccNoBreeze": "В этой карте нет идентификации Breeze, которую можно добавить в качестве чат-контакта.",
+  "ccSafetyMismatch": "Номер безопасности Breeze не соответствует общественному ключу.",
+  "ccKeyConflict": "Уже сохранен другой ключ для идентификатора."
 }

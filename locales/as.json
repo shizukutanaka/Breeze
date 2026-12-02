@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "যোগাযোগ কাৰ্ড",
+  "ccIntro": "এই JSON কাৰ্ডখন অন্য ডিভাইচটোৰ সৈতে প্ৰত্যক্ষভাৱে বিনিময় কৰক। Breeze এ ইয়াক কেতিয়াও চাৰ্ভাৰলৈ আপলোড নকৰে।",
+  "ccExportMine": "মোৰ কাৰ্ডখন প্ৰত্যাহাৰ কৰক",
+  "ccImport": "আমদানি কাৰ্ড",
+  "ccExportStored": "পুনৰ ৰপ্তানিৰ যোগাযোগ কাৰ্ড",
+  "ccNoStored": "এই যোগাযোগৰ বাবে কোনো আমদানি কাৰ্ড সংৰক্ষণ কৰা নহয়।",
+  "ccExported": "যোগাযোগ কাৰ্ড প্ৰাপ্ত কৰা হৈছে।",
+  "ccImported": "যোগাযোগ কাৰ্ড আমদানি কৰা হৈছে।",
+  "ccMailIdentity": "ই-মেইল-পাৰ্শ্বৰ পৰিচয়",
+  "ccInvalidJson": "যোগাযোগ কাৰ্ডটো JSON প্ৰযোজ্য নহয়।",
+  "ccTooLarge": "যোগাযোগ কাৰ্ড অতি ডাঙৰ (সৰ্বাধিক ৬৪ কিবি) ।",
+  "ccUnsupportedVersion": "এই ক'ৰ্ড সংস্কৰণ সমৰ্থিত নহয়।",
+  "ccNoSections": "যোগাযোগ কাৰ্ডত ব্ৰীজ বা কানামাৰ পৰিচয় নাই।",
+  "ccInvalidField": "যোগাযোগ কাৰ্ডৰ ক্ষেত্ৰ {0} অবৈধ।",
+  "ccNoBreeze": "এই কাৰ্ডত কোনো ব্ৰিজ পৰিচয় নাই, যাৰ সৈতে চ'ট যোগাযোগ কৰিব পাৰি।",
+  "ccSafetyMismatch": "ব্ৰীজ সুৰক্ষা নম্বৰটো ৰাজহুৱা চাবিৰে মিলিত নহয়।",
+  "ccKeyConflict": "এই যোগাযোগ আইডিৰ বাবে ইতিমধ্যে এটা ভিন্ন চাবি সংৰক্ষণ কৰা হৈছে।"
 }

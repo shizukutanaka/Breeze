@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "رابطي جو ڪارڊ",
+  "ccIntro": "هي JSON ڪارڊ سڌو سنئون ٻئي ڊوائيس سان تبديل ڪريو. بريز ڪڏهن به ان کي سرور تي اپلوڊ نٿو ڪري.",
+  "ccExportMine": "منهنجي ڪارڊ کي برآمد ڪريو",
+  "ccImport": "درآمد ڪارڊ",
+  "ccExportStored": "واپسي واري رابطي جو ڪارڊ",
+  "ccNoStored": "هن رابطي لاءِ ڪوبه درآمد ٿيل ڪارڊ محفوظ نه ڪيو ويو آهي.",
+  "ccExported": "رابطي جو ڪارڊ برآمد ٿيو.",
+  "ccImported": "رابطي جو ڪارڊ درآمد ڪيو ويو.",
+  "ccMailIdentity": "اي ميل جي پاسي جي سڃاڻپ",
+  "ccInvalidJson": "رابطي جي ڪارڊ جي صحيح JSON نه آهي.",
+  "ccTooLarge": "رابطي واري ڪارڊ تمام وڏو آهي (وڌيڪ 64 ڪيبل).",
+  "ccUnsupportedVersion": "هن رابطي ڪارڊ نسخو جي حمايت نه آهي.",
+  "ccNoSections": "رابطي واري ڪارڊ ۾ نه ته هڪ Breeze ۽ نه ئي هڪ Kaname سڃاڻپ آهي.",
+  "ccInvalidField": "رابطي ڪارڊ جي ميدان {0} غلط آهي.",
+  "ccNoBreeze": "هن ڪارڊ ۾ هڪ چيٽ رابطي جي طور تي شامل ڪرڻ لاءِ بيز جي سڃاڻپ نه آهي.",
+  "ccSafetyMismatch": "بريز جي حفاظت جو نمبر عوامي ڪلي سان مطابقت نٿو رکي.",
+  "ccKeyConflict": "هن رابطي جي سڃاڻپ لاءِ اڳ ۾ ئي هڪ مختلف ڪلي محفوظ آهي."
 }

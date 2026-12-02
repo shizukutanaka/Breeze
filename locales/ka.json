@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "საკონტაქტო ბარათი",
+  "ccIntro": "ჟჲბჲჟჲნ კარჲრჲრჲრჲ ჟაჟჲნ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ ჟჲ",
+  "ccExportMine": "ავიარე ჩემი ბარათი.",
+  "ccImport": "იმპორტის ბარათი",
+  "ccExportStored": "რეექსპორტის საკონტაქტო ბარათი",
+  "ccNoStored": "ამ კონტაქტისთვის არ არის ინახული იმპორტირებული ბარათი.",
+  "ccExported": "საექსპორტო საკონტაქტო ბარათი.",
+  "ccImported": "ჟჲბჲპპთჟკა.",
+  "ccMailIdentity": "ელ.ფოსტის გვერდის იდენტობა",
+  "ccInvalidJson": "კონტაქტის ბარათი არ არის JSON-ის მოქმედება.",
+  "ccTooLarge": "საკონტაქტო ბარათი ძალიან დიდია (მაქსიმუმ 64 KiB).",
+  "ccUnsupportedVersion": "ეს კონტაქტის ბარათის ვერსია არ არის მხარდაჭერილი.",
+  "ccNoSections": "ჟრფფაჲრჲ ნვ ვ ნა ბჟრაჲნთრვ, ნვ ვ ნა კანამ.",
+  "ccInvalidField": "კონტაქტის ბარათის ველა {0} არასწორია.",
+  "ccNoBreeze": "ამ ბარათს არ აქვს Breeze-ის იდენტობა, რომელიც ჩატის კონტაქტად უნდა დაამატოს.",
+  "ccSafetyMismatch": "ბჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟჟ",
+  "ccKeyConflict": "ჟაჟაჟაჟა ჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟაჟ"
 }

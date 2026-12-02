@@ -1242,5 +1242,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Càrta conaltraidh",
+  "ccIntro": "A 'cur a' chàrda JSON seo a-steach gu dìreach le inneal eile. Breeze a-riamh a' luchdachadh suas e gu server.",
+  "ccExportMine": "Thoir a-mach mo chàrdaich",
+  "ccImport": "Càrta ionmhais",
+  "ccExportStored": "Càrta-conaltraidh ath-tonndaidh",
+  "ccNoStored": "Chan eil cairt a chaidh a thoirt a-steach air a stòradh airson an conaltradh seo.",
+  "ccExported": "Cairt conaltraidh air a thoirt a-mach.",
+  "ccImported": "Càrta conaltraidh air a thoirt a-steach.",
+  "ccMailIdentity": "E-mail-side dearbh-aithne",
+  "ccInvalidJson": "Chan eil a 'chàrta conaltraidh dligheach JSON.",
+  "ccTooLarge": "Tha a ' cairt-conaltraidh ro mhòr (ach-as 64 KiB).",
+  "ccUnsupportedVersion": "Chan eil taic aig an dreach cairt conaltradh seo.",
+  "ccNoSections": "Chan eil Breeze no Kaname-aithne sa chàrta conaltraidh.",
+  "ccInvalidField": "Tha an raon cairt conaltraidh {0} neo-dligheach.",
+  "ccNoBreeze": "Chan eil dearbh-aithne Breeze aig a' chàrda seo airson a chur ris mar neach-conaltradh còmhraidh.",
+  "ccSafetyMismatch": "Chan eil an àireamh sàbhailteachd Breeze a 'co-chòrdail ris a' phrìomh phrìomh phobaill.",
+  "ccKeyConflict": "Tha prìomh-clàr eadar-dhealaichte air a shàbhaladh mu thràth airson an ID conaltradh seo."
 }

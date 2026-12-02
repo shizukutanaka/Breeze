@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "ଯୋଗାଯୋଗ କାର୍ଡ",
+  "ccIntro": "ଏହି JSON କାର୍ଡକୁ ଅନ୍ୟ ଏକ ଡିଭାଇସ୍ ସହିତ ସିଧାସଳଖ ବଦଳାନ୍ତୁ. Breeze ଏହାକୁ କେବେ ସର୍ଭରରେ ଅପଲୋଡ୍ କରେ ନାହିଁ.",
+  "ccExportMine": "ମୋର କାର୍ଡକୁ ରପ୍ତାନୀ କର",
+  "ccImport": "ଆମଦାନୀ କାର୍ଡ",
+  "ccExportStored": "ପୁନଃ ରପ୍ତାନି ସମ୍ପର୍କ କାର୍ଡ",
+  "ccNoStored": "ଏହି ସମ୍ପର୍କ ପାଇଁ କୌଣସି ଆମଦାନୀ କାର୍ଡ ସାଇତାଯାଇନାହିଁ ।",
+  "ccExported": "ଯୋଗାଯୋଗ କାର୍ଡ ରପ୍ତାନୀ କରାଯାଇଛି ।",
+  "ccImported": "ଯୋଗାଯୋଗ କାର୍ଡ ଆମଦାନୀ କରାଯାଇଛି ।",
+  "ccMailIdentity": "ଇ-ମେଲ ସାଇଡ ପରିଚୟ",
+  "ccInvalidJson": "କଣ୍ଟାକ୍ଟ କାର୍ଡ JSON ବୈଧ ନୁହେଁ ।",
+  "ccTooLarge": "ସଂଯୋଗ କାର୍ଡ ବହୁତ ବଡ଼ (ଅଧିକ ୬୪ କି.ବି) ।",
+  "ccUnsupportedVersion": "ଏହି କଣ୍ଟାକ୍ଟ କାର୍ଡ ସଂସ୍କରଣକୁ ସମର୍ଥନ କରାଯାଇନାହିଁ ।",
+  "ccNoSections": "ଏହି କାର୍ଡରେ କୌଣସି ବ୍ରେଜ୍ କିମ୍ବା କାନାମେ ପରିଚୟ ନାହିଁ ।",
+  "ccInvalidField": "ସଂଯୋଗ କାର୍ଡର ଫିଲ୍ଡ {0} ଅସ୍ୱୀକାର ଅଟେ ।",
+  "ccNoBreeze": "ଏହି କାର୍ଡରେ ଚାଟ୍ ଯୋଗାଯୋଗର କୌଣସି ପରିଚୟ ନାହିଁ।",
+  "ccSafetyMismatch": "ବ୍ରେଜ୍ ସୁରକ୍ଷା ନମ୍ବର ସାର୍ବଜନୀନ ଚାବି ସହିତ ମେଳ ଖାଉନାହିଁ ।",
+  "ccKeyConflict": "ଏହି ସମ୍ପର୍କ ପରିଚୟ ପାଇଁ ଏକ ଭିନ୍ନ ଚାବି ପୂର୍ବରୁ ହିଁ ସାଇତାଯାଇଛି ।"
 }

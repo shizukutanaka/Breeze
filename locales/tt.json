@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Контакт картасы",
+  "ccIntro": "Бу JSON картасын турыдан-туры башка җайланма белән алмаштыру. Breeze аны беркайчан да серверга йөкләми.",
+  "ccExportMine": "Картамны экспортлагыз .",
+  "ccImport": "Импорт картасы",
+  "ccExportStored": "Реэкспорт буенча контакт картасы",
+  "ccNoStored": "Бу контакт өчен импорт картасы сакланып калмый.",
+  "ccExported": "Контакт картасы экспортланган.",
+  "ccImported": "Контакт картасы импортирован.",
+  "ccMailIdentity": "Электрон почта ягындагы идентификация",
+  "ccInvalidJson": "Контакт картасы ЯСОН-га туры килми.",
+  "ccTooLarge": "Контакт картасы бик зур (максимум 64 КиБ).",
+  "ccUnsupportedVersion": "Бу контакт картасы версиясе ярдәм ителми.",
+  "ccNoSections": "Контакт картасында \"Бриз\" яки \"Канам\" исеме юк.",
+  "ccInvalidField": "Контакт картасы кыры {0} гамәлдән чыгарылган.",
+  "ccNoBreeze": "Бу картада чаттагы элемтәсе итеп өстәргә кирәкле \"Бриз\" идентификаторы юк.",
+  "ccSafetyMismatch": "\"Бриз\"ның куркынычсызлык номеры ачык ачкыч белән туры килми.",
+  "ccKeyConflict": "Бу контакт идентификаторы өчен башка ачкыч инде саклана."
 }

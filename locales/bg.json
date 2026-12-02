@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Карта за контакт",
+  "ccIntro": "Бисквитки за JSON не се качват на сървър.",
+  "ccExportMine": "Изведи ми картичката.",
+  "ccImport": "Карта за внос",
+  "ccExportStored": "Карта за контакт за реекспорт",
+  "ccNoStored": "За този контакт не се съхраняват вносни карти.",
+  "ccExported": "Изпратена контактна карта.",
+  "ccImported": "Доведена е карта за контакт.",
+  "ccMailIdentity": "Идентичност на страницата на имейла",
+  "ccInvalidJson": "Контактната карта не е валидна JSON.",
+  "ccTooLarge": "Контактната карта е твърде голяма (максимум 64 KiB).",
+  "ccUnsupportedVersion": "Тази версия на контактната карта не се поддържа.",
+  "ccNoSections": "Картата за контакт няма нито Брис, нито Канам.",
+  "ccInvalidField": "Полето за контактна карта {0} е недействимо.",
+  "ccNoBreeze": "Тази карта няма Брайз да се добавя като контакт.",
+  "ccSafetyMismatch": "Номерът на безопасността на Breeze не съответства на обществения ключ.",
+  "ccKeyConflict": "За този контакт вече е запазен друг ключ."
 }

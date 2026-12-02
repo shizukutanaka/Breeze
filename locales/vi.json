@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Thẻ liên lạc",
+  "ccIntro": "Thay đổi thẻ JSON này trực tiếp với một thiết bị khác. Breeze không bao giờ tải nó lên máy chủ.",
+  "ccExportMine": "Xuất thẻ của tôi",
+  "ccImport": "Thẻ nhập khẩu",
+  "ccExportStored": "Thẻ liên lạc xuất khẩu lại",
+  "ccNoStored": "Không có thẻ nhập khẩu được lưu trữ cho liên lạc này.",
+  "ccExported": "Thẻ liên lạc xuất khẩu.",
+  "ccImported": "Thẻ liên lạc nhập khẩu.",
+  "ccMailIdentity": "Email side identity",
+  "ccInvalidJson": "Thẻ liên lạc không hợp lệ JSON.",
+  "ccTooLarge": "Thẻ liên lạc quá lớn (tối đa 64 KiB).",
+  "ccUnsupportedVersion": "Phiên bản thẻ liên lạc này không được hỗ trợ.",
+  "ccNoSections": "Thẻ liên lạc không có danh tính Breeze hay Kaname.",
+  "ccInvalidField": "Vùng thẻ liên lạc {0} không hiệu lực.",
+  "ccNoBreeze": "Thẻ này không có danh tính Breeze để thêm vào như một liên lạc trò chuyện.",
+  "ccSafetyMismatch": "Số an toàn của Breeze không phù hợp với chìa khóa công cộng.",
+  "ccKeyConflict": "Một khóa khác đã được lưu cho ID liên lạc này."
 }

@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kontakta karto",
+  "ccIntro": "Interŝanĝu tiun JSON-karton rekte kun alia aparato. Breeze neniam alŝutas ĝin al servilo.",
+  "ccExportMine": "Eksportu mian karton",
+  "ccImport": "Importkarto",
+  "ccExportStored": "Re-eksportkontakta karto",
+  "ccNoStored": "Neniu importita karto estas stokita por tiu kontakto.",
+  "ccExported": "Kontakta karto eksportita.",
+  "ccImported": "Importita kontakto-karto.",
+  "ccMailIdentity": "E-poŝto-flanka identeco",
+  "ccInvalidJson": "La kontaktkarto ne estas valida JSON.",
+  "ccTooLarge": "La kontaktkarto estas tro granda (maksimume 64 KiB).",
+  "ccUnsupportedVersion": "Tiu ĉi kontaktkarto-versio ne estas apogita.",
+  "ccNoSections": "La kontakto-karto havas nek Breeze nek Kaname-identon.",
+  "ccInvalidField": "La kontakto-karto-kampo {0} estas nulo.",
+  "ccNoBreeze": "Tiu karto ne havas Breeze-identon por aldoni kiel babilejo-kontakto.",
+  "ccSafetyMismatch": "La sekurec-numero de Breeze ne kongruas kun la publika ŝlosilo.",
+  "ccKeyConflict": "Por tiu kontakto-ID jam estas konservita alia ŝlosilo."
 }

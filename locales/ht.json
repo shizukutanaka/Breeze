@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kat kontak",
+  "ccIntro": "Echanj kat JSON sa a dirèkteman ak yon lòt aparèy. Breeze pa janm Upload li nan yon sèvè.",
+  "ccExportMine": "Ekspòte kat mwen an",
+  "ccImport": "Kat enpòte",
+  "ccExportStored": "Kat kontak re-ekspò",
+  "ccNoStored": "Pa gen okenn kat enpòte ki estoke pou kontak sa a.",
+  "ccExported": "Kat kontak ekspòte.",
+  "ccImported": "Kat kontak enpòte.",
+  "ccMailIdentity": "Idantite bò imel",
+  "ccInvalidJson": "Kat kontak la se pa valab JSON.",
+  "ccTooLarge": "Kat kontak la twò gwo (64 KiB maksimòm).",
+  "ccUnsupportedVersion": "Vèsyon kat kontak sa a pa sipòte.",
+  "ccNoSections": "Kat kontak la pa gen ni yon Breeze ni yon idantifikasyon Kaname.",
+  "ccInvalidField": "Ka kontak jaden {0} se enfim.",
+  "ccNoBreeze": "Kat sa a pa gen idantite Breeze pou ajoute kòm yon kontak chat.",
+  "ccSafetyMismatch": "Nimewo sekirite Breeze a pa egal ak kle piblik la.",
+  "ccKeyConflict": "Yon kle diferan deja sove pou ID kontak sa a."
 }

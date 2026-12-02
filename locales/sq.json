@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Karta e kontaktit",
+  "ccIntro": "Breeze nuk e ngarkon kurrë në një server.",
+  "ccExportMine": "Eksportoj kartën time.",
+  "ccImport": "Karta e importit",
+  "ccExportStored": "Karta e kontaktit për rieksport",
+  "ccNoStored": "Nuk ruhet asnjë kartë e importuar për këtë kontakt.",
+  "ccExported": "Karta e kontaktit është eksportuar.",
+  "ccImported": "Karta e kontaktit është importuar.",
+  "ccMailIdentity": "Identiteti i anës së postës elektronike",
+  "ccInvalidJson": "Karta e kontaktit nuk është e vlefshme JSON.",
+  "ccTooLarge": "Karta e kontaktit është shumë e madhe (maksimum 64 KiB).",
+  "ccUnsupportedVersion": "Ky version i kartës së kontaktit nuk mbështetet.",
+  "ccNoSections": "Karta e kontaktit nuk ka as një identitet Breeze as Kaname.",
+  "ccInvalidField": "Fusha e kartës së kontaktit {0} është e pavlefshme.",
+  "ccNoBreeze": "Kjo kartë nuk ka identitet Breeze për të shtuar si kontakt chat.",
+  "ccSafetyMismatch": "Numri i sigurisë së Breeze nuk përputhet me çelësin publik.",
+  "ccKeyConflict": "Një çelësi tjetër është tashmë e ruajtur për këtë ID kontakt."
 }

@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Корти алоқа",
+  "ccIntro": "Ин кортҳои JSON-ро бевосита бо дастгоҳи дигар иваз кунед. Breeze онро ҳеҷ гоҳ ба сервер бор намекунад.",
+  "ccExportMine": "Корти маро содир кунед",
+  "ccImport": "Корти воридотӣ",
+  "ccExportStored": "Корти тамос барои содироти дубора",
+  "ccNoStored": "Барои ин тамос ягон кортҳои воридшуда нигоҳ дошта намешаванд.",
+  "ccExported": "Корти алоқаи содиротӣ.",
+  "ccImported": "Корти алоқаи воридшуда.",
+  "ccMailIdentity": "Маълумоти паёми электронӣ",
+  "ccInvalidJson": "Корти алоқаи JSON эътибор надорад.",
+  "ccTooLarge": "Корти алоқаи зиёд аст (маҳалли 64 KiB).",
+  "ccUnsupportedVersion": "Ин версияи корти алоқа дастгирӣ карда намешавад.",
+  "ccNoSections": "Дар корти алоқаи худ нишонаҳои Breeze ва нишонаҳои Kaname вуҷуд надоранд.",
+  "ccInvalidField": "Баландҳои корти тамос {0} беэътибор мебошанд.",
+  "ccNoBreeze": "Ин корт барои пайвастшавӣ ба сӯҳбат ягон ҳуҷҷати Breeze надорад.",
+  "ccSafetyMismatch": "Номи амнияти Breeze ба калиди ҷамъиятӣ мувофиқ нест.",
+  "ccKeyConflict": "Барои ин шиносномаи алоқа калиди дигар аллакай захира шудааст."
 }

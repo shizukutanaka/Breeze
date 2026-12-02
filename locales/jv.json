@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "KTP kontak",
+  "ccIntro": "Ganti kertu JSON iki langsung karo piranti liyane. Breeze ora pernah upload menyang server.",
+  "ccExportMine": "Ngekspor kertu kula",
+  "ccImport": "KTP impor",
+  "ccExportStored": "KTP kontak ekspor maneh",
+  "ccNoStored": "Ora ana kertu impor sing disimpen kanggo kontak iki.",
+  "ccExported": "KTP sing diekspor.",
+  "ccImported": "Kertu kontak diimpor.",
+  "ccMailIdentity": "Identitas ing sisih email",
+  "ccInvalidJson": "Kertu kontak ora valid JSON.",
+  "ccTooLarge": "Kertu kontak gedhe banget (maksimum 64 KiB).",
+  "ccUnsupportedVersion": "Versi kertu kontak iki ora didhukung.",
+  "ccNoSections": "Kertu kontak ora duwe identitas Breeze utawa Kaname.",
+  "ccInvalidField": "Lapangan kertu kontak {0} ora valid.",
+  "ccNoBreeze": "Kertu iki ora duwe identitas Breeze kanggo nambah minangka kontak obrolan.",
+  "ccSafetyMismatch": "Nomer keamanan Breeze ora cocog karo kunci umum.",
+  "ccKeyConflict": "Kunci sing beda wis disimpen kanggo ID kontak iki."
 }

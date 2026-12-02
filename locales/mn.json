@@ -1228,5 +1228,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Байлцаах карт",
+  "ccIntro": "JSON-ийн картг шууд өөр төхөөрөмжээр солих. Breeze хэзээ ч серверт борлуулахгүй.",
+  "ccExportMine": "Миний карт экспортолж өгөөч.",
+  "ccImport": "Импортын карт",
+  "ccExportStored": "Гадаад харилцааны холбооны карт",
+  "ccNoStored": "Энэ холбооны тулд импортлосон карт хадгалахгүй.",
+  "ccExported": "Эвгэглэлийн карт экспортлогдсон.",
+  "ccImported": "Байлгын карт импортлогдсон.",
+  "ccMailIdentity": "Элбэгчийн тавилга",
+  "ccInvalidJson": "Байрлын карт нь JSON-ийн хүчин төгөлдөр биш.",
+  "ccTooLarge": "Холбооны карт хэт том (64 KiB дээд хэмжээ).",
+  "ccUnsupportedVersion": "Энэ холбооны карт хувилбарг дэмжихгүй.",
+  "ccNoSections": "Холбооны карт нь Брис болон Канамэгийн хэн болохыг мэдэхгүй.",
+  "ccInvalidField": "Байрлын карт {0} талбай хүчингүй.",
+  "ccNoBreeze": "Энэ карт нь чат-ын холбоотон болох Брайз-ийн тодруулгыггүй.",
+  "ccSafetyMismatch": "Брис аюулгүй байдлын нэрийн тоо нь олон нийтийн цөмтэй нийлбэрдэггүй.",
+  "ccKeyConflict": "Энэ холбооны тодруулгын тодруулгын хувьд өөр ачкыч хадгаламжтай."
 }

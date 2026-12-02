@@ -1221,5 +1221,22 @@
   "notifPrivacyName": "Name only",
   "notifPrivacyPreview": "Name and preview",
   "notifPrivacyHelp": "Generic notifications hide names and message text. Names and previews are opt-in for this browser. Locked vaults and message requests always use generic notifications; background push stays generic. Your choice is stored as a non-sensitive plaintext preference.",
-  "notifGeneric": "New message"
+  "notifGeneric": "New message",
+  "ccTitle": "Kad kenalan",
+  "ccIntro": "Bertukar kad JSON ini secara langsung dengan peranti lain. Breeze tidak pernah memuat naiknya ke pelayan.",
+  "ccExportMine": "Keluarkan kad saya",
+  "ccImport": "Kad import",
+  "ccExportStored": "Kad kenalan eksport semula",
+  "ccNoStored": "Tiada kad import disimpan untuk kenalan ini.",
+  "ccExported": "Kad kenalan dieksport.",
+  "ccImported": "Kad kenalan diimport.",
+  "ccMailIdentity": "Identiti sisi e-mel",
+  "ccInvalidJson": "Kad kenalan tidak sah JSON.",
+  "ccTooLarge": "Kad kenalan terlalu besar (maksimum 64 KiB).",
+  "ccUnsupportedVersion": "Versi kad kenalan ini tidak disokong.",
+  "ccNoSections": "Kad kenalan tidak mempunyai Breeze atau Kaname identiti.",
+  "ccInvalidField": "Lapangan kad kenalan {0} tidak sah.",
+  "ccNoBreeze": "Kad ini tidak mempunyai identiti Breeze untuk ditambah sebagai kenalan sembang.",
+  "ccSafetyMismatch": "Nombor keselamatan Breeze tidak sesuai dengan kunci awam.",
+  "ccKeyConflict": "Kunci yang berbeza sudah disimpan untuk ID kenalan ini."
 }
