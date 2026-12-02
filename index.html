@@ -4137,7 +4137,7 @@ function saveAccounts(accs) {
   try { localStorage.setItem('brz-accounts', JSON.stringify(accs)); } catch(e) { _dbg(e); }
 }
 function getActiveAccountId() {
-  return localStorage.getItem('brz-active') || '0';
+  try { return localStorage.getItem('brz-active') || '0'; } catch { return '0'; }
 }
 function setActiveAccountId(id) {
   try { localStorage.setItem('brz-active', id); } catch(e) { _dbg(e); }
@@ -4147,7 +4147,8 @@ function setActiveAccountId(id) {
 (function migrateToMultiAccount() {
   if (getAccounts().length > 0) return;
   // Check if old DB exists by looking for brz-uid
-  const uid = localStorage.getItem('brz-uid');
+  let uid = null;
+  try { uid = localStorage.getItem('brz-uid'); } catch {}
   if (uid) {
     // Old single-account user → create account entry pointing to existing DB
     saveAccounts([{ id: '0', name: 'Account 1', avatar: '🌊', dbName: 'breeze-messenger', createdAt: Date.now() }]);
@@ -8022,7 +8023,8 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'schedule-recovery'); }
     checkRemoteWipe(); // v3.3: Check for remote wipe signal on startup
     // v3.3: Restore wallpaper from settings
-    const savedWallpaper = localStorage.getItem('brz-wallpaper');
+    let savedWallpaper = null;
+    try { savedWallpaper = localStorage.getItem('brz-wallpaper'); } catch {}
     if (savedWallpaper && (/^#[0-9a-fA-F]{3,6}$/.test(savedWallpaper) || /^(?:linear|radial)-gradient\([^"'<>]*\)$/.test(savedWallpaper))) {
       _DOM.get('msg-messages').style.background = savedWallpaper;
     }
@@ -10323,7 +10325,8 @@ async function initMessenger(dbName) {
   // v3.6: Auto-compress images before send (saves P2P bandwidth, fits relay 192KB limit)
   // v3.6: Image compression setting (user preference)
   // 'off' = send original (no quality loss), 'auto' = adaptive, 'lossless' = resize only (quality 1.0)
-  let _imgCompress = localStorage.getItem('brz-img-compress') || 'off';
+  let _imgCompress = 'off';
+  try { _imgCompress = localStorage.getItem('brz-img-compress') || 'off'; } catch {}
 
   async function _compressImage(file) {
     // v3.6: Respect user preference — 'off' = no compression at all
@@ -13652,7 +13655,7 @@ async function initMessenger(dbName) {
     try { localStorage.setItem('brz-compact', document.body.classList.contains('compact') ? '1' : '0'); } catch(e) { _dbg(e, 'compact-save'); }
   };
   // Restore compact mode
-  if (localStorage.getItem('brz-compact') === '1') document.body.classList.add('compact');
+  try { if (localStorage.getItem('brz-compact') === '1') document.body.classList.add('compact'); } catch {}
 
   // v1 INTEGRATION: Message Search
 
