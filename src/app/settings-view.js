@@ -50,6 +50,7 @@ export function createSettingsView(deps) {
       focus: deps._focusActive(), focusStrict: settings.focusStrict, autoLock: localStorage.getItem('brz-autolock') === '1', vaultIdleMinutes: deps.idleLock?.minutes(),
       notifPerm: typeof Notification !== 'undefined' && Notification.permission === 'granted', notificationPrivacy: notificationMode(), autoBackup: settings.autoBackup !== false,
       fanout: deps._fanoutCount(), powerMode: ['auto', 'normal', 'saver', 'emergency'].includes(settings.powerMode) ? settings.powerMode : 'auto',
+      meshRelay: settings.peerRelayEnabled !== false, meshRelayPersist: settings.peerRelayPersist === true,
       relays: deps.homeRelays().map(r => ({ label: r.label || r.url, url: r.url, origin: deps.isOriginRelay(r), blocked: deps._relayBlockedUrls.has(r.url), status: typeof deps._relayStatusText === 'function' ? deps._relayStatusText(r) : '' })),
       localRoom: typeof deps.localRoom === 'function' ? deps.localRoom() : null,
       tabCalls: settings.tabCalls !== false, tabContacts: settings.tabContacts !== false,
@@ -161,6 +162,8 @@ export function createSettingsView(deps) {
         return;
       }
       if (s === 'focus-strict') { deps.settings().focusStrict = cb.checked; deps.saveSettings(); deps._updateFocusBanner(); return; }
+      if (s === 'mesh-relay-enabled') { deps.settings().peerRelayEnabled = cb.checked; deps.saveSettings(); deps.meshRelayPolicyChanged?.(); return; }
+      if (s === 'mesh-relay-persist') { deps.settings().peerRelayPersist = cb.checked; deps.saveSettings(); deps.meshRelayPolicyChanged?.(); return; }
       if (s === 'hide-rr') { localStorage.setItem('brz-hide-rr', cb.checked ? '1' : '0'); deps.setPrivacyHideReadReceipts(cb.checked); window._privacyHideReadReceipts = cb.checked; }
       else if (s === 'hide-typing') { localStorage.setItem('brz-hide-typing', cb.checked ? '1' : '0'); deps.setPrivacyHideTyping(cb.checked); window._privacyHideTyping = cb.checked; }
       else if (s === 'relay-only') { localStorage.setItem('brz-relay-only', cb.checked ? '1' : '0'); deps.settings().relayOnly = cb.checked; deps.saveSettings(); } else if (s === 'kt-block') { deps.settings().ktBlockOnTamper = cb.checked; deps.saveSettings(); }
