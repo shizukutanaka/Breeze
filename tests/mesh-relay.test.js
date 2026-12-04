@@ -1,0 +1,199 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createMeshRelay } from '../src/app/mesh-relay.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+const settingsPanel = readFileSync(join(ROOT, 'src/app/settings-panel.js'), 'utf8');
+const settingsView = readFileSync(join(ROOT, 'src/app/settings-view.js'), 'utf8');
+const contactList = readFileSync(join(ROOT, 'src/app/contact-list.js'), 'utf8');
+
+function backing() {
+  const state = { value: null, writes: 0, clears: 0 };
+  return {
+    state,
+    load: async () => state.value ? JSON.parse(JSON.stringify(state.value)) : null,
+    save: async (v) => { state.writes++; state.value = JSON.parse(JSON.stringify(v)); return true; },
+    clear: async () => { state.clears++; state.value = null; return true; },
+  };
+}
+
+function harness({ enabled = true, persist = false, ttlMs = 3600000, store = backing() } = {}) {
+  const flags = { enabled, persist };
+  const clock = { now: 1000000 };
+  const relay = createMeshRelay({
+    now: () => clock.now,
+    ttlMs,
+    enabled: () => flags.enabled,
+    persistEnabled: () => flags.persist,
+    load: store.load,
+    save: store.save,
+    clear: store.clear,
+  });
+  return { relay, flags, clock, store };
+}
+
+const sender = { id: 'sender000001' };
+const target = 'target000001';
+const request = (payload = 'ciphertext', extra = {}) => JSON.stringify({ type: 'peer_relay_request', targetId: target, payload, ts: 123456, ...extra });
+
+describe('mesh relay factory (src/app/mesh-relay.js)', () => {
+  it('accepts a valid ciphertext envelope while consent is on', () => {
+    const { relay } = harness();
+    expect(relay.accept(sender, request()).held).toBe(true);
+    expect(relay.count(target)).toBe(1);
+  });
+
+  it('consent OFF accepts nothing new and does not deliver or delete what is already held', async () => {
+    const { relay, flags, store } = harness({ persist: true });
+    expect(relay.accept(sender, request('before')).held).toBe(true);
+    await relay.flush();
+    const before = JSON.stringify(store.state.value);
+
+    flags.enabled = false;
+    expect(relay.accept(sender, request('after')).held).toBe(false);
+    expect(relay.accept(sender, request('after')).reason).toBe('consent');
+    expect(relay.drain(target)).toEqual([]);
+    expect(relay.count(target)).toBe(1);
+    await relay.flush();
+    expect(JSON.stringify(store.state.value)).toBe(before);
+
+    flags.enabled = true;
+    expect(relay.drain(target)).toHaveLength(1);
+  });
+
+  it('persistence OFF writes nothing to storage', async () => {
+    const { relay, store } = harness({ persist: false });
+    expect(relay.accept(sender, request()).held).toBe(true);
+    await relay.flush();
+    expect(store.state.writes).toBe(0);
+    expect(store.state.value).toBeNull();
+  });
+
+  it('persistence ON survives a restart-equivalent reload and drains in order', async () => {
+    const { relay, store } = harness({ persist: true });
+    expect(relay.accept(sender, request('one')).held).toBe(true);
+    expect(relay.accept(sender, request('two')).held).toBe(true);
+    await relay.flush();
+
+    const restarted = createMeshRelay({
+      now: () => 1000000, ttlMs: 3600000,
+      enabled: () => true, persistEnabled: () => true,
+      load: store.load, save: store.save, clear: store.clear,
+    });
+    expect(await restarted.load()).toBe(2);
+    expect(restarted.count(target)).toBe(2);
+    expect(restarted.drain(target).map(e => e.payload)).toEqual(['one', 'two']);
+    expect(restarted.count(target)).toBe(0);
+  });
+
+  it('drops TTL-expired persisted envelopes on load and cleans the stored copy', async () => {
+    const first = harness({ persist: true });
+    expect(first.relay.accept(sender, request('expired')).held).toBe(true);
+    await first.relay.flush();
+
+    const restarted = createMeshRelay({
+      now: () => 1000000 + 3600000, ttlMs: 3600000,
+      enabled: () => true, persistEnabled: () => true,
+      load: first.store.load, save: first.store.save, clear: first.store.clear,
+    });
+    expect(await restarted.load()).toBe(0);
+    await restarted.flush();
+    expect(first.store.state.value.targets).toEqual({});
+  });
+
+  it('keeps only the newest 20 envelopes per target', () => {
+    const { relay } = harness();
+    for (let i = 1; i <= 21; i++) expect(relay.accept(sender, request('ct-' + i)).held).toBe(true);
+    expect(relay.count(target)).toBe(20);
+    const drained = relay.drain(target);
+    expect(drained).toHaveLength(20);
+    expect(drained[0].payload).toBe('ct-2');
+    expect(drained.at(-1).payload).toBe('ct-21');
+  });
+
+  it('accepts exactly 64 KiB of payload text and rejects one character more', () => {
+    const { relay } = harness();
+    expect(relay.accept(sender, request('x'.repeat(65536))).held).toBe(true);
+    expect(relay.accept(sender, request('x'.repeat(65537),))).toMatchObject({ held: false, reason: 'payload' });
+    expect(relay.count(target)).toBe(1);
+  });
+
+  it('removes the persisted copy after handoff', async () => {
+    const { relay, store } = harness({ persist: true });
+    expect(relay.accept(sender, request()).held).toBe(true);
+    await relay.flush();
+    expect(store.state.value.targets[target]).toHaveLength(1);
+    expect(relay.drain(target)).toHaveLength(1);
+    await relay.flush();
+    expect(store.state.value.targets).toEqual({});
+  });
+
+  it('guards prototype-polluting and malformed target ids', () => {
+    const { relay } = harness();
+    for (const bad of ['__proto__', 'constructor', '', null, 42, 'x'.repeat(65)]) {
+      expect(relay.accept(sender, JSON.stringify({ type: 'peer_relay_request', targetId: bad, payload: 'ct' })).held).toBe(false);
+    }
+    expect(relay.total()).toBe(0);
+    expect({}.polluted).toBeUndefined();
+  });
+
+  it('turning persistence off clears the on-disk copy but keeps memory-held envelopes deliverable', async () => {
+    const { relay, flags, store } = harness({ persist: true });
+    expect(relay.accept(sender, request()).held).toBe(true);
+    await relay.flush();
+    expect(store.state.value).not.toBeNull();
+
+    flags.persist = false;
+    await relay.policyChanged();
+    expect(store.state.clears).toBe(1);
+    expect(store.state.value).toBeNull();
+    expect(relay.drain(target)).toHaveLength(1);
+  });
+
+  it('persists only ciphertext plus the delivery-binding ids/time — never plaintext or names', async () => {
+    const { relay, store } = harness({ persist: true });
+    const contact = { id: sender.id, name: 'Alice plaintext name' };
+    expect(relay.accept(contact, request('secret ciphertext')).held).toBe(true);
+    await relay.flush();
+    const entry = store.state.value.targets[target][0];
+    expect(Object.keys(entry).sort()).toEqual(['from', 'payload', 'ts']);
+    expect(entry).toMatchObject({ payload: 'secret ciphertext', from: sender.id });
+    expect(JSON.stringify(store.state.value)).not.toContain('Alice plaintext name');
+  });
+});
+
+describe('mesh relay deployed wiring', () => {
+  it('is an offline-precached deployed ESM bridge', () => {
+    expect(html).toContain("import { createMeshRelay } from './src/app/mesh-relay.js';");
+    expect(html).toContain('window.__breezeMeshRelay = { createMeshRelay };');
+    expect(sw).toContain("'/src/app/mesh-relay.js'");
+  });
+
+  it('routes both peer-relay entry points through the module and keeps delivery consent-gated', () => {
+    expect(html).toContain('globalThis.__breezeMeshRelay?.createMeshRelay({');
+    expect(html).toContain('const held = _meshRelay.accept(contact, data);');
+    expect(html).toContain('const queue = _meshRelay.drain(targetId);');
+    expect(html).toContain('peerRelayEnabled: true');
+    expect(html).toContain('peerRelayPersist: false');
+    expect(html).toContain("dbGet('settings', 'mesh-relay:v1')");
+    expect(html).toContain("dbPut('settings', snap, 'mesh-relay:v1')");
+    expect(html).toContain('dropPeerRelay: target => _meshRelay?.dropTarget(target)');
+    expect(contactList).toContain("typeof D.dropPeerRelay === 'function') D.dropPeerRelay(c.id)");
+    expect(html).toContain('meshRelayPolicyChanged: () => _meshRelay?.policyChanged()');
+    expect(html).toContain('_meshRelay?.resetMemory();');
+  });
+
+  it('exposes both consent toggles in the settings panel and persists them in the settings store', () => {
+    expect(settingsPanel).toContain("check('mesh-relay-enabled'");
+    expect(settingsPanel).toContain("check('mesh-relay-persist'");
+    expect(settingsView).toContain("s === 'mesh-relay-enabled'");
+    expect(settingsView).toContain("s === 'mesh-relay-persist'");
+    expect(html).toContain('meshRelayEnabled');
+    expect(html).toContain('meshRelayPersist');
+  });
+});

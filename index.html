@@ -1514,6 +1514,8 @@ import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
 window.__breezeP2pStats = { createP2pStats, classifyCandidateType, extractPairSample };
+import { createMeshRelay } from './src/app/mesh-relay.js';
+window.__breezeMeshRelay = { createMeshRelay };
 import { createRendezvous, attachManualPeer } from './src/app/rendezvous.js';
 window.__breezeRendezvous = { createRendezvous, attachManualPeer };
 import { createOfflinePairing } from './src/app/offline-pairing.js';
@@ -1934,6 +1936,10 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     hideReadReceipts: 'Hide read receipts', helpSetHideRr: "Stops sending read receipts when you open a one-to-one chat. Senders will not see when you read their messages; the messages themselves still arrive normally.",
     hideTyping: 'Hide typing indicator', helpSetHideTyping: "Stops sending the typing indicator while you write. Your contacts will not see when you are composing a reply, but you can still see theirs if they share it.",
     relayOnly: 'Relay-only mode (hide IP from peers)', helpSetRelayOnly: "Routes peer-to-peer traffic through relay servers instead of direct connections, hiding your IP address from contacts. It can make calls and file transfers slower or fail when no usable relay is available, and the relay operator can still see connection metadata.",
+    meshRelayEnabled: "Hold messages for offline peers",
+    helpSetMeshRelayEnabled: "Lets this device temporarily hold end-to-end encrypted messages that a contact asks it to keep for an offline peer. Turn it off to stop accepting or handing off held messages; anything already held is kept but inactive. The normal mailbox and sender outbox still provide the delivery guarantee.",
+    meshRelayPersist: "Keep held messages on this device",
+    helpSetMeshRelayPersist: "Opt-in persistence for peer-held messages. When on, only ciphertext and the delivery-binding IDs and time are stored in IndexedDB, limited to 20 messages per destination for up to one hour, so they can be handed off after a restart. Turning this off deletes the saved relay copy.",
     settingsPrivacy: 'Privacy',
     settingsSound: 'Sound',
     notifSound: 'Notification sound', helpSetNotifSound: "Plays a short sound when a message or call that is allowed to alert you arrives. Visual notifications are separate, and Focus mode or muted chats can still silence alerts.",
@@ -5480,6 +5486,8 @@ async function initMessenger(dbName) {
     autoBackup: true,        // automatic cloud backup after data changes (src/app/backup.js). On by default; runs only when a backup passphrase is armed for the session and the relay stores backups.
     showPeerName: true,      // display: alongside a local nickname, also show the name the contact set for themselves (contact list + chat header). Local-only display choice; nothing is sent anywhere.
     tabCalls: true, tabContacts: true, tabSelf: true, tabSettings: true, callHistoryLog: true, // bottom tab bar: which optional tabs are shown (Settings → Bottom tabs). The Chats tab has no setting — it is always shown, so the bar can never be emptied. callHistoryLog: keep the on-device call history (Settings → Privacy); off = calls leave no record.
+    peerRelayEnabled: true,  // mesh stage 1: consent to hold encrypted envelopes for offline peers (memory-only by default). Off accepts nothing new and delivers nothing, but never deletes what is already held.
+    peerRelayPersist: false, // mesh stage 1: opt-in persistence of held ciphertext envelopes in IndexedDB across restarts.
   };
   let _settings = { ..._defaultSettings };
 
@@ -7917,7 +7925,7 @@ async function initMessenger(dbName) {
       _replayCache._map.clear();
       // Clear incomplete binary file transfers — their chunk buffers belong to this
       // account's peer sessions and must not survive into the next account's context.
-      _expiry?.clear(); _files?.clear();
+      _expiry?.clear(); _files?.clear(); _meshRelay?.resetMemory();
     };
   }
 
@@ -7947,6 +7955,7 @@ async function initMessenger(dbName) {
     await renderContacts();
     // v3.3: Enterprise features
     await loadSettings(); _applyTabOrder();
+    try { await _meshRelay?.load(); } catch(e) { _dbg(e, 'mesh-relay-load'); }
     await checkRelayPin(); // stage-2 step 4: TOFU-pin / re-verify the serving relay's identity key for this account
     _updateFocusBanner(); // focus mode survives a reload — show it, or silence looks like "no messages"
     await _refreshDeviceRole();
@@ -8731,7 +8740,7 @@ async function initMessenger(dbName) {
     get _dbg() { return _dbg; }, get CONFIG() { return CONFIG; }, get showContextMenu() { return showContextMenu; }, get showPrompt() { return showPrompt; },
     get setContactNickname() { return setContactNickname; }, get showContactInfo() { return showContactInfo; }, get showConfirm() { return showConfirm; }, get API() { return API; },
     get myId() { return myId; }, get signMessage() { return signMessage; }, get postAPIRaw() { return postAPIRaw; }, get dbGetByIndex() { return dbGetByIndex; },
-    get db() { return db; }, get dbDel() { return dbDel; }, get auditLog() { return auditLog; }, get _peerRelayQueue() { return _peerRelayQueue; },
+    get db() { return db; }, get dbDel() { return dbDel; }, get auditLog() { return auditLog; }, dropPeerRelay: target => _meshRelay?.dropTarget(target),
     get showSafetyNumber() { return showSafetyNumber; }, get _setContactHomeFlow() { return _setContactHomeFlow; }, get _outbox() { return _outbox; }, get _persistOutbox() { return _persistOutbox; },
     get renderLabelFilter() { return renderLabelFilter; }, get _showAddContactPanel() { return _showAddContactPanel; }, get shareInvite() { return shareInvite; }, get _emptyState() { return _emptyState; },
     get _updateTitle() { return _updateTitle; }, get updateFaviconBadge() { return updateFaviconBadge; },
@@ -8773,7 +8782,7 @@ async function initMessenger(dbName) {
     _drafts = JSON.parse(rawDrafts || '{}');
   } catch { _drafts = {}; }
   function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_drafts)); } catch {} }
-  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
+  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let openConversation = async function(contact) {
     // v3.3: Save draft for current contact before switching
@@ -13064,46 +13073,39 @@ async function initMessenger(dbName) {
   // TURN CREDENTIALS — available to all users
   // TURN CREDENTIAL — available to all users for NAT traversal
 
-  // v3: PEER RELAY — All users relay for each other
-  //
-  // When a user receives a message for an offline contact,
-  // they hold it and deliver when the contact comes online.
-  // No central server needed. Network gets stronger with more users.
-  const _peerRelayQueue = {}; // { recipientId: [{ payload, ts }] }
+  // v3: PEER RELAY — All users relay for each other. ANTENNA_PLAN stage 1
+  // moves queue ownership, consent, limits and optional IndexedDB persistence
+  // into src/app/mesh-relay.js; index.html only wires the live settings and the
+  // DataChannel endpoints. The mailbox/outbox path remains the delivery guarantee.
+  const _meshRelay = globalThis.__breezeMeshRelay?.createMeshRelay({
+    ttlMs: MS.HOUR,
+    enabled: () => _settings.peerRelayEnabled !== false,
+    persistEnabled: () => _settings.peerRelayPersist === true,
+    load: () => dbGet('settings', 'mesh-relay:v1'),
+    save: snap => dbPut('settings', snap, 'mesh-relay:v1'),
+    clear: () => dbDel('settings', 'mesh-relay:v1'),
+    groupFields: req => globalThis.__breezeGroupAuthor?.forwardedGroupFields(req) || {},
+    dbg: _dbg,
+  }) || null;
 
   function handlePeerRelayRequest(contact, data) {
-    // All users can relay messages for peers
-    try {
-      const req = JSON.parse(data);
-      if (req.type !== 'peer_relay_request') return;
-      const targetId = req.targetId;
-      // Guard against prototype-polluting keys and non-string values
-      if (typeof targetId !== 'string' || !targetId || targetId.length > 64) return;
-      // Cap payload size — an encrypted 1:1 message is ≤32 KB including overhead; anything
-      // larger is malformed and would waste memory in the relay queue.
-      if (typeof req.payload !== 'string' || req.payload.length > 65536) return;
-      if (!Object.prototype.hasOwnProperty.call(_peerRelayQueue, targetId)) _peerRelayQueue[targetId] = [];
-      _peerRelayQueue[targetId].push({ payload: req.payload, ts: req.groupId ? req.ts : Date.now(), from: req.groupId ? req.from : contact.id, ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(req) });
-      // Limit: 20 messages per target, 1 hour TTL
-      _peerRelayQueue[targetId] = _peerRelayQueue[targetId]
-        .filter(m => Date.now() - m.ts < MS.HOUR)
-        .slice(-20);
-      _dbg(null, 'Peer relay: holding msg for ' + targetId);
-    } catch(e) { _dbg(e, 'peer-relay'); }
+    if (!_meshRelay) return;
+    const held = _meshRelay.accept(contact, data);
+    if (held.held) _dbg(null, 'Peer relay: holding msg for ' + held.targetId);
   }
 
   // Deliver held messages when target comes online
   function deliverPeerRelayQueue(targetId) {
-    const queue = _peerRelayQueue[targetId];
-    if (!queue || queue.length === 0) return;
+    if (!_meshRelay) return;
     const peer = peers[Object.keys(peers).find(k => k.startsWith(targetId))];
     if (!peer?.connected || peer.dc?.readyState !== 'open') return;
+    const queue = _meshRelay.drain(targetId);
+    if (!queue || queue.length === 0) return;
     for (const msg of queue) {
       try {
         peer.dc.send(JSON.stringify({ type: 'peer_relay_deliver', payload: msg.payload, from: msg.from, ts: msg.ts, ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }));
       } catch(e) { _dbg(e); }
     }
-    delete _peerRelayQueue[targetId];
     _dbg(null, 'Peer relay: delivered ' + queue.length + ' msgs to ' + targetId);
   }
 
@@ -13758,6 +13760,7 @@ async function initMessenger(dbName) {
     localRoom: () => _settings.localRoom || null,
     stopLocalRoom: async () => { await _stopLocalRoom(); _renderSettingsPanel(_DOM.get('settings-body')); },
     getAutoBackupStatus, armAutoBackup, closeSettingsView, _renderSettingsPanel, _dbg,
+    meshRelayPolicyChanged: () => _meshRelay?.policyChanged(),
   }) || null;
   function _renderSettingsPanel(d) { _settingsView?.renderPanel(d); }
   function openSettingsView() { _settingsView?.open(); }

@@ -220,7 +220,7 @@ export function createContactList(D) {
             D._DOM.get('msg-input-bar').classList.add('hidden');
           }
           if (D.peers[c.pubB64]) { D.peers[c.pubB64].transition('CLOSED'); D.peers[c.pubB64].pc?.close(); delete D.peers[c.pubB64]; }
-          delete D._peerRelayQueue[c.id]; // Remove orphaned relay queue entries for deleted contact
+          if (typeof D.dropPeerRelay === 'function') D.dropPeerRelay(c.id); // Remove orphaned relay queue entries for deleted contact
           renderContacts();
         } else if (action === 'safety') {
           D.showSafetyNumber(c);
