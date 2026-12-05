@@ -24,7 +24,13 @@ export function createEmojiPicker(D) {
   if (!emojiBtn || !input) return { togglePicker() {} };
 
   let recentEmojis = [];
-  try { recentEmojis = JSON.parse(localStorage.getItem('brz-recent-emoji') || '[]'); } catch {}
+  try {
+    const parsed = JSON.parse(localStorage.getItem('brz-recent-emoji') || '[]');
+    recentEmojis = Array.isArray(parsed) ? parsed.filter(item =>
+      (typeof item === 'string' && item.length > 0) ||
+      (item !== null && typeof item === 'object' && typeof item.em === 'string' && item.em.length > 0)
+    ) : [];
+  } catch {}
 
   let pickerEl = null;
 
