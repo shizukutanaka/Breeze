@@ -135,6 +135,46 @@ describe('contact verification persistence', () => {
     await expect(api.invalidate(bob.id)).rejects.toThrow('persistence');
     expect(await api.permit(bob)).toBe(false);
   });
+  it('shows a linked Kaname mail identity in the safety-number dialog', async () => {
+    const { api, D, records } = setup();
+    const linked = { ...bob, kaname: { email: 'bob@example.com', identity_pub: key(9), safety_number: '11111 22222' } };
+    records.set('contacts:bob', linked);
+    const make = tag => {
+      const el = {
+        tag, children: [], dataset: {}, attrs: {}, textContent: '', className: '',
+        appendChild(child) { this.children.push(child); return child; },
+        append(...children) { this.children.push(...children); },
+        replaceChildren(...children) { this.children = children; },
+        setAttribute(name, value) { this.attrs[name] = value; },
+        querySelector() { return null; },
+        remove() { this.removed = true; },
+      };
+      return el;
+    };
+    const modal = make('div'), overlay = make('div'), status = make('div');
+    overlay.querySelector = sel => sel === '#kt-audit-status' ? status : null;
+    let firstDiv = true;
+    vi.stubGlobal('document', {
+      createElement: tag => {
+        if (tag === 'div' && firstDiv) { firstDiv = false; return overlay; }
+        return make(tag);
+      },
+      createTextNode: text => ({ text }),
+      body: { appendChild: vi.fn() },
+    });
+    D.safeSetHTML = vi.fn(el => { el.firstElementChild = modal; });
+    D.safetyNumber = async () => '12345 67890';
+    D.local = () => alice;
+    D.auditKeys = async () => null;
+    try {
+      await api.show(bob);
+      const text = modal.children.map(el => el.textContent || '').join('\n');
+      expect(text).toContain('ccMailIdentity');
+      expect(text).toContain('bob@example.com');
+      expect(text).toContain(key(9).slice(0, 24));
+      expect(text).toContain('11111 22222');
+    } finally { vi.unstubAllGlobals(); }
+  });
   it('migrates existing in-person confirmations once, but never imported plaintext flags later', async () => {
     const { api, records, D } = setup();
     records.set('contacts:bob', { ...bob, offlineVerified: true, offlinePairing: { remote: { pub: bob.pubB64, sigPub: bob.sigPub } } });

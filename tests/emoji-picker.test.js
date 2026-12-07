@@ -59,9 +59,10 @@ describe('src/app/emoji-picker.js — createEmojiPicker', () => {
     }
   });
 
-  function setup(initialRecents = null) {
+  function setup(initialRecents = null, rawStored = undefined) {
     const store = new Map();
-    if (initialRecents) store.set('brz-recent-emoji', JSON.stringify(initialRecents));
+    if (rawStored !== undefined) store.set('brz-recent-emoji', rawStored);
+    else if (initialRecents) store.set('brz-recent-emoji', JSON.stringify(initialRecents));
     const docListeners = {};
     setGlobal('window', {});
     setGlobal('localStorage', {
@@ -118,6 +119,45 @@ describe('src/app/emoji-picker.js — createEmojiPicker', () => {
     const saved = JSON.parse(store.get('brz-recent-emoji'));
     expect(saved[0]).toEqual({ em: firstBtn.textContent, count: 2 });
     expect(saved[1]).toEqual({ em: '🔥', count: 1 });
+  });
+
+  it.each([
+    ['null literal', 'null'],
+    ['number', '123'],
+    ['string', '"😀"'],
+    ['object', '{"em":"😀"}'],
+  ])('normalizes malformed stored value (%s) so the picker opens and insertion works', (_name, raw) => {
+    const { api, bar, store } = setup(null, raw);
+
+    expect(() => api.togglePicker()).not.toThrow();
+    expect(bar.children).toHaveLength(1);
+    const picker = bar.children[0];
+    const grid = picker.children[2];
+
+    expect(() => grid.children[0].onclick()).not.toThrow();
+    const saved = JSON.parse(store.get('brz-recent-emoji'));
+    expect(saved).toEqual([{ em: grid.children[0].textContent, count: 1 }]);
+  });
+
+  it('drops invalid array elements and keeps valid string and {em} entries', () => {
+    const initial = [0, null, false, {}, { em: '' }, '', '🔥', { em: '💯', count: 2 }, { em: 7 }];
+    const { api, bar, store } = setup(initial);
+
+    expect(() => api.togglePicker()).not.toThrow();
+    const picker = bar.children[0];
+    const tabs = picker.children[1];
+    const grid = picker.children[2];
+    expect(tabs.children[0].textContent).toBe('🕐');
+
+    expect(() => tabs.children[0].onclick()).not.toThrow();
+    expect(grid.children.map(b => b.textContent)).toEqual(['🔥', '💯']);
+
+    expect(() => grid.children[1].onclick()).not.toThrow();
+    const saved = JSON.parse(store.get('brz-recent-emoji'));
+    expect(saved).toEqual([
+      { em: '💯', count: 3 },
+      '🔥',
+    ]);
   });
 
   it('wiring: index.html exposes window.__breezeEmojiPicker and delegates to createEmojiPicker', () => {

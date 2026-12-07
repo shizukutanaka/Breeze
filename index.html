@@ -1508,12 +1508,16 @@ import { createSoundHelper } from './src/app/sound.js';
 window.__breezeSound = createSoundHelper();
 import { createShareTools } from './src/app/share.js';
 window.__breezeShare = { createShareTools };
+import { createContactCardTools } from './src/app/contact-card.js';
+window.__breezeContactCard = { createContactCardTools };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import { createAppOutbox } from './src/app/outbox.js';
 window.__breezeOutbox = { createAppOutbox };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
 window.__breezeP2pStats = { createP2pStats, classifyCandidateType, extractPairSample };
+import { createMeshRelay } from './src/app/mesh-relay.js';
+window.__breezeMeshRelay = { createMeshRelay };
 import { createRendezvous, attachManualPeer } from './src/app/rendezvous.js';
 window.__breezeRendezvous = { createRendezvous, attachManualPeer };
 import { createOfflinePairing } from './src/app/offline-pairing.js';
@@ -1934,6 +1938,10 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     hideReadReceipts: 'Hide read receipts', helpSetHideRr: "Stops sending read receipts when you open a one-to-one chat. Senders will not see when you read their messages; the messages themselves still arrive normally.",
     hideTyping: 'Hide typing indicator', helpSetHideTyping: "Stops sending the typing indicator while you write. Your contacts will not see when you are composing a reply, but you can still see theirs if they share it.",
     relayOnly: 'Relay-only mode (hide IP from peers)', helpSetRelayOnly: "Routes peer-to-peer traffic through relay servers instead of direct connections, hiding your IP address from contacts. It can make calls and file transfers slower or fail when no usable relay is available, and the relay operator can still see connection metadata.",
+    meshRelayEnabled: "Hold messages for offline peers",
+    helpSetMeshRelayEnabled: "Lets this device temporarily hold end-to-end encrypted messages that a contact asks it to keep for an offline peer. Turn it off to stop accepting or handing off held messages; anything already held is kept but inactive. The normal mailbox and sender outbox still provide the delivery guarantee.",
+    meshRelayPersist: "Keep held messages on this device",
+    helpSetMeshRelayPersist: "Opt-in persistence for peer-held messages. When on, only ciphertext and the delivery-binding IDs and time are stored in IndexedDB, limited to 20 messages per destination for up to one hour, so they can be handed off after a restart. Turning this off deletes the saved relay copy.",
     settingsPrivacy: 'Privacy',
     settingsSound: 'Sound',
     notifSound: 'Notification sound', helpSetNotifSound: "Plays a short sound when a message or call that is allowed to alert you arrives. Visual notifications are separate, and Focus mode or muted chats can still silence alerts.",
@@ -2145,6 +2153,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     cvBlocked: "Sending blocked: a contact’s keys changed. Compare safety numbers and re-verify, or turn off strict mode in /verify.",
     cvAuditChanged: "Contact verification invalidated:",
     cvAuditVerified: "Contact verified:",
+    ccTitle: 'Contact card', ccIntro: 'Exchange this JSON card directly with another device. Breeze never uploads it to a server.', ccExportMine: 'Export my card', ccImport: 'Import card', ccExportStored: 'Re-export contact card', ccNoStored: 'No imported card is stored for this contact.', ccExported: 'Contact card exported.', ccImported: 'Contact card imported.', ccMailIdentity: 'Email-side identity', ccInvalidJson: 'The contact card is not valid JSON.', ccTooLarge: 'The contact card is too large (64 KiB maximum).', ccUnsupportedVersion: 'This contact card version is not supported.', ccNoSections: 'The contact card has neither a Breeze nor a Kaname identity.', ccInvalidField: 'The contact card field {0} is invalid.', ccNoBreeze: 'This card has no Breeze identity to add as a chat contact.', ccSafetyMismatch: 'The Breeze safety number does not match the public key.', ccKeyConflict: 'A different key is already saved for this contact ID.',
     vaultTitle: 'Vault locked',
     vaultIdleLabel: 'Vault auto-lock after inactivity', vaultIdleMinutes: '{0} min', vaultIdleOff: 'Off', vaultIdleHelp: 'Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.',
     vaultUnlock: 'Enter the separate vault passphrase',
@@ -2904,7 +2913,9 @@ window.addEventListener('unhandledrejection', (event) => {
 });
 
 // v3.5: Auto theme (respect system preference)
-if (localStorage.getItem('brz-theme') === 'auto' || !localStorage.getItem('brz-theme')) {
+let _bootTheme = null;
+try { _bootTheme = localStorage.getItem('brz-theme'); } catch {}
+if (_bootTheme === 'auto' || !_bootTheme) {
   document.documentElement.classList.add('auto-theme');
 }
 
@@ -2916,7 +2927,9 @@ function _diagBump(field, n) { try { const d = JSON.parse(localStorage.getItem('
 
 // v3.5: GDPR/CCPA data consent banner
 (() => {
-  if (localStorage.getItem('brz-consent')) return; // Already consented
+  let consent = null;
+  try { consent = localStorage.getItem('brz-consent'); } catch {}
+  if (consent) return; // Already consented
   const banner = document.createElement('div');
   banner.className = 'consent-banner';
   banner.setAttribute('role', 'dialog');
@@ -2932,7 +2945,7 @@ function _diagBump(field, n) { try { const d = JSON.parse(localStorage.getItem('
   const acceptBtn = document.createElement('button');
   acceptBtn.className = 'btn btn-g btn-sm';
   acceptBtn.textContent = t('uiAccept');
-  acceptBtn.onclick = () => { localStorage.setItem('brz-consent', Date.now()); banner.remove(); };
+  acceptBtn.onclick = () => { try { localStorage.setItem('brz-consent', Date.now()); } catch {} banner.remove(); };
   banner.appendChild(acceptBtn);
   document.body.appendChild(banner);
 })();
@@ -3348,14 +3361,17 @@ document.addEventListener('visibilitychange', () => {
 
 // Theme: auto-detect or restore preference
 (() => {
-  const saved = localStorage.getItem('brz-theme');
+  let saved = null;
+  try { saved = localStorage.getItem('brz-theme'); } catch {}
   const isLight = saved === 'light' || (!saved && window.matchMedia?.('(prefers-color-scheme: light)').matches);
   if (isLight) document.documentElement.classList.add('light');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && isLight) meta.content = '#fafafa';
   // v3: Listen for OS theme changes (realtime)
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener('change', (e) => {
-    if (localStorage.getItem('brz-theme')) return; // User has manual preference
+    let manualTheme = null;
+    try { manualTheme = localStorage.getItem('brz-theme'); } catch {}
+    if (manualTheme) return; // User has manual preference
     if (e.matches) document.documentElement.classList.add('light');
     else document.documentElement.classList.remove('light');
     const btn = _DOM.get('b-msg-theme');
@@ -3415,7 +3431,7 @@ _appModulesReady.then(() => {
 const _ttPolicy = (() => {
   // Sanitizer: strip dangerous tags/attrs while keeping safe markdown output
   const SAFE_TAGS = /^(p|br|strong|em|b|i|a|code|pre|blockquote|ul|ol|li|span|div|img|del|s|sub|sup|h[1-6]|table|thead|tbody|tr|td|th|mark|button|input|label|select|option|section)$/i;
-  const SAFE_ATTRS = /^(href|target|rel|class|title|data-[a-z-]+|loading|alt|src|id|aria-[a-z]+|role|style|type|checked|selected|placeholder|maxlength|rows|cols|for|name|value|min|max|step|disabled|readonly|autocomplete|enterkeyhint|spellcheck|wrap|tabindex|draggable)$/i;
+  const SAFE_ATTRS = /^(href|download|target|rel|class|title|data-[a-z-]+|loading|alt|src|id|aria-[a-z]+|role|style|type|checked|selected|placeholder|maxlength|rows|cols|for|name|value|min|max|step|disabled|readonly|autocomplete|enterkeyhint|spellcheck|wrap|tabindex|draggable)$/i;
 
   // DOMParser.parseFromString(str,'text/html') is ITSELF TT-guarded: the browser auto-
   // invokes 'default's createHTML (= this function) on the string first, which calls
@@ -3440,11 +3456,11 @@ const _ttPolicy = (() => {
         for (const attr of [...el.attributes]) {
           if (attr.name.startsWith('on') || !SAFE_ATTRS.test(attr.name)) el.removeAttribute(attr.name);
         }
-        // Sanitize href: allow https:, mailto:, #anchors, and absolute paths (/foo).
+        // Sanitize href: allow web/blob URLs, mailto:, #anchors, and absolute paths (/foo).
         // Exclude protocol-relative (//evil.com) which browsers open as https://evil.com.
         if (el.hasAttribute('href')) {
           const href = el.getAttribute('href');
-          if (!/^(https?:|mailto:|#|\/[^\/])/i.test(href)) el.removeAttribute('href');
+          if (!/^(https?:|blob:|mailto:|#|\/[^\/])/i.test(href)) el.removeAttribute('href');
         }
         // Sanitize src: allow only blob:, data:image/, https:
         if (el.hasAttribute('src')) {
@@ -4137,7 +4153,7 @@ function saveAccounts(accs) {
   try { localStorage.setItem('brz-accounts', JSON.stringify(accs)); } catch(e) { _dbg(e); }
 }
 function getActiveAccountId() {
-  return localStorage.getItem('brz-active') || '0';
+  try { return localStorage.getItem('brz-active') || '0'; } catch { return '0'; }
 }
 function setActiveAccountId(id) {
   try { localStorage.setItem('brz-active', id); } catch(e) { _dbg(e); }
@@ -4147,7 +4163,8 @@ function setActiveAccountId(id) {
 (function migrateToMultiAccount() {
   if (getAccounts().length > 0) return;
   // Check if old DB exists by looking for brz-uid
-  const uid = localStorage.getItem('brz-uid');
+  let uid = null;
+  try { uid = localStorage.getItem('brz-uid'); } catch {}
   if (uid) {
     // Old single-account user → create account entry pointing to existing DB
     saveAccounts([{ id: '0', name: 'Account 1', avatar: '🌊', dbName: 'breeze-messenger', createdAt: Date.now() }]);
@@ -5477,6 +5494,8 @@ async function initMessenger(dbName) {
     autoBackup: true,        // automatic cloud backup after data changes (src/app/backup.js). On by default; runs only when a backup passphrase is armed for the session and the relay stores backups.
     showPeerName: true,      // display: alongside a local nickname, also show the name the contact set for themselves (contact list + chat header). Local-only display choice; nothing is sent anywhere.
     tabCalls: true, tabContacts: true, tabSelf: true, tabSettings: true, callHistoryLog: true, // bottom tab bar: which optional tabs are shown (Settings → Bottom tabs). The Chats tab has no setting — it is always shown, so the bar can never be emptied. callHistoryLog: keep the on-device call history (Settings → Privacy); off = calls leave no record.
+    peerRelayEnabled: true,  // mesh stage 1: consent to hold encrypted envelopes for offline peers (memory-only by default). Off accepts nothing new and delivers nothing, but never deletes what is already held.
+    peerRelayPersist: false, // mesh stage 1: opt-in persistence of held ciphertext envelopes in IndexedDB across restarts.
   };
   let _settings = { ..._defaultSettings };
 
@@ -7915,7 +7934,7 @@ async function initMessenger(dbName) {
       _replayCache._map.clear();
       // Clear incomplete binary file transfers — their chunk buffers belong to this
       // account's peer sessions and must not survive into the next account's context.
-      _expiry?.clear(); _files?.clear();
+      _expiry?.clear(); _files?.clear(); _meshRelay?.resetMemory();
     };
   }
 
@@ -7945,6 +7964,7 @@ async function initMessenger(dbName) {
     await renderContacts();
     // v3.3: Enterprise features
     await loadSettings(); _applyTabOrder();
+    try { await _meshRelay?.load(); } catch(e) { _dbg(e, 'mesh-relay-load'); }
     await checkRelayPin(); // stage-2 step 4: TOFU-pin / re-verify the serving relay's identity key for this account
     _updateFocusBanner(); // focus mode survives a reload — show it, or silence looks like "no messages"
     await _refreshDeviceRole();
@@ -8024,7 +8044,8 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'schedule-recovery'); }
     checkRemoteWipe(); // v3.3: Check for remote wipe signal on startup
     // v3.3: Restore wallpaper from settings
-    const savedWallpaper = localStorage.getItem('brz-wallpaper');
+    let savedWallpaper = null;
+    try { savedWallpaper = localStorage.getItem('brz-wallpaper'); } catch {}
     if (savedWallpaper && (/^#[0-9a-fA-F]{3,6}$/.test(savedWallpaper) || /^(?:linear|radial)-gradient\([^"'<>]*\)$/.test(savedWallpaper))) {
       _DOM.get('msg-messages').style.background = savedWallpaper;
     }
@@ -8691,7 +8712,7 @@ async function initMessenger(dbName) {
     get _dbg() { return _dbg; }, get CONFIG() { return CONFIG; }, get showContextMenu() { return showContextMenu; }, get showPrompt() { return showPrompt; },
     get setContactNickname() { return setContactNickname; }, get showContactInfo() { return showContactInfo; }, get showConfirm() { return showConfirm; }, get API() { return API; },
     get myId() { return myId; }, get signMessage() { return signMessage; }, get postAPIRaw() { return postAPIRaw; }, get dbGetByIndex() { return dbGetByIndex; },
-    get db() { return db; }, get dbDel() { return dbDel; }, get auditLog() { return auditLog; }, get _peerRelayQueue() { return _peerRelayQueue; },
+    get db() { return db; }, get dbDel() { return dbDel; }, get auditLog() { return auditLog; }, dropPeerRelay: target => _meshRelay?.dropTarget(target),
     get showSafetyNumber() { return showSafetyNumber; }, get _setContactHomeFlow() { return _setContactHomeFlow; }, get _outbox() { return _outbox; }, get _persistOutbox() { return _persistOutbox; },
     get renderLabelFilter() { return renderLabelFilter; }, get _showAddContactPanel() { return _showAddContactPanel; }, get shareInvite() { return shareInvite; }, get _emptyState() { return _emptyState; },
     get _updateTitle() { return _updateTitle; }, get updateFaviconBadge() { return updateFaviconBadge; },
@@ -8733,7 +8754,7 @@ async function initMessenger(dbName) {
     _drafts = JSON.parse(rawDrafts || '{}');
   } catch { _drafts = {}; }
   function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_drafts)); } catch {} }
-  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
+  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let openConversation = async function(contact) {
     // v3.3: Save draft for current contact before switching
@@ -9145,14 +9166,11 @@ async function initMessenger(dbName) {
       try {
         const f = typeof fileData === 'string' ? JSON.parse(fileData) : fileData;
         let href = '';
-        if (f.data) {
+        if (typeof f.data === 'string' && f.data.length <= Math.ceil(CONFIG.FILE_MAX / 3) * 4) {
           const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+          if (bytes.byteLength > CONFIG.FILE_MAX) throw new Error('file too large');
           const blob = new Blob([bytes], { type: f.mime || 'application/octet-stream' });
           href = URL.createObjectURL(blob);
-          _blobUrls.add(href); _expiry?.track(meta.msgId, href, meta.disappearAt);
-        } else if (typeof f.blobUrl === 'string' && /^blob:[^\s"'<>]+$/.test(f.blobUrl)) { // peer-supplied JSON: only a real blob: URL may reach src/href
-          // v3.6: P2P binary received files — blob URL created in handleBinaryChunk
-          href = f.blobUrl;
           _blobUrls.add(href); _expiry?.track(meta.msgId, href, meta.disappearAt);
         }
         if (href) {
@@ -9949,7 +9967,7 @@ async function initMessenger(dbName) {
     config: CONFIG, ms: MS, now: correctedNow, timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
     myId: () => myId, myPub: () => myPubB64, myName: () => myName, active: () => activeContact, peers: () => peers,
     permit: c => _contactVerify.permit(c), compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
-    relayMax: 44 * 1024, track: (id, url, at) => { _blobUrls.add(url); _expiry.track(id, url, at); }, wait: waitForBuffer,
+    relayMax: 44 * 1024, wait: waitForBuffer,
     expect: (pub, ts) => _directAck?.expect(pub, ts) || Promise.resolve(false), toast: showToast, t, dbg: _dbg,
     progress: name => { const el = document.createElement('div'); el.className = 'msg me transfer-progress'; el.textContent = t('expiryTransferring', name); _DOM.get('msg-messages')?.appendChild(el); return el; },
     group: (c, f, ts) => globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = v; }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f),
@@ -10293,7 +10311,8 @@ async function initMessenger(dbName) {
   // v3.6: Auto-compress images before send (saves P2P bandwidth, fits relay 192KB limit)
   // v3.6: Image compression setting (user preference)
   // 'off' = send original (no quality loss), 'auto' = adaptive, 'lossless' = resize only (quality 1.0)
-  let _imgCompress = localStorage.getItem('brz-img-compress') || 'off';
+  let _imgCompress = 'off';
+  try { _imgCompress = localStorage.getItem('brz-img-compress') || 'off'; } catch {}
 
   async function _compressImage(file) {
     // v3.6: Respect user preference — 'off' = no compression at all
@@ -13028,46 +13047,39 @@ async function initMessenger(dbName) {
   // TURN CREDENTIALS — available to all users
   // TURN CREDENTIAL — available to all users for NAT traversal
 
-  // v3: PEER RELAY — All users relay for each other
-  //
-  // When a user receives a message for an offline contact,
-  // they hold it and deliver when the contact comes online.
-  // No central server needed. Network gets stronger with more users.
-  const _peerRelayQueue = {}; // { recipientId: [{ payload, ts }] }
+  // v3: PEER RELAY — All users relay for each other. ANTENNA_PLAN stage 1
+  // moves queue ownership, consent, limits and optional IndexedDB persistence
+  // into src/app/mesh-relay.js; index.html only wires the live settings and the
+  // DataChannel endpoints. The mailbox/outbox path remains the delivery guarantee.
+  const _meshRelay = globalThis.__breezeMeshRelay?.createMeshRelay({
+    ttlMs: MS.HOUR,
+    enabled: () => _settings.peerRelayEnabled !== false,
+    persistEnabled: () => _settings.peerRelayPersist === true,
+    load: () => dbGet('settings', 'mesh-relay:v1'),
+    save: snap => dbPut('settings', snap, 'mesh-relay:v1'),
+    clear: () => dbDel('settings', 'mesh-relay:v1'),
+    groupFields: req => globalThis.__breezeGroupAuthor?.forwardedGroupFields(req) || {},
+    dbg: _dbg,
+  }) || null;
 
   function handlePeerRelayRequest(contact, data) {
-    // All users can relay messages for peers
-    try {
-      const req = JSON.parse(data);
-      if (req.type !== 'peer_relay_request') return;
-      const targetId = req.targetId;
-      // Guard against prototype-polluting keys and non-string values
-      if (typeof targetId !== 'string' || !targetId || targetId.length > 64) return;
-      // Cap payload size — an encrypted 1:1 message is ≤32 KB including overhead; anything
-      // larger is malformed and would waste memory in the relay queue.
-      if (typeof req.payload !== 'string' || req.payload.length > 65536) return;
-      if (!Object.prototype.hasOwnProperty.call(_peerRelayQueue, targetId)) _peerRelayQueue[targetId] = [];
-      _peerRelayQueue[targetId].push({ payload: req.payload, ts: req.groupId ? req.ts : Date.now(), from: req.groupId ? req.from : contact.id, ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(req) });
-      // Limit: 20 messages per target, 1 hour TTL
-      _peerRelayQueue[targetId] = _peerRelayQueue[targetId]
-        .filter(m => Date.now() - m.ts < MS.HOUR)
-        .slice(-20);
-      _dbg(null, 'Peer relay: holding msg for ' + targetId);
-    } catch(e) { _dbg(e, 'peer-relay'); }
+    if (!_meshRelay) return;
+    const held = _meshRelay.accept(contact, data);
+    if (held.held) _dbg(null, 'Peer relay: holding msg for ' + held.targetId);
   }
 
   // Deliver held messages when target comes online
   function deliverPeerRelayQueue(targetId) {
-    const queue = _peerRelayQueue[targetId];
-    if (!queue || queue.length === 0) return;
+    if (!_meshRelay) return;
     const peer = peers[Object.keys(peers).find(k => k.startsWith(targetId))];
     if (!peer?.connected || peer.dc?.readyState !== 'open') return;
+    const queue = _meshRelay.drain(targetId);
+    if (!queue || queue.length === 0) return;
     for (const msg of queue) {
       try {
         peer.dc.send(JSON.stringify({ type: 'peer_relay_deliver', payload: msg.payload, from: msg.from, ts: msg.ts, ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }));
       } catch(e) { _dbg(e); }
     }
-    delete _peerRelayQueue[targetId];
     _dbg(null, 'Peer relay: delivered ' + queue.length + ' msgs to ' + targetId);
   }
 
@@ -13245,6 +13257,7 @@ async function initMessenger(dbName) {
       <div class="fw-700 text-sm mb-2">${esc(contactDisplayName(contact))}</div>
       ${contact.alias ? '<div class="text-xs color-t3 mb-2">@' + esc(contactDisplayName({ name: contact.alias })) + '</div>' : ''}
       ${peerName ? '<div class="text-xs color-t3 mb-2">' + esc(t('peerNameLabel')) + ': ' + esc(peerName) + '</div>' : ''}
+      ${contact.kaname ? '<div class="text-xs color-t3 mb-2">' + esc(t('ccMailIdentity')) + ': ' + esc([contact.kaname.email, typeof contact.kaname.identity_pub === 'string' ? contact.kaname.identity_pub.slice(0, 24) + '…' : ''].filter(Boolean).join(' · ')) + '</div>' : ''}
       <label class="i-tiny-meta">${esc(t('nicknameLabel'))}</label>
       <input class="field modal-input" type="text" maxlength="64" value="${contact.nameLocked ? esc(contactDisplayName(contact)) : ''}" placeholder="${esc(contactDisplayName({ name: contact.profileName || contact.name || '' }))}" autocomplete="off">
       <div class="i-tiny-meta">${esc(t('nicknameLocalNote'))}</div>
@@ -13619,7 +13632,7 @@ async function initMessenger(dbName) {
     try { localStorage.setItem('brz-compact', document.body.classList.contains('compact') ? '1' : '0'); } catch(e) { _dbg(e, 'compact-save'); }
   };
   // Restore compact mode
-  if (localStorage.getItem('brz-compact') === '1') document.body.classList.add('compact');
+  try { if (localStorage.getItem('brz-compact') === '1') document.body.classList.add('compact'); } catch {}
 
   // v1 INTEGRATION: Message Search
 
@@ -13663,6 +13676,14 @@ async function initMessenger(dbName) {
   });
   const shareInvite = _shareTools?.shareInvite || (async () => {});
   const showMigratePanel = _shareTools?.showMigratePanel || (() => {});
+
+  // Contact-card compatibility stays device-to-device: the module only reads
+  // and writes local files/IndexedDB records through these closure deps.
+  const _contactCards = globalThis.__breezeContactCard?.createContactCardTools({
+    identityPub: () => myPubB64, myName: () => myName, activeContact: () => activeContact,
+    dbGet, dbPut, addContact, renderContacts, downloadBlob, auditLog,
+    t, esc, safeSetHTML, showToast, dbg: _dbg,
+  });
 
   const _offlinePairing = globalThis.__breezeOfflinePairing?.createOfflinePairing({
     MS, t, esc, safeSetHTML, sign: signMessage, verify: verifySignature,
@@ -13710,6 +13731,7 @@ async function initMessenger(dbName) {
     localRoom: () => _settings.localRoom || null,
     stopLocalRoom: async () => { await _stopLocalRoom(); _renderSettingsPanel(_DOM.get('settings-body')); },
     getAutoBackupStatus, armAutoBackup, closeSettingsView, _renderSettingsPanel, _dbg,
+    meshRelayPolicyChanged: () => _meshRelay?.policyChanged(),
   }) || null;
   function _renderSettingsPanel(d) { _settingsView?.renderPanel(d); }
   function openSettingsView() { _settingsView?.open(); }
@@ -13928,6 +13950,29 @@ async function initMessenger(dbName) {
       input.type = 'file'; input.accept = '.txt,.json,.zip';
       input.onchange = async (ev) => { if (ev.target.files[0]) await importChat(ev.target.files[0]); };
       input.click();
+      return;
+    }
+
+    // /card — mi-contact-card v1 compatibility files. Export/import are
+    // strictly local file operations; no relay or server endpoint is involved.
+    if (val === '/card') {
+      e.preventDefault(); clearInput();
+      _contactCards?.showPanel();
+      return;
+    }
+    if (val === '/card export') {
+      e.preventDefault(); clearInput();
+      await _contactCards?.exportMine();
+      return;
+    }
+    if (val === '/card import') {
+      e.preventDefault(); clearInput();
+      _contactCards?.pickImportFile();
+      return;
+    }
+    if (val === '/card export-contact') {
+      e.preventDefault(); clearInput();
+      _contactCards?.exportStored(activeContact);
       return;
     }
 

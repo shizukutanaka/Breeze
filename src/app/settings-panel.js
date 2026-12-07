@@ -88,7 +88,9 @@ export function settingsPanelHtml(v) {
       + action('add-relay', 'plus', t('relayAddBtn'))
       + selectRow('fanout', 'users', t('relayFanoutLabel'), fanoutOpts)
       + selectRow('power-mode', 'sun', t('powerModeLabel'), options(POWER_MODES, v.powerMode))
-      + check('relay-only', 'lock', t('relayOnly'), v.relayOnly))
+      + check('relay-only', 'lock', t('relayOnly'), v.relayOnly)
+      + check('mesh-relay-enabled', 'users', t('meshRelayEnabled'), v.meshRelay !== false)
+      + check('mesh-relay-persist', 'archive', t('meshRelayPersist'), v.meshRelayPersist === true))
     + section(t('tabBarSection'), `<div class="settings-note">${esc(t('tabChatsAlways'))}</div>`
       + check('tab-vis-calls', 'phone', t('tabShowCalls'), v.tabCalls)
       + check('tab-vis-contacts', 'users', t('tabShowContacts'), v.tabContacts)

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { createFileTransfer } from '../src/app/file-transfer.js';
-import { decodeExpiry } from '../src/app/disappearing.js';
+import { createDisappearing, decodeExpiry } from '../src/app/disappearing.js';
+import { newVault, sealVaultRecord, openVaultRecord } from '../src/app/vault.js';
 
 function fixture() {
   let now = 1000;
@@ -8,7 +10,7 @@ function fixture() {
   const D = { now: () => now, ms: { MIN: 60000 }, config: { FILE_MAX: 1024, CHUNK_SIZE: 3 },
     permit: async () => true, peers: () => ({ peer: { dc: { readyState: 'open', send: p => frames.push(p) } } }),
     myId: () => 'me', myPub: () => 'me', myName: () => 'Me', encrypt: async x => x, expect: async () => true, wait: async () => {}, base64: x => Buffer.from(x).toString('base64'),
-    progress: () => ({ remove() {} }), track: vi.fn(), accept: vi.fn(async () => {}), dbg: vi.fn(),
+    progress: () => ({ remove() {} }), accept: vi.fn(async () => {}), dbg: vi.fn(),
     active: () => contact, timestamp: () => 1000, prepare: async () => ({ meta }), compress: async f => f,
     relayMax: 100, relay: vi.fn(async () => true), fanOut: vi.fn(), save: vi.fn(), releaseManifest: vi.fn(),
     toast: vi.fn(), t: x => x, group: vi.fn(),
@@ -29,7 +31,7 @@ describe('timed binary manifest and immutable deadlines', () => {
     for (const packet of h.frames.slice(1)) await receiver.files.chunk(receiver.contact, packet);
     expect(receiver.D.accept).toHaveBeenCalledOnce();
     expect(receiver.D.accept.mock.calls[0][3]).toEqual({ msgId: 'me:1000', disappearAt: 31000 });
-    const href = receiver.D.track.mock.calls[0][1]; URL.revokeObjectURL(href);
+    expect(JSON.parse(receiver.D.accept.mock.calls[0][1])).toEqual({ type: 'file', name: 'private.txt', mime: 'text/plain', data: Buffer.from('abcdefg').toString('base64') });
     receiver.files.clear();
   });
   it('does not buffer early or expired chunks, or accept a bad digest', async () => {
@@ -59,5 +61,92 @@ describe('timed binary manifest and immutable deadlines', () => {
     expect(h.D.relay.mock.calls[0][1]).toMatchObject({ disappearAt: 31000 });
     expect(h.D.fanOut.mock.calls[0].at(-1)).toMatchObject({ disappearAt: 31000 });
     expect(h.D.save).toHaveBeenCalledOnce();
+  });
+});
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const start = html.indexOf('else if (fileData) {');
+const render = new Function('fileData', 'meta', '_blobUrls', '_expiry', 'CONFIG', 'esc', '_dbg',
+  "let content = ''; if (false) {} " + html.slice(start, html.indexOf('// v3.1: Poll message', start)) + '; return content;');
+const leave = new Function('_blobUrls', html.slice(html.indexOf('_blobUrls.forEach(url => URL.revokeObjectURL(url));'), html.indexOf('_blobUrls.clear();') + '_blobUrls.clear();'.length));
+const renderFile = (value, urls, policy = { track() {} }) => render(value, { msgId: 'me:1000', disappearAt: 31000 }, urls, policy, { FILE_MAX: 1024 }, x => x, () => {});
+
+describe('durable attachment bytes', () => {
+  it.each([true, false])('persists identical sent/received bytes for authenticated=%s binary frames', async timed => {
+    const sender = fixture(), receiver = fixture();
+    if (!timed) Object.assign(sender.meta, { disappearAt: undefined, authenticated: false });
+    expect(await sender.files.send(file())).toBe(true);
+    expect(sender.D.relay).not.toHaveBeenCalled();
+    if (timed) {
+      const opened = decodeExpiry(JSON.parse(sender.frames[0]).payload, { ts: 1000 }, 1000);
+      expect(receiver.files.manifest(receiver.contact, opened.body, opened)).toBe(true);
+    }
+    for (const frame of sender.frames.filter(f => f instanceof ArrayBuffer)) await receiver.files.chunk(receiver.contact, frame);
+    const sent = sender.D.save.mock.calls[0][2], received = receiver.D.accept.mock.calls[0][1];
+    expect(sent).toBe(received);
+    expect(JSON.parse(sent)).toEqual({ type: 'file', name: 'private.txt', mime: 'text/plain', data: 'YWJjZGVmZw==' });
+    const urls = new Set();
+    for (const value of [sent, received]) {
+      expect(renderFile(JSON.parse(JSON.stringify(value)), urls)).toContain('download="private.txt"');
+      const old = [...urls][0];
+      expect(await (await fetch(old)).text()).toBe('abcdefg');
+      leave(urls);
+      await expect(fetch(old)).rejects.toThrow();
+      renderFile(value, urls);
+      expect([...urls][0]).not.toBe(old);
+      expect(await (await fetch([...urls][0])).text()).toBe('abcdefg');
+      leave(urls);
+    }
+  });
+
+  it.each([false, true])('round trips through local storage and expiry removes all bytes (vault=%s)', async enabled => {
+    const h = fixture(); await h.files.send(file());
+    const record = { ...h.meta, contactId: h.contact.id, text: 'attachment', fileData: h.D.save.mock.calls[0][2] };
+    const vault = enabled ? await newVault('a separate strong vault password') : null;
+    const seal = value => enabled ? sealVaultRecord(vault.key, vault.manifest, 'breeze-messenger', 'messages', record.msgId, value) : value;
+    const open = value => enabled ? openVaultRecord(vault.key, vault.manifest, 'breeze-messenger', 'messages', record.msgId, value) : value;
+    const disk = new Map([[record.msgId, JSON.parse(JSON.stringify(await seal(record)))]]);
+    const raw = JSON.stringify([...disk.values()]);
+    expect(raw.includes('YWJjZGVmZw==')).toBe(!enabled);
+    const restored = await open(disk.get(record.msgId));
+    expect(restored).toEqual(record);
+    let now = 1000;
+    const urls = new Set(), policy = createDisappearing({
+      now: () => now, dom: () => null, blobs: urls, revoke: URL.revokeObjectURL,
+      document: { querySelectorAll: () => [] }, clearReply() {}, blocked: () => false,
+      all: () => Promise.all([...disk.values()].map(open)), del: async id => disk.delete(id),
+      contacts: async () => [], pruneTransfers() {}, render() {}, dbg: vi.fn(),
+    });
+    renderFile(restored.fileData, urls, policy);
+    const url = [...urls][0];
+    expect(await (await fetch(url)).text()).toBe('abcdefg');
+    now = record.disappearAt; await policy.sweep();
+    expect(disk.size).toBe(0); expect(urls.size).toBe(0);
+    await expect(fetch(url)).rejects.toThrow();
+  });
+
+  it('keeps empty files openable via the existing relay representation', async () => {
+    const h = fixture(), empty = Object.assign(new Blob([]), { name: 'empty.txt' });
+    expect(await h.files.send(empty)).toBe(true);
+    expect(h.frames).toHaveLength(0); expect(h.D.relay).toHaveBeenCalledOnce();
+    const urls = new Set();
+    renderFile(h.D.save.mock.calls[0][2], urls);
+    expect((await (await fetch([...urls][0])).arrayBuffer()).byteLength).toBe(0);
+    leave(urls);
+  });
+
+  it('bounds direct transfers and rendering, and reports read/storage errors', async () => {
+    const h = fixture(), large = Object.assign(new Blob([new Uint8Array(1025)]), { name: 'large' });
+    expect(await h.files.binary(h.contact, large, h.meta)).toBe(false);
+    expect(await h.files.send(large)).toBe(false);
+    expect(h.frames).toHaveLength(0); expect(h.D.save).not.toHaveBeenCalled();
+    const urls = new Set();
+    for (const data of ['A'.repeat(1372), Buffer.alloc(1025).toString('base64'), '%invalid', null]) renderFile({ name: 'bad', data }, urls);
+    expect(urls.size).toBe(0);
+    h.D.save.mockRejectedValue(new Error('storage failure'));
+    expect(await h.files.send(file())).toBe(false);
+    expect(h.D.toast).toHaveBeenCalledWith('toastSendFail', 'error');
+    h.D.base64 = () => { throw new Error('encoding failure'); };
+    expect(await h.files.send(file())).toBe(false);
   });
 });

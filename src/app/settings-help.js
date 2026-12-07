@@ -13,6 +13,8 @@ export const SETTINGS_HELP_MAP = Object.freeze({
     'hide-rr': 'helpSetHideRr',
     'hide-typing': 'helpSetHideTyping',
     'kt-block': 'helpSetKtBlock',
+    'mesh-relay-enabled': 'helpSetMeshRelayEnabled',
+    'mesh-relay-persist': 'helpSetMeshRelayPersist',
     'notif-perm': 'helpSetNotifPerm',
     'notification-privacy': 'notifPrivacyHelp',
     'notif-sound': 'helpSetNotifSound',

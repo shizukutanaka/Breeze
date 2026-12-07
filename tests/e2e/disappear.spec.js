@@ -17,7 +17,8 @@
 // Playwright's virtual clock does not reliably drive in this environment (confirmed:
 // fast-forwarding past even a 30s TTL left the message showing as still present).
 import { test, expect } from '@playwright/test';
-import { submitSetup, openAddContact, createIdentity, readMessages } from './helpers.mjs';
+import { readFileSync } from 'node:fs';
+import { submitSetup, openAddContact, createIdentity, readMessages, enableDirectConnections } from './helpers.mjs';
 
 async function addPeer(page, pub) {
   await openAddContact(page);
@@ -27,28 +28,74 @@ async function addPeer(page, pub) {
   await page.locator('#msg-contacts .contact:not(.self-card)').first().click();
 }
 
-test('a per-chat default survives reload and applies to peer text and files without resetting', async ({ browser }) => {
+test('a per-chat default and direct attachment bytes survive reload and reopening without resetting expiry', async ({ browser, baseURL }) => {
   test.setTimeout(65000);
-  const a = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.201' } });
-  const b = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.202' } });
+  const a = await browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.201' } });
+  const b = await browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.202' } });
+  for (const context of [a, b]) {
+    await context.grantPermissions(['local-network-access'], { origin: baseURL });
+    await context.addInitScript(() => {
+      window.__directChannels = []; window.__binarySends = 0;
+      window.__revokedUrls = [];
+      const revoke = URL.revokeObjectURL;
+      URL.revokeObjectURL = url => { window.__revokedUrls.push(url); revoke(url); };
+      const Native = window.RTCPeerConnection, send = RTCDataChannel.prototype.send;
+      window.RTCPeerConnection = class extends Native {
+        constructor(config) {
+          super({ ...config, iceServers: [] });
+          this.addEventListener('datachannel', e => window.__directChannels.push(e.channel));
+        }
+        createDataChannel(...args) {
+          const dc = super.createDataChannel(...args); window.__directChannels.push(dc); return dc;
+        }
+      };
+      RTCDataChannel.prototype.send = function (data) {
+        if (data instanceof ArrayBuffer) window.__binarySends++;
+        return send.call(this, data);
+      };
+    });
+  }
   const alice = await a.newPage(), bob = await b.newPage();
   try {
     const ap = await createIdentity(alice, 'Expiry Alice'), bp = await createIdentity(bob, 'Expiry Bob');
+    await enableDirectConnections(alice); await enableDirectConnections(bob);
     await addPeer(alice, bp); await addPeer(bob, ap);
     await alice.locator('#b-msg-timer').click();
     await expect(alice.locator('#b-msg-timer')).toHaveAttribute('title', /Outgoing messages only.*30s/);
-    await alice.reload(); await expect(alice.locator('#msg-main')).toBeVisible();
-    await alice.locator('#msg-contacts .contact:not(.self-card)').first().click();
     await expect(alice.locator('#b-msg-timer')).toHaveText('30s');
+    await expect.poll(() => alice.evaluate(() => window.__directChannels.some(dc => dc.readyState === 'open')), { timeout: 20000 }).toBe(true);
     await alice.locator('#msg-input').fill('timed peer text'); await alice.locator('#b-msg-send').click();
     await expect(bob.locator('#msg-messages')).toContainText('timed peer text', { timeout: 20000 });
-    await alice.locator('#msg-file').setInputFiles({ name: 'timed-private.txt', mimeType: 'text/plain', buffer: Buffer.from('short-lived attachment') });
+    const bytes = 'short-lived attachment\n'.repeat(2200);
+    expect(Buffer.byteLength(bytes)).toBeGreaterThan(44 * 1024);
+    await alice.locator('#msg-file').setInputFiles({ name: 'timed-private.txt', mimeType: 'text/plain', buffer: Buffer.from(bytes) });
     await alice.locator('.file-preview button.btn-g').click();
     await expect(bob.locator('#msg-messages')).toContainText('timed-private.txt', { timeout: 15000 });
     const incoming = (await readMessages(bob)).filter(m => !m.mine);
     expect(incoming).toHaveLength(2);
     for (const m of incoming) expect(m.disappearAt - m.ts).toBe(30000);
-    await alice.screenshot({ path: '/Users/devin/disappearing-chat.png' });
+    expect(await alice.evaluate(() => window.__binarySends)).toBeGreaterThan(0);
+    const fileRecord = incoming.find(m => m.fileData);
+    expect(JSON.parse(fileRecord.fileData).data).toBe(Buffer.from(bytes).toString('base64'));
+    for (const page of [alice, bob]) {
+      const link = page.locator('#msg-messages a[download="timed-private.txt"]');
+      await expect(link).toBeVisible();
+      const old = await link.getAttribute('href');
+      let download = page.waitForEvent('download'); await link.click();
+      expect(readFileSync(await (await download).path(), 'utf8')).toBe(bytes);
+      await page.locator('#msg-contacts .contact:not(.self-card)').first().click();
+      await expect(link).not.toHaveAttribute('href', old);
+      expect(await page.evaluate(url => window.__revokedUrls.includes(url), old)).toBe(true);
+      await page.reload(); await expect(page.locator('#msg-main')).toBeVisible();
+      await page.locator('#msg-contacts .contact:not(.self-card)').first().click();
+      if (page === alice) await expect(page.locator('#b-msg-timer')).toHaveText('30s');
+      await expect(link).toBeVisible();
+      download = page.waitForEvent('download'); await link.click();
+      expect(readFileSync(await (await download).path(), 'utf8')).toBe(bytes);
+      const restored = (await readMessages(page)).find(m => m.msgId === fileRecord.msgId);
+      expect(restored.disappearAt).toBe(fileRecord.disappearAt);
+    }
+    await bob.screenshot({ path: '/Users/devin/attachment-persist-chat.png' });
     await alice.clock.setFixedTime(new Date(Date.now() + 31000));
     await bob.clock.setFixedTime(new Date(Date.now() + 31000));
     await expect(bob.locator('#msg-messages .msg')).toHaveCount(0, { timeout: 12000 });
