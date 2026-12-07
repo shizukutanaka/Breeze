@@ -8774,6 +8774,7 @@ async function initMessenger(dbName) {
   let openConversation = async function(contact) {
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
       _locUI?.stopAll();
+      _clearReply();
       _fileSelectionGeneration++;
       _DOM.get('msg-input-bar')?.querySelector('.file-preview')?.remove();
       const fileInput = _DOM.get('msg-file'); if (fileInput) fileInput.value = '';
@@ -8995,7 +8996,20 @@ async function initMessenger(dbName) {
   window._privacyHideReadReceipts = _privacyHideReadReceipts;
   window._privacyHideTyping = _privacyHideTyping;
 
-  let _replyTo = null; // { msgId, text, sender }
+  let _replyTo = null;
+  _clearReply();
+  _ac.signal.addEventListener('abort', _clearReply, { once: true });
+  function _clearReply() {
+    _replyTo = null; window._breezeReplyTo = null;
+    document.querySelector('.reply-preview')?.remove();
+  }
+  function _setReply(msg) {
+    if (!activeContact || activeContact.blocked || _ac.signal.aborted || !msg?.msgId || msg.deleted || (msg.contactId && msg.contactId !== activeContact.id)) return false;
+    _clearReply();
+    _replyTo = { msgId: msg.msgId, text: msg.text, disappearAt: msg.disappearAt, contactId: activeContact.id, contactPub: activeContact.pubB64, accountPub: myPubB64 };
+    window._breezeReplyTo = _replyTo;
+    return true;
+  }
 
   function renderMarkdown(text) {
     // v3.6: Markdown table (| col | col | with separator row)
@@ -9310,8 +9324,7 @@ async function initMessenger(dbName) {
         if (typeof toggleReaction === 'function') toggleReaction(d.dataset.msgid, '👍');
       } else {
         // Trigger reply
-        _replyTo = { msgId: d.dataset.msgid, text: (text || '').slice(0, 80), disappearAt: meta.disappearAt };
-        window._breezeReplyTo = _replyTo;
+        if (!_setReply({ msgId: d.dataset.msgid, text: (text || '').slice(0, 80), disappearAt: meta.disappearAt })) return;
         const bar = _DOM.get('msg-input-bar');
         if (bar) {
           const existing = bar.querySelector('.reply-preview');
@@ -9678,7 +9691,7 @@ async function initMessenger(dbName) {
   }
 
   function startReply(msg) {
-    _replyTo = { msgId: msg.msgId, text: msg.text, disappearAt: msg.disappearAt };
+    if (!_setReply(msg)) return;
     const bar = _DOM.get('msg-input-bar');
     let preview = bar.querySelector('.reply-preview');
     if (!preview) {
@@ -9687,7 +9700,6 @@ async function initMessenger(dbName) {
       bar.insertBefore(preview, bar.firstChild);
     }
     safeSetHTML(preview, `<span class="i-ellip">${esc(msg.text?.slice(0, 60) || '')}</span><button type="button" class="i-cur-dim" data-action="close-reply" aria-label="${esc(t('close'))}">${_iconSlot('x')}</button>`);
-    window._breezeReplyTo = _replyTo;
     _DOM.get('msg-input').focus();
   }
 
@@ -10061,9 +10073,11 @@ async function initMessenger(dbName) {
     // Build metadata
     const meta = { msgId };
     if (_replyTo || window._breezeReplyTo) {
-      meta.replyTo = _replyTo || window._breezeReplyTo;
-      _replyTo = null; window._breezeReplyTo = null;
-      document.querySelector('.reply-preview')?.remove();
+      const reply = _replyTo || window._breezeReplyTo;
+      if (!_ac.signal.aborted && reply.contactId === contact.id && reply.contactPub === contact.pubB64 && reply.accountPub === myPubB64 && !(reply.disappearAt <= correctedNow())) {
+        meta.replyTo = { msgId: reply.msgId, text: reply.text, disappearAt: reply.disappearAt };
+      }
+      _clearReply();
     }
     if (!_expiry) throw new Error('expiry policy unavailable');
     const prepared = await _expiry.prepare(contact, text, ts);
@@ -14948,13 +14962,17 @@ async function initMessenger(dbName) {
       e.preventDefault();
       const replyText = val.slice(7).trim();
       if (!replyText || !activeContact) return;
+      const contact = { ...activeContact }, accountPub = myPubB64, draft = _DOM.get('msg-input').value;
+      try {
       // Find last message from the other person
-      const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
+      const msgs = await dbGetByIndex('messages', 'contact', contact.id);
+      if (_ac.signal.aborted || activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64 || myPubB64 !== accountPub || _DOM.get('msg-input').value !== draft) { showToast(t('toastSendFail'), 'error'); return; }
       const lastTheir = msgs.filter(m => !m.mine && !m.deleted).sort((a, b) => b.ts - a.ts)[0];
       if (!lastTheir) { showToast(t('toastNoReply'), 'error'); clearInput(); return; }
-      _replyTo = { msgId: lastTheir.msgId, text: lastTheir.text?.slice(0, 60), disappearAt: lastTheir.disappearAt };
+      if (!_setReply({ ...lastTheir, text: lastTheir.text?.slice(0, 60) })) return;
       _DOM.get('msg-input').value = replyText;
       await sendMessage();
+      } catch (err) { _dbg(err, 'reply'); showToast(t('toastSendFail'), 'error'); }
     }
 
     // v3.2: /print — Print current chat
