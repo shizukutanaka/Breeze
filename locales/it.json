@@ -566,6 +566,7 @@
   "devLinkToHint": "Scansiona il codice mostrato da /link sul tuo dispositivo PRINCIPALE (o incolla la sua chiave con /linkto <chiave>). Il principale deve aver prima aggiunto questo dispositivo.",
   "histSendAsk": "Inviare la cronologia delle conversazioni al nuovo dispositivo? Viaggia cifrata, da dispositivo a dispositivo — il relay non la vede mai.",
   "histSent": "Cronologia inviata all'altro dispositivo",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Nessuna cronologia da inviare",
   "histNoDevices": "Ancora nessun dispositivo collegato — collegane uno prima con /link",
   "histReceived": "Cronologia ricevuta: {0} messaggi dall'altro dispositivo",

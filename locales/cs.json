@@ -570,6 +570,7 @@
   "devLinkToHint": "Naskenujte kód zobrazený příkazem /link na vašem HLAVNÍM zařízení (nebo vložte jeho klíč přes /linkto <klíč>). Hlavní zařízení musí toto zařízení nejprve přidat.",
   "histSendAsk": "Odeslat historii konverzací na nové zařízení? Putuje šifrovaně, ze zařízení na zařízení — relay ji nikdy neuvidí.",
   "histSent": "Historie odeslána na vaše druhé zařízení",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Žádná historie k odeslání",
   "histNoDevices": "Zatím žádná propojená zařízení — propojte jedno příkazem /link",
   "histReceived": "Historie přijata: {0} zpráv z vašeho druhého zařízení",

@@ -900,6 +900,7 @@
   "devLinkToHint": "Escaneie o código exibido por /link no seu dispositivo PRINCIPAL (ou cole a chave dele com /linkto <chave>). O principal precisa ter adicionado este dispositivo primeiro.",
   "histSendAsk": "Enviar seu histórico de conversas para o novo dispositivo? Ele viaja criptografado, de dispositivo para dispositivo — o relay nunca o vê.",
   "histSent": "Histórico enviado para o seu outro dispositivo",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Nenhum histórico para enviar",
   "histNoDevices": "Nenhum dispositivo vinculado ainda — vincule um com /link primeiro",
   "histReceived": "Histórico recebido: {0} mensagens do seu outro dispositivo",

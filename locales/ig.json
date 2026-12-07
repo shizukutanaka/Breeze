@@ -564,6 +564,7 @@
   "devLinkToHint": "Nyochaa koodu egosiri site na /link na ngwaọrụ PRIMARY gị (ma ọ bụ mado igodo ya na /linkto <key>). Primary ga-etinyerịrị ngwaọrụ a mbụ.",
   "histSendAsk": "Zipu akụkọ mkparịta ụka gị na ngwaọrụ ọhụrụ? Ọ na-aga ezoro ezo, ngwaọrụ gaa ngwaọrụ — relay anaghị ahụ ya.",
   "histSent": "Ezilere akụkọ na ngwaọrụ gị ọzọ",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Enweghị akụkọ ịzipu",
   "histNoDevices": "Enweghị ngwaọrụ ejikọrọ ugbu a — jikọọ otu na /link mbụ",
   "histReceived": "Anatara akụkọ: ozi {0} sitere na ngwaọrụ gị ọzọ",

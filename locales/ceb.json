@@ -628,6 +628,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Ipadala ang imong kasaysayan sa panag-istoryahanay sa bag-ong device? Nagbiyahe kini nga naka-encrypt, aparato sa aparato - ang relay dili gyud makita kini.",
   "histSent": "Gipadala ang kasaysayan sa imong laing device",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Walay kasaysayan nga ipadala",
   "histNoDevices": "Wala pa'y nalambigit nga mga himan — isumpay una ang usa sa /link",
   "histReceived": "Nadawat ang kasaysayan: {0} nga mga mensahe gikan sa imong laing device",

@@ -566,6 +566,7 @@
   "devLinkToHint": "अपने मुख्य डिवाइस पर /link द्वारा दिखाया कोड स्कैन करें (या /linkto <key> से उसकी कुंजी चिपकाएँ)। मुख्य ने पहले इस डिवाइस को जोड़ा होना चाहिए।",
   "histSendAsk": "अपना बातचीत इतिहास नए डिवाइस को भेजें? यह एन्क्रिप्टेड, डिवाइस से डिवाइस जाता है — रिले इसे कभी नहीं देखता।",
   "histSent": "इतिहास आपके दूसरे डिवाइस को भेजा गया",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "भेजने के लिए कोई इतिहास नहीं",
   "histNoDevices": "अभी कोई लिंक डिवाइस नहीं — पहले /link से एक लिंक करें",
   "histReceived": "इतिहास मिला: आपके दूसरे डिवाइस से {0} संदेश",

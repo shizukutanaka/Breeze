@@ -566,6 +566,7 @@
   "devLinkToHint": "Bincika lambar da /link ya nuna a na'urarka TA FARKO (ko manna maɓallinta da /linkto <key>). Dole ne ta farko ta ƙara wannan na'ura da farko.",
   "histSendAsk": "Aika tarihin tattaunawarka zuwa sabuwar na'ura? Yana tafiya a ɓoye, na'ura zuwa na'ura — relay ba ya taɓa ganinsa.",
   "histSent": "An aika tarihi zuwa ɗayan na'urarka",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Babu tarihin da za a aika",
   "histNoDevices": "Babu na'urorin da aka haɗa tukuna ba — haɗa ɗaya da /link da farko",
   "histReceived": "An karɓi tarihi: saƙonni {0} daga ɗayan na'urarka",

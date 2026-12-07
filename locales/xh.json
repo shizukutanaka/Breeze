@@ -1023,6 +1023,7 @@
   "devLinkToHint": "Skena ikhowudi eboniswe yi-/link kwisixhobo sakho esiphambili (okanye uncamathisele isitshixo sayo nge-/linkto <key>). Umntu ophambili kufuneka aqale ongeze esi sixhobo.",
   "histSendAsk": "Thumela imbali yakho yencoko kwisixhobo esitsha? Ihamba ngokufihlakeleyo, isixhobo ukuya kwisixhobo — i-relay ayikaze iyibone.",
   "histSent": "Imbali ithunyelwe kwesinye isixhobo sakho",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Akukho mbali ithunyelwe",
   "histNoDevices": "Akukho zixhobo zixhunyiwe okwangoku — qhagamshela enye kunye /link kuqala",
   "histReceived": "Imbali ifunyenwe: {0} imiyalezo evela kwesinye isixhobo sakho",

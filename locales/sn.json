@@ -1023,6 +1023,7 @@
   "devLinkToHint": "Scan kodhi inoratidzwa /link pane yako YEKUTANGA mudziyo (kana kunamatira kiyi yayo ne /linkto <key>). Iyo yekutanga inofanirwa kunge yakawedzera ichi chishandiso kutanga.",
   "histSendAsk": "Tumira nhoroondo yako yekukurukurirana kune chishandiso chitsva? Inofamba yakavharidzirwa, chishandiso kuenda kune chishandiso — iyo relay haina kumbozviona.",
   "histSent": "Nhoroondo yakatumirwa kune yako imwe mudziyo",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Hapana nhoroondo yekutumira",
   "histNoDevices": "Hapana zvishandiso zvakabatana parizvino — batanidza imwe neyekutanga /link",
   "histReceived": "Nhoroondo yakagamuchirwa: {0} mameseji kubva kune yako imwe mudziyo",

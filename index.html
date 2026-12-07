@@ -2253,6 +2253,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     devLinkToHint: "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
     histSendAsk: "Send your conversation history to the new device? It travels encrypted, device to device — the relay never sees it.",
     histSent: "History sent to your other device",
+    histFailed: "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
     histEmpty: "No history to send",
     histNoDevices: "No linked devices yet — link one with /link first",
     histReceived: "History received: {0} messages from your other device",
@@ -6807,8 +6808,8 @@ async function initMessenger(dbName) {
   }
   const _sendHistoryTo = (devPub) => globalThis.__breezeHistory?.createHistorySender
     ? globalThis.__breezeHistory.createHistorySender({ collect: _collectHistory, dbGetAll, encryptFor, relaySend, authority: _deviceRevocation, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName }).sendHistoryTo(devPub)
-    : Promise.resolve({ sent: 0, skipped: 0 });
-  const _historyReceiver = globalThis.__breezeHistory?.createHistoryReceiver({ dbGet, dbPut, dbDel, collect: _collectHistory, decryptFrom, addContact, t, devices: _myOtherDevices, authority: _deviceRevocation, myPubB64: () => myPubB64, dbg: _dbg, render: () => _renderContactsThrottled(), received: n => showToast(t('histReceived').replace('{0}', String(n)), 'success', 6 * MS.SEC), audit: auditLog,
+    : Promise.resolve({ sent: 0, skipped: 0, complete: false });
+  const _historyReceiver = globalThis.__breezeHistory?.createHistoryReceiver({ dbGet, dbPut, dbDel, keys: () => new Promise((resolve, reject) => { try { const r = db.transaction('settings').objectStore('settings').getAllKeys(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); } catch(e) { reject(e); } }), collect: _collectHistory, decryptFrom, addContact, t, devices: _myOtherDevices, authority: _deviceRevocation, myPubB64: () => myPubB64, dbg: _dbg, render: () => _renderContactsThrottled(), received: n => showToast(t('histReceived').replace('{0}', String(n)), 'success', 6 * MS.SEC), audit: auditLog,
     insert: async r => { try { const saved = await globalThis.__breezeHistory.insertHistoryRecord(db, await _msgSealRecord(r)); if (saved) _notifyBackupDirty('messages', r.msgId); return saved; } catch (e) { _dbg(e, 'history insert'); throw e; } } });
   // Device linking lives in src/app/device-link.js.
   const _deviceLink = globalThis.__breezeDeviceLink?.createDeviceLink({
@@ -7448,7 +7449,7 @@ async function initMessenger(dbName) {
         _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire), relays: owed });
         scheduleRetry();
       }
-      return;
+      return anyDeposited;
     }
     // Sealed Sender (preferred — and with v2, actually sealed: see sealMeta above).
     // Every relay receives the identical capability-gated wire bytes.
@@ -7457,7 +7458,7 @@ async function initMessenger(dbName) {
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}));
         if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited');
-        return;
+        return !!data.ack;
       }
       if (resp.status === 429) {
         const d = await resp.json().catch(() => ({}));
@@ -7479,7 +7480,7 @@ async function initMessenger(dbName) {
       for (const entry of homeCandidates.slice(fanTargets.length)) {
         const r = await _depositCopy(entry, to, wire, payload);
         _noteQuota(r);
-        if (r.ok && !r.withheld) { if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited'); _noteRelayFailover(fanTargets[0], entry); return; }
+        if (r.ok && !r.withheld) { if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited'); _noteRelayFailover(fanTargets[0], entry); return true; }
       }
       _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) }); return;
     }
@@ -7494,7 +7495,7 @@ async function initMessenger(dbName) {
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}));
         if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited');
-        return;
+        return !!data.ack;
       }
       if (resp.status === 410) {
         // Plain path disabled server-side. The sealed attempt above already
@@ -7535,7 +7536,7 @@ async function initMessenger(dbName) {
         if (r.ok && !r.withheld) {
           if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited');
           _noteRelayFailover(fanTargets[0], entry);
-          return;
+          return true;
         }
       }
       _queueRelaySend(to, payload, sealPub);
@@ -7848,6 +7849,7 @@ async function initMessenger(dbName) {
   // through one full "existing identity" boot cleaned up correctly every time.
   function _registerMessengerCleanup() {
     _messengerCleanup = () => {
+      _historyReceiver?.stop();
       _ac.abort(); // Remove all event listeners registered with signal
       _intervals.forEach(i => clearInterval(i));
       // These are setTimeout (not setInterval) calls so _intervals doesn't catch them.
@@ -14961,9 +14963,9 @@ async function initMessenger(dbName) {
       e.preventDefault(); clearInput();
       const devs = await _myOtherDevices();
       if (!devs.length) { showToast(t('histNoDevices'), 'error'); return; }
-      let sent = 0;
-      for (const d of devs) { const r = await _sendHistoryTo(d); sent += r.sent; }
-      showToast(sent ? t('histSent') : t('histEmpty'), sent ? 'success' : 'info');
+      let sent = 0, complete = true;
+      for (const d of devs) { const r = await _sendHistoryTo(d); sent += r.sent; complete &&= r.complete; }
+      showToast(t(!complete ? 'histFailed' : sent ? 'histSent' : 'histEmpty'), !complete ? 'error' : sent ? 'success' : 'info');
       return;
     }
     if (val.startsWith('/alias ')) {

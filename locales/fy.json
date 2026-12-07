@@ -1026,6 +1026,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Stjoerd jo skiednis nei it nije apparaat? It slút it fersifere apparaat op oan it apparaat. Dit besjoen noch net.",
   "histSent": "Skiednis wurd ferstjoerd nei jo oare apparaat",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Gjin skiednis om te ferstjoeren",
   "histNoDevices": "No linked devices yet — link one with /link first",
   "histReceived": "Histoarje ûntfongen: {0} berjochten fan jo oar apparaat",

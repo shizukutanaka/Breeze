@@ -566,6 +566,7 @@
   "devLinkToHint": "Quét mã hiển thị bởi /link trên thiết bị CHÍNH của bạn (hoặc dán khóa của nó bằng /linkto <key>). Thiết bị chính phải đã thêm thiết bị này trước.",
   "histSendAsk": "Gửi lịch sử trò chuyện của bạn tới thiết bị mới? Nó di chuyển được mã hóa, từ thiết bị tới thiết bị — máy chủ chuyển tiếp không bao giờ thấy.",
   "histSent": "Đã gửi lịch sử tới thiết bị khác của bạn",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Không có lịch sử để gửi",
   "histNoDevices": "Chưa có thiết bị liên kết — liên kết một thiết bị bằng /link trước",
   "histReceived": "Đã nhận lịch sử: {0} tin nhắn từ thiết bị khác của bạn",

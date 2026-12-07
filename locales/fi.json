@@ -566,6 +566,7 @@
   "devLinkToHint": "Skannaa ENSISIJAISELLA laitteellasi /link-komennolla näytetty koodi (tai liitä sen avain komennolla /linkto <avain>). Ensisijaisen laitteen on täytynyt lisätä tämä laite ensin.",
   "histSendAsk": "Lähetetäänkö keskusteluhistoriasi uudelle laitteelle? Se kulkee salattuna laitteelta laitteelle — välittäjä ei näe sitä koskaan.",
   "histSent": "Historia lähetetty toiselle laitteellesi",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Ei lähetettävää historiaa",
   "histNoDevices": "Ei linkitettyjä laitteita vielä — linkitä yksi komennolla /link",
   "histReceived": "Historia vastaanotettu: {0} viestiä toiselta laitteeltasi",

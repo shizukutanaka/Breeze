@@ -566,6 +566,7 @@
   "devLinkToHint": "ƏSAS cihazınızda /link ilə göstərilən kodu skan edin (və ya onun açarını /linkto <key> ilə yapışdırın). Əsas cihaz əvvəlcə bu cihazı əlavə etmiş olmalıdır.",
   "histSendAsk": "Söhbət tarixçənizi yeni cihaza göndərilsin? O, şifrələnmiş şəkildə, cihazdan cihaza səyahət edir — rele onu heç vaxt görmür.",
   "histSent": "Tarixçə digər cihazınıza göndərildi",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Göndəriləcək tarixçə yoxdur",
   "histNoDevices": "Hələ bağlı cihaz yoxdur — əvvəlcə /link ilə birini bağlayın",
   "histReceived": "Tarixçə alındı: digər cihazınızdan {0} mesaj",

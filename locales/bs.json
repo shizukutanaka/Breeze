@@ -1033,6 +1033,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Pošaljite vašu povijest razgovora novom uređaju? Putuje šifrirano, uređaj na uređaj – relej ga nikada ne vidi.",
   "histSent": "Historija poslana vašem drugom uređaju",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Nema historije za slanje",
   "histNoDevices": "Još nema povezanih uređaja — povezivanje prvog sa /link",
   "histReceived": "Primljena historija: {0} poruka iz vašeg drugog uređaja",

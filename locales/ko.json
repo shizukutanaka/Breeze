@@ -893,6 +893,7 @@
   "devLinkToHint": "기본 기기에서 /link가 표시한 코드를 스캔하세요(또는 /linkto <키>로 그 키를 붙여넣기). 기본 기기가 먼저 이 기기를 추가해야 합니다.",
   "histSendAsk": "대화 기록을 새 기기로 보낼까요? 기기 간에 암호화되어 이동합니다 — 릴레이는 절대 보지 못합니다.",
   "histSent": "기록을 다른 기기로 보냈습니다",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "보낼 기록이 없습니다",
   "histNoDevices": "아직 연결된 기기가 없습니다 — 먼저 /link로 연결하세요",
   "histReceived": "기록 수신: 다른 기기에서 온 메시지 {0}개",

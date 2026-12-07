@@ -1023,6 +1023,7 @@
   "devLinkToHint": "Skena ikhodi ekhonjiswe yi-/link kudivayisi yakho ye-PRIMARY (noma unamathisele ukhiye wayo nge-/linkto <key>). I-primary kufanele yengeze lo mshini kuqala.",
   "histSendAsk": "Thumela umlando wakho wengxoxo kwisisetshenziswa esisha? Ihamba ngokubethela, idivayisi kuya kudivayisi — i-relay ayikaze ibone.",
   "histSent": "Umlando uthunyelwe kwesinye isisetshenziswa sakho",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Awukho umlando ongawuthumela",
   "histNoDevices": "Awekho amadivayisi axhunyiwe okwamanje — xhumanisa eyodwa /link kuqala",
   "histReceived": "Umlando watholakele: {0} imiyalezo evela kwesinye isisetshenziswa sakho",

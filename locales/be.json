@@ -1040,6 +1040,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Адправіць гісторыю гутаркі новай прыладе? Яна падарожнічае зашыфраваным, прыладай да прылады. Рэлея ніколі не бачыць яе.",
   "histSent": "Гісторыя, дасланая на вашу іншую прыладу",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Няма гісторыі для адпраўкі",
   "histNoDevices": "No linked devices yet — link one with /link first",
   "histReceived": "History received: {0} messages from your other device",

@@ -566,6 +566,7 @@
   "devLinkToHint": "ASOSIY qurilmangizda /link tomonidan ko'rsatilgan kodni skanerlang (yoki uning kalitini /linkto <kalit> bilan yopishtiring). Asosiy qurilma avval ushbu qurilmani qo'shgan bo'lishi kerak.",
   "histSendAsk": "Suhbat tarixingiz yangi qurilmaga yuborilsinmi? U shifrlangan holda, qurilmadan qurilmaga sayohat qiladi — relay uni hech qachon ko'rmaydi.",
   "histSent": "Tarix boshqa qurilmangizga yuborildi",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Yuborish uchun tarix yo'q",
   "histNoDevices": "Hali bog'langan qurilmalar yo'q — avval /link bilan bittasini bog'lang",
   "histReceived": "Tarix qabul qilindi: boshqa qurilmangizdan {0} ta xabar",

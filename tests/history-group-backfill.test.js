@@ -16,7 +16,7 @@ function setup({ me = device, peer = root, groups = [group], checkpoint = true, 
     dbPut: vi.fn(async (s, r, k) => { stores[s].set(k ?? r.id, structuredClone(r)); return true; }),
     dbDel: async (s, k) => stores[s].delete(k),
     insert: vi.fn(async r => { if (messages.has(r.msgId)) return false; messages.set(r.msgId, structuredClone(r)); return true; }),
-    decryptFrom: vi.fn(async x => x), encryptFor: vi.fn(async x => x), relaySend: vi.fn(),
+    decryptFrom: vi.fn(async x => x), encryptFor: vi.fn(async x => x), relaySend: vi.fn(async () => true),
     addContact: vi.fn(), t: k => k, received: vi.fn(), render: vi.fn(), audit: vi.fn(), dbg: vi.fn(),
   };
   const receiver = createHistoryReceiver({ ...D, collect: async id => [...messages.values()].filter(r => r.contactId === id) });
@@ -28,7 +28,7 @@ describe('certified group backfill', () => {
   it('sends groups over the existing encrypted self-sync channel, preserving labels and expiry filtering', async () => {
     const h = setup({ me: root, peer: device });
     h.rows.push(record(3, { disappearAt: Date.now() - 1 }), record(4, { contactId: 'different-group' }));
-    expect(await createHistorySender(h.D).sendHistoryTo(device)).toEqual({ sent: 1, skipped: 0 });
+    expect(await createHistorySender(h.D).sendHistoryTo(device)).toEqual({ sent: 1, skipped: 0, complete: true });
     const [to, msg, pub] = h.D.relaySend.mock.calls[0];
     expect([to, pub]).toEqual([device.slice(0, 12), device]);
     expect(msg).toMatchObject({ selfSync: true, historySync: true, sfFor: group.id });
@@ -41,7 +41,7 @@ describe('certified group backfill', () => {
   });
   it.each([{ checkpoint: false }, { consent: false }, { revoked: [device] }, { groups: [{ ...group, members: [member(stranger)] }] }])('excludes uncertified, revoked or non-member groups (%j)', async options => {
     const h = setup({ ...options, me: root, peer: device });
-    expect(await createHistorySender(h.D).sendHistoryTo(device)).toEqual({ sent: 0, skipped: 0 });
+    expect(await createHistorySender(h.D).sendHistoryTo(device)).toEqual({ sent: 0, skipped: 0, complete: true });
     expect(h.D.encryptFor).not.toHaveBeenCalled();
   });
   it('imports absent records unchanged with no live-message side effects or authority transfer', async () => {
@@ -103,7 +103,7 @@ describe('certified group backfill', () => {
   });
   it('empty, malformed and failed transports do not import or create groups', async () => {
     const h = setup(); h.rows.length = 0;
-    expect(await createHistorySender(h.D).sendHistoryTo(device)).toEqual({ sent: 0, skipped: 0 });
+    expect(await createHistorySender(h.D).sendHistoryTo(device)).toEqual({ sent: 0, skipped: 0, complete: true });
     for (const payload of ['', '{broken', JSON.stringify({ h: 2, group: { ...group, members: [] }, records: [] })]) await h.receiver.receive(h.envelope([], { payload }));
     h.D.decryptFrom.mockRejectedValue(Error('failed')); await h.receiver.receive(h.envelope());
     expect(h.messages.size).toBe(0); expect(h.contacts.size).toBe(0); expect(h.D.dbg).toHaveBeenCalled();

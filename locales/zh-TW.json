@@ -893,6 +893,7 @@
   "devLinkToHint": "掃描主裝置上 /link 顯示的代碼（或用 /linkto <金鑰> 貼上它的金鑰）。主裝置必須先新增此裝置。",
   "histSendAsk": "將你的對話記錄傳送到新裝置嗎？它以加密方式在裝置間傳輸 — 中繼站永遠看不到。",
   "histSent": "記錄已傳送到你的另一台裝置",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "沒有可傳送的記錄",
   "histNoDevices": "尚無連結的裝置 — 先用 /link 連結一台",
   "histReceived": "已收到記錄：來自你另一台裝置的 {0} 則訊息",

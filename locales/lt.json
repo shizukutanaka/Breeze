@@ -630,6 +630,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Send your conversation history to the new device? It travels encrypted, device to device — the relay never sees it.",
   "histSent": "Istorija siunčiama kitu įrenginiu",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Pranešimo istorija nėra",
   "histNoDevices": "Dar nėra susietų įrenginių – pirmiausia sujungti vieną su /link",
   "histReceived": "Gauta istorija: {0} pranešimai iš kito įrenginio",

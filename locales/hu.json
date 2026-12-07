@@ -566,6 +566,7 @@
   "devLinkToHint": "Olvasd be az ELSŐDLEGES eszközön a /link által mutatott kódot (vagy illeszd be a kulcsát: /linkto <kulcs>). Az elsődlegesnek előbb hozzá kell adnia ezt az eszközt.",
   "histSendAsk": "Elküldöd a beszélgetési előzményeidet az új eszközre? Titkosítva, eszközről eszközre utazik — a közvetítő soha nem látja.",
   "histSent": "Előzmények elküldve a másik eszközödre",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Nincsenek elküldhető előzmények",
   "histNoDevices": "Még nincsenek kapcsolt eszközök — kapcsolj össze egyet: /link",
   "histReceived": "Előzmények fogadva: {0} üzenet a másik eszközödről",
