@@ -79,6 +79,7 @@ describe('worker — plain inbox dropped counter (D4)', () => {
 
 // ── (1a) updateMsgStatus: deposited ≠ delivered ───────────────────
 function buildStatusWorld(record) {
+  record.contactId = 'bob00001xxxx';
   const src = sliceBetween('function updateMsgStatus', 'function renderReactions');
   const puts = [];
   const classSet = new Set(['sent']);
@@ -90,8 +91,9 @@ function buildStatusWorld(record) {
       remove: (...cs) => cs.forEach((c) => classSet.delete(c)),
     },
     setAttribute(k, v) { this['attr_' + k] = v; },
+    removeAttribute(k) { delete this['attr_' + k]; },
   };
-  const msgEl = { querySelector: (sel) => (sel === '.msg-status' ? statusEl : { getAttribute: () => '' }) };
+  const msgEl = { dataset: { msgid: record.ts + '-1', ts: String(record.ts) }, querySelector: (sel) => (sel === '.msg-status' ? statusEl : { getAttribute: () => '' }) };
   const _DOM = { get: () => ({ querySelectorAll: () => [msgEl] }) };
   const dbGetByIndex = async () => [record];
   const dbPut = async (store, rec) => { puts.push(rec); return true; };
@@ -107,7 +109,7 @@ describe('client — updateMsgStatus semantics (D4)', () => {
   it("'deposited' persists dep (never ack) and renders the deposited class", async () => {
     const record = { mine: true, ts: 5000 };
     const w = buildStatusWorld(record);
-    w.updateMsgStatus(5000, 'deposited');
+    w.updateMsgStatus(5000, 'deposited', 'bob00001xxxx');
     await flushAsync();
     expect(record.dep).toBe(true);
     expect(record.ack).toBeFalsy();
@@ -122,7 +124,7 @@ describe('client — updateMsgStatus semantics (D4)', () => {
     const record = { mine: true, ts: 5000, dep: true };
     const w = buildStatusWorld(record);
     w.classSet.delete('sent'); w.classSet.add('deposited');
-    w.updateMsgStatus(5000, 'delivered');
+    w.updateMsgStatus(5000, 'delivered', 'bob00001xxxx');
     await flushAsync();
     expect(record.ack).toBe(true);
     expect(w.classSet.has('delivered')).toBe(true);
@@ -133,7 +135,7 @@ describe('client — updateMsgStatus semantics (D4)', () => {
   it("'deposited' never downgrades an already-acked record", async () => {
     const record = { mine: true, ts: 5000, ack: true };
     const w = buildStatusWorld(record);
-    w.updateMsgStatus(5000, 'deposited');
+    w.updateMsgStatus(5000, 'deposited', 'bob00001xxxx');
     await flushAsync();
     expect(record.dep).toBeFalsy();
     expect(w.puts).toHaveLength(0);
@@ -148,17 +150,17 @@ describe('client — status call-site wiring (D4)', () => {
     // rule applies: 'deposited', never 'delivered' (asserted above).
     const src = sliceBetween('async function relaySend', 'function scheduleRetry');
     expect(src).not.toContain("updateMsgStatus(msgTs, 'delivered')");
-    expect(src.match(/updateMsgStatus\(msgTs, 'deposited'\)/g)).toHaveLength(5);
+    expect(src.match(/updateMsgStatus\(msgTs, 'deposited', payload.groupId \|\| to, payload.msgId \|\| payload.from \+ ':' \+ msgTs\)/g)).toHaveLength(5);
   });
 
   it("scheduleRetry's fan-out retry also marks 'deposited'", () => {
     const src = sliceBetween('function scheduleRetry', '// v3.6: Outbox badge');
-    expect(src).toContain("updateMsgStatus(item.payload.ts, 'deposited')");
+    expect(src).toContain("updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts)");
     expect(src).not.toContain("updateMsgStatus(item.payload.ts, 'delivered')");
   });
 
   it("the direct P2P ack keeps 'delivered' (1:1 and group)", () => {
-    expect(html.match(/if \(directAcked\) updateMsgStatus\(ts, 'delivered'\)/g)).toHaveLength(2);
+    expect(html.match(/if \(directAcked\) updateMsgStatus\(ts, 'delivered', contact.id, msgId\)/g)).toHaveLength(2);
   });
 
   it('render mapping: dep renders deposited, ack alone renders delivered', () => {

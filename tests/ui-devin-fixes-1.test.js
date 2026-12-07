@@ -131,10 +131,12 @@ describe('(e) updateDeliveryState updates .msg-status, creating no badge', () =>
   });
 
   it('the ack path sets the delivered/read classes on .msg-status', () => {
-    const src = sliceBetween('function updateDeliveryState', 'function handleBinaryChunk');
-    expect(src).toContain('[data-msgid="${msgId}"] .msg-status');
-    expect(src).toContain("statusEl.classList.add('delivered');");
-    expect(src).toContain("statusEl.classList.add('read');");
+    const ack = sliceBetween('function updateDeliveryState', 'function handleBinaryChunk');
+    expect(ack).toContain("updateMsgStatus(ts, state === 0 ? 'delivered' : 'read', contactId, msgId)");
+    const src = sliceBetween('function updateMsgStatus', 'function renderReactions');
+    expect(src).toContain("querySelector('.msg-status')");
+    expect(src).toContain("m.readAt ? 'read' : m.ack ? 'delivered'");
+    expect(src).toContain('statusEl.classList.add(shown);');
     expect(src).not.toContain('createElement');
   });
 });

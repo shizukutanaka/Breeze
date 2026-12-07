@@ -77,7 +77,7 @@ describe('S04 — clickable message affordances are keyboard-operable', () => {
   });
 
   it('the DOM-patched retry status gets the same attributes, and loses them on success', () => {
-    expect(html).toContain("statusEl.setAttribute('role', 'button'); statusEl.setAttribute('tabindex', '0');");
+    expect(html).toContain("if (shown === 'failed') statusEl.setAttribute(key, value); else statusEl.removeAttribute(key);");
     const outbox = readFileSync(new URL('../src/app/outbox.js', import.meta.url), 'utf8');
     expect(outbox).toContain("[['data-action', 'retry-msg'], ['role', 'button'], ['tabindex', '0']]");
     expect(outbox).toContain("if (shown === 'failed') el.setAttribute(key, value); else el.removeAttribute(key);");
