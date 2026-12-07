@@ -187,11 +187,13 @@ describe('delivery states differ by shape, not only by color or opacity', () => 
   });
 
   it('the P2P ack path updates the shared .msg-status element, creating no legacy badge', () => {
-    const src = sliceBetween('function updateDeliveryState', 'function handleBinaryChunk');
+    const ack = sliceBetween('function updateDeliveryState', 'function handleBinaryChunk');
+    expect(ack).toContain("updateMsgStatus(ts, state === 0 ? 'delivered' : 'read', contactId, msgId)");
+    const src = sliceBetween('function updateMsgStatus', 'function renderReactions');
     expect(src).toContain('.msg-status');
-    expect(src).toContain("statusEl.classList.add('delivered');");
-    expect(src).toContain("statusEl.classList.add('read');");
-    expect(src).toContain("statusEl.textContent = '✓✓';");
+    expect(src).toContain("m.readAt ? 'read' : m.ack ? 'delivered'");
+    expect(src).toContain('statusEl.classList.add(shown);');
+    expect(src).toContain("statusEl.textContent = m.readAt || m.ack ? '✓✓'");
     expect(src).not.toContain('delivery-state');
     expect(src).not.toContain('createElement');
   });

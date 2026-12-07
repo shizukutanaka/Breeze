@@ -19,11 +19,12 @@ function setup(kind, overrides = {}) {
     _privacyHideTyping: false, _privacyHideReadReceipts: false,
     _settings: { readReceiptDelay: 0 }, _lastTypingSent: 0, _readTimer: null,
     _signal: signal, _dbg: vi.fn(), showReadReceipt: vi.fn(), _lastReadTs: {},
+    msgs: [{ msgId: 'peer:100000', ts: 100000, mine: false }],
     ...overrides,
   };
   const run = new Function('w', `
     let { contact, activeContact, peers, API, _privacyHideTyping, _privacyHideReadReceipts,
-      _settings, _lastTypingSent, _readTimer, _signal, _dbg, showReadReceipt, _lastReadTs } = w;
+      _settings, _lastTypingSent, _readTimer, _signal, _dbg, showReadReceipt, _lastReadTs, msgs } = w;
     const myId = 'self', myName = 'Sender', MS = { SEC: 1000 };
     const _dmRoom = id => 'dm:self:' + id;
     const CONFIG = { TYPING_THROTTLE_MS: 3000 }, _charCounter = null;
@@ -92,6 +93,20 @@ it('read never uses the unreliable state DC and keeps the group exclusion', () =
   const group = setup('read', { contact: { id: 'group', isGroup: true } }); group.fire();
   expect(group.dc.send).not.toHaveBeenCalled();
   expect(group.signal).not.toHaveBeenCalled();
+});
+it('read identifies only displayed incoming messages on both transports', () => {
+  const msgs = [
+    { msgId: 'peer:100000', ts: 100000, mine: false },
+    { msgId: 'self:101000', ts: 101000, mine: true },
+    { msgId: 'peer:102000', ts: 102000, mine: false, deleted: true },
+  ];
+  const direct = setup('read', { msgs }); direct.fire();
+  const receipt = JSON.parse(direct.dc.send.mock.calls[0][0]);
+  expect(receipt.messages).toEqual([{ msgId: 'peer:100000', ts: 100000 }]);
+  const relay = setup('read', { msgs }); relay.dc.readyState = 'closed'; relay.fire();
+  expect(JSON.parse(relay.signal.mock.calls[0][2]).messages).toEqual(receipt.messages);
+  const empty = setup('read', { msgs: [] }); empty.fire();
+  expect(JSON.parse(empty.dc.send.mock.calls[0][0]).messages).toEqual([]);
 });
 it('read retains delayed receipt, jitter, cancellation and conversation checks', async () => {
   vi.useFakeTimers();
