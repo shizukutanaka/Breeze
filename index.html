@@ -8759,8 +8759,14 @@ async function initMessenger(dbName) {
   function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_drafts)); } catch {} }
   _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
+  let _fileSelectionGeneration = 0;
   let openConversation = async function(contact) {
-    if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) _locUI?.stopAll();
+    if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
+      _locUI?.stopAll();
+      _fileSelectionGeneration++;
+      _DOM.get('msg-input-bar')?.querySelector('.file-preview')?.remove();
+      const fileInput = _DOM.get('msg-file'); if (fileInput) fileInput.value = '';
+    }
     // v3.3: Save draft for current contact before switching
     if (activeContact) {
       const input = _DOM.get('msg-input');
@@ -10279,6 +10285,7 @@ async function initMessenger(dbName) {
   _DOM.get('msg-file')?.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file || !activeContact) return;
+    const selection = _fileSelection();
     const maxSize = CONFIG.FILE_MAX;
     if (file.size > maxSize) {
       showToast(t('toastMax50MB'), 'error');
@@ -10291,11 +10298,15 @@ async function initMessenger(dbName) {
       return;
     }
     // v3.6: Magic bytes validation (research: file extension spoofing)
-    if (await isBlockedMagicBytes(file)) {
+    let blocked;
+    try { blocked = await isBlockedMagicBytes(file); }
+    catch (err) { _dbg(err, 'file-type'); showToast(t('toastSendFail'), 'error'); e.target.value = ''; return; }
+    if (blocked) {
       showToast(t('blockedFileType'), 'error');
       e.target.value = '';
       return;
     }
+    if (!_fileSelectionValid(selection)) { showToast(t('toastSendFail'), 'error'); e.target.value = ''; return; }
     // v3.5: File preview before send
     const bar = _DOM.get('msg-input-bar');
     const existing = bar.querySelector('.file-preview');
@@ -10321,7 +10332,7 @@ async function initMessenger(dbName) {
     sendBtn.onclick = async () => {
       sendBtn.disabled = true;
       preview.remove();
-      await _sendFile(file);
+      await _sendFile(file, selection);
       e.target.value = '';
     };
     const cancelBtn = document.createElement('button');
@@ -10374,7 +10385,16 @@ async function initMessenger(dbName) {
     return file;
   }
 
-  async function _sendFile(file) { return _files?.send(file); }
+  function _fileSelection() {
+    return { id: activeContact?.id, pub: activeContact?.pubB64, sender: myId, senderPub: myPubB64, generation: _fileSelectionGeneration };
+  }
+  function _fileSelectionValid(selection) {
+    return !_ac.signal.aborted && !!selection.id && !activeContact?.blocked && selection.id === activeContact?.id && selection.pub === activeContact?.pubB64 && selection.sender === myId && selection.senderPub === myPubB64 && selection.generation === _fileSelectionGeneration;
+  }
+  async function _sendFile(file, selection = _fileSelection()) {
+    if (!_fileSelectionValid(selection)) { showToast(t('toastSendFail'), 'error'); return false; }
+    return _files?.send(file);
+  }
 
   // A slash command is never a message — but only the Enter key knew that: its keydown
   // handler skips sendMessage() for '/' text and lets the command listener take it,
@@ -10556,6 +10576,7 @@ async function initMessenger(dbName) {
   // action owns what happens after confirm (the overlay is dismissed and
   // the object URL revoked first, exactly as both originals did).
   function _confirmImageSend(url, headerHtml, subHtml, altText, onSend) {
+    const selection = _fileSelection();
     const overlay = document.createElement('div');
     overlay.className = 'overlay';
     safeSetHTML(overlay, `<div class="modal i-center">
@@ -10571,7 +10592,8 @@ async function initMessenger(dbName) {
     overlay.querySelector('[data-act="confirm-send"]').onclick = async () => {
       overlay.remove();
       URL.revokeObjectURL(url);
-      await onSend();
+      if (!_fileSelectionValid(selection)) { showToast(t('toastSendFail'), 'error'); return; }
+      try { await onSend(); } catch (err) { _dbg(err, 'image-send'); showToast(t('toastSendFail'), 'error'); }
     };
     overlay.onclick = (ev) => { if (ev.target === overlay) { overlay.remove(); URL.revokeObjectURL(url); } };
   }
