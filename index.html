@@ -7384,7 +7384,7 @@ async function initMessenger(dbName) {
     }
   }
 
-  async function relaySend(to, payload, sealPub, contactHint) {
+  async function relaySend(to, payload, sealPub, contactHint, requireAck = false) {
     if (globalThis.__breezeDisappearing?.expired(payload, correctedNow())) return;
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
     if (sealPub && await _deviceRevocation.allowed(sealPub) === false) return;
@@ -7450,7 +7450,7 @@ async function initMessenger(dbName) {
         _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire), relays: owed });
         scheduleRetry();
       }
-      return anyDeposited;
+      return requireAck ? anyAck : anyDeposited;
     }
     // Sealed Sender (preferred — and with v2, actually sealed: see sealMeta above).
     // Every relay receives the identical capability-gated wire bytes.
@@ -7481,7 +7481,7 @@ async function initMessenger(dbName) {
       for (const entry of homeCandidates.slice(fanTargets.length)) {
         const r = await _depositCopy(entry, to, wire, payload);
         _noteQuota(r);
-        if (r.ok && !r.withheld) { if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs); _noteRelayFailover(fanTargets[0], entry); return true; }
+        if (r.ok && !r.withheld) { if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
       }
       _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) }); return;
     }
@@ -7537,7 +7537,7 @@ async function initMessenger(dbName) {
         if (r.ok && !r.withheld) {
           if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
           _noteRelayFailover(fanTargets[0], entry);
-          return true;
+          return requireAck ? !!r.ack : true;
         }
       }
       _queueRelaySend(to, payload, sealPub);
@@ -9746,12 +9746,16 @@ async function initMessenger(dbName) {
         try {
           const encrypted = await encryptFor(msg.text, target.pubB64);
           if (!encrypted) { _dbg(null, 'encrypt failed for forward'); continue; }
-          const ts = correctedNow();
-          await dbPut('messages', { msgId: genMsgId(), contactId: target.id, text: msg.text, mine: true, ts, forwarded: true });
+          const ts = Math.max(correctedNow(), _lastSendTs + 1);
+          _lastSendTs = ts;
+          const msgId = myId + ':' + ts;
+          const saved = await dbPut('messages', { msgId, contactId: target.id, text: msg.text, mine: true, ts, forwarded: true });
+          if (!saved) throw new Error('forward message persistence failed');
           target.lastMsg = msg.text.slice(0, 40);
           target.lastMsgAt = ts;
           await dbPut('contacts', target);
-          await relaySend(target.id, { to: target.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts }, target.pubB64);
+          const confirmed = await relaySend(target.id, { to: target.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts, msgId }, target.pubB64, target, true);
+          if (confirmed !== true) { _dbg(null, 'forward relay not confirmed'); continue; }
           sent++;
         } catch(e) { _dbg(e, 'forward'); }
       }
@@ -12125,19 +12129,25 @@ async function initMessenger(dbName) {
           }
           // v3.1: Poll vote
           if (msg.type === 'poll_vote') {
+            const voter = await dbGet('contacts', contact.id);
+            if (!voter || voter.blocked || voter.pubB64 !== contact.pubB64) return;
+            if (typeof msg.pollId !== 'string' || !msg.pollId || !Number.isInteger(msg.optionIndex) || msg.optionIndex < 0) return;
             const allMsgs = await dbGetAll('messages');
-            const pollMsg = allMsgs.find(m => m.isPoll && JSON.parse(m.text).pollId === msg.pollId);
-            if (pollMsg) {
-              const poll = JSON.parse(pollMsg.text);
+            for (const pollMsg of allMsgs) {
+              if (!pollMsg.isPoll || pollMsg.deleted || pollMsg.contactId !== contact.id) continue;
+              let poll;
+              try { poll = JSON.parse(pollMsg.text); } catch { continue; }
+              if (poll?.pollId !== msg.pollId || !Array.isArray(poll.options) || !poll.options[msg.optionIndex] || !poll.options.every(o => o && Array.isArray(o.votes))) continue;
               // Use contact.id (authenticated sender) — not msg.userId (peer-claimed, unverified)
               const voterId = contact.id;
               for (const opt of poll.options) opt.votes = opt.votes.filter(v => v !== voterId);
               // Validate optionIndex: must be a non-negative integer (guards non-integer/symbol keys that could access array properties)
               if (Number.isInteger(msg.optionIndex) && msg.optionIndex >= 0 && poll.options[msg.optionIndex]) poll.options[msg.optionIndex].votes.push(voterId);
               pollMsg.text = JSON.stringify(poll);
-              await dbPut('messages', pollMsg);
+              if (!await dbPut('messages', pollMsg)) return;
               const el = document.querySelector(`[data-msgid="${pollMsg.msgId}"]`);
               if (el) safeSetHTML(el, renderPollHtml(poll, pollMsg.msgId));
+              return;
             }
             return;
           }
