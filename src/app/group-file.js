@@ -59,32 +59,50 @@ export function parseGroupFileText(text) {
 // oversize files refuse honestly with groupFileTooLarge, before
 // anything is stored or drawn. Secondaries are supported: the shared
 // transport skips its direct leg for them and deposits via relay.
-export async function sendGroupFile(D, contact, file) {
+const flights = new Set();
+export async function sendGroupFile(D, contact, file, retry) {
+  let flight;
   try {
     const snapshot = { ...contact };
-    const started = D.correctedNow();
-    const policy = D.prepare ? await D.prepare(snapshot, '', started, 'file') : { meta: { msgId: D.myId() + ':' + started, ts: started } };
-    file = await D.compressImage(file);
-    const ab = await file.arrayBuffer();
-    if (ab.byteLength > GROUP_FILE_RAW_MAX) { D.showToast(D.t('groupFileTooLarge'), 'error'); return; }
-    const clean = sanitizeGroupFile({ name: file.name, mime: file.type, data: D.bufToB64(ab) });
+    const started = retry?.ts ?? D.correctedNow();
+    const policy = retry ? { meta: retry } : D.prepare ? await D.prepare(snapshot, '', started, 'file') : { meta: { msgId: D.myId() + ':' + started, ts: started } };
+    let clean;
+    if (retry) {
+      if (retry.contactId !== contact.id || !retry.mine || retry.deleted) return false;
+      clean = sanitizeGroupFile(JSON.parse(retry.fileData));
+    } else {
+      file = await D.compressImage(file);
+      const ab = await file.arrayBuffer();
+      if (ab.byteLength > GROUP_FILE_RAW_MAX) { D.showToast(D.t('groupFileTooLarge'), 'error'); return false; }
+      clean = sanitizeGroupFile({ name: file.name, mime: file.type, data: D.bufToB64(ab) });
+    }
     if (!clean) { D.showToast(D.t('groupFileTooLarge'), 'error'); return; }
     let ts = started;
-    if (!D.prepare && ts <= D.lastTs()) ts = D.lastTs() + 1;
+    if (!retry && !D.prepare && ts <= D.lastTs()) ts = D.lastTs() + 1;
     D.setLastTs(ts);
-    const msgId = D.myId() + ':' + ts;
+    const msgId = retry?.msgId || D.myId() + ':' + ts;
+    if (flights.has(msgId)) return false;
+    flights.add(msgId); flight = msgId;
     const label = '📎 ' + clean.name;
     const fileData = JSON.stringify(clean);
     if (expired(policy.meta)) return;
     const wire = D.prepare ? encodeExpiry(groupTextForFile(clean), policy.meta, 'file') : groupTextForFile(clean);
-    const sent = await D.sendGroupTransport(contact, wire, ts, msgId, async () => {
-      await D.dbPut('messages', { ...policy.meta, msgId, contactId: contact.id, text: label, mine: true, ts, fileData, senderName: D.myName() });
-      D.appendMsg(label, true, ts, null, fileData, { ...policy.meta, msgId, senderName: D.myName() });
-    }, policy.meta);
-    if (!sent) { D.showToast(D.t('toastSendFail'), 'error'); return; }
+    const meta = { ...policy.meta, msgId, failed: true, senderName: D.myName() };
+    const record = { ...meta, contactId: contact.id, text: label, mine: true, ts, fileData };
+    if (!retry) {
+      if (await D.dbPut('messages', record) === false) throw new Error('group file persistence failed');
+      if (!D.activeId || D.activeId() === contact.id) D.appendMsg(label, true, ts, null, fileData, meta);
+    }
+    const sent = await D.sendGroupTransport(snapshot, wire, ts, msgId, async (payload, authorFields, keys) => {
+      if (!retry?.groupRetry && await D.dbPut('messages', { ...record, groupRetry: { payload, authorFields, keys } }) === false) throw new Error('group file retry persistence failed');
+    }, policy.meta, undefined, true, retry?.groupRetry);
+    await D.updateMsgStatus(ts, sent ? 'deposited' : 'failed', contact.id, msgId);
+    if (!sent) D.showToast(D.t('toastSendFail'), 'error');
     contact.lastMsg = label; contact.lastMsgAt = ts;
     const stored = await D.dbGet('contacts', contact.id).catch(() => null);
     if (stored) { stored.lastMsg = label; stored.lastMsgAt = ts; stored.lastDisappearAt = policy.meta.disappearAt; await D.dbPut('contacts', stored); }
     D.renderContacts();
-  } catch(e) { D.dbg(e, 'group-file-send'); }
+    return !!sent;
+  } catch(e) { D.dbg(e, 'group-file-send'); D.showToast(D.t('toastSendFail'), 'error'); return false; }
+  finally { if (flight) flights.delete(flight); }
 }

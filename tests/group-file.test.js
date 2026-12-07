@@ -115,6 +115,7 @@ describe('sendGroupFile (fake deps)', () => {
       dbPut: async (store, rec) => { calls.stored.push([store, rec]); },
       dbGet: async () => null,
       appendMsg: (...a) => { calls.appended.push(a); },
+      updateMsgStatus: async () => {},
       showToast: (msg, kind) => { calls.toasts.push([msg, kind]); },
       t: (k) => k, renderContacts: () => {}, dbg: () => {},
     };
