@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Reliability
+
+- Offline direct-message outbox entries survive encryption and transport failures. Retries
+  reuse the original ciphertext, message ID and disappearing deadline; a single-flight
+  guard prevents overlapping reconnect/timer sends. Entries leave the vault-aware queue
+  only after a peer storage acknowledgement or sealed relay deposit. Five attempts with
+  bounded backoff end in the existing failed-message retry affordance, not false delivery.
+
 ### Security
 
 - **Durable direct attachments.** Sent and received binary DataChannel files now store

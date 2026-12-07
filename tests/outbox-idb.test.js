@@ -81,6 +81,27 @@ describe('outbox persistence — IndexedDB, not localStorage', () => {
     expect(() => queueOutbox('peerA', 'x', null)).not.toThrow();
   });
 
+  it('keeps the original encrypted envelope, timestamp, ID and deadline in its persisted snapshot', () => {
+    const backing = {};
+    const { queueOutbox } = build({ db: mockDb(backing) });
+    const meta = { msgId: 'sender:123', disappearAt: 456 };
+    const env = { ts: 123, payload: 'original ciphertext', disappearAt: 456 };
+    const item = queueOutbox('peerA', 'wire text', meta, env);
+    expect(backing.outbox.peerA).toEqual([{ text: 'wire text', ts: 123, attempts: 0, meta, env }]);
+    expect(queueOutbox('peerA', 'replacement', meta, { ...env, ts: 124 })).toBe(item);
+    expect(backing.outbox.peerA).toHaveLength(1);
+    expect(backing.outbox.peerA[0].env).toEqual(env);
+  });
+
+  it('refuses overflow instead of silently dropping the oldest pending entry', () => {
+    const backing = {};
+    const { queueOutbox } = build({ db: mockDb(backing) });
+    for (let i = 1; i <= 50; i++) queueOutbox('peerA', 'message ' + i, { ts: i, msgId: 'sender:' + i });
+    expect(queueOutbox('peerA', 'overflow', { ts: 51, msgId: 'sender:51' })).toBeNull();
+    expect(backing.outbox.peerA).toHaveLength(50);
+    expect(backing.outbox.peerA[0].text).toBe('message 1');
+  });
+
   it('restores queued entries from the settings store', async () => {
     const backing = { outbox: { peerA: [{ text: 'pending', meta: null, ts: 1, attempts: 0 }] } };
     const _outboxProbe = new Map();

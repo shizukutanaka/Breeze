@@ -1,6 +1,6 @@
 const VERSION = '3.8.0';
-const CACHE = 'breeze-v' + VERSION + '-attachment-persist-safe-restore';
-const ASSETS = ['/src/app/disappearing.js', '/src/app/file-transfer.js', '/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
+const CACHE = 'breeze-v' + VERSION + '-outbox-attachments-main';
+const ASSETS = ['/src/app/outbox.js', '/src/app/disappearing.js', '/src/app/file-transfer.js', '/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
   '/src/app/device-alerts.js', '/src/app/device-keys.js', '/src/app/device-revocation.js', '/src/app/idle-lock.js', '/src/app/push-review.js', '/src/app/notification-privacy.js',
   // Stage-3 step 3: the PQ prekey helper module closure index.html imports
   // at runtime (INTEGRATION.md §0(A)) — precached so a first offline boot

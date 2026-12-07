@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeEnv, apiRequest } from './helpers/mockKV.js';
 import { handleMsgSend, handleMsgPoll, mailboxStore } from '../_worker.js';
+import { outboxWorld, NOW, PEER } from './helpers/outbox-world.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(HERE, '..', 'index.html'), 'utf8');
@@ -173,68 +174,28 @@ describe('client — status call-site wiring (D4)', () => {
 
 // ── (3) flushOutbox: expiry is reported, never silent ────────────
 describe('client — flushOutbox expiry notification (D4)', () => {
-  it('discards a >7-day entry with a toast and a failed mark; the fresh entry still sends', async () => {
+  it('retains a >7-day entry with an expiry notice and a failed mark; the fresh entry still sends', async () => {
+    const w = outboxWorld({ items: [
+      { text: 'fresh one', ts: NOW, attempts: 0, meta: { msgId: 'm-fresh' } },
+      { text: 'stale one', ts: NOW - 8 * MS.DAY, attempts: 0, meta: { msgId: 'm-stale' } },
+    ] });
+    await w.flush();
+    expect(w.peer.dc.send).toHaveBeenCalledTimes(1);
+    expect(w.stale).toHaveBeenCalledTimes(1);
+    expect(w.stale).toHaveBeenCalledWith(PEER);
+    expect(w.records.get('m-stale').failed).toBe(true);
+    expect(w.records.get('m-fresh').failed).toBe(false);
+    expect(w.queue.get(PEER)).toHaveLength(1);
+    expect(w.queue.get(PEER)[0].meta.msgId).toBe('m-stale');
     const src = sliceBetween('async function flushOutbox', '// ═══ DRY: Signal helper');
-    const now = Date.now();
-    const oldTs = now - 8 * MS.DAY;
-    const PEER = 'PEERPUBKEY00000000000000000000000000000000000000000000000000';
-    const queue = [
-      { text: 'fresh one', ts: now, attempts: 0 },
-      { text: 'stale one', ts: oldTs, attempts: 0 },
-    ];
-    const sentPayloads = [];
-    const peers = { [PEER]: { connected: true, dc: { readyState: 'open', send: (s) => sentPayloads.push(s) } } };
-    const records = [
-      { msgId: 'm-fresh', mine: true, ts: now },
-      { msgId: 'm-stale', mine: true, ts: oldTs },
-    ];
-    const puts = [], toasts = [], audits = [];
-    const factory = new Function(
-      '_outbox', '_persistOutbox', 'peers', 'encryptFor', 'CONFIG', 'MS', '_dbg',
-      'auditLog', 'showToast', 't', 'dbGetByIndex', 'dbPut', 'activeContact', '_DOM',
-      'myPubB64', 'myName',
-      src + '\nreturn flushOutbox;');
-    const flushOutbox = factory(
-      new Map([[PEER, queue]]), () => {}, peers,
-      async () => 'CT', { PROTOCOL_VERSION: 5 }, MS, () => {},
-      (kind, msg) => audits.push(msg),
-      (msg, kind) => toasts.push({ msg, kind }),
-      (key, ...args) => key + (args.length ? ':' + args.join(',') : ''),
-      async () => records,
-      async (store, rec) => { puts.push(rec); return true; },
-      null, { get: () => null }, 'MYPUB', 'Me',
-    );
-    await flushOutbox(PEER);
-    expect(sentPayloads).toHaveLength(1);
-    expect(JSON.parse(sentPayloads[0]).payload).toBe('CT');
-    expect(toasts).toEqual([{ msg: 'toastOutboxExpired:1', kind: 'error' }]);
-    expect(audits.some((a) => a.includes('expired undelivered'))).toBe(true);
-    const stale = records.find((r) => r.msgId === 'm-stale');
-    expect(stale.failed).toBe(true);
-    expect(puts).toContain(stale);
-    expect(records.find((r) => r.msgId === 'm-fresh').failed).toBeFalsy();
+    expect(src).toContain("showToast(t('toastOutboxExpired', 1), 'error')");
+    expect(src).toContain('expired undelivered (>7 days)');
   });
 
   it('an unexpired queue flushes with no expiry toast', async () => {
-    const src = sliceBetween('async function flushOutbox', '// ═══ DRY: Signal helper');
-    const now = Date.now();
-    const PEER = 'PEERPUBKEY00000000000000000000000000000000000000000000000000';
-    const sentPayloads = [], toasts = [];
-    const factory = new Function(
-      '_outbox', '_persistOutbox', 'peers', 'encryptFor', 'CONFIG', 'MS', '_dbg',
-      'auditLog', 'showToast', 't', 'dbGetByIndex', 'dbPut', 'activeContact', '_DOM',
-      'myPubB64', 'myName',
-      src + '\nreturn flushOutbox;');
-    const flushOutbox = factory(
-      new Map([[PEER, [{ text: 'hi', ts: now, attempts: 0 }]]]), () => {},
-      { [PEER]: { connected: true, dc: { readyState: 'open', send: (s) => sentPayloads.push(s) } } },
-      async () => 'CT', { PROTOCOL_VERSION: 5 }, MS, () => {},
-      () => {}, (msg, kind) => toasts.push({ msg, kind }),
-      (key) => key,
-      async () => [], async () => true, null, { get: () => null }, 'MYPUB', 'Me',
-    );
-    await flushOutbox(PEER);
-    expect(sentPayloads).toHaveLength(1);
-    expect(toasts).toHaveLength(0);
+    const w = outboxWorld();
+    await w.flush();
+    expect(w.peer.dc.send).toHaveBeenCalledTimes(1);
+    expect(w.stale).not.toHaveBeenCalled();
   });
 });

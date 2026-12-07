@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, enableDirectConnections } from './helpers.mjs';
+import { createIdentity, enableDirectConnections, readMessages } from './helpers.mjs';
 import jsQR from 'jsqr';
 
 const readContact = (page, peer) => page.evaluate(peer => new Promise((resolve, reject) => {
@@ -13,6 +13,16 @@ const readContact = (page, peer) => page.evaluate(peer => new Promise((resolve, 
   };
 }), peer);
 const direct = page => page.evaluate(() => JSON.parse(localStorage.getItem('brz-p2p-direct') || '{}').directAck || 0);
+const readOutbox = page => page.evaluate(() => new Promise((resolve, reject) => {
+  const req = indexedDB.open('breeze-messenger');
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+    const db = req.result, tx = db.transaction('settings', 'readonly');
+    const get = tx.objectStore('settings').get('outbox');
+    tx.oncomplete = () => { resolve(get.result || {}); db.close(); };
+    tx.onerror = () => reject(tx.error);
+  };
+}));
 async function send(from, to, text) {
   const before = await direct(from);
   await from.locator('#msg-input').fill(text); await from.locator('#b-msg-send').click();
@@ -101,6 +111,34 @@ for (const blockedStun of [false, true]) test(`fresh contacts pair, confirm and 
       await expect(page.locator('#msg-conv-status')).toContainText('Direct');
     }
     await send(a, b, 'New offline contact: hello'); await send(b, a, 'New offline contact: reply');
+    if (!blockedStun) {
+      await a.locator('#b-msg-timer').click();
+      await expect(a.locator('#b-msg-timer')).toHaveText('30s');
+      await a.evaluate(() => {
+        const ready = Object.getOwnPropertyDescriptor(RTCDataChannel.prototype, 'readyState');
+        window.__holdOutbox = true;
+        Object.defineProperty(RTCDataChannel.prototype, 'readyState', { ...ready, get() { return window.__holdOutbox ? 'closed' : ready.get.call(this); } });
+      });
+      const before = await direct(a);
+      const text = 'Queued without relay, recovered by ACK';
+      await a.locator('#msg-input').fill(text); await a.locator('#b-msg-send').click();
+      await expect.poll(async () => (await readOutbox(a))[bp]?.length).toBe(1);
+      const queued = (await readOutbox(a))[bp][0];
+      expect(queued.meta.msgId).toBe(ap.slice(0, 12) + ':' + queued.ts);
+      expect(queued.meta.disappearAt - queued.ts).toBe(30000);
+      expect(queued.env.ts).toBe(queued.ts);
+      await expect(b.locator('#msg-messages')).not.toContainText(text);
+      await a.evaluate(() => { window.__holdOutbox = false; });
+      await expect(b.locator('#msg-messages')).toContainText(text, { timeout: 20000 });
+      await expect.poll(() => direct(a), { timeout: 10000 }).toBe(before + 1);
+      await expect.poll(async () => (await readOutbox(a))[bp]?.length || 0).toBe(0);
+      const received = (await readMessages(b)).filter(m => m.msgId === queued.meta.msgId);
+      expect(received).toHaveLength(1);
+      expect(received[0].disappearAt).toBe(queued.meta.disappearAt);
+      const stored = (await readMessages(a)).find(m => m.msgId === queued.meta.msgId);
+      expect(stored.ack).toBe(true);
+      expect(stored.disappearAt).toBe(queued.meta.disappearAt);
+    }
     expect(signals).toEqual([]); expect(successes).toEqual([]);
     console.log('offline before identity setup: mutual fingerprint confirmation + PQXDH + bidirectional DC/direct ACK; zero signal requests and successful relay responses');
   } finally {

@@ -121,7 +121,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     'dbPut', 'dbGet', 'isGroupAdmin', '_isSecondaryDevice',
     'distributeSenderKey', 'encryptGroupMsg', 'encryptFor', 'API', 'postAPIRaw',
     '_signingKey', 'signMessage', '_signingPubB64', '_rateLimiter', 'timingDelay',
-    'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts',
+    'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts', '_outbox', 'flushOutbox',
     'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule',
     `const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
      ${sliceBetween('async function sendMessage()', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
@@ -143,10 +143,12 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     'https://relay.test', () => auxiliaryPending ? new Promise(() => {}) : Promise.resolve({ ok: true }),
     null, async () => null, '', { consume: () => true }, async () => {},
     peers, async () => {},
-    (pub, text, meta) => { calls.outbox.push({ pub, text }); },
+    (pub, text, meta, env) => { const item = { pub, text, meta, env }; calls.outbox.push(item); return item; },
     async (to, payload) => { calls.deposits.push({ to, ts: payload.ts }); },
     () => { calls.fanOut++; return auxiliaryPending ? new Promise(() => {}) : undefined; },
     () => {},
+    { get: pub => calls.outbox.filter(item => item.pub === pub) },
+    async pub => { const item = calls.outbox.find(item => item.pub === pub); calls.deposits.push({ to: activeContact.id, ts: item.env.ts }); },
     { PROTOCOL_VERSION: 4 },
     waiter,
     (field) => { calls.stats.push(field); },
@@ -234,7 +236,7 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
 });
 
 // ── (3) The real handleIncoming, sliced — the ack flag ──────────────
-function buildHandleIncoming({ stored = null, decrypt = 'hello text' } = {}) {
+function buildHandleIncoming({ stored = null, decrypt = 'hello text', replay = false } = {}) {
   const puts = [];
   const contact = { id: 'c1c1c1c1c1c1', pubB64: PUB1, name: 'Alice', unread: 0 };
   const fn = new Function(
@@ -255,7 +257,7 @@ function buildHandleIncoming({ stored = null, decrypt = 'hello text' } = {}) {
     },
     async (store, value) => { puts.push({ store, value }); return true; },
     async () => [contact],
-    { has: () => false, add: () => {} },
+    { has: () => replay, add: () => {} },
     async () => decrypt,
     async () => null,
     async () => {}, async () => null, async () => {}, (s) => s,
@@ -295,10 +297,36 @@ describe('handleIncoming ackOut (sliced from index.html)', () => {
     expect(puts.some(p => p.store === 'messages')).toBe(false);
   });
 
+  it('acknowledges a persisted in-memory duplicate without writing it again', async () => {
+    const existing = { msgId: msg.from + ':' + TS, text: 'already stored', mine: false, ts: TS };
+    const { handleIncoming, puts } = buildHandleIncoming({ stored: existing, replay: true });
+    const ackOut = {};
+    await handleIncoming({ ...msg }, ackOut);
+    expect(ackOut.stored).toBe(true);
+    expect(puts.filter(p => p.store === 'messages')).toHaveLength(0);
+  });
+
+  it('does not acknowledge a concurrent duplicate before its first copy is persisted', async () => {
+    const { handleIncoming, puts } = buildHandleIncoming({ replay: true });
+    const ackOut = {};
+    await handleIncoming({ ...msg }, ackOut);
+    expect(ackOut.stored).toBeUndefined();
+    expect(puts.filter(p => p.store === 'messages')).toHaveLength(0);
+  });
+
   it('without ackOut (relay path) behaviour is unchanged', async () => {
     const { handleIncoming, puts } = buildHandleIncoming();
     await handleIncoming({ ...msg });
     expect(puts.some(p => p.store === 'messages')).toBe(true);
+  });
+
+  it('preserves an outer deadline when offline pairing has no expiry-v1 capability', async () => {
+    const { handleIncoming, puts } = buildHandleIncoming();
+    const disappearAt = Date.now() + 30000;
+    await handleIncoming({ ...msg, disappearAt }, {});
+    expect(puts.find(p => p.store === 'messages').value.disappearAt).toBe(disappearAt);
+    const dispatch = sliceBetween("if (msg.type === 'msg') {", "if (msg.type === 'file') {");
+    expect(dispatch).toContain('disappearAt: msg.disappearAt');
   });
 });
 

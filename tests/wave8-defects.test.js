@@ -77,8 +77,10 @@ describe('S04 — clickable message affordances are keyboard-operable', () => {
   });
 
   it('the DOM-patched retry status gets the same attributes, and loses them on success', () => {
-    expect(html.split("statusEl.setAttribute('role', 'button'); statusEl.setAttribute('tabindex', '0');").length - 1).toBe(2);
-    expect(html).toContain("statusEl.removeAttribute('role'); statusEl.removeAttribute('tabindex');");
+    expect(html).toContain("statusEl.setAttribute('role', 'button'); statusEl.setAttribute('tabindex', '0');");
+    const outbox = readFileSync(new URL('../src/app/outbox.js', import.meta.url), 'utf8');
+    expect(outbox).toContain("[['data-action', 'retry-msg'], ['role', 'button'], ['tabindex', '0']]");
+    expect(outbox).toContain("if (shown === 'failed') el.setAttribute(key, value); else el.removeAttribute(key);");
   });
 
   it('one keydown delegation re-dispatches Enter/Space as a click for exactly those actions', () => {
