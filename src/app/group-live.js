@@ -127,7 +127,7 @@ export function createGroupLive(D) {
   // mailbox. fields carries the caller's envelope extras (ts, groupId,
   // groupName, and replyTo/disappearAt on the text path). Own-account
   // copies are flagged selfSync like the 1:1 fan-out's.
-  async function depositCopies(members, ciphertext, fields) {
+  async function depositCopies(members, ciphertext, fields, canSend) {
     try {
       fields = { ...fields, ...await D.authorFields?.(fields.groupId, ciphertext) };
       const byMember = {};
@@ -139,7 +139,8 @@ export function createGroupLive(D) {
       const targets = planLiveTargets(members, byMember, ownPubs, D.myPubB64(), D.myRootPub());
       await D.poolMap(targets, 8, async (t) => {
         try {
-          await D.relaySend(t.to, { to: t.to, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: ciphertext, ...fields, isGroupSK: true, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}), ...(t.own ? { selfSync: true } : {}) }, t.pub);
+          if (canSend && !canSend()) return;
+          await D.relaySend(t.to, { to: t.to, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: ciphertext, ...fields, isGroupSK: true, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}), ...(t.own ? { selfSync: true } : {}) }, t.pub, undefined, false, canSend);
         } catch(e) { D.dbg(e, 'live-deposit'); }
       });
     } catch(e) { D.dbg(e, 'live-deposit-copies'); }

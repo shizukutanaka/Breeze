@@ -526,11 +526,15 @@ export function createVaultRuntime(D) {
       if (pq) os.put(pq, 'pq-priv');
       await done;
     },
-    async put(db, store, value, recordKey) {
+    async put(db, store, value, recordKey, signal) {
+      if (signal?.aborted) return false;
       assert();
       const tx = db.transaction(store, 'readwrite'), done = complete(tx), os = tx.objectStore(store);
+      const cancel = () => { try { tx.abort(); } catch(e) { D.dbg?.(e, 'vault-write-abort'); } };
+      signal?.addEventListener('abort', cancel, { once: true });
       if (recordKey === undefined) os.put(value); else os.put(value, recordKey);
-      await done; return true;
+      try { await done; return true; }
+      finally { signal?.removeEventListener('abort', cancel); }
     },
     async backup() {
       assert();
