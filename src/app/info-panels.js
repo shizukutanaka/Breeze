@@ -7,6 +7,14 @@ import { safeName } from './lookalike-names.js';
 // the user at runtime (flag states, session state, measured P2P
 // aggregates), not compiled-in capabilities.
 
+function plainObject(v) {
+  return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+}
+
+function counterValue(v) {
+  return (typeof v === 'number' && Number.isFinite(v) && v > 0) ? Math.floor(v) : 0;
+}
+
 export function createInfoPanels(D) {
   async function showSecurity() {
       const [box, d] = D.cmdPanel('cmd-panel-mono');
@@ -20,11 +28,11 @@ export function createInfoPanels(D) {
       // aggregates (on-device only, never transmitted — src/app/
       // p2p-stats.js). Fallback reads the delivery counters directly so
       // the lines still render if the module failed to load.
-      const _p2pSnap = D.p2pStats() ? D.p2pStats().snapshot() : (() => { try { const s = JSON.parse(localStorage.getItem('brz-p2p-direct') || '{}'); const a = s.directAck || 0, n = s.directNoAck || 0; return { directAck: a, directNoAck: n, directTotal: a + n, directRate: (a + n) > 0 ? a / (a + n) : null, conn: null, connTotal: 0, connFailed: 0 }; } catch { return null; } })();
+      const _p2pSnap = D.p2pStats() ? D.p2pStats().snapshot() : (() => { try { const s = plainObject(JSON.parse(localStorage.getItem('brz-p2p-direct') || '{}')); const a = counterValue(s.directAck), n = counterValue(s.directNoAck); return { directAck: a, directNoAck: n, directTotal: a + n, directRate: (a + n) > 0 ? a / (a + n) : null, conn: null, connTotal: 0, connFailed: 0 }; } catch { return null; } })();
       // D20: persistence-failure counters (index.html _diagBump) — dead-letter
       // and retry-queue writes that failed silently before; shown as
       // "dead-letter / retry-restore" counts, zero when never hit.
-      const _diagPersist = (() => { try { return JSON.parse(localStorage.getItem('brz-diag') || '{}'); } catch { return {}; } })();
+      const _diagPersist = (() => { try { const d = plainObject(JSON.parse(localStorage.getItem('brz-diag') || '{}')); for (const k of Object.keys(d)) d[k] = counterValue(d[k]); return d; } catch { return {}; } })();
       const _diagPersistLine = (_diagPersist.deadLetterStoreFail || 0) + ' / ' + (_diagPersist.retryRestoreFail || 0);
       // R02: message-store (D23) degradation — msgkey init failures and the
       // plaintext body saves they cause. S03 adds the read side: open
