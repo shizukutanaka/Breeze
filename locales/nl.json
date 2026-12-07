@@ -567,6 +567,7 @@
   "devLinkToHint": "Scan de code die wordt getoond door /link op je PRIMAIRE apparaat (of plak de sleutel ervan met /linkto <key>). Het primaire apparaat moet dit apparaat eerst hebben toegevoegd.",
   "histSendAsk": "Je gespreksgeschiedenis naar het nieuwe apparaat verzenden? Deze reist versleuteld, van apparaat naar apparaat — de relay ziet deze nooit.",
   "histSent": "Geschiedenis verzonden naar je andere apparaat",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Geen geschiedenis om te verzenden",
   "histNoDevices": "Nog geen gekoppelde apparaten — koppel er een met /link",
   "histReceived": "Geschiedenis ontvangen: {0} berichten van je andere apparaat",

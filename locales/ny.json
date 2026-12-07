@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Fufuzani code yomwe ikuwonetsedwa ndi /link pa chipangizo chanu cha PRIMARY (kapena ikani kiyi yake ndi /linkto <key>). Choyambirira chiyenera kuti chinawonjezera chipangizochi poyamba.",
   "histSendAsk": "Tumizani mbiri yanu yokambirana ku chipangizo chatsopano? Imayenda mwachinsinsi, chipangizo kupita ku chipangizo - kulandirana sikuchiwona.",
   "histSent": "Mbiri yotumizidwa ku chipangizo chanu china",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Palibe mbiri yoti nditumize",
   "histNoDevices": "Palibe zipangizo zolumikizidwa komabe - lumikizani imodzi ndi /link yoyamba",
   "histReceived": "Mbiri yolandira: {0} mauthenga kuchokera ku chipangizo chanu china",

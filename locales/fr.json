@@ -567,6 +567,7 @@
   "devLinkToHint": "Scannez le code affiché par /link sur votre appareil PRINCIPAL (ou collez sa clé avec /linkto <clé>). Le principal doit d'abord avoir ajouté cet appareil.",
   "histSendAsk": "Envoyer l'historique de vos conversations au nouvel appareil ? Il voyage chiffré, d'appareil à appareil — le relais ne le voit jamais.",
   "histSent": "Historique envoyé à votre autre appareil",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Aucun historique à envoyer",
   "histNoDevices": "Aucun appareil lié pour l'instant — liez-en un avec /link d'abord",
   "histReceived": "Historique reçu : {0} messages de votre autre appareil",

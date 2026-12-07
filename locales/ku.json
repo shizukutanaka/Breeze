@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Koda ku ji hêla /link ve li ser cîhaza xwe ya PRIMARY tê nîşandan skan bikin (an jî mifteya wê bi /linkto <key> ve zeliqînin). Ya sereke divê pêşî ev cîhaz lê zêde kiribe.",
   "histSendAsk": "Hûn rabirdûya axaftina xwe bişînin cîhaza nû? Ew bi şîfrekirî digere, cîhaz bi cîhaz re rêwîtiyê dike - relay qet wê nabîne.",
   "histSent": "Dîroka ku ji cîhaza we ya din ra hatîye şandin",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Dîrok tune ku were şandin",
   "histNoDevices": "Hêj cîhazên girêdayî tune - pêşî yekê bi /link ve girêbidin",
   "histReceived": "Dîroka hatî wergirtin: {0} peyamên ji cîhaza we ya din",

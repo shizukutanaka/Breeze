@@ -565,6 +565,7 @@
   "devLinkToHint": "扫描主设备上 /link 显示的代码（或用 /linkto <密钥> 粘贴其密钥）。主设备必须先添加此设备。",
   "histSendAsk": "将你的聊天记录发送到新设备？它以加密方式在设备间传输 — 中继永远看不到。",
   "histSent": "记录已发送到你的另一台设备",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "没有可发送的记录",
   "histNoDevices": "尚无已关联的设备 — 先用 /link 关联一台",
   "histReceived": "已收到记录：来自另一台设备的 {0} 条消息",

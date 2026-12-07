@@ -565,6 +565,7 @@
   "devLinkToHint": "Imbas kod yang ditunjukkan oleh /link pada peranti UTAMA anda (atau tampal kuncinya dengan /linkto <key>). Peranti utama mesti telah menambah peranti ini dahulu.",
   "histSendAsk": "Hantar sejarah perbualan anda ke peranti baharu? Ia bergerak disulitkan, peranti ke peranti — geganti tidak pernah melihatnya.",
   "histSent": "Sejarah dihantar ke peranti anda yang lain",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Tiada sejarah untuk dihantar",
   "histNoDevices": "Tiada peranti terpaut lagi — pautkan satu dengan /link dahulu",
   "histReceived": "Sejarah diterima: {0} mesej daripada peranti anda yang lain",

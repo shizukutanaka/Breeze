@@ -1048,6 +1048,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Ibgħat l - istorja tal - konversazzjoni tiegħek lill - apparat il - ġdid?",
   "histSent": "Storja mibgħuta lill-apparat ieħor tiegħek",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "L-ebda storja li trid tibgħat",
   "histNoDevices": "No linked devices yet — link one with /link first",
   "histReceived": "History received: {0} messages from your other device",

@@ -36,6 +36,7 @@ export const HISTORY_RECORD_MAX = 340000;
 // garbled envelope must not make a device buffer unbounded state.
 export const HISTORY_MAX_CHUNKS = 512;
 export const HISTORY_MAX_RECORDS = 100000;
+export const HISTORY_PARTIAL_TTL = 15 * 60 * 1000;
 // Leave room for JSON escaping and device-authority proofs in the 64 KiB channel.
 export const HISTORY_GROUP_CHUNK_MAX = 24000;
 const utf8Size = text => new TextEncoder().encode(text).length;
@@ -150,6 +151,20 @@ export function insertHistoryRecord(db, record) {
 }
 
 export function createHistoryReceiver(D) {
+  const pending = new Set();
+  let stopped = false, chain = Promise.resolve();
+  const enqueue = work => (chain = chain.then(() => stopped ? undefined : work()).catch(e => D.dbg(e, 'historySync')));
+  async function prune() {
+    const keys = D.keys ? await D.keys() : [...pending];
+    for (const key of keys) {
+      if (typeof key !== 'string' || !key.startsWith('hist:')) continue;
+      const asm = await D.dbGet('settings', key);
+      if (!asm || !Number.isFinite(asm.expiresAt) || asm.expiresAt <= Date.now()) { await D.dbDel('settings', key); pending.delete(key); }
+    }
+  }
+  enqueue(prune);
+  const timer = setInterval(() => enqueue(prune), 60 * 1000);
+  timer.unref?.();
   async function receive(msg) {
     try {
       if (!(await D.devices()).includes(msg.fromPub)) return;
@@ -165,7 +180,10 @@ export function createHistoryReceiver(D) {
         records = frame.records;
       }
       const key = 'hist:' + msg.fromPub + ':' + tid;
-      const asm = await D.dbGet('settings', key) || { sfFor: msg.sfFor, total, group, parts: {} };
+      let asm = await D.dbGet('settings', key);
+      if (asm && (!Number.isFinite(asm.expiresAt) || asm.expiresAt <= Date.now())) { await D.dbDel('settings', key); asm = null; }
+      asm ||= { sfFor: msg.sfFor, total, group, parts: {}, expiresAt: Date.now() + HISTORY_PARTIAL_TTL };
+      pending.add(key);
       if (asm.sfFor !== msg.sfFor || asm.total !== total || JSON.stringify(asm.group) !== JSON.stringify(group)) return;
       asm.parts[idx] = records;
       if (Object.values(asm.parts).reduce((n, p) => n + p.length, 0) > HISTORY_MAX_RECORDS) { await D.dbDel('settings', key); return; }
@@ -188,6 +206,7 @@ export function createHistoryReceiver(D) {
       const toWrite = planHistoryImport(all, target.id, existing), written = [];
       for (const r of toWrite) if (historyRecordOk(r, target.id) && await D.insert(r)) written.push(r);
       await D.dbDel('settings', key);
+      pending.delete(key);
       if (written.length) {
         const newest = written.reduce((a, b) => a.ts > b.ts ? a : b);
         if (typeof newest.text === 'string' && (target.lastMsgAt || 0) <= newest.ts) {
@@ -200,7 +219,7 @@ export function createHistoryReceiver(D) {
       D.audit?.('history-sync', `Imported ${written.length} records in ${total} chunk(s) from a linked device`);
     } catch (e) { D.dbg(e, 'historySync'); }
   }
-  return { receive };
+  return { receive: msg => enqueue(() => receive(msg)), stop: () => { stopped = true; clearInterval(timer); pending.clear(); } };
 }
 
 // Sender side: collects conversations from the host's store and
@@ -209,32 +228,41 @@ export function createHistoryReceiver(D) {
 // the pure layer above.
 export function createHistorySender(D) {
   async function sendHistoryTo(devPub) {
-    if (!devPub) return { sent: 0, skipped: 0 };
+    if (!devPub) return { sent: 0, skipped: 0, complete: false };
     let sent = 0, skipped = 0, seq = 0;
-    const base = Date.now(); // chunk ts must be unique per run: the inbox dedup keys on from+ts
-    const contacts = (await D.dbGetAll('contacts').catch(() => [])) || [];
-    for (const c of contacts) {
-      if (!c || (!c.isGroup && !c.pubB64)) continue;
-      const group = c.isGroup ? historyGroup(c) : null;
-      if (c.isGroup && (!group || !await groupHistoryAllowed(group, devPub, D))) continue;
-      const now = Date.now();
-      const records = (await D.collect(c.id))
-        .filter(r => historyRecordOk(r, c.id, now))
-        .sort((a, b) => (a.ts - b.ts) || (a.msgId < b.msgId ? -1 : 1));
-      if (!records.length) continue;
-      const packed = chunkHistoryRecords(records, HISTORY_CHUNK_MAX, group);
-      skipped += packed.skipped;
-      const tid = now.toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-      for (let i = 0; i < packed.chunks.length; i++) {
-        const enc = await D.encryptFor(packed.chunks[i], devPub);
-        if (!enc) continue;
-        await D.relaySend(devPub.slice(0, 12), { to: devPub.slice(0, 12), from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(),
-          payload: enc, ts: base + (seq++), selfSync: true, historySync: true, sfFor: c.id, sfPub: c.pubB64, sfName: c.name || '',
-          hTid: tid, hIdx: i, hTotal: packed.chunks.length }, devPub);
-        sent++;
+    try {
+      const base = Date.now(); // chunk ts must be unique per run: the inbox dedup keys on from+ts
+      const contacts = await D.dbGetAll('contacts');
+      if (!Array.isArray(contacts)) throw new Error('history contacts unavailable');
+      for (const c of contacts) {
+        if (!c || (!c.isGroup && !c.pubB64)) continue;
+        const group = c.isGroup ? historyGroup(c) : null;
+        if (c.isGroup && (!group || !await groupHistoryAllowed(group, devPub, D))) continue;
+        const now = Date.now();
+        const records = (await D.collect(c.id))
+          .filter(r => historyRecordOk(r, c.id, now))
+          .sort((a, b) => (a.ts - b.ts) || (a.msgId < b.msgId ? -1 : 1));
+        if (!records.length) continue;
+        const packed = chunkHistoryRecords(records, HISTORY_CHUNK_MAX, group);
+        skipped += packed.skipped;
+        if (packed.chunks.length > HISTORY_MAX_CHUNKS) return { sent, skipped, complete: false };
+        const tid = now.toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+        for (let i = 0; i < packed.chunks.length; i++) {
+          let enc;
+          for (let attempt = 0; attempt < 3 && !enc; attempt++) {
+            try { enc = await D.encryptFor(packed.chunks[i], devPub); }
+            catch(e) { D.dbg?.(e, 'history encryption'); }
+          }
+          if (!enc) return { sent, skipped, complete: false };
+          const deposited = await D.relaySend(devPub.slice(0, 12), { to: devPub.slice(0, 12), from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(),
+            payload: enc, ts: base + (seq++), selfSync: true, historySync: true, sfFor: c.id, sfPub: c.pubB64, sfName: c.name || '',
+            hTid: tid, hIdx: i, hTotal: packed.chunks.length }, devPub);
+          if (deposited !== true) return { sent, skipped, complete: false };
+          sent++;
+        }
       }
-    }
-    return { sent, skipped };
+      return { sent, skipped, complete: skipped === 0 };
+    } catch(e) { D.dbg?.(e, 'history send'); return { sent, skipped, complete: false }; }
   }
   return { sendHistoryTo };
 }

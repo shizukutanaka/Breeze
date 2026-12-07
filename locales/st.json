@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Skena khoutu e bonts'itsoeng ke /link ho sesebelisoa sa hau sa PRIMARY (kapa beha senotlolo sa eona ka /linkto <key>). Ka lehlakoreng le leng, moqapi o tlameha ho eketsa sesebelisoa sena pele.",
   "histSendAsk": "Romella nalane ea hau ea moqoqo ho sesebelisoa se secha? E tsamaea e patiloe, sesebelisoa ho ea ho sesebelisoa — relay ha e e bone.",
   "histSent": "Histori e romelloang ho sesebelisoa sa hau se seng",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Ha ho na pale eo u ka e romellang",
   "histNoDevices": "Ha ho na lisebelisoa tse hokahaneng — hokela e le 'ngoe le /link pele",
   "histReceived": "Histori e fumanoeng: {0} melaetsa e tsoang ho sesebelisoa sa hau se seng",

@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Iska sawir koodhka /link ee qalabkaaga PRIMARY (ama ku dheji furaha /linkto <key>). Qofka ugu muhiimsan waa inuu qalabkan ku daray marka hore.",
   "histSendAsk": "Ma u diri kartaa taariikhda wada sheekaysigaaga qalabka cusub? Wuxuu u safraa si sir ah, qalab ilaa qalab — relay-gu marnaba ma arko.",
   "histSent": "Taariikhda loo diray qalabkaaga kale",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Taariikh ma jirto oo la diro",
   "histNoDevices": "Qalab isku xiran weli ma jiraan — marka hore ku xidh mid /link",
   "histReceived": "Taariikhda la helay: {0} fariimo ah oo ka yimid qalabkaaga kale",

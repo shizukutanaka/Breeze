@@ -1024,6 +1024,7 @@
   "devLinkToHint": "/link rikuchisqa código PRIMARY dispositivoykipi escanear (utaq llaventa /linkto <key> kaqwan k'askachiy). Primaria ñawpaqta kay dispositivota yapasqa kanan tiyan.",
   "histSendAsk": "¿Rimasqaykimanta willakuyniyki musuq dispositivoman apachiy? Chifrasqa purin, dispositivomanta dispositivoman — relé mana hayk'aqpas rikunchu.",
   "histSent": "Huk dispositivoykiman apachisqa historia",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Mana historiata apachinapaq",
   "histNoDevices": "No linked devices yet — link one with /link first",
   "histReceived": "Historia chaskisqa: {0} willakuykunata wak dispositivoykimanta",

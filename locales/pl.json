@@ -571,6 +571,7 @@
   "devLinkToHint": "Zeskanuj kod pokazany przez /link na URZĄDZENIU GŁÓWNYM (lub wklej jego klucz przez /linkto <klucz>). Urządzenie główne musiało najpierw dodać to urządzenie.",
   "histSendAsk": "Wysłać historię rozmów na nowe urządzenie? Podróżuje zaszyfrowana, z urządzenia na urządzenie — przekaźnik jej nigdy nie widzi.",
   "histSent": "Historia wysłana na drugie urządzenie",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Brak historii do wysłania",
   "histNoDevices": "Brak połączonych urządzeń — najpierw połącz jedno przez /link",
   "histReceived": "Odebrano historię: {0} wiadomości z drugiego urządzenia",

@@ -569,6 +569,7 @@
   "devLinkToHint": "Scanează codul afișat de /link pe dispozitivul PRINCIPAL (sau lipește cheia lui cu /linkto <key>). Dispozitivul principal trebuie să fi adăugat mai întâi acest dispozitiv.",
   "histSendAsk": "Trimiți istoricul conversațiilor pe noul dispozitiv? El călătorește criptat, de la dispozitiv la dispozitiv — releul nu îl vede niciodată.",
   "histSent": "Istoric trimis pe celălalt dispozitiv",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Niciun istoric de trimis",
   "histNoDevices": "Încă nu ai dispozitive asociate — asociază unul cu /link mai întâi",
   "histReceived": "Istoric primit: {0} mesaje de pe celălalt dispozitiv",

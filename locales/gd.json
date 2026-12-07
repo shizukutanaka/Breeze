@@ -1041,6 +1041,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Cuir eachdraidh na coimhearsnachd agad dhan uidheam ùr? Tha e a' taistealadh crioptaichte, uidheam gu deasachadh — chan fhaicear an ath-shlàinte riamh e.",
   "histSent": "Eachdraidh a chuir dhan uidheam eile agad",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Cha deach eachdraidh sam bith a chur",
   "histNoDevices": "Chan eil uidheam ceangailte fhathast — ceangal aon le /link an toiseach",
   "histReceived": "Fhuair an eachdraidh: {0} teachdaireachd on uidheam eile agad",

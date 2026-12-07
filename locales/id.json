@@ -894,6 +894,7 @@
   "devLinkToHint": "Pindai kode yang ditampilkan /link di perangkat UTAMA-mu (atau tempel kuncinya dengan /linkto <kunci>). Perangkat utama harus menambahkan perangkat ini terlebih dahulu.",
   "histSendAsk": "Kirim riwayat percakapanmu ke perangkat baru? Riwayat berjalan terenkripsi, dari perangkat ke perangkat — relai tidak pernah melihatnya.",
   "histSent": "Riwayat terkirim ke perangkatmu yang lain",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Tidak ada riwayat untuk dikirim",
   "histNoDevices": "Belum ada perangkat tertaut — tautkan dulu dengan /link",
   "histReceived": "Riwayat diterima: {0} pesan dari perangkatmu yang lain",

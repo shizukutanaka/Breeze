@@ -627,6 +627,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Send your conversation history to the new device? It travels encrypted, device to device — the relay never sees it.",
   "histSent": "Историята е изпратена на друг устройство",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Няма история, за да изпратим",
   "histNoDevices": "Още няма свързани устройства — свържете едно с /връзка първо",
   "histReceived": "История получи: {0} съобщения от друг устройство",

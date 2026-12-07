@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Eskane kòd /link montre sou aparèy PRENSIPAL ou a (oswa kole kle li ak /linkto <key>). Prensipal la dwe te ajoute aparèy sa a an premye.",
   "histSendAsk": "Voye istwa konvèsasyon ou bay nouvo aparèy la? Li vwayaje ankripte, aparèy an aparèy — relè a pa janm wè li.",
   "histSent": "Istwa voye bay lòt aparèy ou a",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Pa gen okenn istwa pou voye",
   "histNoDevices": "Pa gen aparèy ki konekte ankò — konekte youn ak /link an premye",
   "histReceived": "Istwa resevwa: {0} mesaj soti nan lòt aparèy ou a",

@@ -567,6 +567,7 @@
   "devLinkToHint": "Skann koden vist av /link på PRIMÆRenheten din (eller lim inn nøkkelen med /linkto <key>). Primæren må ha lagt til denne enheten først.",
   "histSendAsk": "Sende samtalehistorikken din til den nye enheten? Den sendes kryptert, enhet til enhet — reléet ser den aldri.",
   "histSent": "Historikk sendt til den andre enheten din",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Ingen historikk å sende",
   "histNoDevices": "Ingen tilkoblede enheter ennå — koble til én med /link først",
   "histReceived": "Historikk mottatt: {0} meldinger fra den andre enheten din",

@@ -565,6 +565,7 @@
   "devLinkToHint": "Ṣàyẹ̀wò kóòdù tí /link fi hàn lórí ẹ̀rọ ÀKỌ́KỌ́ rẹ (tàbí lẹ̀ẹ́ kọ́kọ́rọ́ rẹ̀ pẹ̀lú /linkto <key>). Àkọ́kọ́ gbọ́dọ̀ ti fi ẹ̀rọ yìí kún ní àkọ́kọ́.",
   "histSendAsk": "Firánṣẹ́ ìtàn ìbánisọ̀rọ̀ rẹ sí ẹ̀rọ tuntun? Ó máa rìn ní ìpamọ́, ẹ̀rọ sí ẹ̀rọ — relay kò rí i láé.",
   "histSent": "A ti firánṣẹ́ ìtàn sí ẹ̀rọ mìíràn rẹ",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Kò sí ìtàn láti firánṣẹ́",
   "histNoDevices": "Kò sí àwọn ẹ̀rọ tí a so sí i — so ọ̀kan pọ̀ pẹ̀lú /link ní àkọ́kọ́",
   "histReceived": "A ti gba ìtàn: àwọn ìránṣẹ́ {0} láti ẹ̀rọ mìíràn rẹ",

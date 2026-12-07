@@ -629,6 +629,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Сөйләшү тарихыгызны яңа җайланмага җибәрегез? Ул шифрланган, җайланмага җайланмага бара - эстафета аны беркайчан да күрми.",
   "histSent": "Тарих сезнең бүтән җайланмага җибәрелгән",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Sendибәрергә тарих юк",
   "histNoDevices": "Әле бәйләнгән җайланмалар юк - башта /link белән бәйләгез",
   "histReceived": "Тарих алынган: {0} бүтән җайланмадан хәбәрләр",

@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Skano kodin që shfaqet /link në pajisjen tënde KRYESORE (ose ngjit çelësin e tij me /linkto <key>). Primari duhet ta ketë shtuar këtë pajisje më parë.",
   "histSendAsk": "Dërgoni historikun e bisedave në pajisjen e re? Ai udhëton i enkriptuar, nga pajisja në pajisje — releja nuk e sheh kurrë.",
   "histSent": "Historia e dërguar në pajisjen tjetër",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Nuk ka histori për të dërguar",
   "histNoDevices": "Ende nuk ka pajisje të lidhura — lidheni fillimisht me një me /link",
   "histReceived": "Historia e marrë: {0} mesazhe nga pajisja juaj tjetër",

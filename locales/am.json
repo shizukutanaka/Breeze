@@ -567,6 +567,7 @@
   "devLinkToHint": "በዋና መሣሪያዎ ላይ በ/link የሚታየውን ኮድ ይቃኙ (ወይም ቁልፉን በ/linkto <key> ለጥፍ)። ዋናው መጀመሪያ ይህን መሣሪያ መጨመር አለበት።",
   "histSendAsk": "የውይይት ታሪክዎን ወደ አዲሱ መሣሪያ ይላኩ? በተመሰጠረ ሁኔታ፣ ከመሣሪያ ወደ መሣሪያ ይጓዛል — ሪሌዩ ፈጽሞ አያየውም።",
   "histSent": "ታሪክ ወደ ሌላ መሣሪያዎ ተልኳል",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "የሚላክ ታሪክ የለም",
   "histNoDevices": "እስካሁን የተገናኙ መሣሪያዎች የሉም — መጀመሪያ በ/link አንድ አገናኝ",
   "histReceived": "ታሪክ ተቀብሏል፤ {0} መልእክቶች ከሌላ መሣሪያዎ",

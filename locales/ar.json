@@ -575,6 +575,7 @@
   "devLinkToHint": "امسح الرمز الذي يعرضه /link على جهازك الأساسي (أو الصق مفتاحه بـ /linkto <key>). يجب أن يكون الأساسي قد أضاف هذا الجهاز أولًا.",
   "histSendAsk": "إرسال سجل محادثتك إلى الجهاز الجديد؟ ينتقل مشفرًا، من جهاز إلى جهاز — لا يراه المرحّل أبدًا.",
   "histSent": "تم إرسال السجل إلى جهازك الآخر",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "لا سجل لإرساله",
   "histNoDevices": "لا أجهزة مرتبطة بعد — اربط واحدًا بـ /link أولًا",
   "histReceived": "تم استلام السجل: {0} رسالة من جهازك الآخر",

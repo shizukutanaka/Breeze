@@ -567,6 +567,7 @@
   "devLinkToHint": "اپنے بنیادی آلے پر /link کے ذریعے دکھایا گیا کوڈ اسکین کریں (یا /linkto <key> کے ساتھ اس کی کنجی پیسٹ کریں)۔ بنیادی کو پہلے یہ آلہ شامل کرنا ہوگا۔",
   "histSendAsk": "اپنی گفتگو کی تاریخ نئے آلے کو بھیجیں؟ یہ خفیہ ہو کر آلے سے آلے تک جاتی ہے — ریلے اسے کبھی نہیں دیکھتا۔",
   "histSent": "تاریخ آپ کے دوسرے آلے کو بھیج دی گئی",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "بھیجنے کے لیے کوئی تاریخ نہیں",
   "histNoDevices": "ابھی کوئی لنک شدہ آلہ نہیں — پہلے /link سے ایک لنک کریں",
   "histReceived": "تاریخ موصول ہوئی: آپ کے دوسرے آلے سے {0} پیغامات",
