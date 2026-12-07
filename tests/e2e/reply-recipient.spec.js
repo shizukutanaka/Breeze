@@ -1,0 +1,81 @@
+import { test, expect } from '@playwright/test';
+import { createIdentity, openAddContact, readMessages } from './helpers.mjs';
+
+async function add(page, pub, name) {
+  await openAddContact(page);
+  const input = page.locator('dialog[open] .add-form-contact .modal-input');
+  const link = new URL('/', page.url()); link.searchParams.set('add', pub); link.searchParams.set('name', name);
+  await input.fill(link.href); await input.press('Enter'); await expect(input).toBeHidden();
+}
+const row = (page, name) => page.locator('#msg-contacts .contact:not(.self-card)').filter({ hasText: name });
+async function send(page, text) {
+  await page.locator('#msg-input').fill(text); await page.locator('#b-msg-send').click();
+}
+
+test('reply quotes cannot follow the composer into a different chat', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexts = [];
+  try {
+    for (const n of [239, 240, 241]) contexts.push(await browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': `203.0.113.${n}` } }));
+    const [alice, bob, carol] = await Promise.all(contexts.map(c => c.newPage()));
+    await alice.addInitScript(() => {
+      let replying = false;
+      window.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && event.target.id === 'msg-input' && event.target.value.startsWith('/reply ')) {
+          replying = true;
+        }
+      }, true);
+      window.addEventListener('keydown', () => { replying = false; });
+      const getAll = IDBIndex.prototype.getAll;
+      IDBIndex.prototype.getAll = function(...args) {
+        const request = getAll.apply(this, args);
+        if (!replying || this.name !== 'contact' || this.objectStore.name !== 'messages' || args[0] !== window.holdReplyLookup) return request;
+        window.holdReplyLookup = null;
+        return new Proxy(request, {
+          get: (target, key) => Reflect.get(target, key, target),
+          set(target, key, value) {
+            if (key === 'onsuccess') {
+              target.onsuccess = event => { window.replyLookupReady = true; window.releaseReplyLookup = () => value.call(target, event); };
+            } else Reflect.set(target, key, value);
+            return true;
+          },
+        });
+      };
+    });
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob'), cp = await createIdentity(carol, 'Carol');
+    await add(alice, bp, 'Bob'); await add(alice, cp, 'Carol');
+    await add(bob, ap, 'Alice'); await add(carol, ap, 'Alice');
+    await row(alice, 'Bob').click(); await row(bob, 'Alice').click(); await row(carol, 'Alice').click();
+    await send(bob, 'Bob private medical result');
+    await expect(alice.locator('#msg-messages')).toContainText('Bob private medical result', { timeout: 20_000 });
+    const original = () => alice.locator('#msg-messages .msg.them', { hasText: 'Bob private medical result' });
+    await original().click({ button: 'right' });
+    await alice.locator('.ctx-menu .ctx-item').filter({ hasText: /^Reply$/ }).click();
+    await expect(alice.locator('.reply-preview')).toContainText('Bob private medical result');
+    await send(alice, 'Acknowledged Bob');
+    await expect(bob.locator('.msg-quote')).toContainText('Bob private medical result', { timeout: 20_000 });
+    await original().dblclick();
+    await expect(alice.locator('.reply-preview')).toContainText('Bob private medical result');
+    await row(alice, 'Carol').click();
+    await expect(alice.locator('.reply-preview')).toHaveCount(0);
+    await send(alice, 'Hello Carol');
+    await expect(carol.locator('#msg-messages')).toContainText('Hello Carol', { timeout: 20_000 });
+    const record = (await readMessages(carol)).find(m => m.text === 'Hello Carol');
+    expect(record.replyTo).toBeUndefined();
+    await expect(carol.locator('.msg-quote')).toHaveCount(0);
+    await row(alice, 'Bob').click();
+    await alice.locator('#msg-input').fill('/reply answer that must not reach Carol');
+    await alice.evaluate(id => { window.holdReplyLookup = id; }, bp.slice(0, 12));
+    await alice.locator('#msg-input').press('Enter');
+    await expect.poll(() => alice.evaluate(() => !!window.replyLookupReady)).toBe(true);
+    await row(alice, 'Carol').click(); await alice.locator('#msg-input').fill('Carol draft remains');
+    await alice.evaluate(() => window.releaseReplyLookup());
+    await expect(alice.locator('.toast-error')).toBeVisible();
+    await expect(alice.locator('#msg-input')).toHaveValue('Carol draft remains');
+    expect((await readMessages(alice)).filter(m => m.mine && m.contactId === cp.slice(0, 12)).map(m => m.text)).toEqual(['Hello Carol']);
+    await row(alice, 'Bob').click(); await alice.locator('#msg-input').fill('/reply Thanks Bob');
+    await alice.locator('#msg-input').press('Enter');
+    await expect(bob.locator('#msg-messages')).toContainText('Thanks Bob', { timeout: 20_000 });
+    expect((await readMessages(bob)).find(m => m.text === 'Thanks Bob').replyTo.text).toBe('Bob private medical result');
+  } finally { for (const c of contexts) await c.close(); }
+});
