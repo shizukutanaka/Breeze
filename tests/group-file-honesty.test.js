@@ -1,0 +1,117 @@
+import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { sendGroupFile } from '../src/app/group-file.js';
+import { createStickersUI } from '../src/app/stickers.js';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+function harness({ relays = [false], direct = false, encrypt = async () => 'cipher' } = {}) {
+  const rows = new Map(), appended = [], toasts = [], statuses = [];
+  const contact = { id: 'group', isGroup: true, members: relays.map((_, i) => ({ id: 'member' + i, pubB64: 'pub' + i })) };
+  const relaySend = vi.fn(async id => relays[Number(id.slice(6))]);
+  const deps = { myId: 'alice', myPubB64: 'alice-pub', myName: 'Alice', _expiryModule: null, _groupLive: null,
+    _isSecondaryDevice: false, peers: direct ? { pub0: { connected: true, dc: { readyState: 'open', send: vi.fn() } } } : {},
+    distributeSenderKey: async () => {}, encryptGroupMsg: encrypt, _groupAuthor: { sign: async () => ({}) },
+    _dbg: vi.fn(), _poolMap: async (xs, n, fn) => Promise.all(xs.map(fn)), relaySend,
+    _directAck: { expect: () => Promise.resolve(true) }, CONFIG: { PROTOCOL_VERSION: 5 }, _p2pDirectStat: vi.fn(), updateMsgStatus: vi.fn(),
+  };
+  const start = html.indexOf('  async function _sendGroupTransport(');
+  const transport = new Function('D', `const {${Object.keys(deps).join(',')}} = D;${html.slice(start, html.indexOf('  // Devices of a CONTACT', start))};return _sendGroupTransport;`)(deps);
+  const D = { correctedNow: () => 1000, lastTs: () => 0, setLastTs() {}, myId: () => 'alice', myName: () => 'Alice',
+    compressImage: async f => f, bufToB64: ab => Buffer.from(ab).toString('base64'), sendGroupTransport: transport,
+    dbPut: vi.fn(async (store, row) => { rows.set(row.msgId, { ...row }); return true; }), dbGet: async () => null,
+    appendMsg: (...args) => appended.push(args), updateMsgStatus: async (ts, state, id, msgId) => {
+      statuses.push(state); const row = rows.get(msgId); row.failed = state === 'failed'; row.dep = state === 'deposited';
+    }, renderContacts() {}, showToast: (...args) => toasts.push(args), t: x => x, dbg: vi.fn(),
+  };
+  const file = new File(['private group attachment'], 'private.txt', { type: 'text/plain' });
+  return { D, rows, appended, toasts, statuses, relaySend, contact, send: retry => sendGroupFile(D, contact, retry ? null : file, retry) };
+}
+
+describe('confirmed group file handoff', () => {
+  it('retains failed bytes instead of claiming an unconfirmed send', async () => {
+    const h = harness(); expect(await h.send()).toBe(false);
+    expect([...h.rows.values()]).toEqual([expect.objectContaining({ failed: true, dep: false, fileData: expect.any(String) })]);
+    expect(h.appended[0].at(-1).failed).toBe(true);
+    expect(h.relaySend.mock.calls[0][4]).toBe(true);
+    expect(h.toasts).toContainEqual(['toastSendFail', 'error']);
+  });
+  it('accepts partial delivery when at least one member confirms', async () => {
+    const h = harness({ relays: [false, true] }); expect(await h.send()).toBe(true);
+    expect([...h.rows.values()][0]).toMatchObject({ failed: false, dep: true }); expect(h.relaySend).toHaveBeenCalledTimes(2);
+  });
+  it('accepts a direct persistence ACK without a relay deposit', async () => {
+    const h = harness({ direct: true }); expect(await h.send()).toBe(true); expect(h.relaySend).not.toHaveBeenCalled();
+  });
+  it('does not report success for an empty group', async () => {
+    const h = harness({ relays: [] }); expect(await h.send()).toBe(false); expect(h.statuses).toEqual(['failed']);
+  });
+  it('keeps a retryable file after encryption fails', async () => {
+    const h = harness({ encrypt: async () => null }); expect(await h.send()).toBe(false);
+    expect([...h.rows.values()][0].failed).toBe(true); expect(h.relaySend).not.toHaveBeenCalled();
+  });
+  it('does not hand off a file that could not be persisted', async () => {
+    const h = harness(); h.D.dbPut.mockResolvedValue(false); expect(await h.send()).toBe(false);
+    expect(h.appended).toEqual([]); expect(h.relaySend).not.toHaveBeenCalled();
+  });
+  it('retries the durable record with its original id and bytes without another bubble', async () => {
+    let encryptions = 0;
+    const h = harness({ encrypt: async () => 'cipher-' + ++encryptions }); await h.send(); const record = { ...h.rows.get('alice:1000') };
+    h.relaySend.mockResolvedValue(true); expect(await h.send(record)).toBe(true);
+    expect(h.rows.size).toBe(1); expect(h.appended).toHaveLength(1);
+    expect(h.rows.get(record.msgId)).toMatchObject({ failed: false, fileData: record.fileData, ts: record.ts });
+    expect(h.relaySend.mock.calls[0][1].payload).toBe(h.relaySend.mock.calls[1][1].payload);
+    expect(encryptions).toBe(1);
+  });
+  it('serializes concurrent retry clicks', async () => {
+    const h = harness(); await h.send(); const record = { ...h.rows.get('alice:1000') }; let release;
+    h.relaySend.mockImplementation(() => new Promise(resolve => { release = resolve; }));
+    const first = h.send(record); await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+    expect(await h.send(record)).toBe(false); release(true); expect(await first).toBe(true); expect(h.rows.size).toBe(1);
+  });
+  it('replays encrypted sender keys only to current members on retry', async () => {
+    const h = harness(); await h.send(); const record = { ...h.rows.get('alice:1000') };
+    record.groupRetry.keys = [
+      { pub: 'pub0', envelope: { to: 'member0', payload: 'encrypted-key', isSenderKey: true } },
+      { pub: 'former-pub', envelope: { to: 'former', payload: 'old-key', isSenderKey: true } },
+    ];
+    h.relaySend.mockClear(); h.relaySend.mockResolvedValue(true);
+    expect(await h.send(record)).toBe(true);
+    expect(h.relaySend.mock.calls.map(call => call[0])).toEqual(['member0', 'member0']);
+    expect(h.relaySend.mock.calls[0][1].payload).toBe('encrypted-key');
+    expect(h.relaySend.mock.calls[1][1].payload).toBe(record.groupRetry.payload);
+  });
+});
+
+describe('sticker capability discovery recipient binding', () => {
+  function stickerHarness(change = () => {}) {
+    let contact = { id: 'bob', pubB64: 'bob-pub' }, id = 'alice', pub = 'alice-pub';
+    const fallback = vi.fn(), relay = vi.fn(), dbPut = vi.fn();
+    const D = { activeContact: () => contact, myId: () => id, myPubB64: () => pub, myName: () => 'Alice',
+      correctedNow: () => 1, lastSendTs: () => 0, setLastSendTs() {}, sendTextFallback: fallback,
+      fetchMemberCapsBatch: async () => { change({ contact: c => { contact = c; }, identity: () => { id = 'other'; pub = 'other-pub'; } }); return {}; },
+      showToast: vi.fn(), t: x => x, dbg: vi.fn(), relaySend: relay, dbPut,
+    };
+    return { D, fallback, relay, dbPut, send: value => createStickersUI(D).send(value ?? { pack: 'builtin', id: 'wave', emoji: '👋' }) };
+  }
+  it.each([
+    ['chat', h => h.contact({ id: 'carol', pubB64: 'carol-pub' })],
+    ['key', h => h.contact({ id: 'bob', pubB64: 'new-key' })],
+    ['identity', h => h.identity()],
+    ['block', h => h.contact({ id: 'bob', pubB64: 'bob-pub', blocked: true })],
+    ['missing contact', h => h.contact(null)],
+  ])('cancels if the %s changes during capability discovery', async (_, change) => {
+    const h = stickerHarness(change); expect(await h.send()).toBe(false);
+    expect(h.fallback).not.toHaveBeenCalled(); expect(h.relay).not.toHaveBeenCalled(); expect(h.dbPut).not.toHaveBeenCalled();
+  });
+  it('retains the unchanged-recipient fallback', async () => {
+    const h = stickerHarness(); expect(await h.send()).toBe(true);
+    expect(h.fallback).toHaveBeenCalledWith('👋', expect.any(Function));
+  });
+  it('does nothing for an invalid sticker', async () => {
+    const h = stickerHarness(); expect(await h.send({})).toBe(false); expect(h.fallback).not.toHaveBeenCalled();
+  });
+  it('fails honestly when capability discovery throws', async () => {
+    const h = stickerHarness(); h.D.fetchMemberCapsBatch = async () => { throw new Error('offline'); };
+    expect(await h.send()).toBe(false); expect(h.D.showToast).toHaveBeenCalledWith('toastSendFail', 'error');
+  });
+});

@@ -6853,26 +6853,34 @@ async function initMessenger(dbName) {
     cv.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 96, 96);
     return cv.toDataURL('image/jpeg', 0.85);
   }
-  async function _sendTextFallback(text) {
+  async function _sendTextFallback(text, canSend) {
+    if (canSend && !canSend()) return false;
+    const contactId = activeContact?.id;
     const input = _DOM.get('msg-input');
     const draft = input.value;
     input.value = text;
     try { await sendMessage(); } catch(e) { _dbg(e, 'sticker-fallback'); }
-    if (input.value === '') input.value = draft;
+    if (activeContact?.id === contactId && input.value === '') input.value = draft;
   }
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
-  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend) {
+  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, cached) {
     if (canSend && !canSend()) return false;
     if (_expiryModule?.expired(expiry, correctedNow())) return false;
     const members = (contact.members || []).filter(m => m.id !== myId);
-    for (const m of members) { await distributeSenderKey(contact.id, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist')); await _groupLive?.distributeKey(contact.id, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev')); }
-    await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
-    const groupCiphertext = await encryptGroupMsg(contact.id, wireText);
+    const keys = cached?.keys || [];
+    if (!cached) {
+      for (const m of members) { const envelope = await distributeSenderKey(contact.id, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist')); if (requireAck && envelope) keys.push({ pub: m.pubB64, envelope }); await _groupLive?.distributeKey(contact.id, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev')); }
+      await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
+    } else {
+      await _poolMap(keys.filter(key => members.some(m => m.id === key.envelope.to && m.pubB64 === key.pub)), 8, async key => { try { if (!canSend || canSend()) await relaySend(key.envelope.to, key.envelope, key.pub, undefined, true, canSend); } catch (err) { _dbg(err, 'group-file-key-retry'); } });
+    }
+    const groupCiphertext = cached?.payload || await encryptGroupMsg(contact.id, wireText);
     if (!groupCiphertext) return false;
-    let authorFields; try { authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
-    if (onEncrypted) await onEncrypted();
+    let authorFields = cached?.authorFields; try { if (!authorFields) authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
+    if (onEncrypted) await onEncrypted(groupCiphertext, authorFields, keys);
     if (canSend && !canSend()) return false;
     const waits = new Map();
+    let confirmed = false;
     // D25: a secondary skips the direct path (DCs are keyed by the ROOT pub) — relay deposits are its path.
     for (const m of _isSecondaryDevice ? [] : members) {
       const peer = peers[m.pubB64];
@@ -6889,13 +6897,14 @@ async function initMessenger(dbName) {
       let acked = false;
       const w = waits.get(m.id);
       if (w) { acked = await w; _p2pDirectStat(acked ? 'directAck' : 'directNoAck'); if (acked) updateMsgStatus(ts, 'delivered', contact.id, msgId); }
-      if (!acked) owed.push(m);
+      if (acked) confirmed = true;
+      else owed.push(m);
     }
     await _poolMap(owed, 8, async (m) => {
-      try { if (canSend && !canSend()) return; await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, false, canSend); } catch(e) { _dbg(e); }
+      try { if (canSend && !canSend()) return; if (await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, requireAck, canSend)) confirmed = true; } catch(e) { _dbg(e); }
     });
     await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId: contact.id, groupName: contact.name, disappearAt: expiry.disappearAt, ...authorFields }, canSend);
-    return true;
+    return requireAck ? confirmed : true;
   }
 
   // Devices of a CONTACT (for send fan-out). 1-min cache on the contact object
@@ -7816,15 +7825,17 @@ async function initMessenger(dbName) {
       const memberId = memberPubB64.slice(0, 12);
       const dkey = groupId + ':' + memberId;
       const rec = _skDist.get(dkey);
-      if (!force && rec && rec.epoch === sk.epoch && rec.count < CONFIG.SK_REDIST_EVERY && (!rosterSize || rec.roster === rosterSize)) { rec.count++; return; }
+      if (!force && rec && rec.epoch === sk.epoch && rec.count < CONFIG.SK_REDIST_EVERY && (!rosterSize || rec.roster === rosterSize)) { rec.count++; return rec.wire; }
       const skPayload = (CONFIG.GROUP_RATCHET_V5 && sk.v === 5)
         ? { type: 'sender_key', groupId, chainKey: sk.chainKey, epoch: sk.epoch, v: 5 }
         : { type: 'sender_key', groupId, key: sk.raw, epoch: sk.epoch };
       Object.assign(skPayload, await _groupAuthor?.capability(groupId));
       const encrypted = await encryptFor(JSON.stringify(skPayload), memberPubB64);
       if (!encrypted) { _dbg(null, 'encrypt failed'); return; }
-      await relaySend(memberId, { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, memberPubB64);
-      _skDist.set(dkey, { epoch: sk.epoch, count: 0, roster: rosterSize || rec?.roster || 0 });
+      const wire = { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) };
+      await relaySend(memberId, wire, memberPubB64);
+      _skDist.set(dkey, { epoch: sk.epoch, count: 0, roster: rosterSize || rec?.roster || 0, wire });
+      return wire;
     } catch(_e) { _dbg(_e, 'distributeSenderKey'); }
   }
 
@@ -9962,6 +9973,9 @@ async function initMessenger(dbName) {
     pruneTransfers: () => { _files?.prune(); for (let i = _retryQueue.length - 1; i >= 0; i--) if (_expiryModule.expired(_retryQueue[i].payload, correctedNow())) _retryQueue.splice(i, 1); for (const [pub, q] of _outbox) _outbox.set(pub, q.filter(r => !_expiryModule.expired(r.meta, correctedNow()))); _saveRetryQueue(); _persistOutbox(); },
     checkMs: CONFIG.DISAPPEAR_CHECK_MS, floor: () => _powerPollFloorMs(), schedule: setTimeout, cancel: clearTimeout,
   });
+  function _sendGroupFile(c, f, ts, retry) {
+    return globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = Math.max(_lastSendTs, v); }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, updateMsgStatus, activeId: () => activeContact?.id, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f, retry);
+  }
   const _files = globalThis.__breezeFiles?.createFileTransfer({
     config: CONFIG, ms: MS, now: correctedNow, timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
     myId: () => myId, myPub: () => myPubB64, myName: () => myName, active: () => activeContact, peers: () => peers,
@@ -9974,7 +9988,7 @@ async function initMessenger(dbName) {
     },
     expect: (pub, ts) => _directAck?.expect(pub, ts) || Promise.resolve(false), toast: showToast, t, dbg: _dbg,
     progress: name => { const el = document.createElement('div'); el.className = 'msg me transfer-progress'; el.textContent = t('expiryTransferring', name); _DOM.get('msg-messages')?.appendChild(el); return el; },
-    group: (c, f, ts) => globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = v; }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f),
+    group: _sendGroupFile,
     save: async (c, text, fileData, ts, meta) => { if (!await dbPut('messages', { ...meta, contactId: c.id, text, fileData, ts, mine: true })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, true, ts, null, fileData, meta); renderContacts(); },
     accept: async (c, fileData, ts, meta) => { if (await dbGet('messages', meta.msgId)) return; const text = '📎 ' + JSON.parse(fileData).name; if (!await dbPut('messages', { ...meta, contactId: c.id, text, ts, fileData, mine: false })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, false, ts, null, fileData, meta); renderContacts(); },
   });
@@ -10816,10 +10830,11 @@ async function initMessenger(dbName) {
   const _stickersUI = globalThis.__breezeStickersUI?.createStickersUI({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg, downloadBlob,
     imgFromFile: (f) => _imgFromFile(f),
-    fanOut: (c, wire, ts, extra, sfExtra) => _fanOut(c, wire, ts, extra, sfExtra),
-    sendGroupTransport: (c, wire, ts, mid, cb) => _sendGroupTransport(c, wire, ts, mid, cb),
+    signal: _ac.signal,
+    fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
+    sendGroupTransport: (c, wire, ts, mid, cb, expiry, canSend) => _sendGroupTransport(c, wire, ts, mid, cb, expiry, canSend),
     fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
-    sendTextFallback: (text) => _sendTextFallback(text),
+    sendTextFallback: (text, canSend) => _sendTextFallback(text, canSend),
     renderContactsThrottled: () => _renderContactsThrottled(),
     playSendSound: () => playSendSound(), hapticSend: () => haptic.send(),
     makeDialog: () => _makeDialog(), showDialog: (d) => _showDialog(d), wireDialogDismiss: (d, c) => _wireDialogDismiss(d, c),
@@ -13475,6 +13490,10 @@ async function initMessenger(dbName) {
         (async () => {
           try {
             const stored = await dbGet('messages', msgEl.dataset.msgid);
+            if (stored?.mine && stored.failed && stored.fileData && activeContact?.isGroup && stored.contactId === activeContact.id) {
+              await _sendGroupFile({ ...activeContact }, null, stored.ts, stored);
+              return;
+            }
             if (stored && stored.mine && activeContact && !activeContact.isGroup) {
               const retryContact = { ...activeContact };
               const item = stored.fileData ? _outbox.get(retryContact.pubB64)?.find(entry => entry.meta?.msgId === stored.msgId) : queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);

@@ -188,7 +188,8 @@ describe('wave 10 wiring', () => {
   });
 
   it('the root distribution is untouched (its cadence is behaviour-pinned elsewhere)', () => {
-    expect(html).toContain("await relaySend(memberId, { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true,");
+    expect(html).toContain("const wire = { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true,");
+    expect(html).toContain('await relaySend(memberId, wire, memberPubB64);');
   });
 
   it('a secondary accepts a sender-key distribution from its own root', () => {
