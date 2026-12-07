@@ -13,9 +13,11 @@ export function createVoiceInput(D) {
   } = D;
 
   let _mediaRecorder = null;
-  let _audioChunks = [];
   let _recTimer = null;
   let _recStartTs = 0;
+  let _starting = false;
+  let _generation = 0;
+  let _maxTimer = null;
 
   // The voice/dictation buttons each carry two line icons (idle / active).
   // State changes swap which icon is hidden; writing emoji into textContent
@@ -31,7 +33,6 @@ export function createVoiceInput(D) {
   if (voiceBtn) {
     voiceBtn.addEventListener('click', async () => {
       const contact = activeContact();
-      if (!contact) return;
       haptic.tap();
       if (_mediaRecorder && _mediaRecorder.state === 'recording') {
         _mediaRecorder.stop();
@@ -42,15 +43,22 @@ export function createVoiceInput(D) {
         clearInterval(_recTimer); _recTimer = null;
         return;
       }
+      if (!contact || _starting) return;
       // Voice still has no group transport — refuse BEFORE recording, not after a full take is recorded.
       if (contact.isGroup) { showToast(t('groupNoVoice'), 'error'); return; }
+      const recipient = { id: contact.id, pubB64: contact.pubB64 };
+      const sender = { id: myId(), pub: myPubB64() }, generation = _generation;
+      const valid = () => generation === _generation && myId() === sender.id && myPubB64() === sender.pub && activeContact()?.id === recipient.id && activeContact()?.pubB64 === recipient.pubB64 && !activeContact()?.blocked;
+      _starting = true;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        _audioChunks = [];
-        _mediaRecorder = new MediaRecorder(stream, {
+        if (!valid()) { stream.getTracks().forEach(tr => tr.stop()); showToast(t('toastSendFail'), 'error'); return; }
+        const chunks = [];
+        const recorder = new MediaRecorder(stream, {
           mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm',
         });
-        _mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) _audioChunks.push(e.data); };
+        _mediaRecorder = recorder;
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
 
         let _audioCtx = null, _analyser = null, _waveRaf = null;
         try {
@@ -64,19 +72,27 @@ export function createVoiceInput(D) {
           }
         } catch {}
 
-        _mediaRecorder.onstop = async () => {
+        recorder.onstop = async () => {
           stream.getTracks().forEach(tr => tr.stop());
+          if (_mediaRecorder === recorder) {
+            clearInterval(_recTimer); _recTimer = null;
+            clearTimeout(_maxTimer); _maxTimer = null;
+            _setBtnIcon(voiceBtn, 'ico-stop', false);
+            voiceBtn.classList.remove('voice-recording');
+            voiceBtn.setAttribute('aria-pressed', 'false');
+            DOM.get('voice-rec-indicator')?.remove();
+          }
           if (_waveRaf) cancelAnimationFrame(_waveRaf);
           if (_audioCtx) try { _audioCtx.close(); } catch {}
           _audioCtx = null; _analyser = null;
-          const blob = new Blob(_audioChunks, { type: _mediaRecorder.mimeType });
+          const blob = new Blob(chunks, { type: recorder.mimeType });
           if (blob.size < 100) return; // Too short
           const maxSize = config.FILE_MAX;
           if (blob.size > maxSize) { showToast(t('toastVoiceLong'), 'error'); return; }
           const file = new File([blob], 'voice-' + Date.now() + '.webm', { type: blob.type });
           const cur = activeContact();
           if (cur?.isGroup) { showToast(t('groupNoVoice'), 'error'); return; }
-          if (!cur) return;
+          if (!valid()) { showToast(t('toastSendFail'), 'error'); return; }
           try { if (await D.sendFile(file)) haptic.success(); }
           catch (err) { dbg(err, 'voice-send'); showToast(t('toastSendFailed'), 'error'); }
         };
@@ -113,8 +129,9 @@ export function createVoiceInput(D) {
             updateWave();
           }
         }
-        setTimeout(() => { if (_mediaRecorder?.state === 'recording') _mediaRecorder.stop(); }, config.VOICE_MAX_MS);
+        _maxTimer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, config.VOICE_MAX_MS);
       } catch (err) { dbg(err, 'voice'); showToast(t('toastMicDenied'), 'error'); }
+      finally { _starting = false; }
     });
   }
 
@@ -165,6 +182,8 @@ export function createVoiceInput(D) {
 
   // Release mic and clear timers on account switch without firing onstop.
   function cleanup() {
+    _generation++;
+    clearTimeout(_maxTimer); _maxTimer = null;
     if (_mediaRecorder && _mediaRecorder.state === 'recording') {
       try {
         const mrStream = _mediaRecorder.stream;
