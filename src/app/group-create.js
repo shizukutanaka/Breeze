@@ -12,8 +12,8 @@ import { safeName } from './lookalike-names.js';
 export function createGroupCreate(D) {
   async function createGroup(name) {
     try {
-      const contacts = await D.dbGetAll('contacts');
-      const list = contacts.filter(c => !c.isGroup).map((c, i) => `${i + 1}. ${safeName(c.name)}`).join('\n');
+      const contacts = (await D.dbGetAll('contacts')).filter(c => !c.isGroup);
+      const list = contacts.map((c, i) => `${i + 1}. ${safeName(c.name)}`).join('\n');
       const sel = await D.showPrompt(D.t('addMembersPrompt') + '\n' + list, '', { placeholder: '1,2,3' });
 
       if (!sel || !sel.trim()) {
@@ -22,9 +22,15 @@ export function createGroupCreate(D) {
         return;
       }
 
-      const indices = sel.split(',').map(s => parseInt(s.trim()) - 1).filter(i => !isNaN(i));
-      const members = indices.map(i => contacts[i]).filter(Boolean).map(c => ({ id: c.id, pubB64: c.pubB64, name: c.name }));
-      if (members.length === 0) { await createGroupInviteLink(name); return; }
+      const selections = sel.split(',').map(s => s.trim());
+      const indices = selections.map(s => Number(s) - 1);
+      if (selections.some(s => !/^\d+$/.test(s)) ||
+          indices.some(i => !Number.isSafeInteger(i) || i < 0 || i >= contacts.length) ||
+          new Set(indices).size !== indices.length) {
+        D.showToast(D.t('groupSelectionInvalid'), 'error');
+        return;
+      }
+      const members = indices.map(i => contacts[i]).map(c => ({ id: c.id, pubB64: c.pubB64, name: c.name }));
       if (D.groupV5() || D.authorCaps?.().length) {
         const capsById = await D.fetchCaps(members.map(m => m.id));
         for (const m of members) m.caps = capsById[m.id] || [];

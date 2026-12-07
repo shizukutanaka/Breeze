@@ -585,6 +585,7 @@
   "forwardTo": "転送先 (名前):",
   "blockedFileType": "このファイル形式はブロックされています (実行ファイル検出)",
   "addMembersPrompt": "メンバー追加 (カンマ区切り#、空で招待リンク):",
+  "groupSelectionInvalid": "一覧にある人の番号をカンマで区切り、重複しないように入力してください。",
   "sendImageConfirm": "画像を送信しますか?",
   "aiSummarizing": "要約中...",
   "aiSummaryLocal": "要約 (ローカル)",

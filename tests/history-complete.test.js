@@ -96,8 +96,8 @@ describe('history result UI', () => {
     const start = html.indexOf('      if (resp.ok) {', html.indexOf("const resp = await postAPIRaw('/sealed/send',", html.indexOf('async function relaySend(')));
     const end = html.indexOf('      if (resp.status === 429)', start);
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-    const deposit = new AsyncFunction('resp', 'msgTs', 'updateMsgStatus', html.slice(start, end));
-    expect(await deposit({ ok: true, json: async () => ({ ack }) }, 1000, vi.fn())).toBe(!!ack);
+    const deposit = new AsyncFunction('resp', 'msgTs', 'updateMsgStatus', 'payload', html.slice(start, end));
+    expect(await deposit({ ok: true, json: async () => ({ ack }) }, 1000, vi.fn(), { groupId: 'conversation', msgId: 'sender:1000' })).toBe(!!ack);
   });
   it.each([
     [{ sent: 1, complete: false }, 'histFailed', 'error'],
