@@ -1514,6 +1514,8 @@ import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import { createAppOutbox } from './src/app/outbox.js';
 window.__breezeOutbox = { createAppOutbox };
+import { createScheduledSend } from './src/app/scheduled-send.js';
+window.__breezeScheduledSend = { createScheduledSend };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
 window.__breezeP2pStats = { createP2pStats, classifyCandidateType, extractPairSample };
 import { createMeshRelay } from './src/app/mesh-relay.js';
@@ -7851,6 +7853,7 @@ async function initMessenger(dbName) {
   function _registerMessengerCleanup() {
     _messengerCleanup = () => {
       _historyReceiver?.stop();
+      _scheduler?.stop();
       _ac.abort(); // Remove all event listeners registered with signal
       _intervals.forEach(i => clearInterval(i));
       // These are setTimeout (not setInterval) calls so _intervals doesn't catch them.
@@ -8003,45 +8006,9 @@ async function initMessenger(dbName) {
     // v3.5: Recover scheduled messages from IDB
     try {
       const allIdentity = await dbGetAll('identity');
-      const now = Date.now();
       for (const item of allIdentity) {
         if (item.id?.startsWith('sched:') && item.sendAt) {
-          const delay = item.sendAt - now;
-          if (delay <= 0) {
-            // Delete BEFORE sending (at-most-once): duplicate sends on crash are worse than losing one
-            await dbDel('identity', item.id);
-            // Already past due — send immediately
-            const c = await dbGet('contacts', item.contactId);
-            if (c) {
-              const savedActive = activeContact;
-              activeContact = c;
-              _DOM.get('msg-input').value = item.text;
-              await sendMessage({ preventDefault: () => {} });
-              activeContact = savedActive;
-            }
-          } else if (delay < 7 * MS.DAY) {
-            // Set timer for future delivery; add to _intervals so _messengerCleanup cancels
-            // it on account switch — otherwise the callback fires under the new account's
-            // globals (myKeys, activeContact) and sends as the wrong identity.
-            // clearInterval() on a setTimeout ID is valid in browsers (shared timer pool).
-            _intervals.push(setTimeout(async () => {
-              try {
-                const sched = await dbGet('identity', item.id);
-                if (!sched) return;
-                // Delete BEFORE sending (at-most-once): duplicate sends on crash are worse than losing one
-                await dbDel('identity', item.id);
-                const c = await dbGet('contacts', sched.contactId);
-                if (c) {
-                  const savedActive = activeContact;
-                  activeContact = c;
-                  _DOM.get('msg-input').value = sched.text;
-                  await sendMessage({ preventDefault: () => {} });
-                  activeContact = savedActive;
-                }
-              } catch(e) { _dbg(e, 'schedule-recover'); }
-            }, delay));
-            _dbg(null, 'Recovered scheduled message: ' + item.text?.slice(0, 30) + ' in ' + Math.round(delay / MS.MIN) + 'm');
-          }
+          _scheduledMessages().arm(item);
         }
       }
     } catch(e) { _dbg(e, 'schedule-recovery'); }
@@ -9970,6 +9937,32 @@ async function initMessenger(dbName) {
   _vault.caches.add({ clear: () => { _expiry?.clear(); _files?.clear(); } });
 
   let _isSending = false; // v3.3: Double-submit prevention
+  let _scheduler = null;
+  function _scheduledMessages() {
+    if (_scheduler) return _scheduler;
+    _scheduler = globalThis.__breezeScheduledSend.createScheduledSend({
+      identity: () => ({ id: myId, pub: myPubB64, name: myName, sigPub: _signingPubB64, secondary: _isSecondaryDevice }),
+      signal: _ac.signal, MS, version: CONFIG.PROTOCOL_VERSION, now: Date.now,
+      timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
+      get: dbGet, put: dbPut, del: dbDel,
+      lock: fn => navigator.locks ? navigator.locks.request('breeze-scheduled:' + dbName, fn) : Promise.reject(new Error('scheduled lock unavailable')),
+      claim: () => { if (_isSending) return false; _isSending = true; return true; }, release: () => { _isSending = false; },
+      permit: async c => !c.blocked && (!c.offlinePairing || c.offlinePairing.state === 'paired') && (!c.isGroup || !c.announceOnly || isGroupAdmin(c)) && await _contactVerify.permit(c),
+      prepare: (c, text, ts) => _expiry.prepare(c, text, ts), expired: meta => _expiryModule.expired(meta, correctedNow()),
+      encrypt: encryptFor, encryptGroup: encryptGroupMsg, sign: signMessage, author: (id, payload) => _groupAuthor.sign(id, payload),
+      distribute: async (c, m) => { await distributeSenderKey(c.id, m.pubB64, false, c.members.length); if (_ac.signal.aborted) throw new Error('scheduled identity changed'); await _groupLive?.distributeKey(c.id, m, false, c.members.length); },
+      distributeOwn: c => _groupLive?.distributeOwnKey(c.id, c.members.length),
+      peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, relay: relaySend,
+      consume: () => _rateLimiter.consume(), delay: timingDelay,
+      frank: f => { if (f.frankId && (globalThis.__brzApiReady?.() ?? !!API)) postAPIRaw('/abuse/record', { frankId: f.frankId, commitment: f.commitment }).catch(e => _dbg(e, 'scheduled-frank')); },
+      status: (job, state) => updateMsgStatus(job.ts, state, job.contactId, job.prepared.meta.msgId).catch(e => _dbg(e, 'scheduled-status')),
+      append: (c, m) => { if (activeContact?.id === c.id) appendMsg(m.text, true, m.ts, null, null, m); if (localStorage.getItem('brz-send-sound') !== '0') playSendSound(); haptic.send(); },
+      render: () => renderContacts().catch(e => _dbg(e, 'scheduled-contacts')),
+      copies: (c, job) => c.isGroup ? _groupLive?.depositCopies(job.prepared.members, job.prepared.payload, { ts: job.ts, ...job.prepared.fields }) : _fanOut(c, job.prepared.wire, job.ts, job.prepared.fields, { sfFor: c.id, sfPub: c.pubB64, sfName: c.name }),
+      failure: () => showToast(t('toastSendFail'), 'error'), log: e => _dbg(e, 'scheduled-send'),
+    });
+    return _scheduler;
+  }
   async function sendMessage() {
     if (!activeContact) return;
     const contact = { ...activeContact }, startedTs = correctedNow();
@@ -10235,10 +10228,11 @@ async function initMessenger(dbName) {
       showToast(t('toastSendFail'), 'error');
       // Restore message text so user doesn't lose it
       if (!input.value) input.value = text;
+    } finally {
+      // v3.1: Reset send button state
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.add('i-op-full'); sendBtn.classList.remove('pulse'); }
+      _isSending = false; // v3.3: Reset double-submit lock
     }
-    // v3.1: Reset send button state
-    if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.add('i-op-full'); sendBtn.classList.remove('pulse'); }
-    _isSending = false; // v3.3: Reset double-submit lock
     // v3.6: Track engagement for PWA install gating
     try { const c = parseInt(localStorage.getItem('brz-msgs-sent') || '0'); localStorage.setItem('brz-msgs-sent', String(c + 1)); } catch {}
   }
@@ -14096,6 +14090,7 @@ async function initMessenger(dbName) {
       // v3.6: /schedule cancel — cancel all scheduled messages
       if (rest === 'cancel') {
         try {
+          _scheduler?.stop(); _scheduler = null;
           const allIdentity = await dbGetAll('identity');
           const scheds = allIdentity.filter(i => i.id?.startsWith('sched:'));
           let count = 0;
@@ -14132,7 +14127,7 @@ async function initMessenger(dbName) {
         return;
       }
       const sendAt = Date.now() + delayMs;
-      const contact = activeContact;
+      const contact = { ...activeContact }, sender = myPubB64;
       // Store in IDB for persistence across reloads
       const schedId = 'sched:' + uid();
       // Cap total scheduled messages to prevent IDB quota exhaustion
@@ -14140,25 +14135,12 @@ async function initMessenger(dbName) {
       if (schedCount >= 20) { showToast(t('toastScheduleMax'), 'error'); return; }
       // Cap stored text to 64 KB — sendMessage() enforces this at send time, but the IDB
       // write happens earlier and an unbound value bloats the identity store on startup load.
-      await dbPut('identity', { id: schedId, contactId: contact.id, text: text.slice(0, 65536), sendAt });
+      if (_ac.signal.aborted || sender !== myPubB64) return;
+      const scheduled = { id: schedId, contactId: contact.id, recipient: contact.pubB64, sender, text: text.slice(0, 65536), sendAt };
+      if (!await dbPut('identity', scheduled, schedId)) { showToast(t('toastSendFail'), 'error'); return; }
       const timeStr = delayMs < MS.MIN ? Math.round(delayMs/MS.SEC) + 's' : delayMs < MS.HOUR ? Math.round(delayMs/MS.MIN) + 'm' : Math.round(delayMs/MS.HOUR) + 'h';
       showToast(t('toastScheduled', timeStr, text.slice(0, 30)), 'success');
-      // Set timer
-      setTimeout(async () => {
-        try {
-          const sched = await dbGet('identity', schedId);
-          if (!sched) return; // cancelled
-          const c = await dbGet('contacts', sched.contactId);
-          if (c) {
-            const savedActive = activeContact;
-            activeContact = c;
-            _DOM.get('msg-input').value = sched.text;
-            await sendMessage({ preventDefault: () => {} });
-            activeContact = savedActive;
-          }
-          await dbDel('identity', schedId);
-        } catch(e) { _dbg(e, 'schedule-send'); }
-      }, delayMs);
+      _scheduledMessages().arm(scheduled);
       return;
     }
 
