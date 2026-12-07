@@ -106,7 +106,7 @@ describe('location engine runs (send, receive, render)', () => {
 
   const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function host({ me = 'alice', contacts = [], active = null, caps = {} } = {}) {
+  function host({ me = 'alice', contacts = [], active = null, caps = {}, overrides = {} } = {}) {
     const stores = { contacts: new Map(contacts.map(c => [c.id, c])), messages: new Map() };
     const sent = [], appended = [], toasts = [], errors = [];
     const replay = new Set();
@@ -130,8 +130,9 @@ describe('location engine runs (send, receive, render)', () => {
       myId: () => me, myName: () => me, myPubB64: () => 'pub-' + me,
       isSecondary: () => false, replayCache: () => replay, intervals: () => [],
       lastSendTs: () => lastSendTs, setLastSendTs: (v) => { lastSendTs = v; },
+      ...overrides,
     });
-    return { ui, stores, sent, appended, toasts, errors, buttons };
+    return { ui, stores, sent, appended, toasts, errors, buttons, setActive: c => { active = c; } };
   }
   const settle = () => new Promise((r) => setTimeout(r, 20));
   const stubGeo = () => vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: (ok) => ok({ coords: { latitude: 35.681236, longitude: 139.767125, accuracy: 12 } }) } });
@@ -199,6 +200,67 @@ describe('location engine runs (send, receive, render)', () => {
     expect(a.errors).toEqual([]);
     expect(a.sent).toHaveLength(1);
     expect(parseGroupLocationText(a.sent[0].wire)).toEqual({ loc: { lat: 35.681236, lng: 139.767125, acc: 12 } });
+  });
+
+  it.each([null, { id: 'carol', pubB64: 'pub-carol' }])('cancels pending GPS when the selected chat changes to %j', async next => {
+    let resolve;
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: ok => { resolve = ok; } } });
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob] });
+    await a.ui.showPanel(); a.buttons['.loc-once'].onclick();
+    a.setActive(next);
+    resolve({ coords: { latitude: 1, longitude: 2 } });
+    await settle();
+    expect(a.sent).toEqual([]);
+    expect(a.stores.messages.size).toBe(0);
+    expect(a.appended).toEqual([]);
+    expect(a.toasts).toContainEqual(['toastSendFail', 'error']);
+  });
+
+  it.each([{ capabilities: [] }, { capabilities: [CAPS_LOC] }])('rechecks the recipient after capability discovery ($capabilities)', async ({ capabilities }) => {
+    stubGeo();
+    let resolve;
+    const pending = new Promise(r => { resolve = r; });
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob], overrides: { fetchMemberCapsBatch: () => pending } });
+    await a.ui.showPanel(); a.buttons['.loc-once'].onclick();
+    await settle();
+    a.setActive({ id: 'carol', pubB64: 'pub-carol' });
+    resolve({ bob: capabilities }); await settle();
+    expect(a.sent).toEqual([]);
+    expect(a.stores.messages.size).toBe(0);
+    expect(a.toasts).toContainEqual(['toastSendFail', 'error']);
+  });
+
+  it('cancels pending GPS across an identity switch even if the contact id remains selected', async () => {
+    let resolve, identity = 'first-account';
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: ok => { resolve = ok; } } });
+    const a = host({ active: { id: 'bob', pubB64: 'pub-bob' }, overrides: { myPubB64: () => identity } });
+    await a.ui.showPanel(); a.buttons['.loc-once'].onclick();
+    identity = 'second-account'; resolve({ coords: { latitude: 1, longitude: 2 } }); await settle();
+    expect(a.sent).toEqual([]);
+    expect(a.toasts).toContainEqual(['toastSendFail', 'error']);
+  });
+
+  it('does not append a capable share in a chat opened during storage', async () => {
+    stubGeo();
+    let resolve;
+    const pending = new Promise(r => { resolve = r; });
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] }, overrides: { dbPut: async store => { if (store === 'messages') await pending; } } });
+    await a.ui.showPanel(); a.buttons['.loc-once'].onclick(); await settle();
+    a.setActive({ id: 'carol', pubB64: 'pub-carol' }); resolve(); await settle();
+    expect(a.appended).toEqual([]);
+    expect(a.sent[0].to).toBe('bob');
+  });
+
+  it('does not send if there is no selection or GPS fails', async () => {
+    const empty = host(); await empty.ui.showPanel(); expect(empty.sent).toEqual([]);
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: (_ok, fail) => fail({ code: 1 }) } });
+    const a = host({ active: { id: 'bob', pubB64: 'pub-bob' } });
+    await a.ui.showPanel(); a.buttons['.loc-once'].onclick(); await settle();
+    expect(a.sent).toEqual([]);
+    expect(a.toasts).toContainEqual(['locDenied', 'error']);
   });
 
   it('live updates collapse into one record, ignore stale updates, and a stop is final', async () => {

@@ -139,20 +139,25 @@ export function createLocationShare(D) {
       D.renderContactsThrottled();
     }
     async function _shareLocationOnce() {
-      const contact = D.activeContact();
-      if (!contact || !L) return;
+      const selected = D.activeContact();
+      if (!selected || !L) return;
+      const contact = { ...selected }, sender = D.myPubB64();
+      const isSelected = () => D.activeId() === contact.id && D.activeContact()?.pubB64 === contact.pubB64 && D.myPubB64() === sender;
       let pos;
       try { pos = await _geoPos(); } catch(e) { D.showToast(D.t(e?.code === 1 ? 'locDenied' : 'locUnavailable'), 'error'); return; }
+      if (!isSelected()) { D.showToast(D.t('toastSendFail'), 'error'); return; }
       const loc = sanitizeLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy });
       if (!loc) { D.showToast(D.t('locUnavailable'), 'error'); return; }
       let ts = D.correctedNow();
       if (ts <= D.lastSendTs()) ts = D.lastSendTs() + 1;
       D.setLastSendTs(ts);
       const msgId = D.myId() + ':' + ts;
-      if (!await _peerLocCap(contact)) { await D.sendTextFallback('📍 ' + osmUrl(loc)); return; }
+      const capable = await _peerLocCap(contact);
+      if (!isSelected()) { D.showToast(D.t('toastSendFail'), 'error'); return; }
+      if (!capable) { await D.sendTextFallback('📍 ' + osmUrl(loc)); return; }
       const label = locLabel(loc);
       await D.dbPut('messages', { msgId, contactId: contact.id, text: label, mine: true, ts, loc, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
-      D.appendMsg(label, true, ts, null, null, { msgId, loc, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
+      if (D.activeId() === contact.id) D.appendMsg(label, true, ts, null, null, { msgId, loc, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
       if (!await _sendLocationWire(contact, { loc }, ts, msgId)) { D.showToast(D.t('toastSendFail'), 'error'); return; }
       await _touchContact(contact, label, ts, null);
       D.playSendSound(); D.hapticSend();
