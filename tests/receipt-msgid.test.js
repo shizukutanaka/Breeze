@@ -138,29 +138,37 @@ describe('exact message receipts (deployed source)', () => {
     expect(w.bubbles.get('101000-1').status.classes).toEqual(new Set(['delivered']));
   });
 
-  it('reads only explicitly identified messages, even with that chat closed', async () => {
-    const w = world([message(100000), message(101000), message(102000), message(100000, 'bob')]);
+  it('reads through the exact upTo using the sender clock, even with that chat closed', async () => {
+    const w = world([message(100000), message(101000, 'alice', { msgId: 'opaque-anchor' }), message(102000), message(100000, 'bob')]);
     w.switchTo('bob');
-    await w.read('alice', 103000, [{ msgId: 'self:101000', ts: 101000 }]);
-    expect(w.records.map(m => m.readAt)).toEqual([undefined, 103000, undefined, undefined]);
+    await w.read('alice', 90000, 'opaque-anchor');
+    expect(w.records.map(m => m.readAt)).toEqual([90000, 90000, undefined, undefined]);
     const reloaded = w.reload();
     w.switchTo('alice');
-    expect(w.bubbles.get('self:101000').status.classes).toEqual(new Set(['read']));
+    expect(w.bubbles.get('opaque-anchor').status.classes).toEqual(new Set(['read']));
     expect(w.bubbles.get('self:102000').status.classes).toEqual(new Set(['sent']));
-    await reloaded.read('alice', 100000);
-    expect(w.records[0].readAt).toBeUndefined();
-    await reloaded.read('alice', 102000, []);
-    await reloaded.read('alice', 102000, [null, { ts: 102000, msgId: {} }]);
-    await reloaded.read('alice', 102000, 'invalid');
+    await reloaded.read('alice', 80000, 'self:100000');
+    expect(w.records[0].readAt).toBe(90000);
+    await reloaded.read('alice', 200000, 'unknown');
+    await reloaded.read('alice', 200000, []);
+    await reloaded.read('alice', 200000, 'x'.repeat(129));
+    await reloaded.read('alice', 200000, '');
     expect(w.records[2].readAt).toBeUndefined();
   });
 
-  it('accepts timestamp-only reads only for exact-timestamp legacy records', async () => {
-    const w = world([message(100000, 'alice', { msgId: undefined }), message(101000)]);
+  it('keeps cumulative legacy reads for modern and ID-less records within that conversation', async () => {
+    const w = world([message(99000), message(100000, 'alice', { msgId: undefined }), message(101000), message(100000, 'bob')]);
     await w.read('alice', 100001);
-    expect(w.records[0].readAt).toBeUndefined();
+    expect(w.records.map(m => m.readAt)).toEqual([100001, 100001, undefined, undefined]);
     await w.read('alice', 100000);
-    expect(w.records.map(m => m.readAt)).toEqual([100000, undefined]);
+    expect(w.records.map(m => m.readAt)).toEqual([100001, 100001, undefined, undefined]);
+  });
+
+  it('does not use another conversation or an incoming record as the upTo anchor', async () => {
+    const w = world([message(100000), message(101000, 'bob'), message(102000, 'alice', { mine: false })]);
+    await w.read('alice', 200000, 'self:101000');
+    await w.read('alice', 200000, 'self:102000');
+    expect(w.D.dbPut).not.toHaveBeenCalled();
   });
 
   it('ignores absent conversations, unknown IDs, incoming/deleted records and invalid ACKs', async () => {

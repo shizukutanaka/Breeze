@@ -8947,7 +8947,9 @@ async function initMessenger(dbName) {
         // delay means the message was never really read.
         if (activeContact?.id !== snap.id) return;
         const peer = peers[snap.pubB64];
-        const receipt = { type: 'read', sender: myId, ts: Date.now(), messages: msgs.filter(m => !m.mine && !m.deleted).map(m => ({ msgId: m.msgId, ts: m.ts })) };
+        const newest = msgs.reduce((last, m) => !m.mine && !m.deleted && (!last || m.ts > last.ts) ? m : last, null);
+        if (!newest || (newest.msgId !== undefined && (typeof newest.msgId !== 'string' || !newest.msgId || newest.msgId.length > 128))) return;
+        const receipt = { type: 'read', sender: myId, ts: Date.now(), upTo: newest.msgId };
         try {
           if (peer?.dc?.readyState === 'open') {
             peer.dc.send(JSON.stringify(receipt));
@@ -12068,7 +12070,7 @@ async function initMessenger(dbName) {
             const msg = JSON.parse(e.data);
             if (handleHeartbeat(peerState.stateDC, msg)) return;
             if (msg.type === 'typing') { showTyping(contact.id, msg.senderName || contact.name); return; }
-            if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.messages); return; }
+            if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.upTo); return; }
             if (msg.type === 'presence') { _presenceCache[contact.id] = true; _lastSeenCache[contact.id] = Date.now(); _renderContactsThrottled(); return; }
           } catch {}
         };
@@ -12092,7 +12094,7 @@ async function initMessenger(dbName) {
           if (await _offlinePairing?.receive(contact, msg, ch)) return;
           // v3.6: Typing/read may still arrive on main DC (backward compat)
           if (msg.type === 'typing') { showTyping(contact.id, msg.senderName || contact.name); return; }
-          if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.messages); return; }
+          if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.upTo); return; }
           // v3 ACK
           if (msg.type === 'ack') { updateDeliveryState(msg.i, msg.st, contact.id); _directAck?.resolve(contact.pubB64, msg.i); return; }
           // v3.1: Emoji reaction
@@ -12342,7 +12344,7 @@ async function initMessenger(dbName) {
             if (s.sender === myId) continue;
             // Typing/read indicators (works both pre- and post-P2P connection)
             if (s.type === 'typing') { showTyping(contact.id, s.senderName || contact.name); continue; }
-            if (s.type === 'read') { try { const r = JSON.parse(s.data); showReadReceipt(contact.id, r.ts || r, r.messages); } catch(e) { _dbg(e, 'read-parse'); } continue; }
+            if (s.type === 'read') { try { const r = JSON.parse(s.data); showReadReceipt(contact.id, r.ts || r, r.upTo); } catch(e) { _dbg(e, 'read-parse'); } continue; }
             // WebRTC signaling
 
             try {
@@ -12943,13 +12945,17 @@ async function initMessenger(dbName) {
   };
 
   // READ RECEIPT DISPLAY
-  async function showReadReceipt(contactId, ts, messages) {
+  async function showReadReceipt(contactId, ts, upTo) {
     if (!Number.isFinite(ts) || ts <= 0) return;
-    if (messages !== undefined && (!Array.isArray(messages) || messages.length > 1000)) return;
+    if (upTo !== undefined && (typeof upTo !== 'string' || !upTo || upTo.length > 128)) return;
     try {
-      for (const m of messages || [{ ts }]) {
-        if (!m || !Number.isSafeInteger(m.ts) || m.ts <= 0 || (m.msgId !== undefined && (typeof m.msgId !== 'string' || !m.msgId || m.msgId.length > 128))) continue;
-        await updateMsgStatus(m.ts, 'read', contactId, m.msgId, ts);
+      const messages = await dbGetByIndex('messages', 'contact', contactId);
+      const own = messages.filter(m => m.mine && m.contactId === contactId);
+      const anchor = upTo === undefined ? null : own.find(m => m.msgId === upTo);
+      if (upTo !== undefined && !anchor) return;
+      const cutoff = anchor ? anchor.ts : ts;
+      for (const m of own) {
+        if (!m.deleted && m.ts <= cutoff) await updateMsgStatus(m.ts, 'read', contactId, m.msgId, ts);
       }
     } catch(e) { _dbg(e, 'read-receipt'); }
   }
