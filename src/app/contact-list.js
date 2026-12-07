@@ -232,6 +232,8 @@ export function createContactList(D) {
           renderContacts();
         } else if (action === 'block') {
           c.blocked = !c.blocked;
+          if (c.blocked) D.cancelFile?.(c.id);
+          if (D.activeContact?.id === c.id) D.activeContact.blocked = c.blocked;
           await D.dbPut('contacts', c);
           D.auditLog('contact', (c.blocked ? 'Blocked' : 'Unblocked') + ' ' + c.name, c.blocked ? 'warn' : 'info');
           if (c.blocked && D.peers[c.pubB64]) { D.peers[c.pubB64].transition('CLOSED'); D.peers[c.pubB64].pc?.close(); delete D.peers[c.pubB64]; }
