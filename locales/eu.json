@@ -1,4 +1,5 @@
 {
+  "groupSelectionInvalid": "Choose each listed person once, using their number separated by commas.",
   "vaultIdleLabel": "Vault auto-lock after inactivity",
   "vaultIdleMinutes": "{0} min",
   "vaultIdleOff": "Off",
