@@ -142,7 +142,7 @@ export function createAppOutbox(D) {
         try {
           const r = await D.post(entry, '/sealed/send', { to: payload.to, envelope: JSON.stringify(item.wire) });
           if (!active(valid)) return false;
-          if (r?.ok) return 'deposited';
+          if (r?.ok && (!item.env.isFile || (await r.json()).ack)) return 'deposited';
           if (r?.status === 429) D.quota(await r.json().catch(() => ({})));
         } catch(e) { D.log(e); }
       }

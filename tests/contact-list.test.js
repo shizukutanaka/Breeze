@@ -46,11 +46,20 @@ function harness(contacts = []) {
 }
 
 describe('contact-list extraction contract', () => {
+  it('cancels a pending file before persisting a block even when the active contact is a separate object', async () => {
+    const c = { id: 'f', pubB64: 'pub', name: 'Friend' }, h = harness([c]);
+    h.D.activeContact = { ...c };
+    h.D.cancelFile = vi.fn(); h.D.auditLog = vi.fn(); h.D._outbox = new Map(); h.D._persistOutbox = vi.fn();
+    h.D.dbPut.mockImplementation(async () => { expect(h.D.cancelFile).toHaveBeenCalledWith(c.id); expect(h.D.activeContact.blocked).toBe(true); });
+    await h.render(); h.D.showContextMenu.mockResolvedValue('block');
+    await h.rows()[0].oncontextmenu({ preventDefault() {}, clientX: 1, clientY: 2 });
+    expect(c.blocked).toBe(true);
+  });
   it('keeps the original function verbatim apart from dependency qualification', () => {
     const start = source.indexOf('  async function renderContacts() {');
     const end = source.indexOf('  return { renderContacts };', start);
     const body = source.slice(start, end).replace(/\bD\./g, '');
-    expect(createHash('sha256').update(body).digest('hex')).toBe('678489334c3858a060c014ee4a7a3b9f849fa23bbb7ae8523b244ee1ecda5744');
+    expect(createHash('sha256').update(body).digest('hex')).toBe('30f0222249ee2c74b5276869da75f540c4262239e5d30f597aa76b711eecd064');
   });
 
   it('creates the factory without eagerly reading closure bindings, and wires an inert absent bridge', () => {

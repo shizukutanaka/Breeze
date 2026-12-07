@@ -7428,13 +7428,13 @@ async function initMessenger(dbName) {
         if (!canSend()) return false;
         const result = await _depositCopy(entry, to, wire, payload, canSend);
         if (result.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
-        sent = sent || result.ok && !result.withheld;
+        sent = sent || result.ok && !result.withheld && (!requireAck || !!result.ack);
       }
       if (!sent) for (const entry of homeCandidates.slice(fanTargets.length)) {
         if (!canSend()) return false;
         const result = await _depositCopy(entry, to, wire, payload, canSend);
         if (result.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
-        if (result.ok && !result.withheld) { sent = true; break; }
+        if (result.ok && !result.withheld && (!requireAck || !!result.ack)) { sent = true; break; }
       }
       return sent;
     }
@@ -8347,7 +8347,7 @@ async function initMessenger(dbName) {
         identity: () => ({ id: myId, pub: myPubB64, name: myName }), db: { get: dbGet, put: dbPut },
         status: (pub, item, state) => updateMsgStatus(item.ts, state, pub.slice(0, 12), item.meta?.msgId || myId + ':' + item.ts),
         peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, stat: _p2pDirectStat,
-        permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
+        permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && c.pubB64 === pub && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
         canRelay: () => !_isOffline && (globalThis.__brzApiReady?.() ?? !!API),
         homeMetadata: () => _settings.relays?.length ? { fromRelays: _myHomeWire() } : {},
         buildWire: _buildWire, homes: _resolveHomeCandidates, origin: isOriginRelay, verdict: _contactRelayVerdict,
@@ -8703,6 +8703,7 @@ async function initMessenger(dbName) {
   }
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
+    cancelFile: id => { if (activeContact?.id === id) _files?.clear(); },
     get _requests() { return _requests; }, get renderSelfCard() { return renderSelfCard; }, get _listTab() { return _listTab; }, get dbGetAll() { return dbGetAll; },
     get _nameTools() { return _nameTools; }, get _DOM() { return _DOM; }, get _contactSort() { return _contactSort; }, get _collator() { return _collator; },
     get contactDisplayName() { return contactDisplayName; }, get _activeFolder() { return _activeFolder; }, get _activeLabel() { return _activeLabel; }, get _contactFilter() { return _contactFilter; }, set _contactFilter(v) { _contactFilter = v; },
@@ -9958,13 +9959,18 @@ async function initMessenger(dbName) {
   const _files = globalThis.__breezeFiles?.createFileTransfer({
     config: CONFIG, ms: MS, now: correctedNow, timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
     myId: () => myId, myPub: () => myPubB64, myName: () => myName, active: () => activeContact, peers: () => peers,
-    permit: c => _contactVerify.permit(c), compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
+    permit: async c => { const current = await dbGet('contacts', c.id); return !!current && !current.blocked && current.pubB64 === c.pubB64 && await _contactVerify.permit(current); }, compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
     relayMax: 44 * 1024, wait: waitForBuffer,
+    failed: async (c, wire, meta, payload) => {
+      const item = queueOutbox(c.pubB64, wire, meta, { v: CONFIG.PROTOCOL_VERSION, type: 'msg', sender: payload.fromPub, name: payload.fromName, payload: payload.payload, ts: payload.ts, isFile: true, disappearAt: payload.disappearAt });
+      if (item) { item.failed = true; await _persistOutbox(); }
+      await updateMsgStatus(payload.ts, 'failed', c.id, meta.msgId);
+    },
     expect: (pub, ts) => _directAck?.expect(pub, ts) || Promise.resolve(false), toast: showToast, t, dbg: _dbg,
     progress: name => { const el = document.createElement('div'); el.className = 'msg me transfer-progress'; el.textContent = t('expiryTransferring', name); _DOM.get('msg-messages')?.appendChild(el); return el; },
     group: (c, f, ts) => globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = v; }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f),
-    save: async (c, text, fileData, ts, meta) => { await dbPut('messages', { ...meta, contactId: c.id, text, fileData, ts, mine: true }); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, true, ts, null, fileData, meta); renderContacts(); },
-    accept: async (c, fileData, ts, meta) => { if (await dbGet('messages', meta.msgId)) return; const text = '📎 ' + JSON.parse(fileData).name; await dbPut('messages', { ...meta, contactId: c.id, text, ts, fileData, mine: false }); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, false, ts, null, fileData, meta); renderContacts(); },
+    save: async (c, text, fileData, ts, meta) => { if (!await dbPut('messages', { ...meta, contactId: c.id, text, fileData, ts, mine: true })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, true, ts, null, fileData, meta); renderContacts(); },
+    accept: async (c, fileData, ts, meta) => { if (await dbGet('messages', meta.msgId)) return; const text = '📎 ' + JSON.parse(fileData).name; if (!await dbPut('messages', { ...meta, contactId: c.id, text, ts, fileData, mine: false })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, false, ts, null, fileData, meta); renderContacts(); },
   });
   _vault.caches.add({ clear: () => { _expiry?.clear(); _files?.clear(); } });
 
@@ -12136,6 +12142,7 @@ async function initMessenger(dbName) {
           if (contact.offlinePairing && contact.offlinePairing.state !== 'paired' && !_offlinePairing) return;
           if (handleHeartbeat(ch, msg)) return;
           if (await _offlinePairing?.receive(contact, msg, ch)) return;
+          if (msg.type === 'file_ack') { _files?.acknowledge(contact, msg.fileId); return; }
           // v3.6: Typing/read may still arrive on main DC (backward compat)
           if (msg.type === 'typing') { showTyping(contact.id, msg.senderName || contact.name); return; }
           if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.upTo); return; }
@@ -13446,9 +13453,9 @@ async function initMessenger(dbName) {
         (async () => {
           try {
             const stored = await dbGet('messages', msgEl.dataset.msgid);
-            if (stored && stored.mine && activeContact && !activeContact.isGroup && !stored.fileData) {
+            if (stored && stored.mine && activeContact && !activeContact.isGroup) {
               const retryContact = { ...activeContact };
-              const item = queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
+              const item = stored.fileData ? _outbox.get(retryContact.pubB64)?.find(entry => entry.meta?.msgId === stored.msgId) : queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
               if (!item) return;
               await flushOutbox(retryContact.pubB64, item);
             }

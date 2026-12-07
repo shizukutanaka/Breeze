@@ -7,18 +7,78 @@ import { newVault, sealVaultRecord, openVaultRecord } from '../src/app/vault.js'
 function fixture() {
   let now = 1000;
   const frames = [], contact = { id: 'peer', pubB64: 'peer' }, meta = { ts: 1000, msgId: 'me:1000', disappearAt: 31000, authenticated: true };
-  const D = { now: () => now, ms: { MIN: 60000 }, config: { FILE_MAX: 1024, CHUNK_SIZE: 3 },
-    permit: async () => true, peers: () => ({ peer: { dc: { readyState: 'open', send: p => frames.push(p) } } }),
+  let files;
+  const D = { now: () => now, ms: { MIN: 60000, SEC: 1000 }, config: { FILE_MAX: 1024, CHUNK_SIZE: 3 },
+    permit: async () => true, peers: () => ({ peer: { dc: { readyState: 'open', send: p => { frames.push(p); if (p instanceof ArrayBuffer) { const v = new DataView(p); if (v.getUint32(16) === v.getUint32(20) - 1) queueMicrotask(() => files.acknowledge(contact, Array.from(new Uint8Array(p).subarray(0, 16), x => x.toString(16).padStart(2, '0')).join(''))); } } } } }),
     myId: () => 'me', myPub: () => 'me', myName: () => 'Me', encrypt: async x => x, expect: async () => true, wait: async () => {}, base64: x => Buffer.from(x).toString('base64'),
     progress: () => ({ remove() {} }), accept: vi.fn(async () => {}), dbg: vi.fn(),
     active: () => contact, timestamp: () => 1000, prepare: async () => ({ meta }), compress: async f => f,
     relayMax: 100, relay: vi.fn(async () => true), fanOut: vi.fn(), save: vi.fn(), releaseManifest: vi.fn(),
-    toast: vi.fn(), t: x => x, group: vi.fn(),
+    toast: vi.fn(), t: x => x, group: vi.fn(), failed: vi.fn(),
   };
-  return { D, contact, meta, frames, time: n => { now = n; }, files: createFileTransfer(D) };
+  files = createFileTransfer(D);
+  return { D, contact, meta, frames, time: n => { now = n; }, files };
 }
 const file = () => Object.assign(new Blob(['abcdefg'], { type: 'text/plain' }), { name: 'private.txt' });
 afterEach(() => vi.useRealTimers());
+describe('file handoff honesty', () => {
+  it('starts the completion ACK deadline after a slow transfer finishes writing', async () => {
+    vi.useFakeTimers(); const h = fixture();
+    h.D.wait = async () => { await vi.advanceTimersByTimeAsync(6000); };
+    expect(await h.files.binary(h.contact, file(), h.meta)).toBe(true);
+  });
+  it('does not acknowledge a binary file until persistence succeeds', async () => {
+    const sender = fixture(), receiver = fixture();
+    await sender.files.binary(sender.contact, file(), sender.meta);
+    const opened = decodeExpiry(JSON.parse(sender.frames[0]).payload, { ts: 1000 }, 1000);
+    receiver.files.manifest(receiver.contact, opened.body, opened);
+    receiver.D.accept.mockRejectedValue(new Error('disk full'));
+    for (const frame of sender.frames.filter(f => f instanceof ArrayBuffer)) await receiver.files.chunk(receiver.contact, frame);
+    expect(receiver.frames).toEqual([]);
+    expect(receiver.D.dbg).toHaveBeenCalledWith(expect.any(Error), 'binary-receive');
+  });
+  it.each(['block', 'key', 'recipient', 'identity', 'cleanup'])('cancels a %s change during encryption before deposit', async change => {
+    const h = fixture(); h.D.peers = () => ({});
+    h.D.encrypt = async () => {
+      if (change === 'block') h.contact.blocked = true;
+      if (change === 'key') h.contact.pubB64 = 'replacement';
+      if (change === 'recipient') h.D.active = () => ({ id: 'other', pubB64: 'other' });
+      if (change === 'identity') h.D.myPub = () => 'other-account';
+      if (change === 'cleanup') h.files.clear();
+      return 'ciphertext';
+    };
+    expect(await h.files.send(file())).toBe(false);
+    expect(h.D.relay).not.toHaveBeenCalled();
+    expect(h.D.save).not.toHaveBeenCalled();
+    expect(h.D.fanOut).not.toHaveBeenCalled();
+  });
+  it.each([false, undefined])('keeps an unconfirmed relay result %s visibly failed and retryable', async result => {
+    const h = fixture(); h.D.peers = () => ({}); h.D.relay.mockResolvedValue(result);
+    expect(await h.files.send(file())).toBe(false);
+    expect(h.D.save.mock.calls[0][4]).toMatchObject({ failed: true });
+    expect(h.D.failed).toHaveBeenCalledOnce();
+    expect(h.D.fanOut).not.toHaveBeenCalled();
+    expect(h.D.toast).toHaveBeenCalledWith('toastSendFail', 'error');
+    const args = h.D.relay.mock.calls[0];
+    expect(args[4]).toBe(true); expect(args[5]()).toBe(true);
+  });
+  it('passes a live cancellation guard through relay sealing and attestation', async () => {
+    const h = fixture(); h.D.peers = () => ({});
+    h.D.relay.mockImplementation(async (...args) => { h.contact.blocked = true; expect(args[5]()).toBe(false); return false; });
+    expect(await h.files.send(file())).toBe(false);
+    expect(h.D.save).not.toHaveBeenCalled();
+  });
+  it('does not call chunk writes a confirmed direct delivery', async () => {
+    vi.useFakeTimers(); const h = fixture();
+    Object.assign(h.meta, { authenticated: false, disappearAt: undefined });
+    h.D.peers = () => ({ peer: { dc: { readyState: 'open', send() {} } } });
+    const sending = h.files.send(file());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await sending).toBe(true);
+    expect(h.D.relay).toHaveBeenCalledOnce();
+    expect(h.D.save.mock.calls[0][4]).toMatchObject({ dep: true });
+  });
+});
 describe('timed binary manifest and immutable deadlines', () => {
   it('acknowledges the authenticated manifest before sending chunks and verifies completion', async () => {
     vi.useFakeTimers(); const h = fixture();
@@ -59,7 +119,7 @@ describe('timed binary manifest and immutable deadlines', () => {
     const h = fixture(); h.D.peers = () => ({});
     expect(await h.files.send(file())).toBe(true);
     expect(h.D.relay.mock.calls[0][1]).toMatchObject({ disappearAt: 31000 });
-    expect(h.D.fanOut.mock.calls[0].at(-1)).toMatchObject({ disappearAt: 31000 });
+    expect(h.D.fanOut.mock.calls[0][4]).toMatchObject({ disappearAt: 31000 });
     expect(h.D.save).toHaveBeenCalledOnce();
   });
 });
