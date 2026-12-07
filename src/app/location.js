@@ -116,16 +116,18 @@ export function createLocationShare(D) {
       const capsById = await D.fetchMemberCapsBatch([contact.id]);
       return (capsById[contact.id] || []).includes(CAPS_LOC);
     }
-    async function _sendLocationWire(contact, payload, ts, msgId) {
+    async function _sendLocationWire(contact, payload, ts, msgId, canSend) {
+      if (canSend && !canSend()) return false;
       if (contact.isGroup) {
         const wire = L?.groupTextForLocation(payload);
-        return wire ? D.sendGroupTransport(contact, wire, ts, msgId, null) : false;
+        return wire ? D.sendGroupTransport(contact, wire, ts, msgId, null, {}, canSend) : false;
       }
       const wire = L?.buildLocationPayload(payload);
       const enc = wire && await D.encryptFor(wire, contact.pubB64);
-      if (!enc) return false;
-      await D.relaySend(contact.id, { to: contact.id, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: enc, ts, isLocation: true }, contact.pubB64);
-      D.fanOut(contact, wire, ts, { isLocation: true }, { isLocation: true, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name });
+      if (!enc || canSend && !canSend()) return false;
+      await D.relaySend(contact.id, { to: contact.id, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: enc, ts, isLocation: true }, contact.pubB64, undefined, false, canSend);
+      if (canSend && !canSend()) return false;
+      D.fanOut(contact, wire, ts, { isLocation: true }, { isLocation: true, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name }, canSend);
       return true;
     }
     async function _touchContact(contact, label, ts, alertText) {
@@ -162,57 +164,88 @@ export function createLocationShare(D) {
       await _touchContact(contact, label, ts, null);
       D.playSendSound(); D.hapticSend();
     }
+    function _isLive(sess) {
+      if (_liveShares.get(sess.contact.id) !== sess) return false;
+      if (D.myId() !== sess.senderId || D.myPubB64() !== sess.senderPub || D.isBlocked?.() || D.activeId() !== sess.contact.id || D.activeContact()?.pubB64 !== sess.contact.pubB64) {
+        _stopLiveShare(sess.contact.id, true);
+        return false;
+      }
+      return true;
+    }
+    function _stopAllLiveShares() {
+      for (const id of _liveShares.keys()) _stopLiveShare(id, true);
+    }
     async function _startLiveShare(contact, minutes) {
       if (!L || _liveShares.has(contact.id)) { if (_liveShares.has(contact.id)) D.showToast(D.t('locLiveAlready'), 'info'); return; }
-      if (!await _peerLocCap(contact)) { D.showToast(D.t(contact.isGroup ? 'locGroupNoCap' : 'locPeerNoCap'), 'error'); return; }
-      let pos;
-      try { pos = await _geoPos(); } catch(e) { D.showToast(D.t(e?.code === 1 ? 'locDenied' : 'locUnavailable'), 'error'); return; }
-      const loc = sanitizeLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy });
-      if (!loc) { D.showToast(D.t('locUnavailable'), 'error'); return; }
+      contact = { ...contact, ...(contact.members ? { members: contact.members.map(m => ({ ...m })) } : {}) };
       const sid = Date.now().toString(36);
       const until = Date.now() + minutes * D.MS.MIN;
-      const msgId = liveRecordId(D.myId(), sid);
-      const ts = D.correctedNow();
-      const sess = { sid, until, seq: 0, timer: null };
+      const sess = { sid, until, seq: 0, timer: null, contact, senderId: D.myId(), senderPub: D.myPubB64(), controller: new AbortController(), busy: false };
+      const valid = () => _isLive(sess);
       _liveShares.set(contact.id, sess);
-      await D.dbPut('messages', { msgId, contactId: contact.id, text: locLabel(loc), mine: true, ts, loc, liveUntil: until, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
+      _renderLiveChip();
+      try {
+      const capable = await _peerLocCap(contact);
+      if (!valid()) return;
+      if (!capable) { _stopLiveShare(contact.id, true); D.showToast(D.t(contact.isGroup ? 'locGroupNoCap' : 'locPeerNoCap'), 'error'); return; }
+      let pos;
+      try { pos = await _geoPos(); } catch(e) { if (valid()) { _stopLiveShare(contact.id, true); D.showToast(D.t(e?.code === 1 ? 'locDenied' : 'locUnavailable'), 'error'); } return; }
+      if (!valid()) return;
+      const loc = sanitizeLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy });
+      if (!loc) { _stopLiveShare(contact.id, true); D.showToast(D.t('locUnavailable'), 'error'); return; }
+      const msgId = liveRecordId(sess.senderId, sid);
+      const ts = D.correctedNow();
+      await D.dbPut('messages', { msgId, contactId: contact.id, text: locLabel(loc), mine: true, ts, loc, liveUntil: until, ...(contact.isGroup ? { senderName: D.myName() } : {}) }, undefined, sess.controller.signal);
+      if (!valid()) return;
       if (D.activeId() === contact.id) D.appendMsg(locLabel(loc), true, ts, null, null, { msgId, loc, liveUntil: until, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
-      await _sendLocationWire(contact, { loc, live: sid, seq: 0, until }, ts, msgId);
+      await _sendLocationWire(contact, { loc, live: sid, seq: 0, until }, ts, msgId, valid);
+      if (!valid()) return;
       sess.timer = setInterval(() => { _liveTick(contact.id).catch(e => D.dbg(e, 'live-tick')); }, LIVE_INTERVAL_MS);
       D.intervals().push(sess.timer);
       _renderLiveChip();
       D.showToast(D.t('locLiveStarted'), 'success');
+      } catch(e) { if (valid()) _stopLiveShare(contact.id, true); D.dbg(e, 'loc-live'); }
     }
     async function _liveTick(contactId) {
       const sess = _liveShares.get(contactId);
-      if (!sess) return;
+      if (!sess || !_isLive(sess) || sess.busy) return;
       if (Date.now() >= sess.until) { _stopLiveShare(contactId); return; }
+      sess.busy = true;
+      const valid = () => _isLive(sess);
+      try {
       const contact = await D.dbGet('contacts', contactId).catch(() => null);
-      if (!contact) { _stopLiveShare(contactId, true); return; }
+      if (!valid()) return;
+      if (!contact || contact.pubB64 !== sess.contact.pubB64 || !!contact.isGroup !== !!sess.contact.isGroup) { _stopLiveShare(contactId, true); return; }
       let pos;
-      try { pos = await _geoPos(); } catch(e) { D.dbg(e, 'live-geo'); _stopLiveShare(contactId); return; }
+      try { pos = await _geoPos(); } catch(e) { D.dbg(e, 'live-geo'); if (valid()) _stopLiveShare(contactId); return; }
+      if (!valid()) return;
       const loc = sanitizeLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy });
       if (!loc) return;
       sess.seq++;
       const ts = D.correctedNow();
-      const msgId = liveRecordId(D.myId(), sess.sid);
+      const msgId = liveRecordId(sess.senderId, sess.sid);
       const rec = await D.dbGet('messages', msgId).catch(() => null);
-      if (rec) { rec.loc = loc; rec.ts = ts; rec.text = locLabel(loc); await D.dbPut('messages', rec); _rerenderLocBubble(rec); }
-      await _sendLocationWire(contact, { loc, live: sess.sid, seq: sess.seq, until: sess.until }, ts, msgId);
+      if (!valid()) return;
+      if (rec) { const next = { ...rec, loc, ts, text: locLabel(loc) }; await D.dbPut('messages', next, undefined, sess.controller.signal); if (!valid()) return; _rerenderLocBubble(next); }
+      await _sendLocationWire(sess.contact, { loc, live: sess.sid, seq: sess.seq, until: sess.until }, ts, msgId, valid);
+      } finally { sess.busy = false; }
     }
     function _stopLiveShare(contactId, silent) {
       const sess = _liveShares.get(contactId);
       if (!sess) return;
       clearInterval(sess.timer);
       _liveShares.delete(contactId);
+      sess.controller.abort();
       _renderLiveChip();
+      if (silent) return;
+      const sameIdentity = () => D.myId() === sess.senderId && D.myPubB64() === sess.senderPub && !D.isBlocked?.();
       (async () => {
-        const msgId = liveRecordId(D.myId(), sess.sid);
+        const msgId = liveRecordId(sess.senderId, sess.sid);
         const rec = await D.dbGet('messages', msgId).catch(() => null);
+        if (!sameIdentity()) return;
         if (rec) { rec.liveEnded = true; await D.dbPut('messages', rec); _rerenderLocBubble(rec); }
         if (!silent) {
-          const contact = await D.dbGet('contacts', contactId).catch(() => null);
-          if (contact) await _sendLocationWire(contact, { live: sess.sid, stopped: true }, D.correctedNow(), msgId);
+          await _sendLocationWire(sess.contact, { live: sess.sid, stopped: true }, D.correctedNow(), msgId, sameIdentity);
           D.showToast(D.t('locLiveStopped'), 'info');
         }
       })().catch(e => D.dbg(e, 'live-stop'));
@@ -275,7 +308,7 @@ export function createLocationShare(D) {
       const btn = document.createElement('button');
       btn.className = 'btn btn-o btn-sm';
       btn.textContent = D.t('locStop');
-      btn.onclick = () => _stopLiveShare(D.activeId());
+      btn.onclick = () => _stopLiveShare(sess.contact.id);
       chip.append(label, btn);
       D.domGet('msg-input-bar')?.before(chip);
     }
@@ -303,5 +336,5 @@ export function createLocationShare(D) {
     }
 
 
-  return { showPanel: _showLocationPanel, applyLocation: _applyLocation, renderLiveChip: _renderLiveChip, locCardInner: _locCardInner };
+  return { showPanel: _showLocationPanel, applyLocation: _applyLocation, renderLiveChip: _renderLiveChip, locCardInner: _locCardInner, stopAll: _stopAllLiveShares };
 }

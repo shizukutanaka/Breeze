@@ -137,6 +137,91 @@ describe('location engine runs (send, receive, render)', () => {
   const settle = () => new Promise((r) => setTimeout(r, 20));
   const stubGeo = () => vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: (ok) => ok({ coords: { latitude: 35.681236, longitude: 139.767125, accuracy: 12 } }) } });
 
+  function liveDOM() {
+    let tick, stop;
+    vi.stubGlobal('setInterval', fn => { tick = fn; return 1; });
+    vi.stubGlobal('clearInterval', vi.fn());
+    vi.stubGlobal('document', { querySelector: () => null, createElement: tag => {
+      const el = { append() {} };
+      if (tag === 'button') Object.defineProperty(el, 'onclick', { set: fn => { stop = fn; } });
+      return el;
+    } });
+    return { tick: () => tick(), stop: () => stop() };
+  }
+
+  it.each(['stop', 'chat', 'identity', 'account', 'vault', 'key'])('cancels encryption in flight on %s', async action => {
+    const dom = liveDOM(); stubGeo();
+    let release, hold = false, pub = 'pub-alice', blocked = false;
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const encrypted = [];
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] }, overrides: {
+      myPubB64: () => pub, isBlocked: () => blocked,
+      encryptFor: async wire => { encrypted.push(wire); if (hold && !wire.includes('"stopped"')) await new Promise(r => { release = r; }); return 'enc:' + wire; },
+    } });
+    await a.ui.showPanel(); a.buttons['.loc-live-15'].onclick(); await settle();
+    hold = true; dom.tick(); await settle();
+    expect(release).toBeTypeOf('function');
+    if (action === 'stop') dom.stop();
+    if (action === 'chat') { a.setActive({ id: 'carol', pubB64: 'pub-carol' }); a.ui.stopAll(); a.setActive(bob); }
+    if (action === 'identity') pub = 'other-identity';
+    if (action === 'account') a.ui.stopAll();
+    if (action === 'vault') { blocked = true; a.ui.stopAll(); }
+    if (action === 'key') bob.pubB64 = 'replaced-key';
+    await settle(); release(); await settle();
+    expect(a.sent.filter(e => !parseLocationPayload(e.payload.slice(4)).stopped)).toHaveLength(1);
+    expect(a.sent.every(e => e.to === 'bob')).toBe(true);
+    expect(a.errors).toEqual([]);
+  });
+
+  it.each(['stop', 'chat', 'account', 'vault'])('cancels the initial GPS on %s without persisting any position', async action => {
+    const dom = liveDOM(); let gps, blocked = false;
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: ok => { gps = ok; } } });
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] }, overrides: { isBlocked: () => blocked } });
+    await a.ui.showPanel(); a.buttons['.loc-live-15'].onclick(); await settle();
+    if (action === 'stop') dom.stop();
+    else { if (action === 'chat') a.setActive(null); if (action === 'vault') blocked = true; a.ui.stopAll(); }
+    gps({ coords: { latitude: 1, longitude: 2 } }); await settle();
+    expect(a.stores.messages.size).toBe(0);
+    expect(a.sent.filter(e => !parseLocationPayload(e.payload.slice(4)).stopped)).toHaveLength(0);
+    expect(a.toasts).not.toContainEqual(['locLiveStarted', 'success']);
+  });
+
+  it('does not read a replacement recipient from storage and serializes ticks', async () => {
+    const dom = liveDOM(); stubGeo();
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] } });
+    await a.ui.showPanel(); a.buttons['.loc-live-15'].onclick(); await settle();
+    dom.tick(); dom.tick(); await settle();
+    expect(a.sent).toHaveLength(2);
+    a.stores.contacts.set('bob', { ...bob, pubB64: 'attacker' });
+    dom.tick(); await settle();
+    expect(a.sent).toHaveLength(2);
+    expect([...a.stores.messages.values()]).toHaveLength(1);
+    a.ui.stopAll();
+  });
+
+  it('Stop cancels a live tick whose GPS callback is already pending', async () => {
+    let tick, stop, gps;
+    vi.stubGlobal('setInterval', fn => { tick = fn; return 1; });
+    vi.stubGlobal('clearInterval', vi.fn());
+    vi.stubGlobal('document', { querySelector: () => null, createElement: tag => {
+      const el = { append() {} };
+      if (tag === 'button') Object.defineProperty(el, 'onclick', { set: fn => { stop = fn; } });
+      return el;
+    } });
+    stubGeo();
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] } });
+    await a.ui.showPanel(); a.buttons['.loc-live-15'].onclick(); await settle();
+    expect(a.sent).toHaveLength(1);
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: ok => { gps = ok; } } });
+    tick(); await settle(); stop(); await settle();
+    gps({ coords: { latitude: 1, longitude: 2 } }); await settle();
+    expect(a.sent.map(e => parseLocationPayload(e.payload.slice(4)))).toHaveLength(2);
+    expect([...a.stores.messages.values()][0].loc.lat).toBe(35.681236);
+  });
+
   it('renders a location card instead of throwing', () => {
     const { ui } = host();
     const card = ui.locCardInner({ loc: { lat: 35.681236, lng: 139.767125, acc: 12 } });
