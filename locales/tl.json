@@ -567,6 +567,7 @@
   "devLinkToHint": "I-scan ang code na ipinapakita ng /link sa iyong PRIMARY device (o i-paste ang key nito gamit ang /linkto <key>). Dapat ay naidagdag muna ng primary ang device na ito.",
   "histSendAsk": "Ipadala ang iyong history ng pag-uusap sa bagong device? Naglalakbay ito nang naka-encrypt, device papunta sa device — hindi ito nakikita ng relay.",
   "histSent": "Naipadala ang history sa iyong ibang device",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Walang history na maipapadala",
   "histNoDevices": "Wala pang naka-link na device — mag-link muna ng isa gamit ang /link",
   "histReceived": "Natanggap na history: {0} mensahe mula sa iyong ibang device",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Ang larangan ng contact card {0} ay hindi valid.",
   "ccNoBreeze": "Ang kard na ito ay walang Breeze identity upang idagdag bilang isang chat contact.",
   "ccSafetyMismatch": "Ang numero ng seguridad ng Breeze ay hindi katugma sa pampublikong susi.",
-  "ccKeyConflict": "Ang ibang susi ay naka-save na para sa ID ng kontak na ito."
+  "ccKeyConflict": "Ang ibang susi ay naka-save na para sa ID ng kontak na ito.",
+  "checkinTitle": "Paalala sa kaligtasan",
+  "checkinSafe": "Ligtas ako",
+  "checkinHelp": "Kailangan ko ng tulong",
+  "checkinSheetText": "Ipadala ang iyong katayuan sa lahat ng kontak nang sabay-sabay. Walang lokasyong kalakip.",
+  "checkinAck": "Kumpirmahin",
+  "checkinAckSafe": "Natanggap — natutuwa akong ligtas ka ✅",
+  "checkinAckHelp": "Natanggap — nandito ako. Ano ang kailangan mo?",
+  "checkinFallbackSafe": "✅ Ligtas ako (paalala sa kaligtasan)",
+  "checkinFallbackHelp": "🆘 Kailangan ko ng tulong (paalala sa kaligtasan)",
+  "checkinSent": "Naipadala ang paalala sa {0} kontak",
+  "checkinCooldown": "Masyadong maaga — ang susunod na paalala ay maaari sa loob ng {0} min",
+  "checkinNoContacts": "Magdagdag muna ng kontak upang magpadala ng paalala",
+  "checkinSendFailed": "Hindi maipadala ang paalala"
 }

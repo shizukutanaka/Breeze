@@ -5,6 +5,13 @@ import { encodeExpiry } from '../src/app/disappearing.js';
 import { outboxWorld, NOW, PEER, ME } from './helpers/outbox-world.js';
 
 describe('reliable outbox', () => {
+  it.each([false, true])('requires a positive deposit ACK on file retry: %s', async ack => {
+    const w = outboxWorld({ canRelay: () => true, peer: () => null, post: vi.fn(async () => ({ ok: true, json: async () => ({ ack }) })) });
+    w.item.env = { type: 'msg', ts: NOW, isFile: true, payload: 'original', sender: ME };
+    await w.flush();
+    expect(w.queue.get(PEER)).toHaveLength(ack ? 0 : 1);
+    expect(!!w.records.get(w.item.meta.msgId).dep).toBe(ack);
+  });
   it('does nothing for an empty peer queue', async () => {
     const w = outboxWorld({ items: [] });
     await w.flush();

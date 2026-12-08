@@ -143,9 +143,11 @@ export function createStickersUI(D) {
   }
 
   async function _sendSticker(sticker) {
-    const contact = D.activeContact();
+    const selected = D.activeContact();
+    const contact = selected && { ...selected };
     const clean = sanitizeSticker(sticker);
     if (!clean || !contact) return false;
+    try {
     const label = stickerLabel(clean);
     let ts = D.correctedNow();
     const lastTs = D.lastSendTs();
@@ -154,33 +156,41 @@ export function createStickersUI(D) {
     const myId = D.myId();
     const myName = D.myName();
     const myPubB64 = D.myPubB64();
+    const valid = () => !D.signal?.aborted && D.myId() === myId && D.myPubB64() === myPubB64 && D.activeContact()?.id === contact.id && D.activeContact()?.pubB64 === contact.pubB64 && !D.activeContact()?.blocked;
+    const cancelled = () => { D.showToast(D.t('toastSendFail'), 'error'); return false; };
+    if (!valid()) return cancelled();
     const msgId = myId + ':' + ts;
     if (contact.isGroup) {
       const members = (contact.members || []).filter(m => m.id !== myId);
       if (!members.every(m => (m.caps || []).includes(CAPS_STICKER))) {
-        if (clean.emoji) { await D.sendTextFallback(clean.emoji); return true; }
+        if (clean.emoji) { await D.sendTextFallback(clean.emoji, valid); return valid(); }
         D.showToast(D.t('stickersGroupNoCap'), 'error'); return false;
       }
       const wire = groupTextForSticker(clean);
       if (!wire) return false;
       const sent = await D.sendGroupTransport(contact, wire, ts, msgId, async () => {
+        if (!valid()) throw new Error('sticker send cancelled');
         await D.dbPut('messages', { msgId, contactId: contact.id, text: label, mine: true, ts, sticker: clean, senderName: myName });
-        D.appendMsg(label, true, ts, null, null, { msgId, sticker: clean, senderName: myName });
-      });
+        if (valid()) D.appendMsg(label, true, ts, null, null, { msgId, sticker: clean, senderName: myName });
+      }, {}, valid);
       if (!sent) { D.showToast(D.t('toastSendFail'), 'error'); return false; }
     } else {
       const capsById = await D.fetchMemberCapsBatch([contact.id]);
+      if (!valid()) return cancelled();
       if (!(capsById[contact.id] || []).includes(CAPS_STICKER)) {
-        if (clean.emoji) { await D.sendTextFallback(clean.emoji); return true; }
+        if (clean.emoji) { await D.sendTextFallback(clean.emoji, valid); return valid(); }
         D.showToast(D.t('stickersPeerNoCap'), 'error'); return false;
       }
       const wire = buildStickerPayload(clean);
       const enc = wire && await D.encryptFor(wire, contact.pubB64);
+      if (!valid()) return cancelled();
       if (!enc) { D.showToast(D.t('toastSendFail'), 'error'); return false; }
       await D.dbPut('messages', { msgId, contactId: contact.id, text: label, mine: true, ts, sticker: clean });
+      if (!valid()) return cancelled();
       D.appendMsg(label, true, ts, null, null, { msgId, sticker: clean });
-      await D.relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: enc, ts, isSticker: true }, contact.pubB64);
-      D.fanOut(contact, wire, ts, { isSticker: true }, { isSticker: true, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name });
+      await D.relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: enc, ts, isSticker: true }, contact.pubB64, contact, false, valid);
+      if (!valid()) return cancelled();
+      D.fanOut(contact, wire, ts, { isSticker: true }, { isSticker: true, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name }, valid);
     }
     contact.lastMsg = label; contact.lastMsgAt = ts;
     const stored = await D.dbGet('contacts', contact.id).catch(() => null);
@@ -188,6 +198,7 @@ export function createStickersUI(D) {
     D.renderContactsThrottled();
     D.playSendSound(); D.hapticSend();
     return true;
+    } catch (err) { D.dbg(err, 'sticker-send'); D.showToast(D.t('toastSendFail'), 'error'); return false; }
   }
 
   let _stickerPanel = null;

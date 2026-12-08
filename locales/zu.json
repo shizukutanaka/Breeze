@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Skena ikhodi ekhonjiswe yi-/link kudivayisi yakho ye-PRIMARY (noma unamathisele ukhiye wayo nge-/linkto <key>). I-primary kufanele yengeze lo mshini kuqala.",
   "histSendAsk": "Thumela umlando wakho wengxoxo kwisisetshenziswa esisha? Ihamba ngokubethela, idivayisi kuya kudivayisi — i-relay ayikaze ibone.",
   "histSent": "Umlando uthunyelwe kwesinye isisetshenziswa sakho",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Awukho umlando ongawuthumela",
   "histNoDevices": "Awekho amadivayisi axhunyiwe okwamanje — xhumanisa eyodwa /link kuqala",
   "histReceived": "Umlando watholakele: {0} imiyalezo evela kwesinye isisetshenziswa sakho",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Inkambu yekhadi lokuxhumana {0} ayisebenzi.",
   "ccNoBreeze": "Leli khadi alinalo igama likaBreeze lokungeza njengesixhumanisi sokuxoxa.",
   "ccSafetyMismatch": "Inombolo yokuphepha yeBreeze ayifani nesibonakaliso somphakathi.",
-  "ccKeyConflict": "Isihluthulelo esihlukile sesivele sigcinwe kule nkomba yokuxhumana."
+  "ccKeyConflict": "Isihluthulelo esihlukile sesivele sigcinwe kule nkomba yokuxhumana.",
+  "checkinTitle": "Isaziso sokuphepha",
+  "checkinSafe": "Ngiphephile",
+  "checkinHelp": "Ngidinga usizo",
+  "checkinSheetText": "Thumela isimo sakho kubo bonke othintana nabo ngesikhathi esisodwa. Ayikho indawo enamathiselwe.",
+  "checkinAck": "Qinisekisa",
+  "checkinAckSafe": "Kutholiwe — ngiyajabula ukuthi uphephile ✅",
+  "checkinAckHelp": "Kutholiwe — ngilapha. Udingani?",
+  "checkinFallbackSafe": "✅ Ngiphephile (isaziso sokuphepha)",
+  "checkinFallbackHelp": "🆘 Ngidinga usizo (isaziso sokuphepha)",
+  "checkinSent": "Isaziso sithunyelwe koxhumana nabo abangu-{0}",
+  "checkinCooldown": "Kusheshe kakhulu — isaziso esilandelayo singathunyelwa emizuzwini engu-{0}",
+  "checkinNoContacts": "Faka oxhumana naye kuqala ukuze uthumele isaziso",
+  "checkinSendFailed": "Isaziso asithunyelwanga"
 }

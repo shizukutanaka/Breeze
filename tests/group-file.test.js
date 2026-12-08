@@ -115,6 +115,7 @@ describe('sendGroupFile (fake deps)', () => {
       dbPut: async (store, rec) => { calls.stored.push([store, rec]); },
       dbGet: async () => null,
       appendMsg: (...a) => { calls.appended.push(a); },
+      updateMsgStatus: async () => {},
       showToast: (msg, kind) => { calls.toasts.push([msg, kind]); },
       t: (k) => k, renderContacts: () => {}, dbg: () => {},
     };
@@ -174,7 +175,10 @@ describe('wiring', () => {
   });
 
   it('_sendFile routes groups to the module instead of refusing them', () => {
-    expect(html).toContain('async function _sendFile(file) { return _files?.send(file); }');
+    const start = html.indexOf('  async function _sendFile(');
+    const sendFile = html.slice(start, html.indexOf('  // A slash command', start));
+    expect(sendFile).toContain('return _files?.send(file);');
+    expect(sendFile).toContain('_fileSelectionValid(selection)');
     expect(fileTransfer).toContain('if (snapshot.isGroup) return await D.group(snapshot, file, ts);');
     expect(html).toContain('globalThis.__breezeGroupFile?.sendGroupFile({');
     expect(html).not.toContain('groupNoFileVoice');

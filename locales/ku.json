@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Koda ku ji hêla /link ve li ser cîhaza xwe ya PRIMARY tê nîşandan skan bikin (an jî mifteya wê bi /linkto <key> ve zeliqînin). Ya sereke divê pêşî ev cîhaz lê zêde kiribe.",
   "histSendAsk": "Hûn rabirdûya axaftina xwe bişînin cîhaza nû? Ew bi şîfrekirî digere, cîhaz bi cîhaz re rêwîtiyê dike - relay qet wê nabîne.",
   "histSent": "Dîroka ku ji cîhaza we ya din ra hatîye şandin",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Dîrok tune ku were şandin",
   "histNoDevices": "Hêj cîhazên girêdayî tune - pêşî yekê bi /link ve girêbidin",
   "histReceived": "Dîroka hatî wergirtin: {0} peyamên ji cîhaza we ya din",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Xala kartê têkilî {0} bêhempa ye.",
   "ccNoBreeze": "Ev kartê ne xwedî nasnameya Breeze ji bo ku wek têkiliyên chat zêde bike.",
   "ccSafetyMismatch": "Numera ewlekarîya Breeze li gel keyê giştî nayê.",
-  "ccKeyConflict": "Ji bo vê nasnameya têkilî, keyeke din hatiye qeydkirin."
+  "ccKeyConflict": "Ji bo vê nasnameya têkilî, keyeke din hatiye qeydkirin.",
+  "checkinTitle": "Agahdariya ewlehiyê",
+  "checkinSafe": "Ez ewle me",
+  "checkinHelp": "Pêwîstiya min bi alîkariyê heye",
+  "checkinSheetText": "Rewşa xwe ji hemû têkiliyan re yekser bişînin. Tu cih nayê pêvekirin.",
+  "checkinAck": "Piştrast bike",
+  "checkinAckSafe": "Hat wergirtin — kêfxweş im ku tu ewle yî ✅",
+  "checkinAckHelp": "Hat wergirtin — ez li vir im. Tu çi hewce dikî?",
+  "checkinFallbackSafe": "✅ Ez ewle me (agahdariya ewlehiyê)",
+  "checkinFallbackHelp": "🆘 Pêwîstiya min bi alîkariyê heye (agahdariya ewlehiyê)",
+  "checkinSent": "Agahdarî ji {0} têkiliyan re hat şandin",
+  "checkinCooldown": "Pir zû ye — agahdariya din di {0} xulekan de mimkun e",
+  "checkinNoContacts": "Ji bo şandina agahdariyê pêşî têkiliyek zêde bike",
+  "checkinSendFailed": "Agahdarî nehat şandin"
 }

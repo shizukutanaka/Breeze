@@ -1017,6 +1017,7 @@
   "devLinkToHint": "プライマリ端末で /link と表示されるコードをスキャンしてください（または /linkto <キー> で貼り付け）。先にプライマリ側でこの端末が追加されている必要があります。",
   "histSendAsk": "会話履歴を新しい端末に送りますか？端末間で暗号化して渡し、中継サーバーが内容を見ることはありません。",
   "histSent": "履歴をもう一方の端末に送りました",
+  "histFailed": "履歴の転送が完了していません。一部の会話が欠けている可能性があります。/history でもう一度お試しください。",
   "histEmpty": "送る履歴がありません",
   "histNoDevices": "リンク済みの端末がありません。先に /link でリンクしてください",
   "histReceived": "履歴を受け取りました：{0}件のメッセージ",
@@ -1243,5 +1244,18 @@
   "ccInvalidField": "連絡先カードの項目 {0} が不正です。",
   "ccNoBreeze": "このカードにはチャット連絡先として追加できる Breeze 側の身元がありません。",
   "ccSafetyMismatch": "Breeze の安全番号が公開鍵と一致しません。",
-  "ccKeyConflict": "この連絡先 ID には別の鍵がすでに保存されています。"
+  "ccKeyConflict": "この連絡先 ID には別の鍵がすでに保存されています。",
+  "checkinTitle": "安否確認",
+  "checkinSafe": "無事です",
+  "checkinHelp": "助けが必要です",
+  "checkinSheetText": "全連絡先へ今の状態を一斉送信します。位置情報は付きません。",
+  "checkinAck": "確認した",
+  "checkinAckSafe": "よかった、無事で何よりです ✅",
+  "checkinAckHelp": "気づきました。こちらにいます — 何が必要ですか？",
+  "checkinFallbackSafe": "✅ 無事です（安否確認）",
+  "checkinFallbackHelp": "🆘 助けが必要です（安否確認）",
+  "checkinSent": "{0} 件の連絡先へ送信しました",
+  "checkinCooldown": "間隔が短すぎます。次の送信は {0} 分後からできます",
+  "checkinNoContacts": "先に連絡先を追加してください",
+  "checkinSendFailed": "送信できませんでした"
 }

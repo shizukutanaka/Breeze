@@ -571,6 +571,7 @@
   "devLinkToHint": "Zeskanuj kod pokazany przez /link na URZĄDZENIU GŁÓWNYM (lub wklej jego klucz przez /linkto <klucz>). Urządzenie główne musiało najpierw dodać to urządzenie.",
   "histSendAsk": "Wysłać historię rozmów na nowe urządzenie? Podróżuje zaszyfrowana, z urządzenia na urządzenie — przekaźnik jej nigdy nie widzi.",
   "histSent": "Historia wysłana na drugie urządzenie",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Brak historii do wysłania",
   "histNoDevices": "Brak połączonych urządzeń — najpierw połącz jedno przez /link",
   "histReceived": "Odebrano historię: {0} wiadomości z drugiego urządzenia",
@@ -1264,5 +1265,18 @@
   "ccInvalidField": "Pole karty kontaktowej {0} jest nieważne.",
   "ccNoBreeze": "Ta karta nie ma identyfikatu Breeze do dodania jako kontakt czatu.",
   "ccSafetyMismatch": "Numer bezpieczeństwa Breeze nie pasuje do klucza publicznego.",
-  "ccKeyConflict": "Zatrzymany jest inny klucz do identyfikatu kontaktowego."
+  "ccKeyConflict": "Zatrzymany jest inny klucz do identyfikatu kontaktowego.",
+  "checkinTitle": "Zgłoszenie bezpieczeństwa",
+  "checkinSafe": "U mnie wszystko w porządku",
+  "checkinHelp": "Potrzebuję pomocy",
+  "checkinSheetText": "Wyślij swój status do wszystkich kontaktów naraz. Nie jest dołączana żadna lokalizacja.",
+  "checkinAck": "Potwierdź",
+  "checkinAckSafe": "Odebrano — cieszę się, że u Ciebie wszystko w porządku ✅",
+  "checkinAckHelp": "Odebrano — jestem tutaj. Czego potrzebujesz?",
+  "checkinFallbackSafe": "✅ U mnie wszystko w porządku (zgłoszenie bezpieczeństwa)",
+  "checkinFallbackHelp": "🆘 Potrzebuję pomocy (zgłoszenie bezpieczeństwa)",
+  "checkinSent": "Zgłoszenie wysłane do {0} kontaktów",
+  "checkinCooldown": "Za wcześnie — następne zgłoszenie jest możliwe za {0} min",
+  "checkinNoContacts": "Najpierw dodaj kontakt, aby wysłać zgłoszenie",
+  "checkinSendFailed": "Nie udało się wysłać zgłoszenia"
 }

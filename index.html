@@ -235,6 +235,15 @@ input:focus, textarea:focus, select:focus, .field:focus { background: var(--s3);
 .sticker-cell img { width: 56px; height: 56px; object-fit: contain }
 .sticker-cell .stk-emoji { font-size: 40px }
 .msg-loc a { color: var(--g) }
+.safety-bar { width: 100%; margin: var(--sp-1) 0; background: var(--gl); color: var(--gd); border: 1px solid var(--g); font-weight: 700; min-height: var(--touch) }
+.safety-bar.safety-emergency { background: var(--r); border-color: var(--r); color: #fff }
+.safety-card { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--rad); border: 1.5px solid var(--g); background: var(--gl); font-weight: 600 }
+.safety-card.safety-help { border-color: var(--r); background: var(--s1) }
+.safety-card .safety-ico { font-size: var(--fs-display); line-height: 1 }
+.safety-card .safety-txt { flex: 1; min-width: 0 }
+.safety-marker { margin-left: 6px; font-size: var(--fs-sub) }
+.safety-actions { flex-direction: column; align-items: stretch }
+.safety-actions .btn { min-height: var(--touch) }
 .live-chip { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--s1); border-top: 1px solid var(--b1); font-size: var(--fs-sub) }
 .contact .info { flex: 1; min-width: 0 }
 .contact .info .name { font-weight: 600; font-size: var(--fs-name); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -1276,6 +1285,7 @@ del.md-del { opacity: .6 }
           <button class="btn btn-o btn-sm" id="b-msg-settings" data-i18n-aria="helpSettings"><span data-icon="settings"></span></button>
           <button class="btn btn-g btn-sm" id="b-msg-add" data-i18n="addContactTitle" data-i18n-aria="ariaAddContact">Add friend</button>
         </div>
+        <button class="btn safety-bar" id="b-msg-safety" data-i18n="checkinTitle" data-i18n-aria="checkinTitle">Safety check-in</button>
         <div id="msg-short-id" class="sidebar-id" role="button" tabindex="0" data-i18n-title="ttClickToCopy"></div>
         <button class="btn btn-o btn-sm request-button" id="b-msg-requests" data-i18n="mrTitle">Requests</button>
         <div class="folder-tabs" id="folder-tabs" role="tablist">
@@ -1490,6 +1500,8 @@ window.__breezeInfoPanels = { createInfoPanels, createDataPanels };
 import { CAPS_LOC as _CAPS_LOC_STR, createLocationShare, sanitizeLoc, buildLocationPayload, parseLocationPayload, groupTextForLocation, parseGroupLocationText, osmUrl, locLabel, liveRecordId, LIVE_INTERVAL_MS, LIVE_DURATIONS_MIN } from './src/app/location.js';
 window.__breezeLocation = { sanitizeLoc, buildLocationPayload, parseLocationPayload, groupTextForLocation, parseGroupLocationText, osmUrl, locLabel, liveRecordId, LIVE_INTERVAL_MS, LIVE_DURATIONS_MIN };
 window.__breezeLocationUI = { createLocationShare };
+import { CAPS_SAFETY as _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload } from './src/app/safety-checkin.js';
+window.__breezeSafety = { CAPS_SAFETY: _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload };
 import { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX } from './src/app/group-file.js'; window.__breezeGroupFile = { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX };
 import { planLiveTargets, createGroupLive } from './src/app/group-live.js'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
 import { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields } from './src/app/group-author.js'; window.__breezeGroupAuthor = { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields };
@@ -1514,6 +1526,8 @@ import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import { createAppOutbox } from './src/app/outbox.js';
 window.__breezeOutbox = { createAppOutbox };
+import { createScheduledSend } from './src/app/scheduled-send.js';
+window.__breezeScheduledSend = { createScheduledSend };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
 window.__breezeP2pStats = { createP2pStats, classifyCandidateType, extractPairSample };
 import { createMeshRelay } from './src/app/mesh-relay.js';
@@ -1873,6 +1887,19 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     locGroupNoCap: "Location sharing needs every group member on a supporting version", groupLegacyNoFs: '⚠️ Forward secrecy is off for this group: a member is on an older version without group v5. Ask them to update to enable it.',
     locLiveAlready: "You are already sharing live location here",
     locStop: "Stop",
+    checkinTitle: "Safety check-in",
+    checkinSafe: "I'm safe",
+    checkinHelp: "I need help",
+    checkinSheetText: "Send your status to all contacts at once. No location is attached.",
+    checkinAck: "Acknowledge",
+    checkinAckSafe: "Got it — glad you're safe ✅",
+    checkinAckHelp: "Got it — I'm here. What do you need?",
+    checkinFallbackSafe: "✅ I'm safe (safety check-in)",
+    checkinFallbackHelp: "🆘 I need help (safety check-in)",
+    checkinSent: "Check-in sent to {0} contacts",
+    checkinCooldown: "Too soon — the next check-in is possible in {0} min",
+    checkinNoContacts: "Add a contact first to send a check-in",
+    checkinSendFailed: "Could not send the check-in",
     voiceCall: 'Voice call',
     videoCall: 'Video call',
     // Errors
@@ -2253,6 +2280,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     devLinkToHint: "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
     histSendAsk: "Send your conversation history to the new device? It travels encrypted, device to device — the relay never sees it.",
     histSent: "History sent to your other device",
+    histFailed: "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
     histEmpty: "No history to send",
     histNoDevices: "No linked devices yet — link one with /link first",
     histReceived: "History received: {0} messages from your other device",
@@ -2765,7 +2793,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     mockSeedG1: 'Welcome to the sample group.',
     mockSeedG2: 'This helps show what group conversations look like.',
   },
-  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
+  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする', checkinTitle: '安否確認', checkinSafe: '無事です', checkinHelp: '助けが必要です', checkinSheetText: '全連絡先へ今の状態を一斉送信します。位置情報は付きません。', checkinAck: '確認した', checkinAckSafe: 'よかった、無事で何よりです ✅', checkinAckHelp: '気づきました。こちらにいます — 何が必要ですか？', checkinFallbackSafe: '✅ 無事です（安否確認）', checkinFallbackHelp: '🆘 助けが必要です（安否確認）', checkinSent: '{0} 件の連絡先へ送信しました', checkinCooldown: '間隔が短すぎます。次の送信は {0} 分後からできます', checkinNoContacts: '先に連絡先を追加してください', checkinSendFailed: '送信できませんでした' },
   // Other ja strings and future locales live in locales/<lang>.json, fetched at boot and merged here; these three ship inline because the ask can precede that fetch. English remains the reference/fallback; locale files are validated by tools/i18n-check.mjs.
 };
 // Locales with a full translation file in locales/. Everything else falls back to English.
@@ -3270,9 +3298,18 @@ function _powerPollFloorMs() {
 }
 function _powerWindowDelayMs(intervalMs, nowMs) { if (!(intervalMs > 0)) return intervalMs; const r = nowMs % intervalMs; return r === 0 ? intervalMs : intervalMs - r; }
 function _powerPresenceOff() { return _effectivePowerMode() !== 'normal'; }
+// Safety check-in: in the emergency tier the sidebar safety bar turns
+// alarm-red on its own — nobody should have to hunt for it with a
+// dying battery. Refreshed on battery changes and list renders.
+function _refreshSafetyBar() {
+  try {
+    const bar = _DOM.get('b-msg-safety');
+    if (bar) bar.classList.toggle('safety-emergency', _effectivePowerMode() === 'emergency');
+  } catch { /* bar not in DOM yet */ }
+}
 if (typeof navigator !== 'undefined' && navigator.getBattery) {
   navigator.getBattery().then(b => {
-    const upd = () => { _powerState.level = b.level; _powerState.charging = b.charging; };
+    const upd = () => { _powerState.level = b.level; _powerState.charging = b.charging; _refreshSafetyBar(); };
     upd();
     b.addEventListener('levelchange', upd);
     b.addEventListener('chargingchange', upd);
@@ -3934,6 +3971,8 @@ async function _noteBillingBlock(res) {
 }
 globalThis.__breezeNoteBillingBlock = _noteBillingBlock;
 async function postAPIRaw(path, body, opts = {}) {
+  const { canSend, ...requestOpts } = opts;
+  if (canSend && !canSend()) return null;
   if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) {
     const post = globalThis.__breezeNoDefaultPrimaryPost;
     return post ? post(path, body, opts) : null;
@@ -3947,7 +3986,8 @@ async function postAPIRaw(path, body, opts = {}) {
       if (_relayPinGate.blocked) return null;
     }
   }
-  const _rawRes = await fetchT(API + path, { method: 'POST', headers: _H, body: JSON.stringify(body), ...opts }).catch(() => null);
+  if (canSend && !canSend()) return null;
+  const _rawRes = await fetchT(API + path, { method: 'POST', headers: _H, body: JSON.stringify(body), ...requestOpts }).catch(() => null);
   return globalThis.__breezeNoteBillingBlock ? globalThis.__breezeNoteBillingBlock(_rawRes) : _rawRes;
 }
 
@@ -4292,6 +4332,7 @@ document.addEventListener('keydown', (e) => {
 // ======================== MESSENGER ========================
 async function initMessenger(dbName) {
   let _outboxDelivery = null;
+  let _locUI = null;
   // Still locked from before this page load (reload, reopened tab): lock before anything renders.
   try { if (localStorage.getItem('brz-locked')) showLockScreen(); } catch(e) { _dbg(e, 'lock-restore'); }
   try { await _appModulesReady; if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast(t('toastModulesFailed'), 'error', MS.MIN); } catch(e) { _dbg(e, 'app-modules-ready'); } // either bridge unset ⇒ its module block aborted: /security, calls, backup or the dialog foundation would otherwise do nothing, silently
@@ -4834,12 +4875,15 @@ async function initMessenger(dbName) {
   // delegates to postAPIRaw itself, gate and all, so the primary
   // path is the pre-step-5 code path byte for byte.
   async function postAPIRelay(relay, path, body, opts = {}) {
+    const { canSend, ...requestOpts } = opts;
+    if (canSend && !canSend()) return null;
     if (!relay || (globalThis.__BREEZE_NO_DEFAULT_SERVER__ !== true && isOriginRelay(relay))) return postAPIRaw(path, body, opts);
     if (_relayBlockedUrls.has(relay.url)) return null;
     if (!await ensureRelayVerified(relay)) return null;
+    if (canSend && !canSend()) return null;
     const bp = globalThis.__breezeBillingPass?.(relay.url);
     if (bp && body && typeof body === 'object' && !body.pass) body = { ...body, pass: bp };
-    const relayRes = await fetchT(relayApiBase(relay) + path, { method: 'POST', headers: _H, body: JSON.stringify(body), ...opts }).catch(() => null);
+    const relayRes = await fetchT(relayApiBase(relay) + path, { method: 'POST', headers: _H, body: JSON.stringify(body), ...requestOpts }).catch(() => null);
     return globalThis.__breezeNoteBillingBlock ? globalThis.__breezeNoteBillingBlock(relayRes) : relayRes;
   }
   globalThis.__breezeNoDefaultPrimaryApi = () => homeRelays()[0] ? relayApiBase(homeRelays()[0]) : '';
@@ -5212,11 +5256,13 @@ async function initMessenger(dbName) {
     const rec = await new Promise((r, reject) => { const fail = e => { if (store === 'identity' && (String(key).startsWith('verify:') || typeof _vault !== 'undefined' && _vault.enabled())) reject(e); else r(null); }; try { const tx = db.transaction(store); const req = tx.objectStore(store).get(key); req.onsuccess = () => r(req.result); req.onerror = () => fail(req.error); } catch(e) { _dbg(e, 'db-get'); fail(e); } });
     return store === 'messages' && rec ? _msgOpenRecord(rec) : store === 'contacts' && rec?.lastDisappearAt <= Date.now() ? { ...rec, lastMsg: '', lastMsgSender: '' } : rec;
   }
-  async function dbPut(store, val, key) {
+  async function dbPut(store, val, key, signal) {
+    if (signal?.aborted) return false;
     if (store === 'settings' && key === 'device-alerts:v1') return new Promise((resolve, reject) => { try { const tx = db.transaction(store, 'readwrite'); tx.oncomplete = () => resolve(true); tx.onabort = tx.onerror = () => reject(tx.error || new Error('activity persistence failed')); tx.objectStore(store).put(val, key); } catch(e) { reject(e); } });
     if (store === 'contacts' && typeof _contactVerify !== 'undefined') await _contactVerify?.observe(val);
     if (store === 'messages') { if (globalThis.__breezeDisappearing?.expired(val)) return false; val = await _msgSealRecord(val); }
-    if (typeof _vault !== 'undefined' && _vault.enabled()) { const saved = await _vault.put(db, store, val, key); if (saved) _notifyBackupDirty(store, key); return saved; }
+    if (signal?.aborted) return false;
+    if (typeof _vault !== 'undefined' && _vault.enabled()) { const saved = await _vault.put(db, store, val, key, signal); if (saved) _notifyBackupDirty(store, key); return saved; }
     if (store === 'identity' && String(key).startsWith('verify:')) return new Promise((resolve, reject) => { try { const tx = db.transaction(store, 'readwrite'); tx.oncomplete = () => { _notifyBackupDirty(store, key); resolve(true); }; tx.onabort = tx.onerror = () => reject(tx.error || new Error('verification persistence failed')); tx.objectStore(store).put(val, key); } catch(e) { reject(e); } });
     if (store === 'identity' && _keywrapSlots.includes(key)) {
       try {
@@ -5230,7 +5276,7 @@ async function initMessenger(dbName) {
         return saved;
       } catch(e) { _dbg(e, 'keywrap-write'); return false; }
     }
-    return new Promise(r => { try { const tx = db.transaction(store, 'readwrite', { durability: 'relaxed' }); const req = key !== undefined ? tx.objectStore(store).put(val, key) : tx.objectStore(store).put(val); req.onsuccess = () => { _notifyBackupDirty(store, key); r(true); }; req.onerror = (e) => {
+    return new Promise(r => { try { const tx = db.transaction(store, 'readwrite', { durability: 'relaxed' }); if (signal) { const cancel = () => { try { tx.abort(); } catch(e) { _dbg(e, 'write-abort'); } }; signal.addEventListener('abort', cancel, { once: true }); tx.oncomplete = tx.onabort = () => { signal.removeEventListener('abort', cancel); r(!signal.aborted); }; } const req = key !== undefined ? tx.objectStore(store).put(val, key) : tx.objectStore(store).put(val); req.onsuccess = () => { _notifyBackupDirty(store, key); if (!signal) r(true); }; req.onerror = (e) => {
       // v3.1: Handle QuotaExceededError — auto-cleanup old messages
       if (e.target?.error?.name === 'QuotaExceededError') {
         _dbg(null, 'IDB quota exceeded — cleaning old messages');
@@ -5491,6 +5537,7 @@ async function initMessenger(dbName) {
     fanout: 2,               // stage-2 step 6: how many of a contact's home relays receive a copy of each message (1–3; 2 = one redundant copy)
     ktBlockOnTamper: false,  // D05: opt-in — refuse to start a session when the KT chain verdict is tampered or the pinned chain head vanished (default: warn only)
     powerMode: 'auto',       // power saving: auto (by battery) | normal | saver | emergency. Throttles LISTENING only — sending is never delayed. See _effectivePowerMode.
+    safetyCheckinLast: null, // safety check-in: last broadcast { kind, ts } — persists the anti-spam cooldown across reloads. Local-only; never sent anywhere.
     backupNudgeShown: false, // one-time card after the first contact is added, pointing at Settings → Backup. Once shown (or dismissed) it never comes back.
     autoBackup: true,        // automatic cloud backup after data changes (src/app/backup.js). On by default; runs only when a backup passphrase is armed for the session and the relay stores backups.
     showPeerName: true,      // display: alongside a local nickname, also show the name the contact set for themselves (contact list + chat header). Local-only display choice; nothing is sent anywhere.
@@ -5767,6 +5814,7 @@ async function initMessenger(dbName) {
     caps.push(CAPS_PROFILE); // stage 5 step 4: E2EE profile distribution is always offered
     caps.push(CAPS_STICKER); // stage 5 step 5: sticker distribution is always offered
     caps.push(CAPS_LOC); // stage 5 step 6: location sharing is always offered
+    caps.push(CAPS_SAFETY); // safety check-in: broadcast statuses are always offered
     // Stage-3 step 5 (plan D5): advertise 'pqxdh' only behind the flag AND only
     // when this bundle actually carries the signed PQ pair — never advertise a
     // capability the served bundle cannot fulfil (a mint failure above degrades
@@ -6033,6 +6081,7 @@ async function initMessenger(dbName) {
   const CAPS_PROFILE = 'profile-v1'; // must match src/app/profile.js (CAPS_PROFILE)
   const CAPS_STICKER = 'sticker-v1'; // must match src/app/stickers.js (CAPS_STICKER)
   const CAPS_LOC = 'loc-v1'; // must match src/app/location.js (CAPS_LOC)
+  const CAPS_SAFETY = 'safety-v1'; // must match src/app/safety-checkin.js (CAPS_SAFETY)
 
   function _parsePeerCaps(bundle) {
     if (!bundle) return [];
@@ -6808,8 +6857,8 @@ async function initMessenger(dbName) {
   }
   const _sendHistoryTo = (devPub) => globalThis.__breezeHistory?.createHistorySender
     ? globalThis.__breezeHistory.createHistorySender({ collect: _collectHistory, dbGetAll, encryptFor, relaySend, authority: _deviceRevocation, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName }).sendHistoryTo(devPub)
-    : Promise.resolve({ sent: 0, skipped: 0 });
-  const _historyReceiver = globalThis.__breezeHistory?.createHistoryReceiver({ dbGet, dbPut, dbDel, collect: _collectHistory, decryptFrom, addContact, t, devices: _myOtherDevices, authority: _deviceRevocation, myPubB64: () => myPubB64, dbg: _dbg, render: () => _renderContactsThrottled(), received: n => showToast(t('histReceived').replace('{0}', String(n)), 'success', 6 * MS.SEC), audit: auditLog,
+    : Promise.resolve({ sent: 0, skipped: 0, complete: false });
+  const _historyReceiver = globalThis.__breezeHistory?.createHistoryReceiver({ dbGet, dbPut, dbDel, keys: () => new Promise((resolve, reject) => { try { const r = db.transaction('settings').objectStore('settings').getAllKeys(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); } catch(e) { reject(e); } }), collect: _collectHistory, decryptFrom, addContact, t, devices: _myOtherDevices, authority: _deviceRevocation, myPubB64: () => myPubB64, dbg: _dbg, render: () => _renderContactsThrottled(), received: n => showToast(t('histReceived').replace('{0}', String(n)), 'success', 6 * MS.SEC), audit: auditLog,
     insert: async r => { try { const saved = await globalThis.__breezeHistory.insertHistoryRecord(db, await _msgSealRecord(r)); if (saved) _notifyBackupDirty('messages', r.msgId); return saved; } catch (e) { _dbg(e, 'history insert'); throw e; } } });
   // Device linking lives in src/app/device-link.js.
   const _deviceLink = globalThis.__breezeDeviceLink?.createDeviceLink({
@@ -6841,24 +6890,34 @@ async function initMessenger(dbName) {
     cv.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 96, 96);
     return cv.toDataURL('image/jpeg', 0.85);
   }
-  async function _sendTextFallback(text) {
+  async function _sendTextFallback(text, canSend) {
+    if (canSend && !canSend()) return false;
+    const contactId = activeContact?.id;
     const input = _DOM.get('msg-input');
     const draft = input.value;
     input.value = text;
     try { await sendMessage(); } catch(e) { _dbg(e, 'sticker-fallback'); }
-    if (input.value === '') input.value = draft;
+    if (activeContact?.id === contactId && input.value === '') input.value = draft;
   }
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
-  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}) {
+  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, cached) {
+    if (canSend && !canSend()) return false;
     if (_expiryModule?.expired(expiry, correctedNow())) return false;
     const members = (contact.members || []).filter(m => m.id !== myId);
-    for (const m of members) { await distributeSenderKey(contact.id, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist')); await _groupLive?.distributeKey(contact.id, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev')); }
-    await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
-    const groupCiphertext = await encryptGroupMsg(contact.id, wireText);
+    const keys = cached?.keys || [];
+    if (!cached) {
+      for (const m of members) { const envelope = await distributeSenderKey(contact.id, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist')); if (requireAck && envelope) keys.push({ pub: m.pubB64, envelope }); await _groupLive?.distributeKey(contact.id, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev')); }
+      await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
+    } else {
+      await _poolMap(keys.filter(key => members.some(m => m.id === key.envelope.to && m.pubB64 === key.pub)), 8, async key => { try { if (!canSend || canSend()) await relaySend(key.envelope.to, key.envelope, key.pub, undefined, true, canSend); } catch (err) { _dbg(err, 'group-file-key-retry'); } });
+    }
+    const groupCiphertext = cached?.payload || await encryptGroupMsg(contact.id, wireText);
     if (!groupCiphertext) return false;
-    let authorFields; try { authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
-    if (onEncrypted) await onEncrypted();
+    let authorFields = cached?.authorFields; try { if (!authorFields) authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
+    if (onEncrypted) await onEncrypted(groupCiphertext, authorFields, keys);
+    if (canSend && !canSend()) return false;
     const waits = new Map();
+    let confirmed = false;
     // D25: a secondary skips the direct path (DCs are keyed by the ROOT pub) — relay deposits are its path.
     for (const m of _isSecondaryDevice ? [] : members) {
       const peer = peers[m.pubB64];
@@ -6874,14 +6933,15 @@ async function initMessenger(dbName) {
     for (const m of members) {
       let acked = false;
       const w = waits.get(m.id);
-      if (w) { acked = await w; _p2pDirectStat(acked ? 'directAck' : 'directNoAck'); if (acked) updateMsgStatus(ts, 'delivered'); }
-      if (!acked) owed.push(m);
+      if (w) { acked = await w; _p2pDirectStat(acked ? 'directAck' : 'directNoAck'); if (acked) updateMsgStatus(ts, 'delivered', contact.id, msgId); }
+      if (acked) confirmed = true;
+      else owed.push(m);
     }
     await _poolMap(owed, 8, async (m) => {
-      try { await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64); } catch(e) { _dbg(e); }
+      try { if (canSend && !canSend()) return; if (await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, requireAck, canSend)) confirmed = true; } catch(e) { _dbg(e); }
     });
-    await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId: contact.id, groupName: contact.name, disappearAt: expiry.disappearAt, ...authorFields });
-    return true;
+    await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId: contact.id, groupName: contact.name, disappearAt: expiry.disappearAt, ...authorFields }, canSend);
+    return requireAck ? confirmed : true;
   }
 
   // Devices of a CONTACT (for send fan-out). 1-min cache on the contact object
@@ -7041,7 +7101,7 @@ async function initMessenger(dbName) {
   // per-peer, so nothing serialises them but the old sequential `await` in the loop — which
   // made fan-out latency linear in device count (an account with 3 devices paid three
   // round-trips before the last one saw the message). Now it costs one.
-  async function _fanOut(snapContact, plaintext, ts, peerExtra, selfExtra) {
+  async function _fanOut(snapContact, plaintext, ts, peerExtra, selfExtra, canSend) {
     try {
       if (!snapContact?.pubB64 || !plaintext) return;
       const acct = await dbGet('identity', 'account').catch(() => null);
@@ -7049,9 +7109,9 @@ async function initMessenger(dbName) {
       const [peerDevs, myDevs] = await Promise.all([_devicesFor(snapContact), _myOtherDevices()]);
       const send = async (devPub, extra, hint) => {
         const enc = await encryptFor(plaintext, devPub);
-        if (!enc) return;
+        if (!enc || canSend && !canSend()) return;
         await relaySend(devPub.slice(0, 12), { to: devPub.slice(0, 12), from: myId,
-          fromPub: myPubB64, fromName: myName, payload: enc, ts, ...extra }, devPub, hint);
+          fromPub: myPubB64, fromName: myName, payload: enc, ts, ...extra }, devPub, hint, false, canSend);
       };
       await Promise.all([
         // The contact's OTHER devices (registry-verified; the primary was already sent to).
@@ -7206,11 +7266,12 @@ async function initMessenger(dbName) {
     }
     return verdictP;
   }
-  async function _contactRelayPost(entry, path, body, onRequest) {
+  async function _contactRelayPost(entry, path, body, onRequest, canSend) {
     try {
-      if (isOriginRelay(entry)) return await postAPIRaw(path, body);
+      if (isOriginRelay(entry)) return await postAPIRaw(path, body, { canSend });
       const verdict = await _contactRelayVerdict(entry);
       if (verdict === 'mismatch' || verdict === 'unreachable') return null;
+      if (canSend && !canSend()) return null;
       onRequest?.();
       return await fetchT(relayApiBase(entry) + path, { method: 'POST', headers: _H, body: JSON.stringify(body) });
     } catch(e) { _dbg(e, 'contact-relay-post'); return null; }
@@ -7309,7 +7370,7 @@ async function initMessenger(dbName) {
     if (_retryQueue.length < 50) { _retryQueue.push({ to, payload, sealPub, attempts: 0, ...extra }); _saveRetryQueue(); scheduleRetry(); }
   }
 
-  async function _depositCopy(entry, to, wire, payload) {
+  async function _depositCopy(entry, to, wire, payload, canSend) {
     // A pin mismatch is conclusive for the session: the copy is
     // WITHHELD, not owed — retrying cannot cure a key substitution,
     // and queueing it would only surface a spurious delivery failure
@@ -7319,7 +7380,7 @@ async function initMessenger(dbName) {
     if (!isOriginRelay(entry) && (await _contactRelayVerdict(entry)) === 'mismatch') {
       return { ok: true, ack: false, withheld: true };
     }
-    const post = (path, body) => isOriginRelay(entry) ? postAPIRaw(path, body) : _contactRelayPost(entry, path, body);
+    const post = (path, body) => canSend && !canSend() ? null : isOriginRelay(entry) ? postAPIRaw(path, body, { canSend }) : _contactRelayPost(entry, path, body, undefined, canSend);
     try {
       const resp = await post('/sealed/send', { to, envelope: JSON.stringify(wire) });
       if (resp?.ok) { const d = await resp.json().catch(() => ({})); return { ok: true, ack: !!d.ack }; }
@@ -7383,7 +7444,8 @@ async function initMessenger(dbName) {
     }
   }
 
-  async function relaySend(to, payload, sealPub, contactHint) {
+  async function relaySend(to, payload, sealPub, contactHint, requireAck = false, canSend) {
+    if (canSend && !canSend()) return false;
     if (globalThis.__breezeDisappearing?.expired(payload, correctedNow())) return;
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
     if (sealPub && await _deviceRevocation.allowed(sealPub) === false) return;
@@ -7391,6 +7453,7 @@ async function initMessenger(dbName) {
     // Stage 6 step 2: a multi-relay account asserts its home list in
     // the envelope (sealed for v2 peers); default-only stays identical.
     if (payload && !payload.groupId && !payload.isGroupSK && Array.isArray(_settings.relays) && _settings.relays.length) payload = { ...payload, fromRelays: _myHomeWire() };
+    if (canSend && (!canSend() || _isOffline)) return false;
     if (_isOffline) { _queueRelaySend(to, payload, sealPub); registerBackgroundSync(); return; }
     const msgTs = payload.ts;
     // Stored homes outrank bundle hints; one wire is shared by all copies.
@@ -7404,7 +7467,23 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'relay-targets'); fanTargets = []; homeCandidates = []; }
     let wire;
     try { wire = await _buildWire(to, payload, sealPub, msgTs); }
-    catch(e) { _dbg(e, 'seal-wire'); _queueRelaySend(to, payload, sealPub); return; }
+    catch(e) { _dbg(e, 'seal-wire'); if (!canSend) _queueRelaySend(to, payload, sealPub); return; }
+    if (canSend) {
+      let sent = false;
+      for (const entry of fanTargets.length ? fanTargets : [{ url: _servingRelayUrl() }]) {
+        if (!canSend()) return false;
+        const result = await _depositCopy(entry, to, wire, payload, canSend);
+        if (result.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        sent = sent || result.ok && !result.withheld && (!requireAck || !!result.ack);
+      }
+      if (!sent) for (const entry of homeCandidates.slice(fanTargets.length)) {
+        if (!canSend()) return false;
+        const result = await _depositCopy(entry, to, wire, payload, canSend);
+        if (result.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        if (result.ok && !result.withheld && (!requireAck || !!result.ack)) { sent = true; break; }
+      }
+      return sent;
+    }
     if (!(fanTargets.length === 0 || (fanTargets.length === 1 && isOriginRelay(fanTargets[0])))) {
       let anyAck = false;
       let anyDeposited = false;
@@ -7444,12 +7523,12 @@ async function initMessenger(dbName) {
       // the peer's own post-persistence ack (D4 honesty fix). A relay
       // that owes a copy gets it from the retry queue with the SAME
       // wire bytes, so the copies stay identical.
-      if (anyAck && msgTs) updateMsgStatus(msgTs, 'deposited');
+      if (anyAck && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
       if (owed.length) {
         _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire), relays: owed });
         scheduleRetry();
       }
-      return;
+      return requireAck ? anyAck : anyDeposited;
     }
     // Sealed Sender (preferred — and with v2, actually sealed: see sealMeta above).
     // Every relay receives the identical capability-gated wire bytes.
@@ -7457,8 +7536,8 @@ async function initMessenger(dbName) {
       const resp = await postAPIRaw('/sealed/send', { to, envelope: JSON.stringify(wire) });
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}));
-        if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited');
-        return;
+        if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        return !!data.ack;
       }
       if (resp.status === 429) {
         const d = await resp.json().catch(() => ({}));
@@ -7480,7 +7559,7 @@ async function initMessenger(dbName) {
       for (const entry of homeCandidates.slice(fanTargets.length)) {
         const r = await _depositCopy(entry, to, wire, payload);
         _noteQuota(r);
-        if (r.ok && !r.withheld) { if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited'); _noteRelayFailover(fanTargets[0], entry); return; }
+        if (r.ok && !r.withheld) { if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
       }
       _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) }); return;
     }
@@ -7494,8 +7573,8 @@ async function initMessenger(dbName) {
       }
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}));
-        if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited');
-        return;
+        if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        return !!data.ack;
       }
       if (resp.status === 410) {
         // Plain path disabled server-side. The sealed attempt above already
@@ -7534,9 +7613,9 @@ async function initMessenger(dbName) {
         const r = await _depositCopy(entry, to, wire, payload);
         _noteQuota(r);
         if (r.ok && !r.withheld) {
-          if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited');
+          if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
           _noteRelayFailover(fanTargets[0], entry);
-          return;
+          return requireAck ? !!r.ack : true;
         }
       }
       _queueRelaySend(to, payload, sealPub);
@@ -7579,7 +7658,7 @@ async function initMessenger(dbName) {
           if (r.ok) { if (r.ack) anyAck = true; }
           else still.push(entry);
         }
-        if (anyAck && item.payload?.ts) updateMsgStatus(item.payload.ts, 'deposited');
+        if (anyAck && item.payload?.ts) updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts);
         if (still.length) { item.relays = still; _retryQueue.push(item); }
       } catch(e) { _retryQueue.push(item); _saveRetryQueue(); }
       _updateOutboxBadge(); _saveRetryQueue();
@@ -7783,15 +7862,17 @@ async function initMessenger(dbName) {
       const memberId = memberPubB64.slice(0, 12);
       const dkey = groupId + ':' + memberId;
       const rec = _skDist.get(dkey);
-      if (!force && rec && rec.epoch === sk.epoch && rec.count < CONFIG.SK_REDIST_EVERY && (!rosterSize || rec.roster === rosterSize)) { rec.count++; return; }
+      if (!force && rec && rec.epoch === sk.epoch && rec.count < CONFIG.SK_REDIST_EVERY && (!rosterSize || rec.roster === rosterSize)) { rec.count++; return rec.wire; }
       const skPayload = (CONFIG.GROUP_RATCHET_V5 && sk.v === 5)
         ? { type: 'sender_key', groupId, chainKey: sk.chainKey, epoch: sk.epoch, v: 5 }
         : { type: 'sender_key', groupId, key: sk.raw, epoch: sk.epoch };
       Object.assign(skPayload, await _groupAuthor?.capability(groupId));
       const encrypted = await encryptFor(JSON.stringify(skPayload), memberPubB64);
       if (!encrypted) { _dbg(null, 'encrypt failed'); return; }
-      await relaySend(memberId, { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, memberPubB64);
-      _skDist.set(dkey, { epoch: sk.epoch, count: 0, roster: rosterSize || rec?.roster || 0 });
+      const wire = { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) };
+      await relaySend(memberId, wire, memberPubB64);
+      _skDist.set(dkey, { epoch: sk.epoch, count: 0, roster: rosterSize || rec?.roster || 0, wire });
+      return wire;
     } catch(_e) { _dbg(_e, 'distributeSenderKey'); }
   }
 
@@ -7849,6 +7930,9 @@ async function initMessenger(dbName) {
   // through one full "existing identity" boot cleaned up correctly every time.
   function _registerMessengerCleanup() {
     _messengerCleanup = () => {
+      _locUI?.stopAll();
+      _historyReceiver?.stop();
+      _scheduler?.stop();
       _ac.abort(); // Remove all event listeners registered with signal
       _intervals.forEach(i => clearInterval(i));
       // These are setTimeout (not setInterval) calls so _intervals doesn't catch them.
@@ -8001,45 +8085,9 @@ async function initMessenger(dbName) {
     // v3.5: Recover scheduled messages from IDB
     try {
       const allIdentity = await dbGetAll('identity');
-      const now = Date.now();
       for (const item of allIdentity) {
         if (item.id?.startsWith('sched:') && item.sendAt) {
-          const delay = item.sendAt - now;
-          if (delay <= 0) {
-            // Delete BEFORE sending (at-most-once): duplicate sends on crash are worse than losing one
-            await dbDel('identity', item.id);
-            // Already past due — send immediately
-            const c = await dbGet('contacts', item.contactId);
-            if (c) {
-              const savedActive = activeContact;
-              activeContact = c;
-              _DOM.get('msg-input').value = item.text;
-              await sendMessage({ preventDefault: () => {} });
-              activeContact = savedActive;
-            }
-          } else if (delay < 7 * MS.DAY) {
-            // Set timer for future delivery; add to _intervals so _messengerCleanup cancels
-            // it on account switch — otherwise the callback fires under the new account's
-            // globals (myKeys, activeContact) and sends as the wrong identity.
-            // clearInterval() on a setTimeout ID is valid in browsers (shared timer pool).
-            _intervals.push(setTimeout(async () => {
-              try {
-                const sched = await dbGet('identity', item.id);
-                if (!sched) return;
-                // Delete BEFORE sending (at-most-once): duplicate sends on crash are worse than losing one
-                await dbDel('identity', item.id);
-                const c = await dbGet('contacts', sched.contactId);
-                if (c) {
-                  const savedActive = activeContact;
-                  activeContact = c;
-                  _DOM.get('msg-input').value = sched.text;
-                  await sendMessage({ preventDefault: () => {} });
-                  activeContact = savedActive;
-                }
-              } catch(e) { _dbg(e, 'schedule-recover'); }
-            }, delay));
-            _dbg(null, 'Recovered scheduled message: ' + item.text?.slice(0, 30) + ' in ' + Math.round(delay / MS.MIN) + 'm');
-          }
+          _scheduledMessages().arm(item);
         }
       }
     } catch(e) { _dbg(e, 'schedule-recovery'); }
@@ -8345,8 +8393,9 @@ async function initMessenger(dbName) {
         queue: _outbox, persist: () => _persistOutbox(accountDb), now: correctedNow, retryMs: 5 * MS.SEC, maxAge: 7 * MS.DAY,
         expired: (meta, now) => _expiryModule.expired(meta, now), encrypt: encryptFor, version: CONFIG.PROTOCOL_VERSION,
         identity: () => ({ id: myId, pub: myPubB64, name: myName }), db: { get: dbGet, put: dbPut },
+        status: (pub, item, state) => updateMsgStatus(item.ts, state, pub.slice(0, 12), item.meta?.msgId || myId + ':' + item.ts),
         peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, stat: _p2pDirectStat,
-        permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
+        permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && c.pubB64 === pub && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
         canRelay: () => !_isOffline && (globalThis.__brzApiReady?.() ?? !!API),
         homeMetadata: () => _settings.relays?.length ? { fromRelays: _myHomeWire() } : {},
         buildWire: _buildWire, homes: _resolveHomeCandidates, origin: isOriginRelay, verdict: _contactRelayVerdict,
@@ -8702,12 +8751,14 @@ async function initMessenger(dbName) {
   }
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
+    cancelFile: id => { if (activeContact?.id === id) _files?.clear(); },
     get _requests() { return _requests; }, get renderSelfCard() { return renderSelfCard; }, get _listTab() { return _listTab; }, get dbGetAll() { return dbGetAll; },
     get _nameTools() { return _nameTools; }, get _DOM() { return _DOM; }, get _contactSort() { return _contactSort; }, get _collator() { return _collator; },
     get contactDisplayName() { return contactDisplayName; }, get _activeFolder() { return _activeFolder; }, get _activeLabel() { return _activeLabel; }, get _contactFilter() { return _contactFilter; }, set _contactFilter(v) { _contactFilter = v; },
     get _drafts() { return _drafts; }, get peers() { return peers; }, get _presenceCache() { return _presenceCache; }, get activeContact() { return activeContact; }, set activeContact(v) { activeContact = v; },
     get t() { return t; }, get getTimeSection() { return getTimeSection; }, get _iconSlot() { return _iconSlot; }, get esc() { return esc; },
     get _statusIcon() { return _statusIcon; }, get LABEL_COLORS() { return LABEL_COLORS; }, get listTime() { return listTime; }, get _typingContacts() { return _typingContacts; },
+    get safetyMarker() { return (c) => _safetyUI?.markerFor(c, Date.now()) || ''; },
     get safeSetHTML() { return safeSetHTML; }, get _contactVerify() { return _contactVerify; }, get contactPeerNameHtml() { return contactPeerNameHtml; }, get openConversation() { return openConversation; },
     get IS_TOUCH() { return IS_TOUCH; }, get haptic() { return haptic; }, get dbPut() { return dbPut; }, get showToast() { return showToast; },
     get _dbg() { return _dbg; }, get CONFIG() { return CONFIG; }, get showContextMenu() { return showContextMenu; }, get showPrompt() { return showPrompt; },
@@ -8757,7 +8808,15 @@ async function initMessenger(dbName) {
   function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_drafts)); } catch {} }
   _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
+  let _fileSelectionGeneration = 0;
   let openConversation = async function(contact) {
+    if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
+      _locUI?.stopAll();
+      _clearReply();
+      _fileSelectionGeneration++;
+      _DOM.get('msg-input-bar')?.querySelector('.file-preview')?.remove();
+      const fileInput = _DOM.get('msg-file'); if (fileInput) fileInput.value = '';
+    }
     // v3.3: Save draft for current contact before switching
     if (activeContact) {
       const input = _DOM.get('msg-input');
@@ -8840,7 +8899,7 @@ async function initMessenger(dbName) {
           msgId: m.msgId, replyTo: m.replyTo, edited: m.edited,
           deleted: m.deleted, pinned: m.pinned, senderName: m.senderName, senderId: m.senderId,
           disappearAt: m.disappearAt, voice: m.voice, reactions: m.reactions, sticker: m.sticker,
-          loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded,
+          loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded, safety: m.safety,
           forwarded: m.forwarded, bookmarked: m.bookmarked, failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt,
           verified: m.verified, tampered: m.tampered, authorVerified: m.authorVerified,
           replyCount: _replyCounts[m.msgId] || 0,
@@ -8947,20 +9006,22 @@ async function initMessenger(dbName) {
         // delay means the message was never really read.
         if (activeContact?.id !== snap.id) return;
         const peer = peers[snap.pubB64];
+        const newest = msgs.reduce((last, m) => !m.mine && !m.deleted && (!last || m.ts > last.ts) ? m : last, null);
+        if (!newest || (newest.msgId !== undefined && (typeof newest.msgId !== 'string' || !newest.msgId || newest.msgId.length > 128))) return;
+        const receipt = { type: 'read', sender: myId, ts: Date.now(), upTo: newest.msgId };
         try {
           if (peer?.dc?.readyState === 'open') {
-            peer.dc.send(JSON.stringify({ type: 'read', sender: myId, ts: Date.now() }));
+            peer.dc.send(JSON.stringify(receipt));
             return;
           }
         } catch(e) { _dbg(e, 'read-send'); }
         if ((globalThis.__brzApiReady?.() ?? !!API)) {
-          _signal(_dmRoom(snap.id), 'read', String(Date.now()));
+          _signal(_dmRoom(snap.id), 'read', JSON.stringify(receipt));
         }
       };
       const base = (_settings.readReceiptDelay || 0) * MS.SEC;
       if (base > 0) _readTimer = setTimeout(fire, Math.round(base * (0.8 + Math.random() * 0.4)));
       else fire();
-      if (_lastReadTs[contact.id]) showReadReceipt(contact.id, _lastReadTs[contact.id]);
     }
   }
 
@@ -8973,7 +9034,20 @@ async function initMessenger(dbName) {
   window._privacyHideReadReceipts = _privacyHideReadReceipts;
   window._privacyHideTyping = _privacyHideTyping;
 
-  let _replyTo = null; // { msgId, text, sender }
+  let _replyTo = null;
+  _clearReply();
+  _ac.signal.addEventListener('abort', _clearReply, { once: true });
+  function _clearReply() {
+    _replyTo = null; window._breezeReplyTo = null;
+    document.querySelector('.reply-preview')?.remove();
+  }
+  function _setReply(msg) {
+    if (!activeContact || activeContact.blocked || _ac.signal.aborted || !msg?.msgId || msg.deleted || (msg.contactId && msg.contactId !== activeContact.id)) return false;
+    _clearReply();
+    _replyTo = { msgId: msg.msgId, text: msg.text, disappearAt: msg.disappearAt, contactId: activeContact.id, contactPub: activeContact.pubB64, accountPub: myPubB64 };
+    window._breezeReplyTo = _replyTo;
+    return true;
+  }
 
   function renderMarkdown(text) {
     // v3.6: Markdown table (| col | col | with separator row)
@@ -9137,6 +9211,11 @@ async function initMessenger(dbName) {
     else if (meta.loc) {
       content += `<div class="msg-loc">${_locUI?.locCardInner({ loc: meta.loc, liveUntil: meta.liveUntil, liveEnded: meta.liveEnded }) || ''}</div>`;
     }
+    // Safety check-in card: re-validated by the engine (cardHtml
+    // sanitizes the stored kind) — a corrupted record renders nothing.
+    else if (meta.safety) {
+      content += _safetyUI?.cardHtml(meta.safety, { mine: isMine, msgId: meta.msgId, senderName: meta.senderName }) || '';
+    }
     else if (meta.voice) {
       try {
         const bytes = Uint8Array.from(atob(meta.voice), c => c.charCodeAt(0));
@@ -9288,8 +9367,7 @@ async function initMessenger(dbName) {
         if (typeof toggleReaction === 'function') toggleReaction(d.dataset.msgid, '👍');
       } else {
         // Trigger reply
-        _replyTo = { msgId: d.dataset.msgid, text: (text || '').slice(0, 80), disappearAt: meta.disappearAt };
-        window._breezeReplyTo = _replyTo;
+        if (!_setReply({ msgId: d.dataset.msgid, text: (text || '').slice(0, 80), disappearAt: meta.disappearAt })) return;
         const bar = _DOM.get('msg-input-bar');
         if (bar) {
           const existing = bar.querySelector('.reply-preview');
@@ -9329,54 +9407,37 @@ async function initMessenger(dbName) {
   //                 the read receipt below — may raise this state.
   //   read      ✓✓  the recipient's client reported it read
   //   failed    ✗   delivery was given up (e.g. outbox expiry)
-  function updateMsgStatus(ts, status) {
-    try {
+  function updateMsgStatus(ts, status, contactId, msgId, readAt = Date.now()) {
+    if (!contactId || !['sent', 'deposited', 'delivered', 'read', 'failed'].includes(status)) return Promise.resolve();
+    updateMsgStatus._pending = (updateMsgStatus._pending || Promise.resolve()).then(async () => {
+      const msgs = await dbGetByIndex('messages', 'contact', contactId);
+      const own = msgs.filter(m => m.mine && m.contactId === contactId && !m.deleted);
+      const m = own.find(m => msgId && m.msgId === msgId) || own.find(m => !m.msgId && m.ts === ts);
+      if (!m) return;
+      let changed = false;
+      if (status === 'read') { m.readAt = Math.max(m.readAt || 0, readAt); m.ack = true; m.failed = false; changed = true; }
+      else if (status === 'delivered' && !m.readAt) { m.ack = true; m.failed = false; changed = true; }
+      else if (!m.ack && !m.readAt) {
+        if (status === 'deposited') { m.dep = true; m.failed = false; changed = true; }
+        else if (status === 'failed') { m.failed = true; changed = true; }
+        else if (status === 'sent') { m.failed = false; m.dep = false; changed = true; }
+      }
+      if (changed && !await dbPut('messages', m)) return;
+      if (activeContact?.id !== contactId) return;
       const box = _DOM.get('msg-messages');
-      if (box) {
-        // Find message by timestamp (own messages)
-        const msgs = box.querySelectorAll('.msg.me');
-        for (const msg of msgs) {
-          const statusEl = msg.querySelector('.msg-status');
-          if (!statusEl) continue;
-          const tsEl = msg.querySelector('.ts');
-          if (!tsEl) continue;
-          // Match by timestamp proximity (within 5s)
-          const msgTitle = tsEl.getAttribute('title') || '';
-          if (status === 'deposited' && statusEl.classList.contains('sent')) {
-            statusEl.classList.remove('sent');
-            statusEl.classList.add('deposited');
-            statusEl.title = t('deposited');
-          } else if (status === 'delivered' && (statusEl.classList.contains('sent') || statusEl.classList.contains('deposited'))) {
-            statusEl.classList.remove('sent', 'deposited');
-            statusEl.classList.add('delivered');
-            statusEl.textContent = '✓✓';
-            statusEl.title = t('delivered');
-          } else if (status === 'read' && !statusEl.classList.contains('read')) {
-            statusEl.classList.remove('sent', 'deposited', 'delivered');
-            statusEl.classList.add('read');
-            statusEl.textContent = '✓✓';
-          } else if (status === 'failed' && !statusEl.classList.contains('read')) {
-            statusEl.classList.remove('sent', 'deposited', 'delivered');
-            statusEl.classList.add('failed');
-            statusEl.textContent = '✗';
-            statusEl.title = t('sendFailed');
-            statusEl.setAttribute('data-action', 'retry-msg'); statusEl.setAttribute('role', 'button'); statusEl.setAttribute('tabindex', '0'); // S04: keyboard-activatable like the template-rendered one
-          }
-          break; // Only update the most recent matching message
-        }
+      const msg = box && [...box.querySelectorAll('.msg.me')].find(el => m.msgId ? el.dataset.msgid === m.msgId : el.dataset.msgid === m.ts + '-1' && Number(el.dataset.ts) === m.ts);
+      const statusEl = msg?.querySelector('.msg-status');
+      if (!statusEl) return;
+      const shown = m.readAt ? 'read' : m.ack ? 'delivered' : m.failed ? 'failed' : m.dep ? 'deposited' : 'sent';
+      statusEl.classList.remove('sent', 'deposited', 'delivered', 'read', 'failed');
+      statusEl.classList.add(shown);
+      statusEl.textContent = m.readAt || m.ack ? '✓✓' : m.failed ? '✗' : '✓';
+      statusEl.title = t(shown === 'failed' ? 'sendFailed' : shown);
+      for (const [key, value] of [['data-action', 'retry-msg'], ['role', 'button'], ['tabindex', '0']]) {
+        if (shown === 'failed') statusEl.setAttribute(key, value); else statusEl.removeAttribute(key);
       }
-      // Also update in IDB: a relay deposit records dep (never ack), peer
-      // receipt records ack, giving-up records failed.
-      if (activeContact && typeof dbGetByIndex === 'function') {
-        dbGetByIndex('messages', 'contact', activeContact.id).then(msgs => {
-          const m = msgs.find(x => x.mine && Math.abs((x.ts || 0) - ts) < 5 * MS.SEC);
-          if (!m) return;
-          if (status === 'deposited') { if (!m.ack && !m.readAt) { m.dep = true; dbPut('messages', m); } }
-          else if (status === 'delivered' || status === 'read') { m.ack = true; dbPut('messages', m); }
-          else if (status === 'failed') { if (!m.ack && !m.readAt) { m.failed = true; dbPut('messages', m); } }
-        }).catch(e => _dbg(e, 'status-update'));
-      }
-    } catch(e) { _dbg(e, 'updateMsgStatus'); }
+    }).catch(e => _dbg(e, 'status-update'));
+    return updateMsgStatus._pending;
   }
 
   function renderReactions(reactions, msgId) {
@@ -9673,7 +9734,7 @@ async function initMessenger(dbName) {
   }
 
   function startReply(msg) {
-    _replyTo = { msgId: msg.msgId, text: msg.text, disappearAt: msg.disappearAt };
+    if (!_setReply(msg)) return;
     const bar = _DOM.get('msg-input-bar');
     let preview = bar.querySelector('.reply-preview');
     if (!preview) {
@@ -9682,7 +9743,6 @@ async function initMessenger(dbName) {
       bar.insertBefore(preview, bar.firstChild);
     }
     safeSetHTML(preview, `<span class="i-ellip">${esc(msg.text?.slice(0, 60) || '')}</span><button type="button" class="i-cur-dim" data-action="close-reply" aria-label="${esc(t('close'))}">${_iconSlot('x')}</button>`);
-    window._breezeReplyTo = _replyTo;
     _DOM.get('msg-input').focus();
   }
 
@@ -9758,12 +9818,16 @@ async function initMessenger(dbName) {
         try {
           const encrypted = await encryptFor(msg.text, target.pubB64);
           if (!encrypted) { _dbg(null, 'encrypt failed for forward'); continue; }
-          const ts = correctedNow();
-          await dbPut('messages', { msgId: genMsgId(), contactId: target.id, text: msg.text, mine: true, ts, forwarded: true });
+          const ts = Math.max(correctedNow(), _lastSendTs + 1);
+          _lastSendTs = ts;
+          const msgId = myId + ':' + ts;
+          const saved = await dbPut('messages', { msgId, contactId: target.id, text: msg.text, mine: true, ts, forwarded: true });
+          if (!saved) throw new Error('forward message persistence failed');
           target.lastMsg = msg.text.slice(0, 40);
           target.lastMsgAt = ts;
           await dbPut('contacts', target);
-          await relaySend(target.id, { to: target.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts }, target.pubB64);
+          const confirmed = await relaySend(target.id, { to: target.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts, msgId }, target.pubB64, target, true);
+          if (confirmed !== true) { _dbg(null, 'forward relay not confirmed'); continue; }
           sent++;
         } catch(e) { _dbg(e, 'forward'); }
       }
@@ -9964,20 +10028,54 @@ async function initMessenger(dbName) {
     pruneTransfers: () => { _files?.prune(); for (let i = _retryQueue.length - 1; i >= 0; i--) if (_expiryModule.expired(_retryQueue[i].payload, correctedNow())) _retryQueue.splice(i, 1); for (const [pub, q] of _outbox) _outbox.set(pub, q.filter(r => !_expiryModule.expired(r.meta, correctedNow()))); _saveRetryQueue(); _persistOutbox(); },
     checkMs: CONFIG.DISAPPEAR_CHECK_MS, floor: () => _powerPollFloorMs(), schedule: setTimeout, cancel: clearTimeout,
   });
+  function _sendGroupFile(c, f, ts, retry) {
+    return globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = Math.max(_lastSendTs, v); }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, updateMsgStatus, activeId: () => activeContact?.id, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f, retry);
+  }
   const _files = globalThis.__breezeFiles?.createFileTransfer({
     config: CONFIG, ms: MS, now: correctedNow, timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
     myId: () => myId, myPub: () => myPubB64, myName: () => myName, active: () => activeContact, peers: () => peers,
-    permit: c => _contactVerify.permit(c), compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
+    permit: async c => { const current = await dbGet('contacts', c.id); return !!current && !current.blocked && current.pubB64 === c.pubB64 && await _contactVerify.permit(current); }, compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
     relayMax: 44 * 1024, wait: waitForBuffer,
+    failed: async (c, wire, meta, payload) => {
+      const item = queueOutbox(c.pubB64, wire, meta, { v: CONFIG.PROTOCOL_VERSION, type: 'msg', sender: payload.fromPub, name: payload.fromName, payload: payload.payload, ts: payload.ts, isFile: true, disappearAt: payload.disappearAt });
+      if (item) { item.failed = true; await _persistOutbox(); }
+      await updateMsgStatus(payload.ts, 'failed', c.id, meta.msgId);
+    },
     expect: (pub, ts) => _directAck?.expect(pub, ts) || Promise.resolve(false), toast: showToast, t, dbg: _dbg,
     progress: name => { const el = document.createElement('div'); el.className = 'msg me transfer-progress'; el.textContent = t('expiryTransferring', name); _DOM.get('msg-messages')?.appendChild(el); return el; },
-    group: (c, f, ts) => globalThis.__breezeGroupFile?.sendGroupFile({ compressImage: _compressImage, correctedNow: () => ts, lastTs: () => ts - 1, setLastTs: v => { _lastSendTs = v; }, myId: () => myId, myName: () => myName, bufToB64, dbPut, dbGet, appendMsg, sendGroupTransport: _sendGroupTransport, prepare: (...a) => _expiry.prepare(...a), renderContacts, showToast, t, dbg: _dbg }, c, f),
-    save: async (c, text, fileData, ts, meta) => { await dbPut('messages', { ...meta, contactId: c.id, text, fileData, ts, mine: true }); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, true, ts, null, fileData, meta); renderContacts(); },
-    accept: async (c, fileData, ts, meta) => { if (await dbGet('messages', meta.msgId)) return; const text = '📎 ' + JSON.parse(fileData).name; await dbPut('messages', { ...meta, contactId: c.id, text, ts, fileData, mine: false }); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, false, ts, null, fileData, meta); renderContacts(); },
+    group: _sendGroupFile,
+    save: async (c, text, fileData, ts, meta) => { if (!await dbPut('messages', { ...meta, contactId: c.id, text, fileData, ts, mine: true })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, true, ts, null, fileData, meta); renderContacts(); },
+    accept: async (c, fileData, ts, meta) => { if (await dbGet('messages', meta.msgId)) return; const text = '📎 ' + JSON.parse(fileData).name; if (!await dbPut('messages', { ...meta, contactId: c.id, text, ts, fileData, mine: false })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, false, ts, null, fileData, meta); renderContacts(); },
   });
   _vault.caches.add({ clear: () => { _expiry?.clear(); _files?.clear(); } });
 
   let _isSending = false; // v3.3: Double-submit prevention
+  let _scheduler = null;
+  function _scheduledMessages() {
+    if (_scheduler) return _scheduler;
+    _scheduler = globalThis.__breezeScheduledSend.createScheduledSend({
+      identity: () => ({ id: myId, pub: myPubB64, name: myName, sigPub: _signingPubB64, secondary: _isSecondaryDevice }),
+      signal: _ac.signal, MS, version: CONFIG.PROTOCOL_VERSION, now: Date.now,
+      timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
+      get: dbGet, put: dbPut, del: dbDel,
+      lock: fn => navigator.locks ? navigator.locks.request('breeze-scheduled:' + dbName, fn) : Promise.reject(new Error('scheduled lock unavailable')),
+      claim: () => { if (_isSending) return false; _isSending = true; return true; }, release: () => { _isSending = false; },
+      permit: async c => !c.blocked && (!c.offlinePairing || c.offlinePairing.state === 'paired') && (!c.isGroup || !c.announceOnly || isGroupAdmin(c)) && await _contactVerify.permit(c),
+      prepare: (c, text, ts) => _expiry.prepare(c, text, ts), expired: meta => _expiryModule.expired(meta, correctedNow()),
+      encrypt: encryptFor, encryptGroup: encryptGroupMsg, sign: signMessage, author: (id, payload) => _groupAuthor.sign(id, payload),
+      distribute: async (c, m) => { await distributeSenderKey(c.id, m.pubB64, false, c.members.length); if (_ac.signal.aborted) throw new Error('scheduled identity changed'); await _groupLive?.distributeKey(c.id, m, false, c.members.length); },
+      distributeOwn: c => _groupLive?.distributeOwnKey(c.id, c.members.length),
+      peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, relay: relaySend,
+      consume: () => _rateLimiter.consume(), delay: timingDelay,
+      frank: f => { if (f.frankId && (globalThis.__brzApiReady?.() ?? !!API)) postAPIRaw('/abuse/record', { frankId: f.frankId, commitment: f.commitment }).catch(e => _dbg(e, 'scheduled-frank')); },
+      status: (job, state) => updateMsgStatus(job.ts, state, job.contactId, job.prepared.meta.msgId).catch(e => _dbg(e, 'scheduled-status')),
+      append: (c, m) => { if (activeContact?.id === c.id) appendMsg(m.text, true, m.ts, null, null, m); if (localStorage.getItem('brz-send-sound') !== '0') playSendSound(); haptic.send(); },
+      render: () => renderContacts().catch(e => _dbg(e, 'scheduled-contacts')),
+      copies: (c, job) => c.isGroup ? _groupLive?.depositCopies(job.prepared.members, job.prepared.payload, { ts: job.ts, ...job.prepared.fields }) : _fanOut(c, job.prepared.wire, job.ts, job.prepared.fields, { sfFor: c.id, sfPub: c.pubB64, sfName: c.name }),
+      failure: () => showToast(t('toastSendFail'), 'error'), log: e => _dbg(e, 'scheduled-send'),
+    });
+    return _scheduler;
+  }
   async function sendMessage() {
     if (!activeContact) return;
     const contact = { ...activeContact }, startedTs = correctedNow();
@@ -10018,9 +10116,11 @@ async function initMessenger(dbName) {
     // Build metadata
     const meta = { msgId };
     if (_replyTo || window._breezeReplyTo) {
-      meta.replyTo = _replyTo || window._breezeReplyTo;
-      _replyTo = null; window._breezeReplyTo = null;
-      document.querySelector('.reply-preview')?.remove();
+      const reply = _replyTo || window._breezeReplyTo;
+      if (!_ac.signal.aborted && reply.contactId === contact.id && reply.contactPub === contact.pubB64 && reply.accountPub === myPubB64 && !(reply.disappearAt <= correctedNow())) {
+        meta.replyTo = { msgId: reply.msgId, text: reply.text, disappearAt: reply.disappearAt };
+      }
+      _clearReply();
     }
     if (!_expiry) throw new Error('expiry policy unavailable');
     const prepared = await _expiry.prepare(contact, text, ts);
@@ -10107,7 +10207,7 @@ async function initMessenger(dbName) {
           _p2pDirectStat(directAcked ? 'directAck' : 'directNoAck');
           // The deposit's ack used to be what marked this delivered;
           // the direct ack now carries that side effect instead.
-          if (directAcked) updateMsgStatus(ts, 'delivered');
+          if (directAcked) updateMsgStatus(ts, 'delivered', contact.id, msgId);
         }
         if (!directAcked) owed.push(m);
       }
@@ -10185,7 +10285,7 @@ async function initMessenger(dbName) {
           _p2pDirectStat(directAcked ? 'directAck' : 'directNoAck');
           // The deposit's ack used to be what marked this delivered;
           // the direct ack now carries that side effect instead.
-          if (directAcked) updateMsgStatus(ts, 'delivered');
+          if (directAcked) updateMsgStatus(ts, 'delivered', contact.id, msgId);
         }
         // REMOVED (Socratic concurrency lens): a "forced session rekey after 500 msgs / 1 h"
         // block used to sit here. It called dhRatchetStep(contact.pubB64) — a base64
@@ -10202,7 +10302,7 @@ async function initMessenger(dbName) {
         // v3.5 SPEC: Queue to outbox for later delivery when peer reconnects
         if (contact.pubB64) {
           const queued = queueOutbox(contact.pubB64, wireText, { ...meta, ts }, envelope);
-          if (!queued) { await dbPut('messages', { ...msgRecord, failed: true }); updateMsgStatus(ts, 'failed'); showToast(t('toastSendFail'), 'error'); return; }
+          if (!queued) { await dbPut('messages', { ...msgRecord, failed: true }); updateMsgStatus(ts, 'failed', contact.id, msgId); showToast(t('toastSendFail'), 'error'); return; }
         }
         // Peer relay: try relaying via connected peers
         for (const [pubB64, p] of Object.entries(peers)) {
@@ -10243,10 +10343,11 @@ async function initMessenger(dbName) {
       showToast(t('toastSendFail'), 'error');
       // Restore message text so user doesn't lose it
       if (!input.value) input.value = text;
+    } finally {
+      // v3.1: Reset send button state
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.add('i-op-full'); sendBtn.classList.remove('pulse'); }
+      _isSending = false; // v3.3: Reset double-submit lock
     }
-    // v3.1: Reset send button state
-    if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.add('i-op-full'); sendBtn.classList.remove('pulse'); }
-    _isSending = false; // v3.3: Reset double-submit lock
     // v3.6: Track engagement for PWA install gating
     try { const c = parseInt(localStorage.getItem('brz-msgs-sent') || '0'); localStorage.setItem('brz-msgs-sent', String(c + 1)); } catch {}
   }
@@ -10255,6 +10356,7 @@ async function initMessenger(dbName) {
   _DOM.get('msg-file')?.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file || !activeContact) return;
+    const selection = _fileSelection();
     const maxSize = CONFIG.FILE_MAX;
     if (file.size > maxSize) {
       showToast(t('toastMax50MB'), 'error');
@@ -10267,11 +10369,15 @@ async function initMessenger(dbName) {
       return;
     }
     // v3.6: Magic bytes validation (research: file extension spoofing)
-    if (await isBlockedMagicBytes(file)) {
+    let blocked;
+    try { blocked = await isBlockedMagicBytes(file); }
+    catch (err) { _dbg(err, 'file-type'); showToast(t('toastSendFail'), 'error'); e.target.value = ''; return; }
+    if (blocked) {
       showToast(t('blockedFileType'), 'error');
       e.target.value = '';
       return;
     }
+    if (!_fileSelectionValid(selection)) { showToast(t('toastSendFail'), 'error'); e.target.value = ''; return; }
     // v3.5: File preview before send
     const bar = _DOM.get('msg-input-bar');
     const existing = bar.querySelector('.file-preview');
@@ -10297,7 +10403,7 @@ async function initMessenger(dbName) {
     sendBtn.onclick = async () => {
       sendBtn.disabled = true;
       preview.remove();
-      await _sendFile(file);
+      await _sendFile(file, selection);
       e.target.value = '';
     };
     const cancelBtn = document.createElement('button');
@@ -10350,7 +10456,16 @@ async function initMessenger(dbName) {
     return file;
   }
 
-  async function _sendFile(file) { return _files?.send(file); }
+  function _fileSelection() {
+    return { id: activeContact?.id, pub: activeContact?.pubB64, sender: myId, senderPub: myPubB64, generation: _fileSelectionGeneration };
+  }
+  function _fileSelectionValid(selection) {
+    return !_ac.signal.aborted && !!selection.id && !activeContact?.blocked && selection.id === activeContact?.id && selection.pub === activeContact?.pubB64 && selection.sender === myId && selection.senderPub === myPubB64 && selection.generation === _fileSelectionGeneration;
+  }
+  async function _sendFile(file, selection = _fileSelection()) {
+    if (!_fileSelectionValid(selection)) { showToast(t('toastSendFail'), 'error'); return false; }
+    return _files?.send(file);
+  }
 
   // A slash command is never a message — but only the Enter key knew that: its keydown
   // handler skips sendMessage() for '/' text and lets the command listener take it,
@@ -10532,6 +10647,7 @@ async function initMessenger(dbName) {
   // action owns what happens after confirm (the overlay is dismissed and
   // the object URL revoked first, exactly as both originals did).
   function _confirmImageSend(url, headerHtml, subHtml, altText, onSend) {
+    const selection = _fileSelection();
     const overlay = document.createElement('div');
     overlay.className = 'overlay';
     safeSetHTML(overlay, `<div class="modal i-center">
@@ -10547,7 +10663,8 @@ async function initMessenger(dbName) {
     overlay.querySelector('[data-act="confirm-send"]').onclick = async () => {
       overlay.remove();
       URL.revokeObjectURL(url);
-      await onSend();
+      if (!_fileSelectionValid(selection)) { showToast(t('toastSendFail'), 'error'); return; }
+      try { await onSend(); } catch (err) { _dbg(err, 'image-send'); showToast(t('toastSendFail'), 'error'); }
     };
     overlay.onclick = (ev) => { if (ev.target === overlay) { overlay.remove(); URL.revokeObjectURL(url); } };
   }
@@ -10750,10 +10867,10 @@ async function initMessenger(dbName) {
     auditLog, showToast, t, dbg: _dbg,
   });
   const _groupLive = globalThis.__breezeGroupLive?.createGroupLive({ devicesFor: _devicesFor, myOtherDevices: _myOtherDevices, relaySend, encryptFor, getSenderKey: getGroupSenderKey, poolMap: _poolMap, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, myRootPub: () => _myAcctRoot || myPubB64, acctRoot: () => (_isSecondaryDevice && _myAcctRoot) ? _myAcctRoot : undefined, groupRatchetV5: () => CONFIG.GROUP_RATCHET_V5, skRedistEvery: () => CONFIG.SK_REDIST_EVERY, authorFields: (gid, ct) => _groupAuthor.sign(gid, ct), authorCapability: gid => _groupAuthor?.capability(gid) });
-  const _locUI = globalThis.__breezeLocationUI?.createLocationShare({
+  _locUI = globalThis.__breezeLocationUI?.createLocationShare({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg,
-    fanOut: (c, wire, ts, extra, sfExtra) => _fanOut(c, wire, ts, extra, sfExtra),
-    sendGroupTransport: (c, wire, ts, mid, cb) => _sendGroupTransport(c, wire, ts, mid, cb),
+    fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
+    sendGroupTransport: (c, wire, ts, mid, cb, expiry, canSend) => _sendGroupTransport(c, wire, ts, mid, cb, expiry, canSend),
     fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
     sendTextFallback: (text) => _sendTextFallback(text),
     shouldAlert: (c, text) => _shouldAlert(c, text),
@@ -10765,14 +10882,80 @@ async function initMessenger(dbName) {
     myId: () => myId, myName: () => myName, myPubB64: () => myPubB64,
     isSecondary: () => _isSecondaryDevice, replayCache: () => _replayCache, intervals: () => _intervals,
     lastSendTs: () => _lastSendTs, setLastSendTs: (v) => { _lastSendTs = v; },
+    isBlocked: () => _vault.isBlocked(),
   });
+  const _safetyUI = globalThis.__breezeSafety?.createSafetyCheckin({
+    t, esc, dbg: _dbg,
+    dbGet, dbPut, dbGetAll, encryptFor, relaySend, appendMsg,
+    fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
+    fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
+    shouldAlert: (c, text) => _shouldAlert(c, text),
+    renderContacts: () => _renderContactsThrottled(),
+    playNotif: () => playNotif(),
+    activeId: () => activeContact?.id,
+    myId: () => myId, myName: () => myName, myPubB64: () => myPubB64,
+    now: () => correctedNow(),
+    nextTs: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
+    rateLimit: () => _rateLimiter.consume(),
+    getCooldown: () => _settings.safetyCheckinLast,
+    setCooldown: (rec) => { _settings.safetyCheckinLast = rec; saveSettings(); },
+  });
+
+  // Safety check-in sheet: two big choices, one tap each. Reached from
+  // the sidebar safety bar (1 tap to open, 1 tap to send).
+  async function _openSafetySheet() {
+    if (!_safetyUI) return;
+    const [dlg, titleId] = _makeDialog();
+    safeSetHTML(dlg, `<div class="modal-title" id="${titleId}">${esc(t('checkinTitle'))}</div>
+    <div class="modal-desc">${esc(t('checkinSheetText'))}</div>
+    <div class="modal-actions safety-actions">
+      <button class="btn btn-g" value="safe">✅ ${esc(t('checkinSafe'))}</button>
+      <button class="btn btn-r" value="help">🆘 ${esc(t('checkinHelp'))}</button>
+      <button class="btn btn-o btn-sm" value="cancel">${esc(t('cancel'))}</button>
+    </div>`);
+    _showDialog(dlg);
+    const close = (kind) => { dlg.close(); dlg.remove(); if (kind) _sendSafetyBroadcast(kind); };
+    dlg.querySelector('[value="safe"]').onclick = () => close('safe');
+    dlg.querySelector('[value="help"]').onclick = () => close('help');
+    _wireDialogDismiss(dlg, close, null);
+  }
+
+  async function _sendSafetyBroadcast(kind) {
+    if (!_safetyUI) return;
+    let res;
+    try { res = await _safetyUI.broadcast(kind); } catch (e) { _dbg(e, 'safety-broadcast'); res = null; }
+    if (res?.ok) { showToast(t('checkinSent', res.sent + res.fellBack), 'success'); _renderContactsThrottled(); }
+    else if (res?.reason === 'cooldown') showToast(t('checkinCooldown', Math.max(1, Math.ceil((res.retryAfterMs || 0) / MS.MIN))), 'info');
+    else if (res?.reason === 'no-contacts') showToast(t('checkinNoContacts'), 'info');
+    else if (res?.reason === 'rate') showToast(t('toastRateLimit'), 'error');
+    else showToast(t('checkinSendFailed'), 'error');
+  }
+
+  // One-tap acknowledgement: replies to the safety card with the canned
+  // acknowledgement for its kind (same _setReply + sendMessage path as
+  // the /reply command).
+  async function _safetyAckReply(msgId) {
+    if (!activeContact || !msgId) return;
+    let stored = null;
+    try { stored = await dbGet('messages', msgId); } catch (e) { _dbg(e, 'safety-ack'); }
+    if (!stored || stored.contactId !== activeContact.id) return;
+    const kind = stored.safety?.kind === 'help' ? 'help' : 'safe';
+    if (!_setReply({ msgId, text: stored.text || '', disappearAt: stored.disappearAt })) return;
+    const input = _DOM.get('msg-input');
+    if (input) input.value = t(kind === 'help' ? 'checkinAckHelp' : 'checkinAckSafe');
+    await sendMessage();
+  }
+
+  _DOM.get('b-msg-safety')?.addEventListener('click', () => { _refreshSafetyBar(); _openSafetySheet(); });
+
   const _stickersUI = globalThis.__breezeStickersUI?.createStickersUI({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg, downloadBlob,
     imgFromFile: (f) => _imgFromFile(f),
-    fanOut: (c, wire, ts, extra, sfExtra) => _fanOut(c, wire, ts, extra, sfExtra),
-    sendGroupTransport: (c, wire, ts, mid, cb) => _sendGroupTransport(c, wire, ts, mid, cb),
+    signal: _ac.signal,
+    fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
+    sendGroupTransport: (c, wire, ts, mid, cb, expiry, canSend) => _sendGroupTransport(c, wire, ts, mid, cb, expiry, canSend),
     fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
-    sendTextFallback: (text) => _sendTextFallback(text),
+    sendTextFallback: (text, canSend) => _sendTextFallback(text, canSend),
     renderContactsThrottled: () => _renderContactsThrottled(),
     playSendSound: () => playSendSound(), hapticSend: () => haptic.send(),
     makeDialog: () => _makeDialog(), showDialog: (d) => _showDialog(d), wireDialogDismiss: (d, c) => _wireDialogDismiss(d, c),
@@ -11277,6 +11460,18 @@ async function initMessenger(dbName) {
           renderContacts();
           return;
         }
+        // Safety check-in self-sync: store the banner shape, never the raw payload JSON.
+        if (msg.isSafety) {
+          const sp = globalThis.__breezeSafety?.parseSafetyPayload(syncText);
+          if (!sp) return;
+          const sLabel = sp.kind === 'help' ? t('checkinHelp') : t('checkinSafe');
+          await dbPut('messages', { msgId: syncId, contactId: target.id, text: sLabel, mine: true, ts: msg.ts, safety: { kind: sp.kind }, synced: true });
+          target.lastMsg = sLabel; target.lastMsgAt = msg.ts;
+          await dbPut('contacts', target);
+          if (activeContact?.id === target.id) appendMsg(sLabel, true, msg.ts, null, null, { msgId: syncId, safety: { kind: sp.kind }, synced: true });
+          renderContacts();
+          return;
+        }
         await dbPut('messages', { msgId: syncId, contactId: target.id, text: syncText, mine: true, ts: msg.ts, synced: true, disappearAt: msg.disappearAt });
         target.lastMsg = syncText.slice(0, 40); target.lastMsgAt = msg.ts; target.lastDisappearAt = msg.disappearAt;
         await dbPut('contacts', target);
@@ -11456,22 +11651,27 @@ async function initMessenger(dbName) {
           // containing CSS selector metacharacters (e.g. "] .other [") would break the
           // attribute selector and potentially match unintended DOM elements.
           const targetMsgId = safeMsgId(signal.msgId || '');
+          if (!targetMsgId || targetMsgId !== signal.msgId) return;
+          const target = await dbGet('messages', targetMsgId);
+          if (!target || target.contactId !== msg.groupId || target.deleted) return;
+          if ((signal.type === 'edit' || signal.type === 'delete') && target.mine) return;
+          if (signal.type === 'edit' && typeof signal.text !== 'string') return;
           if ((signal.type === 'edit' || signal.type === 'delete') && !targetMsgId.startsWith(member.id + ':')) return;
           if (signal.type === 'edit') {
-            const stored = await dbGet('messages', targetMsgId);
+            const stored = target;
             // Only allow editing messages not authored by us — peers cannot remote-edit our outgoing messages.
             // Cap edit text to 64 KB to prevent storage DoS via the P2P signal path (no server-side check).
             if (stored && !stored.mine && typeof signal.text === 'string') { stored.text = signal.text.slice(0, 65536); stored.edited = true; await dbPut('messages', stored); }
             const el = document.querySelector(`[data-msgid="${targetMsgId}"]`);
             if (el) { const tm = new Date(signal.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); safeSetHTML(el, renderLinks(renderMarkdown(esc(signal.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">'+tm+'</span>'); }
           } else if (signal.type === 'delete') {
-            const stored = await dbGet('messages', targetMsgId);
+            const stored = target;
             // Only allow deleting messages not authored by us — peers cannot remote-delete our outgoing messages
             if (stored && !stored.mine) { stored.deleted = true; stored.text = ''; await dbPut('messages', stored); }
             const el = document.querySelector(`[data-msgid="${targetMsgId}"]`);
             if (el) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
           } else if (signal.type === 'reaction') {
-            const stored = await dbGet('messages', targetMsgId);
+            const stored = target;
             // Reject oversized emoji strings (DoS/storage guard — legitimate emoji ≤ ~30 UTF-16 chars)
             if (stored && typeof signal.emoji === 'string' && signal.emoji.length <= 64) {
               if (!stored.reactions) stored.reactions = {};
@@ -11613,6 +11813,21 @@ async function initMessenger(dbName) {
       return;
     }
 
+    // === Safety check-in (broadcast status) ===
+    // Fail-closed: an undecryptable or malformed payload renders as
+    // NOTHING — no bubble, no marker (parseSafetyPayload is strict).
+    if (msg.isSafety) {
+      const contact = await dbGet('contacts', msg.from);
+      if (!contact) return;
+      try {
+        const decrypted = await decryptFrom(msg.payload, contact.pubB64);
+        if (!decrypted) return;
+        const p = globalThis.__breezeSafety?.parseSafetyPayload(decrypted);
+        if (p) await _safetyUI?.applySafety(contact, p, msg.ts);
+      } catch(e) { _dbg(e, 'safety'); }
+      return;
+    }
+
     // === Voice message ===
     if (msg.isVoice) {      const contact = await dbGet('contacts', msg.from);
       if (!contact) return;
@@ -11677,22 +11892,27 @@ async function initMessenger(dbName) {
         const signal = JSON.parse(signalJson);
         // Sanitize peer-supplied msgId before querySelector (CSS selector injection guard).
         const _smId = safeMsgId(signal.msgId || '');
+        if (!_smId || _smId !== signal.msgId) return;
+        const target = await dbGet('messages', _smId);
+        if (!target || target.contactId !== contactId || target.deleted) return;
+        if ((signal.type === 'edit' || signal.type === 'delete') && target.mine) return;
+        if (signal.type === 'edit' && typeof signal.text !== 'string') return;
         if (signal.type === 'edit') {
-          const stored = await dbGet('messages', _smId);
+          const stored = target;
           // Only allow editing messages not authored by us — contact cannot remote-edit our outgoing messages.
           // Cap edit text to 64 KB to prevent storage DoS via the P2P signal path (no server-side check).
           if (stored && !stored.mine && typeof signal.text === 'string') { stored.text = signal.text.slice(0, 65536); stored.edited = true; await dbPut('messages', stored); }
           const el = document.querySelector(`[data-msgid="${_smId}"]`);
           if (el) { const tm = new Date(signal.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); safeSetHTML(el, renderLinks(renderMarkdown(esc(signal.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">'+tm+'</span>'); }
         } else if (signal.type === 'delete') {
-          const stored = await dbGet('messages', _smId);
+          const stored = target;
           // Only allow deleting messages not authored by us — contact cannot remote-delete our outgoing messages
           if (stored && !stored.mine) { stored.deleted = true; stored.text = ''; await dbPut('messages', stored); }
           const el = document.querySelector(`[data-msgid="${_smId}"]`);
           if (el) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
         } else if (signal.type === 'reaction') {
           // v3.6: Encrypted reaction from relay
-          const stored = await dbGet('messages', _smId);
+          const stored = target;
           // Reject oversized emoji strings (DoS/storage guard — legitimate emoji ≤ ~30 UTF-16 chars)
           if (stored && typeof signal.emoji === 'string' && signal.emoji.length <= 64) {
             if (!stored.reactions) stored.reactions = {};
@@ -12085,7 +12305,7 @@ async function initMessenger(dbName) {
             const msg = JSON.parse(e.data);
             if (handleHeartbeat(peerState.stateDC, msg)) return;
             if (msg.type === 'typing') { showTyping(contact.id, msg.senderName || contact.name); return; }
-            if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts); return; }
+            if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.upTo); return; }
             if (msg.type === 'presence') { _presenceCache[contact.id] = true; _lastSeenCache[contact.id] = Date.now(); _renderContactsThrottled(); return; }
           } catch {}
         };
@@ -12107,11 +12327,12 @@ async function initMessenger(dbName) {
           if (contact.offlinePairing && contact.offlinePairing.state !== 'paired' && !_offlinePairing) return;
           if (handleHeartbeat(ch, msg)) return;
           if (await _offlinePairing?.receive(contact, msg, ch)) return;
+          if (msg.type === 'file_ack') { _files?.acknowledge(contact, msg.fileId); return; }
           // v3.6: Typing/read may still arrive on main DC (backward compat)
           if (msg.type === 'typing') { showTyping(contact.id, msg.senderName || contact.name); return; }
-          if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts); return; }
+          if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.upTo); return; }
           // v3 ACK
-          if (msg.type === 'ack') { updateDeliveryState(msg.i, msg.st); _directAck?.resolve(contact.pubB64, msg.i); return; }
+          if (msg.type === 'ack') { updateDeliveryState(msg.i, msg.st, contact.id); _directAck?.resolve(contact.pubB64, msg.i); return; }
           // v3.1: Emoji reaction
           if (msg.type === 'reaction') {
             // Sanitize peer-supplied msgId before querySelector (CSS selector injection guard).
@@ -12137,19 +12358,25 @@ async function initMessenger(dbName) {
           }
           // v3.1: Poll vote
           if (msg.type === 'poll_vote') {
+            const voter = await dbGet('contacts', contact.id);
+            if (!voter || voter.blocked || voter.pubB64 !== contact.pubB64) return;
+            if (typeof msg.pollId !== 'string' || !msg.pollId || !Number.isInteger(msg.optionIndex) || msg.optionIndex < 0) return;
             const allMsgs = await dbGetAll('messages');
-            const pollMsg = allMsgs.find(m => m.isPoll && JSON.parse(m.text).pollId === msg.pollId);
-            if (pollMsg) {
-              const poll = JSON.parse(pollMsg.text);
+            for (const pollMsg of allMsgs) {
+              if (!pollMsg.isPoll || pollMsg.deleted || pollMsg.contactId !== contact.id) continue;
+              let poll;
+              try { poll = JSON.parse(pollMsg.text); } catch { continue; }
+              if (poll?.pollId !== msg.pollId || !Array.isArray(poll.options) || !poll.options[msg.optionIndex] || !poll.options.every(o => o && Array.isArray(o.votes))) continue;
               // Use contact.id (authenticated sender) — not msg.userId (peer-claimed, unverified)
               const voterId = contact.id;
               for (const opt of poll.options) opt.votes = opt.votes.filter(v => v !== voterId);
               // Validate optionIndex: must be a non-negative integer (guards non-integer/symbol keys that could access array properties)
               if (Number.isInteger(msg.optionIndex) && msg.optionIndex >= 0 && poll.options[msg.optionIndex]) poll.options[msg.optionIndex].votes.push(voterId);
               pollMsg.text = JSON.stringify(poll);
-              await dbPut('messages', pollMsg);
+              if (!await dbPut('messages', pollMsg)) return;
               const el = document.querySelector(`[data-msgid="${pollMsg.msgId}"]`);
               if (el) safeSetHTML(el, renderPollHtml(poll, pollMsg.msgId));
+              return;
             }
             return;
           }
@@ -12359,7 +12586,7 @@ async function initMessenger(dbName) {
             if (s.sender === myId) continue;
             // Typing/read indicators (works both pre- and post-P2P connection)
             if (s.type === 'typing') { showTyping(contact.id, s.senderName || contact.name); continue; }
-            if (s.type === 'read') { showReadReceipt(contact.id, parseInt(s.data) || Date.now()); continue; }
+            if (s.type === 'read') { try { const r = JSON.parse(s.data); showReadReceipt(contact.id, r.ts || r, r.upTo); } catch(e) { _dbg(e, 'read-parse'); } continue; }
             // WebRTC signaling
 
             try {
@@ -12960,24 +13187,19 @@ async function initMessenger(dbName) {
   };
 
   // READ RECEIPT DISPLAY
-  let _lastReadTs = {};
-  // Load persisted read timestamps
-  (async () => {
-    const stored = await dbGet('identity', 'readTs');
-    if (stored) _lastReadTs = stored;
-  })();
-
-  function showReadReceipt(contactId, ts) {
-    _lastReadTs[contactId] = ts;
-    clearTimeout(showReadReceipt._saveTimer);
-    showReadReceipt._saveTimer = setTimeout(() => dbPut('identity', _lastReadTs, 'readTs'), MS.SEC);
-    if (activeContact?.id !== contactId) return;
-    // v3.5: Update msg-status spans to 'read' (blue ✓✓)
-    const box = _DOM.get('msg-messages');
-    box.querySelectorAll('.msg.me .msg-status:not(.read)').forEach(el => {
-      el.className = 'msg-status read';
-      el.textContent = '✓✓';
-    });
+  async function showReadReceipt(contactId, ts, upTo) {
+    if (!Number.isFinite(ts) || ts <= 0) return;
+    if (upTo !== undefined && (typeof upTo !== 'string' || !upTo || upTo.length > 128)) return;
+    try {
+      const messages = await dbGetByIndex('messages', 'contact', contactId);
+      const own = messages.filter(m => m.mine && m.contactId === contactId);
+      const anchor = upTo === undefined ? null : own.find(m => m.msgId === upTo);
+      if (upTo !== undefined && !anchor) return;
+      const cutoff = anchor ? anchor.ts : ts;
+      for (const m of own) {
+        if (!m.deleted && m.ts <= cutoff) await updateMsgStatus(m.ts, 'read', contactId, m.msgId, ts);
+      }
+    } catch(e) { _dbg(e, 'read-receipt'); }
   }
 
   // TURN credentials are for everyone (NAT traversal), not a paid feature. This used to live
@@ -13199,29 +13421,13 @@ async function initMessenger(dbName) {
 
   // Show typing indicator when received
   // v3: DELIVERY STATE (ACK)
-  function updateDeliveryState(msgId, state) {
-    // state: 0=delivered, 1=read, 2=deleted
-    // Update the message's shared .msg-status element so live P2P acks get
-    // the same shape coding as rendered messages (phase 3) instead of a
-    // separate legacy badge appended to the timestamp.
-    const statusEl = document.querySelector(`[data-msgid="${msgId}"] .msg-status`);
-    if (statusEl) {
-      if (state === 0) {
-        statusEl.classList.remove('sent', 'deposited');
-        statusEl.classList.add('delivered');
-        statusEl.textContent = '✓✓';
-        statusEl.title = t('delivered');
-      } else if (state === 1) {
-        statusEl.classList.remove('sent', 'deposited', 'delivered');
-        statusEl.classList.add('read');
-        statusEl.textContent = '✓✓';
-        statusEl.title = t('read');
-      }
-    }
-    // v3.3: Persist delivery state to IDB
-    dbGet('messages', msgId).then(stored => {
-      if (stored) { stored.ack = state; dbPut('messages', stored); }
-    }).catch(e => _dbg(e, 'ack-persist'));
+  function updateDeliveryState(receiptId, state, contactId) {
+    if (state !== 0 && state !== 1) return;
+    const numeric = /^\d+$/.test(String(receiptId));
+    const ts = Number(numeric ? receiptId : String(receiptId).split(':').pop());
+    if (!Number.isSafeInteger(ts) || ts <= 0) return;
+    const msgId = numeric ? myId + ':' + ts : String(receiptId);
+    return updateMsgStatus(ts, state === 0 ? 'delivered' : 'read', contactId, msgId);
   }
 
   function handleBinaryChunk(contact, buffer) { _files?.chunk(contact, buffer).catch(e => _dbg(e, 'binary-chunk')); }
@@ -13377,6 +13583,9 @@ async function initMessenger(dbName) {
     // v3.5: Poll vote
     const vote = e.target.closest('[data-action="vote"]');
     if (vote) { votePoll(vote.dataset.msgid, parseInt(vote.dataset.idx)); return; }
+    // Safety check-in: one-tap acknowledgement reply
+    const safetyAck = e.target.closest('[data-action="safety-ack"]');
+    if (safetyAck) { _safetyAckReply(safetyAck.dataset.msgid); return; }
     // v3.5: Quote scroll → handled by v3.6 reply-jump above (with highlight + haptic)
     // v3.5: Reply count scroll
     const replyScroll = e.target.closest('[data-action="reply-scroll"]');
@@ -13432,9 +13641,13 @@ async function initMessenger(dbName) {
         (async () => {
           try {
             const stored = await dbGet('messages', msgEl.dataset.msgid);
-            if (stored && stored.mine && activeContact && !activeContact.isGroup && !stored.fileData) {
+            if (stored?.mine && stored.failed && stored.fileData && activeContact?.isGroup && stored.contactId === activeContact.id) {
+              await _sendGroupFile({ ...activeContact }, null, stored.ts, stored);
+              return;
+            }
+            if (stored && stored.mine && activeContact && !activeContact.isGroup) {
               const retryContact = { ...activeContact };
-              const item = queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
+              const item = stored.fileData ? _outbox.get(retryContact.pubB64)?.find(entry => entry.meta?.msgId === stored.msgId) : queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
               if (!item) return;
               await flushOutbox(retryContact.pubB64, item);
             }
@@ -14109,6 +14322,7 @@ async function initMessenger(dbName) {
       // v3.6: /schedule cancel — cancel all scheduled messages
       if (rest === 'cancel') {
         try {
+          _scheduler?.stop(); _scheduler = null;
           const allIdentity = await dbGetAll('identity');
           const scheds = allIdentity.filter(i => i.id?.startsWith('sched:'));
           let count = 0;
@@ -14145,7 +14359,7 @@ async function initMessenger(dbName) {
         return;
       }
       const sendAt = Date.now() + delayMs;
-      const contact = activeContact;
+      const contact = { ...activeContact }, sender = myPubB64;
       // Store in IDB for persistence across reloads
       const schedId = 'sched:' + uid();
       // Cap total scheduled messages to prevent IDB quota exhaustion
@@ -14153,25 +14367,12 @@ async function initMessenger(dbName) {
       if (schedCount >= 20) { showToast(t('toastScheduleMax'), 'error'); return; }
       // Cap stored text to 64 KB — sendMessage() enforces this at send time, but the IDB
       // write happens earlier and an unbound value bloats the identity store on startup load.
-      await dbPut('identity', { id: schedId, contactId: contact.id, text: text.slice(0, 65536), sendAt });
+      if (_ac.signal.aborted || sender !== myPubB64) return;
+      const scheduled = { id: schedId, contactId: contact.id, recipient: contact.pubB64, sender, text: text.slice(0, 65536), sendAt };
+      if (!await dbPut('identity', scheduled, schedId)) { showToast(t('toastSendFail'), 'error'); return; }
       const timeStr = delayMs < MS.MIN ? Math.round(delayMs/MS.SEC) + 's' : delayMs < MS.HOUR ? Math.round(delayMs/MS.MIN) + 'm' : Math.round(delayMs/MS.HOUR) + 'h';
       showToast(t('toastScheduled', timeStr, text.slice(0, 30)), 'success');
-      // Set timer
-      setTimeout(async () => {
-        try {
-          const sched = await dbGet('identity', schedId);
-          if (!sched) return; // cancelled
-          const c = await dbGet('contacts', sched.contactId);
-          if (c) {
-            const savedActive = activeContact;
-            activeContact = c;
-            _DOM.get('msg-input').value = sched.text;
-            await sendMessage({ preventDefault: () => {} });
-            activeContact = savedActive;
-          }
-          await dbDel('identity', schedId);
-        } catch(e) { _dbg(e, 'schedule-send'); }
-      }, delayMs);
+      _scheduledMessages().arm(scheduled);
       return;
     }
 
@@ -14898,13 +15099,17 @@ async function initMessenger(dbName) {
       e.preventDefault();
       const replyText = val.slice(7).trim();
       if (!replyText || !activeContact) return;
+      const contact = { ...activeContact }, accountPub = myPubB64, draft = _DOM.get('msg-input').value;
+      try {
       // Find last message from the other person
-      const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
+      const msgs = await dbGetByIndex('messages', 'contact', contact.id);
+      if (_ac.signal.aborted || activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64 || myPubB64 !== accountPub || _DOM.get('msg-input').value !== draft) { showToast(t('toastSendFail'), 'error'); return; }
       const lastTheir = msgs.filter(m => !m.mine && !m.deleted).sort((a, b) => b.ts - a.ts)[0];
       if (!lastTheir) { showToast(t('toastNoReply'), 'error'); clearInput(); return; }
-      _replyTo = { msgId: lastTheir.msgId, text: lastTheir.text?.slice(0, 60), disappearAt: lastTheir.disappearAt };
+      if (!_setReply({ ...lastTheir, text: lastTheir.text?.slice(0, 60) })) return;
       _DOM.get('msg-input').value = replyText;
       await sendMessage();
+      } catch (err) { _dbg(err, 'reply'); showToast(t('toastSendFail'), 'error'); }
     }
 
     // v3.2: /print — Print current chat
@@ -14962,9 +15167,9 @@ async function initMessenger(dbName) {
       e.preventDefault(); clearInput();
       const devs = await _myOtherDevices();
       if (!devs.length) { showToast(t('histNoDevices'), 'error'); return; }
-      let sent = 0;
-      for (const d of devs) { const r = await _sendHistoryTo(d); sent += r.sent; }
-      showToast(sent ? t('histSent') : t('histEmpty'), sent ? 'success' : 'info');
+      let sent = 0, complete = true;
+      for (const d of devs) { const r = await _sendHistoryTo(d); sent += r.sent; complete &&= r.complete; }
+      showToast(t(!complete ? 'histFailed' : sent ? 'histSent' : 'histEmpty'), !complete ? 'error' : sent ? 'success' : 'info');
       return;
     }
     if (val.startsWith('/alias ')) {

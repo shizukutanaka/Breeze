@@ -1041,6 +1041,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Адправіць гісторыю гутаркі новай прыладе? Яна падарожнічае зашыфраваным, прыладай да прылады. Рэлея ніколі не бачыць яе.",
   "histSent": "Гісторыя, дасланая на вашу іншую прыладу",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Няма гісторыі для адпраўкі",
   "histNoDevices": "No linked devices yet — link one with /link first",
   "histReceived": "History received: {0} messages from your other device",
@@ -1264,5 +1265,18 @@
   "ccInvalidField": "Поле кантактнай карткі {0} невыдатна.",
   "ccNoBreeze": "У гэтай карце няма ідэнтычнасці Breeze дадаць у якасці кантакта чат.",
   "ccSafetyMismatch": "Номер бяспекі Breeze не супадае з публічным ключом.",
-  "ccKeyConflict": "Іншы ключ ужо захаваны для гэтага кантактнага ID."
+  "ccKeyConflict": "Іншы ключ ужо захаваны для гэтага кантактнага ID.",
+  "checkinTitle": "Праверка бяспекі",
+  "checkinSafe": "Я ў бяспецы",
+  "checkinHelp": "Мне патрэбна дапамога",
+  "checkinSheetText": "Адпраўце свой стан усім кантактам адразу. Месцазнаходжанне не дадаецца.",
+  "checkinAck": "Пацвердзіць",
+  "checkinAckSafe": "Зразумеў — рад, што ты ў бяспецы ✅",
+  "checkinAckHelp": "Зразумеў — я тут. Што табе трэба?",
+  "checkinFallbackSafe": "✅ Я ў бяспецы (праверка бяспекі)",
+  "checkinFallbackHelp": "🆘 Мне патрэбна дапамога (праверка бяспекі)",
+  "checkinSent": "Праверка адпраўлена {0} кантактам",
+  "checkinCooldown": "Занадта рана — наступная праверка магчыма праз {0} хв",
+  "checkinNoContacts": "Спачатку дадайце кантакт, каб адправіць праверку",
+  "checkinSendFailed": "Не ўдалося адправіць праверку"
 }

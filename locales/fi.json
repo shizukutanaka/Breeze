@@ -567,6 +567,7 @@
   "devLinkToHint": "Skannaa ENSISIJAISELLA laitteellasi /link-komennolla näytetty koodi (tai liitä sen avain komennolla /linkto <avain>). Ensisijaisen laitteen on täytynyt lisätä tämä laite ensin.",
   "histSendAsk": "Lähetetäänkö keskusteluhistoriasi uudelle laitteelle? Se kulkee salattuna laitteelta laitteelle — välittäjä ei näe sitä koskaan.",
   "histSent": "Historia lähetetty toiselle laitteellesi",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Ei lähetettävää historiaa",
   "histNoDevices": "Ei linkitettyjä laitteita vielä — linkitä yksi komennolla /link",
   "histReceived": "Historia vastaanotettu: {0} viestiä toiselta laitteeltasi",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Yhteyskortin kenttä {0} on epätodennäköinen.",
   "ccNoBreeze": "Tällä kortilla ei ole Breezin henkilöllisyys chat-yhteys.",
   "ccSafetyMismatch": "Breezin turvallisuusnumero ei vastaa avainta.",
-  "ccKeyConflict": "Tämä yhteystieto on jo tallennettu eri avaimen avulla."
+  "ccKeyConflict": "Tämä yhteystieto on jo tallennettu eri avaimen avulla.",
+  "checkinTitle": "Turvailmoitus",
+  "checkinSafe": "Olen turvassa",
+  "checkinHelp": "Tarvitsen apua",
+  "checkinSheetText": "Lähetä tilasi kaikille yhteystiedoille kerralla. Sijaintia ei liitetä.",
+  "checkinAck": "Kuittaa",
+  "checkinAckSafe": "Vastaanotettu — hienoa, että olet turvassa ✅",
+  "checkinAckHelp": "Vastaanotettu — olen täällä. Mitä tarvitset?",
+  "checkinFallbackSafe": "✅ Olen turvassa (turvailmoitus)",
+  "checkinFallbackHelp": "🆘 Tarvitsen apua (turvailmoitus)",
+  "checkinSent": "Ilmoitus lähetetty {0} yhteystiedolle",
+  "checkinCooldown": "Liian aikaisin — seuraava ilmoitus on mahdollinen {0} min kuluttua",
+  "checkinNoContacts": "Lisää ensin yhteystieto lähettääksesi ilmoituksen",
+  "checkinSendFailed": "Ilmoitusta ei voitu lähettää"
 }

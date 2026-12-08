@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createVoiceInput } from '../src/app/voice-input.js';
 
@@ -58,7 +58,7 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     const bar = makeEl('msg-input-bar');
     const elems = { 'b-msg-voice': voiceBtn, 'b-msg-stt': sttBtn, 'msg-input': input, 'msg-input-bar': bar };
 
-    let curContact = contact;
+    let curContact = contact, identity = 'me-pub';
     const toasts = [];
     const puts = [];
     const relaySends = []; const sentFiles = [];
@@ -95,12 +95,12 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
       dbPut: async (store, rec) => { puts.push({ store, rec }); },
       appendMsg: (...args) => { appended.push(args); },
       renderContacts: () => { rendered++; },
-      sendFile: async file => { sentFiles.push(file); return true; },
+      sendFile: async file => { sentFiles.push({ file, to: curContact.id }); return true; },
       correctedNow: () => 1700000000000,
       genMsgId: () => 'm-1',
       activeContact: () => curContact,
       myId: () => 'me-id',
-      myPubB64: () => 'me-pub',
+      myPubB64: () => identity,
       myName: () => 'Me',
     });
 
@@ -108,6 +108,7 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
       ui, voiceBtn, sttBtn, input, elems, sentFiles, toasts, puts, relaySends, fanOuts, appended,
       haptics, trackStopped,
       setContact: (c) => { curContact = c; },
+      setIdentity: pub => { identity = pub; },
       rendered: () => rendered,
       autoHeightCalled: () => autoHeightCalled,
     };
@@ -162,7 +163,8 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
 
     expect(h.trackStopped.count).toBe(1);
     expect(h.sentFiles).toHaveLength(1);
-    expect(h.sentFiles[0].type).toBe('audio/webm;codecs=opus');
+    expect(h.sentFiles[0].file.type).toBe('audio/webm;codecs=opus');
+    expect(h.sentFiles[0].to).toBe('bob');
     expect(h.relaySends).toHaveLength(0);
     expect(h.haptics).toContain('success');
   });
@@ -206,6 +208,64 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     expect(h.toasts).toEqual([{ msg: 'groupNoVoice', type: 'error' }]);
     expect(h.relaySends).toHaveLength(0);
     expect(h.fanOuts).toHaveLength(0);
+  });
+
+  it.each(['chat', 'identity', 'key', 'blocked', 'no-chat'])('does not send a recording after a %s change', async change => {
+    let recorder;
+    class Recorder {
+      static isTypeSupported() { return true; }
+      constructor(stream, opts) { Object.assign(this, { stream, mimeType: opts.mimeType, state: 'inactive' }); recorder = this; }
+      start() { this.state = 'recording'; }
+      stop() { this.state = 'inactive'; this.ondataavailable?.({ data: new Blob([new Uint8Array(256)]) }); this.done = this.onstop?.(); }
+    }
+    const bob = { id: 'bob', pubB64: 'bob-pub' };
+    const h = setup({ contact: bob, mediaRecorderImpl: Recorder });
+    await h.voiceBtn.click();
+    if (change === 'chat') h.setContact({ id: 'carol', pubB64: 'carol-pub' });
+    if (change === 'identity') h.setIdentity('other-account');
+    if (change === 'key') bob.pubB64 = 'replacement';
+    if (change === 'blocked') bob.blocked = true;
+    if (change === 'no-chat') h.setContact(null);
+    recorder.stop(); await recorder.done;
+    expect(h.sentFiles).toEqual([]);
+    expect(h.haptics).not.toContain('success');
+    h.ui.cleanup();
+  });
+
+  it.each(['chat', 'identity', 'cleanup'])('releases delayed microphone permission after %s changes', async change => {
+    const made = [];
+    class Recorder {
+      static isTypeSupported() { return true; }
+      constructor() { made.push(this); }
+    }
+    const h = setup({ contact: { id: 'bob', pubB64: 'bob-pub' }, mediaRecorderImpl: Recorder });
+    let resolve;
+    const stopped = vi.fn();
+    navigator.mediaDevices.getUserMedia = () => new Promise(r => { resolve = r; });
+    const starting = h.voiceBtn.click();
+    await h.voiceBtn.click();
+    if (change === 'chat') h.setContact({ id: 'carol', pubB64: 'carol-pub' });
+    if (change === 'identity') h.setIdentity('other');
+    if (change === 'cleanup') h.ui.cleanup();
+    resolve({ getTracks: () => [{ stop: stopped }] }); await starting;
+    expect(stopped).toHaveBeenCalledOnce();
+    expect(made).toEqual([]);
+    expect(h.sentFiles).toEqual([]);
+  });
+
+  it('cleanup invalidates an already queued stop callback', async () => {
+    let recorder;
+    class Recorder {
+      static isTypeSupported() { return true; }
+      constructor(stream, opts) { Object.assign(this, { stream, mimeType: opts.mimeType, state: 'inactive' }); recorder = this; }
+      start() { this.state = 'recording'; }
+      stop() { this.state = 'inactive'; this.ondataavailable?.({ data: new Blob([new Uint8Array(256)]) }); }
+    }
+    const h = setup({ contact: { id: 'bob', pubB64: 'bob-pub' }, mediaRecorderImpl: Recorder });
+    await h.voiceBtn.click(); recorder.stop();
+    const queuedStop = recorder.onstop;
+    h.ui.cleanup(); await queuedStop();
+    expect(h.sentFiles).toEqual([]);
   });
 
   it('cleanup() stops an active recording without firing onstop or sending', async () => {

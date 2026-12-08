@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Fufuzani code yomwe ikuwonetsedwa ndi /link pa chipangizo chanu cha PRIMARY (kapena ikani kiyi yake ndi /linkto <key>). Choyambirira chiyenera kuti chinawonjezera chipangizochi poyamba.",
   "histSendAsk": "Tumizani mbiri yanu yokambirana ku chipangizo chatsopano? Imayenda mwachinsinsi, chipangizo kupita ku chipangizo - kulandirana sikuchiwona.",
   "histSent": "Mbiri yotumizidwa ku chipangizo chanu china",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Palibe mbiri yoti nditumize",
   "histNoDevices": "Palibe zipangizo zolumikizidwa komabe - lumikizani imodzi ndi /link yoyamba",
   "histReceived": "Mbiri yolandira: {0} mauthenga kuchokera ku chipangizo chanu china",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Gawo la khadi la kulankhula {0} ndi lopanda pake.",
   "ccNoBreeze": "Khadi limeneli lilibe chizindikiritso cha Breeze choti muwonjezere ngati munthu amene mukukambirana naye.",
   "ccSafetyMismatch": "Nambala ya Breeze ya chitetezo siigwirizana ndi kiyi wa anthu onse.",
-  "ccKeyConflict": "Chinsinsi china cha ID ya munthu ameneyu chapezedwa kale."
+  "ccKeyConflict": "Chinsinsi china cha ID ya munthu ameneyu chapezedwa kale.",
+  "checkinTitle": "Chidziwitso cha chitetezo",
+  "checkinSafe": "Ndili bwino",
+  "checkinHelp": "Ndikufuna thandizo",
+  "checkinSheetText": "Tumizani momwe mulili kwa anthu onse omwe muli nawo nthawi imodzi. Palibe malo omwe agwiriridwa.",
+  "checkinAck": "Vomerezani",
+  "checkinAckSafe": "Nalandira — Ndikusangalala kuti muli bwino ✅",
+  "checkinAckHelp": "Nalandira — ndili pano. Mukufuna chiyani?",
+  "checkinFallbackSafe": "✅ Ndili bwino (chidziwitso cha chitetezo)",
+  "checkinFallbackHelp": "🆘 Ndikufuna thandizo (chidziwitso cha chitetezo)",
+  "checkinSent": "Chidziwitso chatumizidwa kwa anthu {0}",
+  "checkinCooldown": "Mwachangu kwambiri — chidziwitso chotsatira chingatumizidwe mu mphindi {0}",
+  "checkinNoContacts": "Onjezani munthu poyamba kuti mutumize chidziwitso",
+  "checkinSendFailed": "Chidziwitso sichinatumizidwe"
 }

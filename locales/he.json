@@ -569,6 +569,7 @@
   "devLinkToHint": "סרקו את הקוד שמוצג על ידי /link במכשיר ה-PRIMARY שלכם (או הדביקו את המפתח שלו עם /linkto <key>). המכשיר הראשי חייב להוסיף קודם את המכשיר הזה.",
   "histSendAsk": "לשלוח את היסטוריית השיחות שלכם למכשיר החדש? היא עוברת מוצפנת, ממכשיר למכשיר — הממסר לעולם לא רואה אותה.",
   "histSent": "ההיסטוריה נשלחה למכשיר האחר שלכם",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "אין היסטוריה לשליחה",
   "histNoDevices": "אין עדיין מכשירים מקושרים — קשרו אחד עם /link קודם",
   "histReceived": "ההיסטוריה התקבלה: {0} הודעות מהמכשיר האחר שלכם",
@@ -1257,5 +1258,18 @@
   "ccInvalidField": "שדה כרטיס הקשר {0} אינו חוקי.",
   "ccNoBreeze": "כרטיס זה אין זהות בריז כדי להוסיף כשינוי.",
   "ccSafetyMismatch": "מספר הבטיחות של בריז לא מתאים למפתח הציבורי.",
-  "ccKeyConflict": "מפתח שונה כבר נשמר עבור תעודת זהות הקשר."
+  "ccKeyConflict": "מפתח שונה כבר נשמר עבור תעודת זהות הקשר.",
+  "checkinTitle": "אישור בטיחות",
+  "checkinSafe": "אני בטוח/ה",
+  "checkinHelp": "אני צריך/ה עזרה",
+  "checkinSheetText": "שלחו את מצבכם לכל אנשי הקשר בבת אחת. לא מצורף מיקום.",
+  "checkinAck": "אישור קבלה",
+  "checkinAckSafe": "התקבל — שמח שאתה בטוח ✅",
+  "checkinAckHelp": "התקבל — אני כאן. מה אתה צריך?",
+  "checkinFallbackSafe": "✅ אני בטוח/ה (אישור בטיחות)",
+  "checkinFallbackHelp": "🆘 אני צריך/ה עזרה (אישור בטיחות)",
+  "checkinSent": "האישור נשלח ל-{0} אנשי קשר",
+  "checkinCooldown": "מוקדם מדי — האישור הבא אפשרי בעוד {0} דקות",
+  "checkinNoContacts": "הוסיפו איש קשר תחילה כדי לשלוח אישור",
+  "checkinSendFailed": "לא ניתן היה לשלוח את האישור"
 }

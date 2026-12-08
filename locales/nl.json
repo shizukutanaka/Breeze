@@ -567,6 +567,7 @@
   "devLinkToHint": "Scan de code die wordt getoond door /link op je PRIMAIRE apparaat (of plak de sleutel ervan met /linkto <key>). Het primaire apparaat moet dit apparaat eerst hebben toegevoegd.",
   "histSendAsk": "Je gespreksgeschiedenis naar het nieuwe apparaat verzenden? Deze reist versleuteld, van apparaat naar apparaat — de relay ziet deze nooit.",
   "histSent": "Geschiedenis verzonden naar je andere apparaat",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Geen geschiedenis om te verzenden",
   "histNoDevices": "Nog geen gekoppelde apparaten — koppel er een met /link",
   "histReceived": "Geschiedenis ontvangen: {0} berichten van je andere apparaat",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Het contactkaartveld {0} is ongeldig.",
   "ccNoBreeze": "Deze kaart heeft geen Breeze-identiteit om toe te voegen als een chat contact.",
   "ccSafetyMismatch": "Het veiligheidsnummer van Breeze past niet bij de openbare sleutel.",
-  "ccKeyConflict": "Er is al een andere sleutel opgeslagen voor deze contact ID."
+  "ccKeyConflict": "Er is al een andere sleutel opgeslagen voor deze contact ID.",
+  "checkinTitle": "Veiligheidsmelding",
+  "checkinSafe": "Ik ben veilig",
+  "checkinHelp": "Ik heb hulp nodig",
+  "checkinSheetText": "Stuur je status in één keer naar al je contacten. Er wordt geen locatie bijgevoegd.",
+  "checkinAck": "Bevestigen",
+  "checkinAckSafe": "Ontvangen — fijn dat je veilig bent ✅",
+  "checkinAckHelp": "Ontvangen — ik ben er. Wat heb je nodig?",
+  "checkinFallbackSafe": "✅ Ik ben veilig (veiligheidsmelding)",
+  "checkinFallbackHelp": "🆘 Ik heb hulp nodig (veiligheidsmelding)",
+  "checkinSent": "Melding verzonden naar {0} contacten",
+  "checkinCooldown": "Te vroeg — de volgende melding is mogelijk over {0} min",
+  "checkinNoContacts": "Voeg eerst een contact toe om een melding te sturen",
+  "checkinSendFailed": "De melding kon niet worden verzonden"
 }

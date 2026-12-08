@@ -565,6 +565,7 @@
   "devLinkToHint": "Ṣàyẹ̀wò kóòdù tí /link fi hàn lórí ẹ̀rọ ÀKỌ́KỌ́ rẹ (tàbí lẹ̀ẹ́ kọ́kọ́rọ́ rẹ̀ pẹ̀lú /linkto <key>). Àkọ́kọ́ gbọ́dọ̀ ti fi ẹ̀rọ yìí kún ní àkọ́kọ́.",
   "histSendAsk": "Firánṣẹ́ ìtàn ìbánisọ̀rọ̀ rẹ sí ẹ̀rọ tuntun? Ó máa rìn ní ìpamọ́, ẹ̀rọ sí ẹ̀rọ — relay kò rí i láé.",
   "histSent": "A ti firánṣẹ́ ìtàn sí ẹ̀rọ mìíràn rẹ",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Kò sí ìtàn láti firánṣẹ́",
   "histNoDevices": "Kò sí àwọn ẹ̀rọ tí a so sí i — so ọ̀kan pọ̀ pẹ̀lú /link ní àkọ́kọ́",
   "histReceived": "A ti gba ìtàn: àwọn ìránṣẹ́ {0} láti ẹ̀rọ mìíràn rẹ",
@@ -1243,5 +1244,18 @@
   "ccInvalidField": "Àgbègbè káàdì ìjápọ {0} kò ṣẹ́.",
   "ccNoBreeze": "Kò sí ẹni tí Breeze ń pè ní ẹni tó ń bá sọ̀rọ̀ nínú káàdì yìí.",
   "ccSafetyMismatch": "Nọ́ńbà ìfọ̀kànbalẹ̀ Breeze kò bá ìtumọ̀ ìfọ̀kànbalẹ̀ mu.",
-  "ccKeyConflict": "A ti fi ìtumọ̀ mìíràn sílẹ̀ fún ìsọfúnni yìí."
+  "ccKeyConflict": "A ti fi ìtumọ̀ mìíràn sílẹ̀ fún ìsọfúnni yìí.",
+  "checkinTitle": "Ìfitónilétí ààbò",
+  "checkinSafe": "Mo wà láìséwu",
+  "checkinHelp": "Mo nílò ìrànlọ́wọ́",
+  "checkinSheetText": "Fi ipò rẹ̀ ránṣẹ́ sí gbogbo àwọn olùbáṣepọ̀ ní ẹ̀ẹ̀kan. A kò so ibì kan mọ́ ọn.",
+  "checkinAck": "Jẹ́rìí",
+  "checkinAckSafe": "Ó dé — inú mi dùn pé o wà láìséwu ✅",
+  "checkinAckHelp": "Ó dé — mo wà níbí. Kí ni o nílò?",
+  "checkinFallbackSafe": "✅ Mo wà láìséwu (ìfitónilétí ààbò)",
+  "checkinFallbackHelp": "🆘 Mo nílò ìrànlọ́wọ́ (ìfitónilétí ààbò)",
+  "checkinSent": "A ti fi ìfitónilétí ránṣẹ́ sí olùbáṣepọ̀ {0}",
+  "checkinCooldown": "Ó yá jù — ìfitónilétí tí ó tẹ̀lé e ṣeéṣe ní ìṣẹ́jú {0}",
+  "checkinNoContacts": "Fi olùbáṣepọ̀ kún un ní àkọ́kọ́ láti fi ìfitónilétí ránṣẹ́",
+  "checkinSendFailed": "A kò le fi ìfitónilétí náà ránṣẹ́"
 }

@@ -565,6 +565,7 @@
   "devLinkToHint": "Imbas kod yang ditunjukkan oleh /link pada peranti UTAMA anda (atau tampal kuncinya dengan /linkto <key>). Peranti utama mesti telah menambah peranti ini dahulu.",
   "histSendAsk": "Hantar sejarah perbualan anda ke peranti baharu? Ia bergerak disulitkan, peranti ke peranti — geganti tidak pernah melihatnya.",
   "histSent": "Sejarah dihantar ke peranti anda yang lain",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Tiada sejarah untuk dihantar",
   "histNoDevices": "Tiada peranti terpaut lagi — pautkan satu dengan /link dahulu",
   "histReceived": "Sejarah diterima: {0} mesej daripada peranti anda yang lain",
@@ -1243,5 +1244,18 @@
   "ccInvalidField": "Lapangan kad kenalan {0} tidak sah.",
   "ccNoBreeze": "Kad ini tidak mempunyai identiti Breeze untuk ditambah sebagai kenalan sembang.",
   "ccSafetyMismatch": "Nombor keselamatan Breeze tidak sesuai dengan kunci awam.",
-  "ccKeyConflict": "Kunci yang berbeza sudah disimpan untuk ID kenalan ini."
+  "ccKeyConflict": "Kunci yang berbeza sudah disimpan untuk ID kenalan ini.",
+  "checkinTitle": "Makluman keselamatan",
+  "checkinSafe": "Saya selamat",
+  "checkinHelp": "Saya perlukan bantuan",
+  "checkinSheetText": "Hantar status anda kepada semua kenalan sekali gus. Tiada lokasi dilampirkan.",
+  "checkinAck": "Sahkan",
+  "checkinAckSafe": "Diterima — gembira anda selamat ✅",
+  "checkinAckHelp": "Diterima — saya di sini. Apa yang anda perlukan?",
+  "checkinFallbackSafe": "✅ Saya selamat (makluman keselamatan)",
+  "checkinFallbackHelp": "🆘 Saya perlukan bantuan (makluman keselamatan)",
+  "checkinSent": "Makluman dihantar kepada {0} kenalan",
+  "checkinCooldown": "Terlalu awal — makluman seterusnya boleh dibuat dalam {0} min",
+  "checkinNoContacts": "Tambah kenalan dahulu untuk menghantar makluman",
+  "checkinSendFailed": "Makluman tidak dapat dihantar"
 }

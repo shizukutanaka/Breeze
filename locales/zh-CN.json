@@ -565,6 +565,7 @@
   "devLinkToHint": "扫描主设备上 /link 显示的代码（或用 /linkto <密钥> 粘贴其密钥）。主设备必须先添加此设备。",
   "histSendAsk": "将你的聊天记录发送到新设备？它以加密方式在设备间传输 — 中继永远看不到。",
   "histSent": "记录已发送到你的另一台设备",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "没有可发送的记录",
   "histNoDevices": "尚无已关联的设备 — 先用 /link 关联一台",
   "histReceived": "已收到记录：来自另一台设备的 {0} 条消息",
@@ -1243,5 +1244,18 @@
   "ccInvalidField": "联系卡的字段 {0} 是无效的.",
   "ccNoBreeze": "这张卡没有Breeze身份,可以作为聊天联系人添加.",
   "ccSafetyMismatch": "风气安全号码不符合公钥.",
-  "ccKeyConflict": "已保存了不同的密钥,"
+  "ccKeyConflict": "已保存了不同的密钥,",
+  "checkinTitle": "平安报备",
+  "checkinSafe": "我平安无事",
+  "checkinHelp": "我需要帮助",
+  "checkinSheetText": "将你的状态一次性发送给所有联系人。不附带任何位置信息。",
+  "checkinAck": "确认收到",
+  "checkinAckSafe": "收到 — 你平安无事就好 ✅",
+  "checkinAckHelp": "收到 — 我在这里。你需要什么？",
+  "checkinFallbackSafe": "✅ 我平安无事（平安报备）",
+  "checkinFallbackHelp": "🆘 我需要帮助（平安报备）",
+  "checkinSent": "已发送给 {0} 位联系人",
+  "checkinCooldown": "太快了 — 下一次报备可在 {0} 分钟后",
+  "checkinNoContacts": "请先添加联系人再发送报备",
+  "checkinSendFailed": "报备发送失败"
 }

@@ -629,6 +629,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "E hoʻouna i kāu mōʻaukala kamaʻilio i ka hāmeʻa hou? Hele ʻo ia i hoʻopili ʻia, ʻaʻole i ʻike ʻia e ka relay.",
   "histSent": "Hoʻouna ʻia ka mōʻaukala i kāu hāmeʻa ʻē aʻe",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "ʻAʻohe moʻolelo e hoʻouna",
   "histNoDevices": "ʻAʻohe mea pili i kēia manawa - e hoʻopili i kekahi me /link mua",
   "histReceived": "Loaʻa ka mōʻaukala: {0} memo mai kāu mea hana ʻē aʻe",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "The contact card field {0} is invalid.",
   "ccNoBreeze": "This card has no Breeze identity to add as a chat contact.",
   "ccSafetyMismatch": "The Breeze safety number does not match the public key.",
-  "ccKeyConflict": "A different key is already saved for this contact ID."
+  "ccKeyConflict": "A different key is already saved for this contact ID.",
+  "checkinTitle": "Hōʻoia palekana",
+  "checkinSafe": "Palekana wau",
+  "checkinHelp": "Pono au i ke kōkua",
+  "checkinSheetText": "E hoʻouna i kou kūlana i nā pilina a pau i ka manawa hoʻokahi. ʻAʻohe wahi i hoʻopili ʻia.",
+  "checkinAck": "E hōʻoia",
+  "checkinAckSafe": "Loaʻa — hauʻoli i kou palekana ✅",
+  "checkinAckHelp": "Loaʻa — eia wau. He aha kāu e pono ai?",
+  "checkinFallbackSafe": "✅ Palekana wau (hōʻoia palekana)",
+  "checkinFallbackHelp": "🆘 Pono au i ke kōkua (hōʻoia palekana)",
+  "checkinSent": "Hoʻouna ʻia ka hōʻoia i nā pilina {0}",
+  "checkinCooldown": "Mamua loa — hiki ke hōʻoia hou i {0} minuke",
+  "checkinNoContacts": "E hoʻohui mua i kahi pilina e hoʻouna i ka hōʻoia",
+  "checkinSendFailed": "ʻAʻole hiki ke hoʻouna i ka hōʻoia"
 }

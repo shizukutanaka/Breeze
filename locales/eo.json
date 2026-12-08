@@ -1027,6 +1027,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Ĉu sendi vian konversacion al la nova aparato? Ĝi vojaĝas ĉifrita, aparato al la aparato \"Konstituto\" neniam vidas ĝin.",
   "histSent": "Historio sendis al via alia aparato",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Neniu historio por sendi",
   "histNoDevices": "Neniu ligitaj aparatoj ankoraŭ listigas ligilon unu kun /link unua",
   "histReceived": "Historio ricevis: {0}-mesaĝojn el via alia aparato",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "La kontakto-karto-kampo {0} estas nulo.",
   "ccNoBreeze": "Tiu karto ne havas Breeze-identon por aldoni kiel babilejo-kontakto.",
   "ccSafetyMismatch": "La sekurec-numero de Breeze ne kongruas kun la publika ŝlosilo.",
-  "ccKeyConflict": "Por tiu kontakto-ID jam estas konservita alia ŝlosilo."
+  "ccKeyConflict": "Por tiu kontakto-ID jam estas konservita alia ŝlosilo.",
+  "checkinTitle": "Sekureca kontrolo",
+  "checkinSafe": "Mi estas sekura",
+  "checkinHelp": "Mi bezonas helpon",
+  "checkinSheetText": "Sendu vian staton al ĉiuj kontaktoj samtempe. Neniu loko estas aldonita.",
+  "checkinAck": "Konfirmi",
+  "checkinAckSafe": "Ricevite — ĝojas, ke vi estas sekura ✅",
+  "checkinAckHelp": "Ricevite — mi estas ĉi tie. Kion vi bezonas?",
+  "checkinFallbackSafe": "✅ Mi estas sekura (sekureca kontrolo)",
+  "checkinFallbackHelp": "🆘 Mi bezonas helpon (sekureca kontrolo)",
+  "checkinSent": "Kontrolo sendita al {0} kontaktoj",
+  "checkinCooldown": "Tro frue — la sekva kontrolo eblas post {0} min",
+  "checkinNoContacts": "Unue aldonu kontakton por sendi kontrolon",
+  "checkinSendFailed": "La kontrolo ne povis esti sendita"
 }

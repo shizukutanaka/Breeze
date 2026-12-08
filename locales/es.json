@@ -901,6 +901,7 @@
   "devLinkToHint": "Escanea el código que muestra /link en tu dispositivo PRINCIPAL (o pega su clave con /linkto <clave>). El principal debe haber añadido este dispositivo primero.",
   "histSendAsk": "¿Enviar tu historial de conversaciones al nuevo dispositivo? Viaja cifrado, de dispositivo a dispositivo — el relé nunca lo ve.",
   "histSent": "Historial enviado a tu otro dispositivo",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "No hay historial para enviar",
   "histNoDevices": "Aún no hay dispositivos vinculados — vincula uno primero con /link",
   "histReceived": "Historial recibido: {0} mensajes de tu otro dispositivo",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "El campo de la tarjeta de contacto {0} es inválido.",
   "ccNoBreeze": "Esta tarjeta no tiene identidad Breeze para agregar como contacto de chat.",
   "ccSafetyMismatch": "El número de seguridad de Breeze no coincide con la llave pública.",
-  "ccKeyConflict": "Ya se guarda una llave diferente para este identificador de contacto."
+  "ccKeyConflict": "Ya se guarda una llave diferente para este identificador de contacto.",
+  "checkinTitle": "Aviso de seguridad",
+  "checkinSafe": "Estoy bien",
+  "checkinHelp": "Necesito ayuda",
+  "checkinSheetText": "Envía tu estado a todos tus contactos a la vez. No se adjunta ninguna ubicación.",
+  "checkinAck": "Confirmar",
+  "checkinAckSafe": "Recibido — me alegra que estés bien ✅",
+  "checkinAckHelp": "Recibido — estoy aquí. ¿Qué necesitas?",
+  "checkinFallbackSafe": "✅ Estoy bien (aviso de seguridad)",
+  "checkinFallbackHelp": "🆘 Necesito ayuda (aviso de seguridad)",
+  "checkinSent": "Aviso enviado a {0} contactos",
+  "checkinCooldown": "Demasiado pronto — el próximo aviso es posible en {0} min",
+  "checkinNoContacts": "Añade primero un contacto para enviar un aviso",
+  "checkinSendFailed": "No se pudo enviar el aviso"
 }

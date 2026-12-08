@@ -65,7 +65,17 @@ test('certified linked device imports group history into its vault without live-
     }, root);
     const outgoing = [];
     B.on('request', r => { if (/\/api\/(sealed\/send|msg\/send|signal)$/.test(new URL(r.url()).pathname)) outgoing.push(r.url()); });
+    await A.evaluate(() => {
+      window.__historySender = window.__breezeHistory.createHistorySender;
+      window.__breezeHistory.createHistorySender = D => window.__historySender({ ...D, encryptFor: async () => null });
+    });
     await command(A, '/history');
+    await expect(A.locator('.toast-container')).toContainText('History transfer incomplete');
+    await expect(A.locator('.toast-container')).not.toContainText('History sent to your other device');
+    await expect(B.locator('#msg-contacts .contact').filter({ hasText: 'Past private group' })).toHaveCount(0);
+    await A.evaluate(() => { window.__breezeHistory.createHistorySender = window.__historySender; delete window.__historySender; });
+    await command(A, '/history');
+    await expect(A.locator('.toast-container')).toContainText('History sent to your other device');
     const imported = B.locator('#msg-contacts .contact').filter({ hasText: 'Past private group' });
     await expect(imported).toBeVisible({ timeout: 30_000 });
     expect(outgoing).toEqual([]);

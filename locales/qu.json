@@ -1024,6 +1024,7 @@
   "devLinkToHint": "/link rikuchisqa código PRIMARY dispositivoykipi escanear (utaq llaventa /linkto <key> kaqwan k'askachiy). Primaria ñawpaqta kay dispositivota yapasqa kanan tiyan.",
   "histSendAsk": "¿Rimasqaykimanta willakuyniyki musuq dispositivoman apachiy? Chifrasqa purin, dispositivomanta dispositivoman — relé mana hayk'aqpas rikunchu.",
   "histSent": "Huk dispositivoykiman apachisqa historia",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Mana historiata apachinapaq",
   "histNoDevices": "No linked devices yet — link one with /link first",
   "histReceived": "Historia chaskisqa: {0} willakuykunata wak dispositivoykimanta",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Contact card field {0} nisqaqa mana allinchu.",
   "ccNoBreeze": "Kay tarjetapiqa manam Breeze nisqa personajninchu tiyan.",
   "ccSafetyMismatch": "Chay kʼacha llajtamantaqa mana allinchu.",
-  "ccKeyConflict": "Kay ID-piqa huk llajtata saqerqanku."
+  "ccKeyConflict": "Kay ID-piqa huk llajtata saqerqanku.",
+  "checkinTitle": "Seguridadmanta willay",
+  "checkinSafe": "Allillanmi kachkani",
+  "checkinHelp": "Yanapayta necesitani",
+  "checkinSheetText": "Kaqlla pachapi llapa kontaktuykikunaman estadoyki apachiy. Mana maypi kashqanpas yapasqachu.",
+  "checkinAck": "Takyachiy",
+  "checkinAckSafe": "Chaskirqani — kusikuni allilla kashqaykita ✅",
+  "checkinAckHelp": "Chaskirqani — kaypi kachkani. Imata necesitanki?",
+  "checkinFallbackSafe": "✅ Allillanmi kachkani (seguridadmanta willay)",
+  "checkinFallbackHelp": "🆘 Yanapayta necesitani (seguridadmanta willay)",
+  "checkinSent": "Willay {0} kontaktukunaman apachisqa",
+  "checkinCooldown": "Anchata utqaylla — qatiqnin willay {0} minutopi atikun",
+  "checkinNoContacts": "Willayta apachinaykipaq ñaupaqta huk kontaktuta yapay",
+  "checkinSendFailed": "Manan willayta apachiyta atirqanichu"
 }

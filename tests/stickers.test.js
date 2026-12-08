@@ -87,7 +87,7 @@ describe('stage 5 step 5 wiring + server-blindness audit', () => {
   });
 
   it('1:1 stickers ride the voice-style envelope flag; groups ride {stk} text', () => {
-    expect(mod).toContain('isSticker: true }, contact.pubB64)');
+    expect(mod).toContain('isSticker: true }, contact.pubB64, contact, false, valid)');
     expect(html).toContain('if (msg.isSticker) {');
     expect(html).toContain('__breezeStickers?.parseGroupStickerText(text)');
   });

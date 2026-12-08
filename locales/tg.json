@@ -629,6 +629,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Таърихи сӯҳбати худро ба дастгоҳи нав фиристед? Он рамзкунонидашуда, аз дастгоҳ ба дастгоҳ сафар мекунад - реле ҳеҷ гоҳ онро намебинад.",
   "histSent": "Таърих ба дастгоҳи дигари шумо фиристода шуд",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Таърих барои фиристодан нест",
   "histNoDevices": "Ҳанӯз ягон дастгоҳи пайвастшуда вуҷуд надорад - якеро бо /link аввал пайваст кунед",
   "histReceived": "Таърихи қабулшуда: паёмҳои {0} аз дастгоҳи дигари шумо",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Баландҳои корти тамос {0} беэътибор мебошанд.",
   "ccNoBreeze": "Ин корт барои пайвастшавӣ ба сӯҳбат ягон ҳуҷҷати Breeze надорад.",
   "ccSafetyMismatch": "Номи амнияти Breeze ба калиди ҷамъиятӣ мувофиқ нест.",
-  "ccKeyConflict": "Барои ин шиносномаи алоқа калиди дигар аллакай захира шудааст."
+  "ccKeyConflict": "Барои ин шиносномаи алоқа калиди дигар аллакай захира шудааст.",
+  "checkinTitle": "Огоҳии бехатарӣ",
+  "checkinSafe": "Ман бехатарам",
+  "checkinHelp": "Ба ман кӯмак лозим аст",
+  "checkinSheetText": "Ҳолати худро ба ҳамаи мухотибон якбора фиристед. Ҳеҷ макон замима намешавад.",
+  "checkinAck": "Тасдиқ кунед",
+  "checkinAckSafe": "Гирифтам — хурсандам, ки ту бехатарӣ ✅",
+  "checkinAckHelp": "Гирифтам — ман инҷоям. Ба ту чӣ лозим аст?",
+  "checkinFallbackSafe": "✅ Ман бехатарам (огоҳии бехатарӣ)",
+  "checkinFallbackHelp": "🆘 Ба ман кӯмак лозим аст (огоҳии бехатарӣ)",
+  "checkinSent": "Огоҳӣ ба {0} мухотиб фиристода шуд",
+  "checkinCooldown": "Хеле барвақт — огоҳии навбатӣ пас аз {0} дақиқа мумкин аст",
+  "checkinNoContacts": "Барои фиристодани огоҳӣ аввал мухотиб илова кунед",
+  "checkinSendFailed": "Огоҳӣ фиристода нашуд"
 }

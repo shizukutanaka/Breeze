@@ -567,6 +567,7 @@
   "devLinkToHint": "Scannen Sie den Code, den /link auf Ihrem PRIMÄRGERÄT zeigt (oder fügen Sie seinen Schlüssel mit /linkto <Schlüssel> ein). Das Primärgerät muss dieses Gerät zuerst hinzugefügt haben.",
   "histSendAsk": "Ihren Gesprächsverlauf an das neue Gerät senden? Er reist verschlüsselt, von Gerät zu Gerät — das Relay sieht ihn nie.",
   "histSent": "Verlauf an Ihr anderes Gerät gesendet",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Kein Verlauf zu senden",
   "histNoDevices": "Noch keine verknüpften Geräte — verknüpfen Sie eines zuerst mit /link",
   "histReceived": "Verlauf empfangen: {0} Nachrichten von Ihrem anderen Gerät",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Das Feld der Kontaktkarte {0} ist ungültig.",
   "ccNoBreeze": "Diese Karte hat keine Breeze-Identität, die als Chatkontakt hinzugefügt werden kann.",
   "ccSafetyMismatch": "Die Nummer der Breeze-Sicherheitsnummer entspricht nicht dem öffentlichen Schlüssel.",
-  "ccKeyConflict": "Ein anderer Schlüssel ist bereits für diese Kontakt-ID gespeichert."
+  "ccKeyConflict": "Ein anderer Schlüssel ist bereits für diese Kontakt-ID gespeichert.",
+  "checkinTitle": "Sicherheitsmeldung",
+  "checkinSafe": "Mir geht es gut",
+  "checkinHelp": "Ich brauche Hilfe",
+  "checkinSheetText": "Senden Sie Ihren Status an alle Kontakte auf einmal. Es wird kein Standort angehängt.",
+  "checkinAck": "Bestätigen",
+  "checkinAckSafe": "Verstanden — gut, dass es dir gut geht ✅",
+  "checkinAckHelp": "Verstanden — ich bin da. Was brauchst du?",
+  "checkinFallbackSafe": "✅ Mir geht es gut (Sicherheitsmeldung)",
+  "checkinFallbackHelp": "🆘 Ich brauche Hilfe (Sicherheitsmeldung)",
+  "checkinSent": "Meldung an {0} Kontakte gesendet",
+  "checkinCooldown": "Zu früh — die nächste Meldung ist in {0} Min. möglich",
+  "checkinNoContacts": "Fügen Sie zuerst einen Kontakt hinzu, um eine Meldung zu senden",
+  "checkinSendFailed": "Die Meldung konnte nicht gesendet werden"
 }

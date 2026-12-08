@@ -59,7 +59,7 @@ export function createDeviceLink(D) {
         // Stage 4 step 3: offer the history transfer right after the link.
         if (await D.showConfirm(D.t('histSendAsk'))) {
           const r = await D.sendHistoryTo(arg);
-          D.showToast(r.sent ? D.t('histSent') : D.t('histEmpty'), r.sent ? 'success' : 'info');
+          D.showToast(D.t(!r.complete ? 'histFailed' : r.sent ? 'histSent' : 'histEmpty'), !r.complete ? 'error' : r.sent ? 'success' : 'info');
         }
       } else D.showToast(D.t('devSetFail'), 'error');
     } catch(err) { D.dbg(err, 'link'); D.showToast(D.t('devSetFail'), 'error'); }

@@ -629,6 +629,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Tukuna to hitori korero ki te taputapu hou? Ka haere whakamunatia, he taputapu ki tetahi taputapu - kare te rei e kite.",
   "histSent": "I tukuna te hitori ki tetahi atu taputapu",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Kaore he hitori hei tuku",
   "histNoDevices": "Kare ano he taputapu hono — hono tetahi ki te /link tuatahi",
   "histReceived": "Kua riro te hitori: {0} nga karere mai i tetahi atu taputapu",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Ko te āpure kāri whakapā {0} he kore.",
   "ccNoBreeze": "Kaore i te tohu te tuakiri o te Breeze hei taapiri hei whakapā kōrerorero.",
   "ccSafetyMismatch": "Kaore te tau haumaru o te hau e ōrite ana ki te kī tūmatanui.",
-  "ccKeyConflict": "He kī rerekē kua tiakina kē mō tēnei ID whakapā."
+  "ccKeyConflict": "He kī rerekē kua tiakina kē mō tēnei ID whakapā.",
+  "checkinTitle": "Pānui haumaru",
+  "checkinSafe": "Kei te pai ahau",
+  "checkinHelp": "E hiahia ana ahau ki te āwhina",
+  "checkinSheetText": "Tukuna tō tūnga ki ō hoapā katoa i te wā kotahi. Kāore he wāhi e tāpirihia.",
+  "checkinAck": "Whakaū",
+  "checkinAckSafe": "Kua tae — koa koe i te pai ✅",
+  "checkinAckHelp": "Kua tae — kei konei ahau. He aha tāu e hiahia ana?",
+  "checkinFallbackSafe": "✅ Kei te pai ahau (pānui haumaru)",
+  "checkinFallbackHelp": "🆘 E hiahia ana ahau ki te āwhina (pānui haumaru)",
+  "checkinSent": "I tukuna te pānui ki ngā hoapā {0}",
+  "checkinCooldown": "Moata rawa — ka taea te pānui e whai ake nei i roto i te {0} meneti",
+  "checkinNoContacts": "Tāpirihia he hoapā i te tuatahi ki te tuku pānui",
+  "checkinSendFailed": "Kāore i taea te tuku i te pānui"
 }

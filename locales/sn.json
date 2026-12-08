@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Scan kodhi inoratidzwa /link pane yako YEKUTANGA mudziyo (kana kunamatira kiyi yayo ne /linkto <key>). Iyo yekutanga inofanirwa kunge yakawedzera ichi chishandiso kutanga.",
   "histSendAsk": "Tumira nhoroondo yako yekukurukurirana kune chishandiso chitsva? Inofamba yakavharidzirwa, chishandiso kuenda kune chishandiso — iyo relay haina kumbozviona.",
   "histSent": "Nhoroondo yakatumirwa kune yako imwe mudziyo",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Hapana nhoroondo yekutumira",
   "histNoDevices": "Hapana zvishandiso zvakabatana parizvino — batanidza imwe neyekutanga /link",
   "histReceived": "Nhoroondo yakagamuchirwa: {0} mameseji kubva kune yako imwe mudziyo",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Nhamba yekadhi rekutaurirana {0} haina kushanda.",
   "ccNoBreeze": "Kadhi iri harina Breeze kuzivikanwa kuwedzera sezvo Chat kuonana.",
   "ccSafetyMismatch": "Nhamba yeBreeze yekuchengetedza haibvumirani nechinokosha chevanhu vose.",
-  "ccKeyConflict": "Chinokosha chakasiyana chakatochengetwa kuti chiziviso ichi chikwane."
+  "ccKeyConflict": "Chinokosha chakasiyana chakatochengetwa kuti chiziviso ichi chikwane.",
+  "checkinTitle": "Chiziviso chekuchengeteka",
+  "checkinSafe": "Ndapora",
+  "checkinHelp": "Ndinoda rubatsiro",
+  "checkinSheetText": "Tumira mamiriro ako kune vese vauinavo kamwe chete. Hapana nzvimbo yakanamirwa.",
+  "checkinAck": "Simbisa",
+  "checkinAckSafe": "Yagamuchirwa — ndinofara kuti wapora ✅",
+  "checkinAckHelp": "Yagamuchirwa — ndiripo. Unodei?",
+  "checkinFallbackSafe": "✅ Ndapora (chiziviso chekuchengeteka)",
+  "checkinFallbackHelp": "🆘 Ndinoda rubatsiro (chiziviso chekuchengeteka)",
+  "checkinSent": "Chiziviso chatumirwa kune vanhu {0}",
+  "checkinCooldown": "Kukurumidza — chiziviso chinotevera chinogoneka mumaminitsi {0}",
+  "checkinNoContacts": "Wedzera munhu kutanga kuti utumire chiziviso",
+  "checkinSendFailed": "Chiziviso hachina kutumirwa"
 }

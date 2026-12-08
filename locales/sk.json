@@ -631,6 +631,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Send your conversation history to the new device? It travels encrypted, device to device — the relay never sees it.",
   "histSent": "História poslaná do vášho iného zariadenia",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Žiadna história, ktorú treba poslať",
   "histNoDevices": "Zatiaľ žiadne prepojené zariadenia",
   "histReceived": "História prijatá: {0} správy z vášho iného zariadenia",
@@ -1264,5 +1265,18 @@
   "ccInvalidField": "Pole kontaktnej karty {0} je neplatné.",
   "ccNoBreeze": "Táto karta nemá identitu Breeze, ktorú by si mohol pridať ako kontakt.",
   "ccSafetyMismatch": "Bezpečnostný číslo Breeze nesúhlasí s verejným kľúčom.",
-  "ccKeyConflict": "Na toto kontaktné číslo je už uložený iný kľúč."
+  "ccKeyConflict": "Na toto kontaktné číslo je už uložený iný kľúč.",
+  "checkinTitle": "Hlásenie bezpečia",
+  "checkinSafe": "Som v bezpečí",
+  "checkinHelp": "Potrebujem pomoc",
+  "checkinSheetText": "Odošlite svoj stav všetkým kontaktom naraz. Poloha sa neprikladá.",
+  "checkinAck": "Potvrdiť",
+  "checkinAckSafe": "Rozumiem — som rád, že si v bezpečí ✅",
+  "checkinAckHelp": "Rozumiem — som tu. Čo potrebuješ?",
+  "checkinFallbackSafe": "✅ Som v bezpečí (hlásenie bezpečia)",
+  "checkinFallbackHelp": "🆘 Potrebujem pomoc (hlásenie bezpečia)",
+  "checkinSent": "Hlásenie odoslané {0} kontaktom",
+  "checkinCooldown": "Príliš skoro — ďalšie hlásenie je možné o {0} min",
+  "checkinNoContacts": "Ak chcete odoslať hlásenie, najprv pridajte kontakt",
+  "checkinSendFailed": "Hlásenie sa nepodarilo odoslať"
 }

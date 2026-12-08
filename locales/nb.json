@@ -567,6 +567,7 @@
   "devLinkToHint": "Skann koden vist av /link på PRIMÆRenheten din (eller lim inn nøkkelen med /linkto <key>). Primæren må ha lagt til denne enheten først.",
   "histSendAsk": "Sende samtalehistorikken din til den nye enheten? Den sendes kryptert, enhet til enhet — reléet ser den aldri.",
   "histSent": "Historikk sendt til den andre enheten din",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Ingen historikk å sende",
   "histNoDevices": "Ingen tilkoblede enheter ennå — koble til én med /link først",
   "histReceived": "Historikk mottatt: {0} meldinger fra den andre enheten din",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Feltet med kontaktkort {0} er ugyldig.",
   "ccNoBreeze": "Dette kortet har ingen Breeze identitet å legge til som chat kontakt.",
   "ccSafetyMismatch": "Breeze sikkerhet nummeret ikke samsvarer med den offentlige nøkkelen.",
-  "ccKeyConflict": "En annen nøkkel er allerede lagret for denne kontakt-ID."
+  "ccKeyConflict": "En annen nøkkel er allerede lagret for denne kontakt-ID.",
+  "checkinTitle": "Sikkerhetsmelding",
+  "checkinSafe": "Jeg er trygg",
+  "checkinHelp": "Jeg trenger hjelp",
+  "checkinSheetText": "Send statusen din til alle kontakter samtidig. Ingen posisjon legges ved.",
+  "checkinAck": "Bekreft",
+  "checkinAckSafe": "Mottatt — godt å høre at du er trygg ✅",
+  "checkinAckHelp": "Mottatt — jeg er her. Hva trenger du?",
+  "checkinFallbackSafe": "✅ Jeg er trygg (sikkerhetsmelding)",
+  "checkinFallbackHelp": "🆘 Jeg trenger hjelp (sikkerhetsmelding)",
+  "checkinSent": "Melding sendt til {0} kontakter",
+  "checkinCooldown": "For tidlig — neste melding er mulig om {0} min",
+  "checkinNoContacts": "Legg til en kontakt først for å sende en melding",
+  "checkinSendFailed": "Meldingen kunne ikke sendes"
 }

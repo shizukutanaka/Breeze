@@ -1024,6 +1024,7 @@
   "devLinkToHint": "Skano kodin që shfaqet /link në pajisjen tënde KRYESORE (ose ngjit çelësin e tij me /linkto <key>). Primari duhet ta ketë shtuar këtë pajisje më parë.",
   "histSendAsk": "Dërgoni historikun e bisedave në pajisjen e re? Ai udhëton i enkriptuar, nga pajisja në pajisje — releja nuk e sheh kurrë.",
   "histSent": "Historia e dërguar në pajisjen tjetër",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Nuk ka histori për të dërguar",
   "histNoDevices": "Ende nuk ka pajisje të lidhura — lidheni fillimisht me një me /link",
   "histReceived": "Historia e marrë: {0} mesazhe nga pajisja juaj tjetër",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Fusha e kartës së kontaktit {0} është e pavlefshme.",
   "ccNoBreeze": "Kjo kartë nuk ka identitet Breeze për të shtuar si kontakt chat.",
   "ccSafetyMismatch": "Numri i sigurisë së Breeze nuk përputhet me çelësin publik.",
-  "ccKeyConflict": "Një çelësi tjetër është tashmë e ruajtur për këtë ID kontakt."
+  "ccKeyConflict": "Një çelësi tjetër është tashmë e ruajtur për këtë ID kontakt.",
+  "checkinTitle": "Njoftim sigurie",
+  "checkinSafe": "Jam mirë",
+  "checkinHelp": "Kam nevojë për ndihmë",
+  "checkinSheetText": "Dërgo gjendjen tënde te të gjitha kontaktet njëherësh. Nuk bashkëngjitet asnjë vendndodhje.",
+  "checkinAck": "Konfirmo",
+  "checkinAckSafe": "U mor — gëzohem që je mirë ✅",
+  "checkinAckHelp": "U mor — jam këtu. Çfarë të nevojitet?",
+  "checkinFallbackSafe": "✅ Jam mirë (njoftim sigurie)",
+  "checkinFallbackHelp": "🆘 Kam nevojë për ndihmë (njoftim sigurie)",
+  "checkinSent": "Njoftimi u dërgua te {0} kontakte",
+  "checkinCooldown": "Shumë herët — njoftimi tjetër është i mundur pas {0} min",
+  "checkinNoContacts": "Shto fillimisht një kontakt për të dërguar një njoftim",
+  "checkinSendFailed": "Njoftimi nuk mund të dërgohej"
 }

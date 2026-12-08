@@ -629,6 +629,7 @@
   "devLinkToHint": "Scan the code shown by /link on your PRIMARY device (or paste its key with /linkto <key>). The primary must have added this device first.",
   "histSendAsk": "Ipadala ang imong kasaysayan sa panag-istoryahanay sa bag-ong device? Nagbiyahe kini nga naka-encrypt, aparato sa aparato - ang relay dili gyud makita kini.",
   "histSent": "Gipadala ang kasaysayan sa imong laing device",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Walay kasaysayan nga ipadala",
   "histNoDevices": "Wala pa'y nalambigit nga mga himan — isumpay una ang usa sa /link",
   "histReceived": "Nadawat ang kasaysayan: {0} nga mga mensahe gikan sa imong laing device",
@@ -1250,5 +1251,18 @@
   "ccInvalidField": "Ang haligi sa contact card {0} dili mabilugan.",
   "ccNoBreeze": "Kining kardha walay Breeze nga idente aron madugang ingong chat contact.",
   "ccSafetyMismatch": "Ang numero sa seguridad sa Breeze dili mosangpot sa publikong yawe.",
-  "ccKeyConflict": "Ang laing yawe na-save alang niining contact ID."
+  "ccKeyConflict": "Ang laing yawe na-save alang niining contact ID.",
+  "checkinTitle": "Pagsusi sa kaluwasan",
+  "checkinSafe": "Luwas ko",
+  "checkinHelp": "Nagkinahanglan kog tabang",
+  "checkinSheetText": "Ipadala ang imong kahimtang sa tanang kontak sa makausa. Walay gilakip nga lokasyon.",
+  "checkinAck": "Kumpirmaha",
+  "checkinAckSafe": "Nadawat — nalipay ko nga luwas ka ✅",
+  "checkinAckHelp": "Nadawat — ania ko. Unsay imong gikinahanglan?",
+  "checkinFallbackSafe": "✅ Luwas ko (pagsusi sa kaluwasan)",
+  "checkinFallbackHelp": "🆘 Nagkinahanglan kog tabang (pagsusi sa kaluwasan)",
+  "checkinSent": "Gipadala ang pagsusi sa {0} ka kontak",
+  "checkinCooldown": "Sayo pa kaayo — ang sunod nga pagsusi mahimo sa {0} ka minuto",
+  "checkinNoContacts": "Pagdugang una og kontak aron makapadala og pagsusi",
+  "checkinSendFailed": "Dili mapadala ang pagsusi"
 }

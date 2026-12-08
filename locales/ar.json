@@ -575,6 +575,7 @@
   "devLinkToHint": "امسح الرمز الذي يعرضه /link على جهازك الأساسي (أو الصق مفتاحه بـ /linkto <key>). يجب أن يكون الأساسي قد أضاف هذا الجهاز أولًا.",
   "histSendAsk": "إرسال سجل محادثتك إلى الجهاز الجديد؟ ينتقل مشفرًا، من جهاز إلى جهاز — لا يراه المرحّل أبدًا.",
   "histSent": "تم إرسال السجل إلى جهازك الآخر",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "لا سجل لإرساله",
   "histNoDevices": "لا أجهزة مرتبطة بعد — اربط واحدًا بـ /link أولًا",
   "histReceived": "تم استلام السجل: {0} رسالة من جهازك الآخر",
@@ -1278,5 +1279,18 @@
   "ccInvalidField": "حقل بطاقة الاتصال {0} غير صالح.",
   "ccNoBreeze": "هذه البطاقة لا تملك هوية بريز لإضافة كوسيلة اتصال",
   "ccSafetyMismatch": "رقم سلامة بريز لا يطابق المفتاح العام",
-  "ccKeyConflict": "مفتاح مختلف محفوظ بالفعل لهذا الهوية"
+  "ccKeyConflict": "مفتاح مختلف محفوظ بالفعل لهذا الهوية",
+  "checkinTitle": "تسجيل السلامة",
+  "checkinSafe": "أنا بخير",
+  "checkinHelp": "أحتاج إلى مساعدة",
+  "checkinSheetText": "أرسل حالتك إلى جميع جهات الاتصال دفعة واحدة. لا يتم إرفاق أي موقع.",
+  "checkinAck": "تأكيد الاستلام",
+  "checkinAckSafe": "تم الاستلام — سعيد أنك بخير ✅",
+  "checkinAckHelp": "تم الاستلام — أنا هنا. ماذا تحتاج؟",
+  "checkinFallbackSafe": "✅ أنا بخير (تسجيل السلامة)",
+  "checkinFallbackHelp": "🆘 أحتاج إلى مساعدة (تسجيل السلامة)",
+  "checkinSent": "تم إرسال التسجيل إلى {0} جهة اتصال",
+  "checkinCooldown": "مبكر جدًا — يمكن إجراء التسجيل التالي بعد {0} دقيقة",
+  "checkinNoContacts": "أضف جهة اتصال أولًا لإرسال تسجيل",
+  "checkinSendFailed": "تعذر إرسال التسجيل"
 }

@@ -103,7 +103,7 @@ export function createContactList(D) {
       else if (draftText) previewText = `<span class="color-r">${D.t('draftLabel')}:</span> ${D.esc(draftText.slice(0, 30))}`;
       else if (c.isGroup && c.lastMsgSender && c.lastMsg) previewText = `<span class="color-t2">${D.esc(D.contactDisplayName({ name: c.lastMsgSender }))}:</span> ${D.esc(c.lastMsg)}`;
       else previewText = D.esc(c.lastMsg || '');
-      D.safeSetHTML(div, `<div class="avatar" style="background:${avatarBg}">${initial}${presenceDot}</div><div class="info"><div class="name">${typeof D._contactVerify !== 'undefined' && D._contactVerify ? await D._contactVerify.label(c, true) : ''}${prefix}${D.esc(D.contactDisplayName(c))}${D.contactPeerNameHtml(c)}${D._nameTools?.warningHtml(c) || ''}${labelHtml}</div><div class="preview">${previewText}</div></div><div class="meta">${lastTime ? `<div class="time">${lastTime}</div>` : ''}${c.unread > 0 ? `<span class="bdg bdg-row">${c.unread}</span>` : ''}</div>`);
+      D.safeSetHTML(div, `<div class="avatar" style="background:${avatarBg}">${initial}${presenceDot}</div><div class="info"><div class="name">${typeof D._contactVerify !== 'undefined' && D._contactVerify ? await D._contactVerify.label(c, true) : ''}${prefix}${D.esc(D.contactDisplayName(c))}${D.contactPeerNameHtml(c)}${D._nameTools?.warningHtml(c) || ''}${labelHtml}${D.safetyMarker ? D.safetyMarker(c) : ''}</div><div class="preview">${previewText}</div></div><div class="meta">${lastTime ? `<div class="time">${lastTime}</div>` : ''}${c.unread > 0 ? `<span class="bdg bdg-row">${c.unread}</span>` : ''}</div>`);
       div.onclick = () => D.openConversation(c);
       // v3.6: Swipe-left-to-archive on contact (iOS Mail/WhatsApp pattern)
       if (D.IS_TOUCH) {
@@ -232,6 +232,8 @@ export function createContactList(D) {
           renderContacts();
         } else if (action === 'block') {
           c.blocked = !c.blocked;
+          if (c.blocked) D.cancelFile?.(c.id);
+          if (D.activeContact?.id === c.id) D.activeContact.blocked = c.blocked;
           await D.dbPut('contacts', c);
           D.auditLog('contact', (c.blocked ? 'Blocked' : 'Unblocked') + ' ' + c.name, c.blocked ? 'warn' : 'info');
           if (c.blocked && D.peers[c.pubB64]) { D.peers[c.pubB64].transition('CLOSED'); D.peers[c.pubB64].pc?.close(); delete D.peers[c.pubB64]; }

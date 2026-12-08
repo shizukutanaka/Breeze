@@ -177,9 +177,9 @@ describe('wave 10 wiring', () => {
     // Wave 12 added one more call site of each: the group-call deps
     // (depositControlCopies / distributeKeyDevices / distributeOwnKeyDevices)
     // wrap these for {gctl} control copies.
-    expect(html.split('_groupLive?.depositCopies(').length - 1).toBe(3);
-    expect(html.split('_groupLive?.distributeKey(').length - 1).toBe(5); // sendMessage, transport, kick rotation, group-call control, strict activation
-    expect(html.split('_groupLive?.distributeOwnKey(').length - 1).toBe(4);
+    expect(html.split('_groupLive?.depositCopies(').length - 1).toBe(4);
+    expect(html.split('_groupLive?.distributeKey(').length - 1).toBe(6); // sendMessage, transport, kick rotation, group-call control, strict activation, scheduler
+    expect(html.split('_groupLive?.distributeOwnKey(').length - 1).toBe(5);
   });
 
   it('signals and kick notices fan out to devices too', () => {
@@ -188,7 +188,8 @@ describe('wave 10 wiring', () => {
   });
 
   it('the root distribution is untouched (its cadence is behaviour-pinned elsewhere)', () => {
-    expect(html).toContain("await relaySend(memberId, { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true,");
+    expect(html).toContain("const wire = { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true,");
+    expect(html).toContain('await relaySend(memberId, wire, memberPubB64);');
   });
 
   it('a secondary accepts a sender-key distribution from its own root', () => {

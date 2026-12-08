@@ -569,6 +569,7 @@
   "devLinkToHint": "Skenirajte kod koji prikazuje /link na vašem PRIMARNOM uređaju (ili zalijepite njegov ključ naredbom /linkto <ključ>). Primarni je uređaj morao prvo dodati ovaj uređaj.",
   "histSendAsk": "Poslati povijest razgovora novom uređaju? Putuje šifrirano, od uređaja do uređaja — relej je nikada ne vidi.",
   "histSent": "Povijest je poslana vašem drugom uređaju",
+  "histFailed": "History transfer incomplete. Some conversations may be missing. Run /history to try again.",
   "histEmpty": "Nema povijesti za slanje",
   "histNoDevices": "Još nema povezanih uređaja — prvo povežite jedan naredbom /link",
   "histReceived": "Povijest je primljena: {0} poruka s vašeg drugog uređaja",
@@ -1257,5 +1258,18 @@
   "ccInvalidField": "Polje za kontaktnu karticu {0} je nevažeće.",
   "ccNoBreeze": "Ova karta nema Breeze identitet da se doda kao kontakt.",
   "ccSafetyMismatch": "Breeze sigurnosni broj ne odgovara javnom ključu.",
-  "ccKeyConflict": "Za ovaj kontaktni ID već je sačuvana drugačija ključna."
+  "ccKeyConflict": "Za ovaj kontaktni ID već je sačuvana drugačija ključna.",
+  "checkinTitle": "Provjera sigurnosti",
+  "checkinSafe": "Siguran/na sam",
+  "checkinHelp": "Trebam pomoć",
+  "checkinSheetText": "Pošaljite svoj status svim kontaktima odjednom. Lokacija se ne prilaže.",
+  "checkinAck": "Potvrdi",
+  "checkinAckSafe": "Primljeno — drago mi je da si siguran/na ✅",
+  "checkinAckHelp": "Primljeno — tu sam. Što ti treba?",
+  "checkinFallbackSafe": "✅ Siguran/na sam (provjera sigurnosti)",
+  "checkinFallbackHelp": "🆘 Trebam pomoć (provjera sigurnosti)",
+  "checkinSent": "Provjera poslana na {0} kontakata",
+  "checkinCooldown": "Prerano — sljedeća provjera moguća je za {0} min",
+  "checkinNoContacts": "Prvo dodajte kontakt kako biste poslali provjeru",
+  "checkinSendFailed": "Provjera se nije mogla poslati"
 }
