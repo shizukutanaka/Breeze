@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Het contactkaartveld {0} is ongeldig.",
   "ccNoBreeze": "Deze kaart heeft geen Breeze-identiteit om toe te voegen als een chat contact.",
   "ccSafetyMismatch": "Het veiligheidsnummer van Breeze past niet bij de openbare sleutel.",
-  "ccKeyConflict": "Er is al een andere sleutel opgeslagen voor deze contact ID."
+  "ccKeyConflict": "Er is al een andere sleutel opgeslagen voor deze contact ID.",
+  "checkinTitle": "Veiligheidsmelding",
+  "checkinSafe": "Ik ben veilig",
+  "checkinHelp": "Ik heb hulp nodig",
+  "checkinSheetText": "Stuur je status in één keer naar al je contacten. Er wordt geen locatie bijgevoegd.",
+  "checkinAck": "Bevestigen",
+  "checkinAckSafe": "Ontvangen — fijn dat je veilig bent ✅",
+  "checkinAckHelp": "Ontvangen — ik ben er. Wat heb je nodig?",
+  "checkinFallbackSafe": "✅ Ik ben veilig (veiligheidsmelding)",
+  "checkinFallbackHelp": "🆘 Ik heb hulp nodig (veiligheidsmelding)",
+  "checkinSent": "Melding verzonden naar {0} contacten",
+  "checkinCooldown": "Te vroeg — de volgende melding is mogelijk over {0} min",
+  "checkinNoContacts": "Voeg eerst een contact toe om een melding te sturen",
+  "checkinSendFailed": "De melding kon niet worden verzonden"
 }

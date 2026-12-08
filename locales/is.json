@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Fylkið í sambandskorti {0} er ónýtt.",
   "ccNoBreeze": "Þetta kort hefur ekki nafn Breeze til að bæta við sem spjall samband.",
   "ccSafetyMismatch": "Öryggisnúmer Breeze samsvarar ekki opinberum lyklinum.",
-  "ccKeyConflict": "Önnur lykill er þegar geymdur fyrir þessa sambandsmerki."
+  "ccKeyConflict": "Önnur lykill er þegar geymdur fyrir þessa sambandsmerki.",
+  "checkinTitle": "Öryggistilkynning",
+  "checkinSafe": "Ég er örugg/ur",
+  "checkinHelp": "Ég þarf hjálp",
+  "checkinSheetText": "Sendu stöðu þína til allra tengiliða í einu. Engin staðsetning fylgir.",
+  "checkinAck": "Staðfesta",
+  "checkinAckSafe": "Móttekið — gott að þú sért örugg/ur ✅",
+  "checkinAckHelp": "Móttekið — ég er hér. Hvað þarftu?",
+  "checkinFallbackSafe": "✅ Ég er örugg/ur (öryggistilkynning)",
+  "checkinFallbackHelp": "🆘 Ég þarf hjálp (öryggistilkynning)",
+  "checkinSent": "Tilkynning send til {0} tengiliða",
+  "checkinCooldown": "Of snemma — næsta tilkynning er möguleg eftir {0} mín",
+  "checkinNoContacts": "Bættu fyrst við tengilið til að senda tilkynningu",
+  "checkinSendFailed": "Ekki tókst að senda tilkynninguna"
 }

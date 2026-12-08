@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Kontakt kartı sahəsi {0} etibarsızdır.",
   "ccNoBreeze": "Bu kartda söhbət ünsiyyətçisi kimi əlavə etmək üçün Breeze kimliyi yoxdur.",
   "ccSafetyMismatch": "Breeze təhlükəsizlik nömrəsi ictimai açarla uyğun deyil.",
-  "ccKeyConflict": "Bu əlaqə kimliyi üçün artıq fərqli bir açar saxlanılıb."
+  "ccKeyConflict": "Bu əlaqə kimliyi üçün artıq fərqli bir açar saxlanılıb.",
+  "checkinTitle": "Təhlükəsizlik bildirişi",
+  "checkinSafe": "Mən təhlükəsizəm",
+  "checkinHelp": "Köməyə ehtiyacım var",
+  "checkinSheetText": "Statusunuzu bütün kontaktlara birdən göndərin. Heç bir məkan əlavə edilmir.",
+  "checkinAck": "Təsdiqlə",
+  "checkinAckSafe": "Aldım — təhlükəsiz olmağına sevindim ✅",
+  "checkinAckHelp": "Aldım — buradayam. Nə lazımdır?",
+  "checkinFallbackSafe": "✅ Mən təhlükəsizəm (təhlükəsizlik bildirişi)",
+  "checkinFallbackHelp": "🆘 Köməyə ehtiyacım var (təhlükəsizlik bildirişi)",
+  "checkinSent": "Bildiriş {0} kontakta göndərildi",
+  "checkinCooldown": "Çox tezdir — növbəti bildiriş {0} dəq sonra mümkündür",
+  "checkinNoContacts": "Bildiriş göndərmək üçün əvvəlcə kontakt əlavə edin",
+  "checkinSendFailed": "Bildiriş göndərilə bilmədi"
 }

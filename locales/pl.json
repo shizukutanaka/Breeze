@@ -1265,5 +1265,18 @@
   "ccInvalidField": "Pole karty kontaktowej {0} jest nieważne.",
   "ccNoBreeze": "Ta karta nie ma identyfikatu Breeze do dodania jako kontakt czatu.",
   "ccSafetyMismatch": "Numer bezpieczeństwa Breeze nie pasuje do klucza publicznego.",
-  "ccKeyConflict": "Zatrzymany jest inny klucz do identyfikatu kontaktowego."
+  "ccKeyConflict": "Zatrzymany jest inny klucz do identyfikatu kontaktowego.",
+  "checkinTitle": "Zgłoszenie bezpieczeństwa",
+  "checkinSafe": "U mnie wszystko w porządku",
+  "checkinHelp": "Potrzebuję pomocy",
+  "checkinSheetText": "Wyślij swój status do wszystkich kontaktów naraz. Nie jest dołączana żadna lokalizacja.",
+  "checkinAck": "Potwierdź",
+  "checkinAckSafe": "Odebrano — cieszę się, że u Ciebie wszystko w porządku ✅",
+  "checkinAckHelp": "Odebrano — jestem tutaj. Czego potrzebujesz?",
+  "checkinFallbackSafe": "✅ U mnie wszystko w porządku (zgłoszenie bezpieczeństwa)",
+  "checkinFallbackHelp": "🆘 Potrzebuję pomocy (zgłoszenie bezpieczeństwa)",
+  "checkinSent": "Zgłoszenie wysłane do {0} kontaktów",
+  "checkinCooldown": "Za wcześnie — następne zgłoszenie jest możliwe za {0} min",
+  "checkinNoContacts": "Najpierw dodaj kontakt, aby wysłać zgłoszenie",
+  "checkinSendFailed": "Nie udało się wysłać zgłoszenia"
 }

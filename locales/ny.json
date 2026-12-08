@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Gawo la khadi la kulankhula {0} ndi lopanda pake.",
   "ccNoBreeze": "Khadi limeneli lilibe chizindikiritso cha Breeze choti muwonjezere ngati munthu amene mukukambirana naye.",
   "ccSafetyMismatch": "Nambala ya Breeze ya chitetezo siigwirizana ndi kiyi wa anthu onse.",
-  "ccKeyConflict": "Chinsinsi china cha ID ya munthu ameneyu chapezedwa kale."
+  "ccKeyConflict": "Chinsinsi china cha ID ya munthu ameneyu chapezedwa kale.",
+  "checkinTitle": "Chidziwitso cha chitetezo",
+  "checkinSafe": "Ndili bwino",
+  "checkinHelp": "Ndikufuna thandizo",
+  "checkinSheetText": "Tumizani momwe mulili kwa anthu onse omwe muli nawo nthawi imodzi. Palibe malo omwe agwiriridwa.",
+  "checkinAck": "Vomerezani",
+  "checkinAckSafe": "Nalandira — Ndikusangalala kuti muli bwino ✅",
+  "checkinAckHelp": "Nalandira — ndili pano. Mukufuna chiyani?",
+  "checkinFallbackSafe": "✅ Ndili bwino (chidziwitso cha chitetezo)",
+  "checkinFallbackHelp": "🆘 Ndikufuna thandizo (chidziwitso cha chitetezo)",
+  "checkinSent": "Chidziwitso chatumizidwa kwa anthu {0}",
+  "checkinCooldown": "Mwachangu kwambiri — chidziwitso chotsatira chingatumizidwe mu mphindi {0}",
+  "checkinNoContacts": "Onjezani munthu poyamba kuti mutumize chidziwitso",
+  "checkinSendFailed": "Chidziwitso sichinatumizidwe"
 }

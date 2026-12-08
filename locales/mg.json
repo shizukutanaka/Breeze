@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Tsy manan-kery ny saha karatra fifandraisana {0}.",
   "ccNoBreeze": "Tsy misy ny maha-Breeze an'ity karatra ity mba hampidirana azy ho fifandraisana amin'ny chat.",
   "ccSafetyMismatch": "Tsy mifanaraka amin'ny lakilen'ny besinimaro ny laharana fiarovana Breeze.",
-  "ccKeyConflict": "Efa voatahiry fanalahidy hafa ho an'ity adiresy ity."
+  "ccKeyConflict": "Efa voatahiry fanalahidy hafa ho an'ity adiresy ity.",
+  "checkinTitle": "Fampandrenesana fiarovana",
+  "checkinSafe": "Tsy maninona aho",
+  "checkinHelp": "Mila fanampiana aho",
+  "checkinSheetText": "Alefaso amin'ny fifandraisana rehetra indray mandeha ny toe-javatrao. Tsy misy toerana apetaka.",
+  "checkinAck": "Hamarino",
+  "checkinAckSafe": "Voaray — faly aho fa tsy maninona ianao ✅",
+  "checkinAckHelp": "Voaray — eto aho. Inona no ilainao?",
+  "checkinFallbackSafe": "✅ Tsy maninona aho (fampandrenesana fiarovana)",
+  "checkinFallbackHelp": "🆘 Mila fanampiana aho (fampandrenesana fiarovana)",
+  "checkinSent": "Nalefa tany amin'ny fifandraisana {0} ny fampandrenesana",
+  "checkinCooldown": "Mbola aloha loatra — ny fampandrenesana manaraka dia azo atao afaka {0} min",
+  "checkinNoContacts": "Manampia fifandraisana aloha handefasana fampandrenesana",
+  "checkinSendFailed": "Tsy afaka nandefa ny fampandrenesana"
 }

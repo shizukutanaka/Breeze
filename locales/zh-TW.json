@@ -1244,5 +1244,18 @@
   "ccInvalidField": "聯絡卡欄位 {0} 是無效的.",
   "ccNoBreeze": "這張卡沒有Breeze身份,",
   "ccSafetyMismatch": "沒有任何安全號碼.",
-  "ccKeyConflict": "這位聯絡人已存取了不同的密碼."
+  "ccKeyConflict": "這位聯絡人已存取了不同的密碼.",
+  "checkinTitle": "平安報備",
+  "checkinSafe": "我平安無事",
+  "checkinHelp": "我需要幫助",
+  "checkinSheetText": "將你的狀態一次傳送給所有聯絡人。不附帶任何位置資訊。",
+  "checkinAck": "確認收到",
+  "checkinAckSafe": "收到 — 你平安無事就好 ✅",
+  "checkinAckHelp": "收到 — 我在這裡。你需要什麼？",
+  "checkinFallbackSafe": "✅ 我平安無事（平安報備）",
+  "checkinFallbackHelp": "🆘 我需要幫助（平安報備）",
+  "checkinSent": "已傳送給 {0} 位聯絡人",
+  "checkinCooldown": "太快了 — 下一次報備可在 {0} 分鐘後",
+  "checkinNoContacts": "請先新增聯絡人再傳送報備",
+  "checkinSendFailed": "報備傳送失敗"
 }

@@ -1244,5 +1244,18 @@
   "ccInvalidField": "联系卡的字段 {0} 是无效的.",
   "ccNoBreeze": "这张卡没有Breeze身份,可以作为聊天联系人添加.",
   "ccSafetyMismatch": "风气安全号码不符合公钥.",
-  "ccKeyConflict": "已保存了不同的密钥,"
+  "ccKeyConflict": "已保存了不同的密钥,",
+  "checkinTitle": "平安报备",
+  "checkinSafe": "我平安无事",
+  "checkinHelp": "我需要帮助",
+  "checkinSheetText": "将你的状态一次性发送给所有联系人。不附带任何位置信息。",
+  "checkinAck": "确认收到",
+  "checkinAckSafe": "收到 — 你平安无事就好 ✅",
+  "checkinAckHelp": "收到 — 我在这里。你需要什么？",
+  "checkinFallbackSafe": "✅ 我平安无事（平安报备）",
+  "checkinFallbackHelp": "🆘 我需要帮助（平安报备）",
+  "checkinSent": "已发送给 {0} 位联系人",
+  "checkinCooldown": "太快了 — 下一次报备可在 {0} 分钟后",
+  "checkinNoContacts": "请先添加联系人再发送报备",
+  "checkinSendFailed": "报备发送失败"
 }

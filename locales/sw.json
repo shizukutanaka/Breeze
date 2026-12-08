@@ -1251,5 +1251,18 @@
   "ccInvalidField": "uwanja wa kadi ya kuwasiliana {0} ni batili.",
   "ccNoBreeze": "Kadi hii haina kitambulisho Breeze kuongeza kama mawasiliano chat.",
   "ccSafetyMismatch": "Nambari ya usalama ya Breeze haifai ufunguo wa umma.",
-  "ccKeyConflict": "Ufunguo tofauti tayari umehifadhiwa kwa kitambulisho hiki cha mawasiliano."
+  "ccKeyConflict": "Ufunguo tofauti tayari umehifadhiwa kwa kitambulisho hiki cha mawasiliano.",
+  "checkinTitle": "Taarifa ya usalama",
+  "checkinSafe": "Niko salama",
+  "checkinHelp": "Nahiaji msaada",
+  "checkinSheetText": "Tuma hali yako kwa anwani zote kwa wakati mmoja. Hakuna eneo lililoambatishwa.",
+  "checkinAck": "Thibitisha",
+  "checkinAckSafe": "Imepokelewa — ninafurahi uko salama ✅",
+  "checkinAckHelp": "Imepokelewa — niko hapa. Unahitaji nini?",
+  "checkinFallbackSafe": "✅ Niko salama (taarifa ya usalama)",
+  "checkinFallbackHelp": "🆘 Nahitaji msaada (taarifa ya usalama)",
+  "checkinSent": "Taarifa imetumwa kwa anwani {0}",
+  "checkinCooldown": "Mapema mno — taarifa inayofuata inawezekana baada ya dakika {0}",
+  "checkinNoContacts": "Ongeza anwani kwanza ili kutuma taarifa",
+  "checkinSendFailed": "Taarifa haikuweza kutumwa"
 }

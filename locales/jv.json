@@ -1244,5 +1244,18 @@
   "ccInvalidField": "Lapangan kertu kontak {0} ora valid.",
   "ccNoBreeze": "Kertu iki ora duwe identitas Breeze kanggo nambah minangka kontak obrolan.",
   "ccSafetyMismatch": "Nomer keamanan Breeze ora cocog karo kunci umum.",
-  "ccKeyConflict": "Kunci sing beda wis disimpen kanggo ID kontak iki."
+  "ccKeyConflict": "Kunci sing beda wis disimpen kanggo ID kontak iki.",
+  "checkinTitle": "Kabar kaslametan",
+  "checkinSafe": "Aku aman",
+  "checkinHelp": "Aku butuh pitulung",
+  "checkinSheetText": "Kirim status sampeyan menyang kabeh kontak sekaligus. Ora ana lokasi sing dilampirake.",
+  "checkinAck": "Konfirmasi",
+  "checkinAckSafe": "Ditampa — bungah sampeyan aman ✅",
+  "checkinAckHelp": "Ditampa — aku ana ing kene. Apa sing sampeyan butuhake?",
+  "checkinFallbackSafe": "✅ Aku aman (kabar kaslametan)",
+  "checkinFallbackHelp": "🆘 Aku butuh pitulung (kabar kaslametan)",
+  "checkinSent": "Kabar dikirim menyang {0} kontak",
+  "checkinCooldown": "Kekeselen — kabar sabanjure bisa dikirim ing {0} menit",
+  "checkinNoContacts": "Tambah kontak dhisik kanggo ngirim kabar",
+  "checkinSendFailed": "Kabar ora bisa dikirim"
 }

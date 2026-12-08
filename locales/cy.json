@@ -1279,5 +1279,18 @@
   "ccInvalidField": "Mae'r maes cerdyn cyswllt {0} yn anghywir.",
   "ccNoBreeze": "Nid oes gan y cerdyn hwn unrhyw hunaniaeth Breeze i ychwanegu fel cyswllt sgwrs.",
   "ccSafetyMismatch": "Nid yw rhif diogelwch Breeze yn cyd-fynd â'r allweddol cyhoeddus.",
-  "ccKeyConflict": "Mae allweddol gwahanol eisoes wedi'i gadw ar gyfer ID cyswllt hwn."
+  "ccKeyConflict": "Mae allweddol gwahanol eisoes wedi'i gadw ar gyfer ID cyswllt hwn.",
+  "checkinTitle": "Cofrestru diogelwch",
+  "checkinSafe": "Rwy'n ddiogel",
+  "checkinHelp": "Mae angen help arnaf",
+  "checkinSheetText": "Anfonwch eich statws at eich holl gysylltiadau ar unwaith. Ni atodir lleoliad.",
+  "checkinAck": "Cydnabod",
+  "checkinAckSafe": "Wedi derbyn — yn falch eich bod yn ddiogel ✅",
+  "checkinAckHelp": "Wedi derbyn — rydw i yma. Beth sydd ei angen arnoch?",
+  "checkinFallbackSafe": "✅ Rwy'n ddiogel (cofrestru diogelwch)",
+  "checkinFallbackHelp": "🆘 Mae angen help arnaf (cofrestru diogelwch)",
+  "checkinSent": "Anfonwyd y cofrestriad at {0} cyswllt",
+  "checkinCooldown": "Yn rhy fuan — mae'r cofrestriad nesaf yn bosibl ymhen {0} mun",
+  "checkinNoContacts": "Ychwanegwch gyswllt yn gyntaf i anfon cofrestriad",
+  "checkinSendFailed": "Ni ellid anfon y cofrestriad"
 }

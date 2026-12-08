@@ -1244,5 +1244,18 @@
   "ccInvalidField": "Ubi kaadị kọntaktị {0} adịghị irè.",
   "ccNoBreeze": "Kaadị a enweghị ihe ọ bụla Breeze na-ekwu banyere ya iji tinye ya dị ka kọntaktị nkata.",
   "ccSafetyMismatch": "Nọmba nchekwa Breeze ekwekọghị na isi ihe.",
-  "ccKeyConflict": "A na-echekwa igodo dị iche maka njirimara kọntaktị a."
+  "ccKeyConflict": "A na-echekwa igodo dị iche maka njirimara kọntaktị a.",
+  "checkinTitle": "Nkwenye nchekwa",
+  "checkinSafe": "Adị m mma",
+  "checkinHelp": "Achọrọ m enyemaka",
+  "checkinSheetText": "Ziga ọnọdụ gị nye ndị kọntaktị niile n'otu oge. Enweghị ebe etinyere.",
+  "checkinAck": "Kwenye",
+  "checkinAckSafe": "Anatara m — Obi dị m ụtọ na ị dị mma ✅",
+  "checkinAckHelp": "Anatara m — Anọ m ebe a. Gịnị ka ị chọrọ?",
+  "checkinFallbackSafe": "✅ Adị m mma (nkwenye nchekwa)",
+  "checkinFallbackHelp": "🆘 Achọrọ m enyemaka (nkwenye nchekwa)",
+  "checkinSent": "Ezigara nkwenye nye kọntaktị {0}",
+  "checkinCooldown": "Ọ dị ngwa ngwa — nkwenye ọzọ ga-ekwe omume n'ime nkeji {0}",
+  "checkinNoContacts": "Tinye kọntaktị mbụ iji ziga nkwenye",
+  "checkinSendFailed": "Enweghị ike iziga nkwenye ahụ"
 }

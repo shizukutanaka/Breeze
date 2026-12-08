@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Beerta kaarka xiriirka {0} waa mid aan sax ahayn.",
   "ccNoBreeze": "Kaarkaani ma laha aqoonsi Breeze ah oo lagu daro xiriir wada sheekaysi.",
   "ccSafetyMismatch": "Lambarka badbaadada ee Breeze ma aha mid la mid ah furaha dadweynaha.",
-  "ccKeyConflict": "Furaha kale ayaa horey loo badbaadiyay aqoonsiga xiriirka."
+  "ccKeyConflict": "Furaha kale ayaa horey loo badbaadiyay aqoonsiga xiriirka.",
+  "checkinTitle": "Ogeysiis badbaado",
+  "checkinSafe": "Waan fiicanahay",
+  "checkinHelp": "Waxaan u baahanahay caawimo",
+  "checkinSheetText": "Xaaladdaada u dir dhammaan xiriirrada hal mar. Meel lama soo lifaaqin.",
+  "checkinAck": "Xaqiiji",
+  "checkinAckSafe": "Waan helay — waan ku faraxsanahay inaad fiicantahay ✅",
+  "checkinAckHelp": "Waan helay — waan joogaa. Maxaad u baahantahay?",
+  "checkinFallbackSafe": "✅ Waan fiicanahay (ogeysiis badbaado)",
+  "checkinFallbackHelp": "🆘 Waxaan u baahanahay caawimo (ogeysiis badbaado)",
+  "checkinSent": "Ogeysiiska waxaa loo diray {0} xiriir",
+  "checkinCooldown": "Aad u dhaqso — ogeysiiska xiga wuxuu suurtagal yahay {0} daqiiqo gudahood",
+  "checkinNoContacts": "Ku dar xiriir marka hore si aad u dirto ogeysiis",
+  "checkinSendFailed": "Ogeysiiska lama diri karin"
 }

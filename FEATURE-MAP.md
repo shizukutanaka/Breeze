@@ -77,6 +77,7 @@
 | 音声メッセージ | `#b-msg-voice` | 録音（`src/app/voice-input.js`） |
 | 音声入力（STT） | `#b-msg-stt` | 口述入力（Web Speech API） |
 | 位置情報 | `#b-msg-loc` | 位置共有パネル（`src/app/location.js`） |
+| 安否確認 | `#b-msg-safety`（サイドバー） | 全連絡先へ一斉送信（無事／助けが必要）。非常時段階で赤く強調（`src/app/safety-checkin.js`） |
 | スタンプ | `#b-msg-sticker` | スタンプパネル（`src/app/stickers.js`） |
 | 返信不要 | `#b-msg-nrn` | no-reply-needed フラグ |
 | 検索バー | `#search-bar`（`#search-chat-input` `#search-chat-prev` `#search-chat-next` `#search-chat-close` `#search-match-count`） | 会話内検索（`src/app/chat-search.js`） |
@@ -180,6 +181,7 @@
 | 画像表示 | 画像クリックでライトボックス | `src/app/lightbox.js`（`__breezeLightbox`） | lazy load observer あり |
 | スタンプ | +パネル `#b-msg-sticker`／`/stickers` | `src/app/stickers.js`（`__breezeStickers` / `__breezeStickersUI`） | 内蔵パック + カスタムパック |
 | 位置情報 | +パネル `#b-msg-loc`／`/location` | `src/app/location.js`（`__breezeLocation` / `__breezeLocationUI`） | ワンショット/ライブ共有、E2EE |
+| 安否確認 | サイドバー `#b-msg-safety` | `src/app/safety-checkin.js`（`__breezeSafety`） | 全連絡先へ扇形配信（relaySend＋_fanOut 再利用）、バナー表示＋連絡先マーカー（24h）、位置情報なし、クールダウン付き |
 | 絵文字 | `#b-msg-emoji`（Ctrl+E） | `src/app/emoji-picker.js`（`__breezeEmojiPicker`） | |
 | ファイル一覧 | `/files` | コマンド | |
 | 画像圧縮 | `/compress` | コマンド | |
@@ -461,6 +463,7 @@
 | `lightbox.js` | 画像ライトボックス + lazy 画像 observer | `__breezeLightbox` |
 | `local-room.js` | ローカルルーム（この端末が近隣のサーバーになる） | `__breezeLocalRoom` |
 | `location.js` | 位置共有（ワンショット/ライブ、E2EE のみ） | `__breezeLocation` / `__breezeLocationUI` |
+| `safety-checkin.js` | 安否ブロードキャスト（無事／助けの2種のみ、位置情報なし） | `__breezeSafety` |
 | `lookalike-names.js` | Unicode confusable 検出による表示名の安全化・警告 | `__breezeNames` |
 | `message-requests.js` | メッセージリクエスト（未知の送信者の受信箱） | `__breezeRequests` |
 | `mock.js` | モック/ショールームモード（完全ローカルの疑似リレー） | `__breezeMock` |

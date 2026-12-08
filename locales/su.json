@@ -1244,5 +1244,18 @@
   "ccInvalidField": "Widang kartu kontak {0} teu sah.",
   "ccNoBreeze": "Kartu ieu teu boga identitas Breeze pikeun nambahkeun salaku kontak obrolan.",
   "ccSafetyMismatch": "Nomer kaamanan Breeze teu cocog jeung konci umum.",
-  "ccKeyConflict": "Konci nu béda geus disimpen pikeun ID kontak ieu."
+  "ccKeyConflict": "Konci nu béda geus disimpen pikeun ID kontak ieu.",
+  "checkinTitle": "Bewara kaamanan",
+  "checkinSafe": "Abdi salamet",
+  "checkinHelp": "Abdi peryogi pitulung",
+  "checkinSheetText": "Kirim status anjeun ka sadaya kontak sakaligus. Teu aya lokasi anu dilampirkeun.",
+  "checkinAck": "Konfirmasi",
+  "checkinAckSafe": "Katampi — bungah anjeun salamet ✅",
+  "checkinAckHelp": "Katampi — abdi di dieu. Naon anu anjeun peryogikeun?",
+  "checkinFallbackSafe": "✅ Abdi salamet (bewara kaamanan)",
+  "checkinFallbackHelp": "🆘 Abdi peryogi pitulung (bewara kaamanan)",
+  "checkinSent": "Bewara dikirim ka {0} kontak",
+  "checkinCooldown": "Teuing gancang — bewara salajengna tiasa dikirim dina {0} menit",
+  "checkinNoContacts": "Tambahkeun kontak heula pikeun ngirim bewara",
+  "checkinSendFailed": "Bewara teu tiasa dikirim"
 }

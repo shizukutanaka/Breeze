@@ -1251,5 +1251,18 @@
   "ccInvalidField": "A kapcsolatkártya mező {0} érvénytelennek tűnik.",
   "ccNoBreeze": "A kártya nem tartalmaz Breeze-t, hogy a chat-kontaktusként hozzon hozzá.",
   "ccSafetyMismatch": "A Breeze biztonsági száma nem egyezik a közszöri kulcsmal.",
-  "ccKeyConflict": "Egy másik kulcsot már megőriztek a kapcsolat azonosítójára."
+  "ccKeyConflict": "Egy másik kulcsot már megőriztek a kapcsolat azonosítójára.",
+  "checkinTitle": "Biztonsági bejelentés",
+  "checkinSafe": "Biztonságban vagyok",
+  "checkinHelp": "Segítségre van szükségem",
+  "checkinSheetText": "Küldje el állapotát egyszerre minden kapcsolatának. Nincs csatolva helyszín.",
+  "checkinAck": "Visszaigazolás",
+  "checkinAckSafe": "Megkaptam — örülök, hogy biztonságban vagy ✅",
+  "checkinAckHelp": "Megkaptam — itt vagyok. Mire van szükséged?",
+  "checkinFallbackSafe": "✅ Biztonságban vagyok (biztonsági bejelentés)",
+  "checkinFallbackHelp": "🆘 Segítségre van szükségem (biztonsági bejelentés)",
+  "checkinSent": "Bejelentés elküldve {0} kapcsolatnak",
+  "checkinCooldown": "Túl korai — a következő bejelentés {0} perc múlva lehetséges",
+  "checkinNoContacts": "Előbb adjon hozzá egy kapcsolatot a bejelentés küldéséhez",
+  "checkinSendFailed": "A bejelentést nem sikerült elküldeni"
 }

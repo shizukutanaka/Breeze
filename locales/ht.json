@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Ka kontak jaden {0} se enfim.",
   "ccNoBreeze": "Kat sa a pa gen idantite Breeze pou ajoute kòm yon kontak chat.",
   "ccSafetyMismatch": "Nimewo sekirite Breeze a pa egal ak kle piblik la.",
-  "ccKeyConflict": "Yon kle diferan deja sove pou ID kontak sa a."
+  "ccKeyConflict": "Yon kle diferan deja sove pou ID kontak sa a.",
+  "checkinTitle": "Anons sekirite",
+  "checkinSafe": "Mwen an sekirite",
+  "checkinHelp": "Mwen bezwen èd",
+  "checkinSheetText": "Voye sitiyasyon ou bay tout kontak ou yo an menm tan. Pa gen okenn kote ki atache.",
+  "checkinAck": "Konfime",
+  "checkinAckSafe": "Resevwa — mwen kontan ou an sekirite ✅",
+  "checkinAckHelp": "Resevwa — mwen la. Kisa ou bezwen?",
+  "checkinFallbackSafe": "✅ Mwen an sekirite (anons sekirite)",
+  "checkinFallbackHelp": "🆘 Mwen bezwen èd (anons sekirite)",
+  "checkinSent": "Anons voye bay {0} kontak",
+  "checkinCooldown": "Twò bonè — pwochen anons la posib nan {0} min",
+  "checkinNoContacts": "Ajoute yon kontak anvan pou voye yon anons",
+  "checkinSendFailed": "Pa t kapab voye anons la"
 }

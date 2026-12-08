@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Il campo della scheda di contatto {0} è invalido.",
   "ccNoBreeze": "Questa scheda non ha l'identità Breeze da aggiungere come contatto di chat.",
   "ccSafetyMismatch": "Il numero di sicurezza di Breeze non corrisponde alla chiave pubblica.",
-  "ccKeyConflict": "Una chiave diversa è già salvata per questo ID di contatto."
+  "ccKeyConflict": "Una chiave diversa è già salvata per questo ID di contatto.",
+  "checkinTitle": "Avviso di sicurezza",
+  "checkinSafe": "Sto bene",
+  "checkinHelp": "Ho bisogno di aiuto",
+  "checkinSheetText": "Invia il tuo stato a tutti i contatti in una volta. Nessuna posizione viene allegata.",
+  "checkinAck": "Conferma",
+  "checkinAckSafe": "Ricevuto — sono contento che tu stia bene ✅",
+  "checkinAckHelp": "Ricevuto — sono qui. Di cosa hai bisogno?",
+  "checkinFallbackSafe": "✅ Sto bene (avviso di sicurezza)",
+  "checkinFallbackHelp": "🆘 Ho bisogno di aiuto (avviso di sicurezza)",
+  "checkinSent": "Avviso inviato a {0} contatti",
+  "checkinCooldown": "Troppo presto — il prossimo avviso è possibile tra {0} min",
+  "checkinNoContacts": "Aggiungi prima un contatto per inviare un avviso",
+  "checkinSendFailed": "Impossibile inviare l'avviso"
 }

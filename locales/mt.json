@@ -1272,5 +1272,18 @@
   "ccInvalidField": "Il-qasam tal-karta tal-kuntatt {0} huwa involu.",
   "ccNoBreeze": "Din il-karta m'għandhiex l-identità Breeze biex iżżid bħala kuntatt tal-chat.",
   "ccSafetyMismatch": "In-numru tas-sigurtà tal-Breeze ma jaqbilx mal-iskema pubblika.",
-  "ccKeyConflict": "Il-kodiċi ta' identifikazzjoni tal-kuntatt diġà ġie maħżun."
+  "ccKeyConflict": "Il-kodiċi ta' identifikazzjoni tal-kuntatt diġà ġie maħżun.",
+  "checkinTitle": "Avviż tas-sigurtà",
+  "checkinSafe": "Jiena tajjeb",
+  "checkinHelp": "Għandi bżonn l-għajnuna",
+  "checkinSheetText": "Ibgħat l-istat tiegħek lill-kuntatti kollha f'daqqa. Ma tinħażen l-ebda post.",
+  "checkinAck": "Ikkonferma",
+  "checkinAckSafe": "Wasal — kuntent li int tajjeb ✅",
+  "checkinAckHelp": "Wasal — jiena hawn. X'għandek bżonn?",
+  "checkinFallbackSafe": "✅ Jiena tajjeb (avviż tas-sigurtà)",
+  "checkinFallbackHelp": "🆘 Għandi bżonn l-għajnuna (avviż tas-sigurtà)",
+  "checkinSent": "Avviż mibgħut lil {0} kuntatti",
+  "checkinCooldown": "Kmieni wisq — l-avviż li jmiss huwa possibbli f'{0} min",
+  "checkinNoContacts": "Żid kuntatt l-ewwel biex tibgħat avviż",
+  "checkinSendFailed": "L-avviż ma setax jintbagħat"
 }

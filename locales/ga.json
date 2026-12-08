@@ -1272,5 +1272,18 @@
   "ccInvalidField": "Tá an réimse cárta teagmhála {0} neamhbhailí.",
   "ccNoBreeze": "Níl aon aitheantas Breeze ag an gcárta seo a chur leis mar chuntas comhrá.",
   "ccSafetyMismatch": "Ní chomhlíonann uimhir sábháilteachta Breeze leis an eochair phoiblí.",
-  "ccKeyConflict": "Tá claíomh difriúil curtha ar fáil cheana féin don ID teagmhála seo."
+  "ccKeyConflict": "Tá claíomh difriúil curtha ar fáil cheana féin don ID teagmhála seo.",
+  "checkinTitle": "Seiceáil sábháilteachta",
+  "checkinSafe": "Táim sábháilte",
+  "checkinHelp": "Tá cabhair ag teastáil uaim",
+  "checkinSheetText": "Seol do stádas chuig gach teagmháil ag an am céanna. Ní cheanglaítear aon suíomh.",
+  "checkinAck": "Admhaigh",
+  "checkinAckSafe": "Faighte — áthas orm go bhfuil tú sábháilte ✅",
+  "checkinAckHelp": "Faighte — táim anseo. Cad atá uait?",
+  "checkinFallbackSafe": "✅ Táim sábháilte (seiceáil sábháilteachta)",
+  "checkinFallbackHelp": "🆘 Tá cabhair ag teastáil uaim (seiceáil sábháilteachta)",
+  "checkinSent": "Seiceáil seolta chuig {0} teagmháil",
+  "checkinCooldown": "Ró-luath — is féidir an chéad seiceáil eile a dhéanamh i {0} nóim",
+  "checkinNoContacts": "Cuir teagmháil leis ar dtús chun seiceáil a sheoladh",
+  "checkinSendFailed": "Níorbh fhéidir an seiceáil a sheoladh"
 }

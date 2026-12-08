@@ -1251,5 +1251,18 @@
   "ccInvalidField": "İletişim kartı alanı {0} geçersiz.",
   "ccNoBreeze": "Bu kartın sohbet bağlantısı olarak eklenecek bir Breeze kimliği yok.",
   "ccSafetyMismatch": "Breeze güvenlik numarası kamu anahtarıyla eşleşmiyor.",
-  "ccKeyConflict": "Bu iletişim kimliği için farklı bir anahtar zaten kaydedilmiştir."
+  "ccKeyConflict": "Bu iletişim kimliği için farklı bir anahtar zaten kaydedilmiştir.",
+  "checkinTitle": "Güvenlik bildirimi",
+  "checkinSafe": "İyiyim",
+  "checkinHelp": "Yardıma ihtiyacım var",
+  "checkinSheetText": "Durumunuzu tüm kişilerinize tek seferde gönderin. Konum eklenmez.",
+  "checkinAck": "Onayla",
+  "checkinAckSafe": "Alındı — iyi olmana sevindim ✅",
+  "checkinAckHelp": "Alındı — buradayım. Neye ihtiyacın var?",
+  "checkinFallbackSafe": "✅ İyiyim (güvenlik bildirimi)",
+  "checkinFallbackHelp": "🆘 Yardıma ihtiyacım var (güvenlik bildirimi)",
+  "checkinSent": "Bildirim {0} kişiye gönderildi",
+  "checkinCooldown": "Çok erken — sonraki bildirim {0} dk içinde mümkün",
+  "checkinNoContacts": "Bildirim göndermek için önce bir kişi ekleyin",
+  "checkinSendFailed": "Bildirim gönderilemedi"
 }

@@ -1265,5 +1265,18 @@
   "ccInvalidField": "Polje kontaktne kartice {0} je nepovedano.",
   "ccNoBreeze": "Ta karta nima Breeze identitete, da bi jo dodal kot stik.",
   "ccSafetyMismatch": "Varnostna številka Breeze ne ustreza javnemu ključu.",
-  "ccKeyConflict": "Za ta kontaktni ID je že zapisan drugačen ključ."
+  "ccKeyConflict": "Za ta kontaktni ID je že zapisan drugačen ključ.",
+  "checkinTitle": "Varnostno obvestilo",
+  "checkinSafe": "V redu sem",
+  "checkinHelp": "Potrebujem pomoč",
+  "checkinSheetText": "Pošljite svoje stanje vsem stikom hkrati. Lokacija ni priložena.",
+  "checkinAck": "Potrdi",
+  "checkinAckSafe": "Prejeto — veseli me, da si v redu ✅",
+  "checkinAckHelp": "Prejeto — tukaj sem. Kaj potrebuješ?",
+  "checkinFallbackSafe": "✅ V redu sem (varnostno obvestilo)",
+  "checkinFallbackHelp": "🆘 Potrebujem pomoč (varnostno obvestilo)",
+  "checkinSent": "Obvestilo poslano {0} stikom",
+  "checkinCooldown": "Prezgodaj — naslednje obvestilo je mogoče čez {0} min",
+  "checkinNoContacts": "Najprej dodajte stik, da pošljete obvestilo",
+  "checkinSendFailed": "Obvestila ni bilo mogoče poslati"
 }

@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Tšimo ea karete ea ho ikopanya {0} ha e sebetse.",
   "ccNoBreeze": "Karete ena ha e na boitsebiso ba Breeze boo u ka bo kenyang e le motho eo u ka buang le eena.",
   "ccSafetyMismatch": "Nomoro ea polokeho ea Breeze ha e tšoane le senotlolo sa sechaba.",
-  "ccKeyConflict": "Selemo sena se se se bolokiloe ka senotlolo se fapaneng."
+  "ccKeyConflict": "Selemo sena se se se bolokiloe ka senotlolo se fapaneng.",
+  "checkinTitle": "Tsebiso ya polokeho",
+  "checkinSafe": "Ke lokile",
+  "checkinHelp": "Ke hloka thuso",
+  "checkinSheetText": "Romela boemo ba hao ho batho bohle bao o ba tsebang ka nako e le ngoe. Ha ho sebaka se khomaretsoeng.",
+  "checkinAck": "Tiisa",
+  "checkinAckSafe": "E amohetswe — ke thabile hore o lokile ✅",
+  "checkinAckHelp": "E amohetswe — ke teng. O hloka eng?",
+  "checkinFallbackSafe": "✅ Ke lokile (tsebiso ya polokeho)",
+  "checkinFallbackHelp": "🆘 Ke hloka thuso (tsebiso ya polokeho)",
+  "checkinSent": "Tsebiso e rometswe ho batho {0}",
+  "checkinCooldown": "Ho potlakile haholo — tsebiso e latelang e ka romelwa ka metsotso e {0}",
+  "checkinNoContacts": "Kenya motho pele hore o romele tsebiso",
+  "checkinSendFailed": "Tsebiso ha e a ka ya romelwa"
 }

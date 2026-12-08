@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Vùng thẻ liên lạc {0} không hiệu lực.",
   "ccNoBreeze": "Thẻ này không có danh tính Breeze để thêm vào như một liên lạc trò chuyện.",
   "ccSafetyMismatch": "Số an toàn của Breeze không phù hợp với chìa khóa công cộng.",
-  "ccKeyConflict": "Một khóa khác đã được lưu cho ID liên lạc này."
+  "ccKeyConflict": "Một khóa khác đã được lưu cho ID liên lạc này.",
+  "checkinTitle": "Thông báo an toàn",
+  "checkinSafe": "Tôi an toàn",
+  "checkinHelp": "Tôi cần giúp đỡ",
+  "checkinSheetText": "Gửi trạng thái của bạn tới tất cả liên hệ cùng lúc. Không đính kèm vị trí.",
+  "checkinAck": "Xác nhận",
+  "checkinAckSafe": "Đã nhận — mừng là bạn an toàn ✅",
+  "checkinAckHelp": "Đã nhận — tôi ở đây. Bạn cần gì?",
+  "checkinFallbackSafe": "✅ Tôi an toàn (thông báo an toàn)",
+  "checkinFallbackHelp": "🆘 Tôi cần giúp đỡ (thông báo an toàn)",
+  "checkinSent": "Đã gửi thông báo tới {0} liên hệ",
+  "checkinCooldown": "Quá sớm — thông báo tiếp theo có thể sau {0} phút",
+  "checkinNoContacts": "Hãy thêm liên hệ trước để gửi thông báo",
+  "checkinSendFailed": "Không thể gửi thông báo"
 }

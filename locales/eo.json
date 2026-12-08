@@ -1251,5 +1251,18 @@
   "ccInvalidField": "La kontakto-karto-kampo {0} estas nulo.",
   "ccNoBreeze": "Tiu karto ne havas Breeze-identon por aldoni kiel babilejo-kontakto.",
   "ccSafetyMismatch": "La sekurec-numero de Breeze ne kongruas kun la publika ŝlosilo.",
-  "ccKeyConflict": "Por tiu kontakto-ID jam estas konservita alia ŝlosilo."
+  "ccKeyConflict": "Por tiu kontakto-ID jam estas konservita alia ŝlosilo.",
+  "checkinTitle": "Sekureca kontrolo",
+  "checkinSafe": "Mi estas sekura",
+  "checkinHelp": "Mi bezonas helpon",
+  "checkinSheetText": "Sendu vian staton al ĉiuj kontaktoj samtempe. Neniu loko estas aldonita.",
+  "checkinAck": "Konfirmi",
+  "checkinAckSafe": "Ricevite — ĝojas, ke vi estas sekura ✅",
+  "checkinAckHelp": "Ricevite — mi estas ĉi tie. Kion vi bezonas?",
+  "checkinFallbackSafe": "✅ Mi estas sekura (sekureca kontrolo)",
+  "checkinFallbackHelp": "🆘 Mi bezonas helpon (sekureca kontrolo)",
+  "checkinSent": "Kontrolo sendita al {0} kontaktoj",
+  "checkinCooldown": "Tro frue — la sekva kontrolo eblas post {0} min",
+  "checkinNoContacts": "Unue aldonu kontakton por sendi kontrolon",
+  "checkinSendFailed": "La kontrolo ne povis esti sendita"
 }

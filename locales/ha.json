@@ -1251,5 +1251,18 @@
   "ccInvalidField": "filin katin lamba {0} ba shi da inganci.",
   "ccNoBreeze": "Wannan katin ba shi da ainihin Breeze don ƙarawa a matsayin mai magana da kai.",
   "ccSafetyMismatch": "Lambar tsaro ta Breeze ba ta dace da maɓallin jama'a ba.",
-  "ccKeyConflict": "An riga an ajiye wani maɓalli daban don wannan ID na tuntuɓar."
+  "ccKeyConflict": "An riga an ajiye wani maɓalli daban don wannan ID na tuntuɓar.",
+  "checkinTitle": "Tabbatar da tsaro",
+  "checkinSafe": "Ina lafiya",
+  "checkinHelp": "Ina bukatar taimako",
+  "checkinSheetText": "Aika halin ku ga duk lambobin sadarwa a lokaci guda. Ba a haɗa wuri ba.",
+  "checkinAck": "Tabbatar",
+  "checkinAckSafe": "An karɓa — na yi farin ciki cewa kana lafiya ✅",
+  "checkinAckHelp": "An karɓa — ina nan. Me kake bukata?",
+  "checkinFallbackSafe": "✅ Ina lafiya (tabbatar da tsaro)",
+  "checkinFallbackHelp": "🆘 Ina bukatar taimako (tabbatar da tsaro)",
+  "checkinSent": "An aika tabbaci ga lambobi {0}",
+  "checkinCooldown": "Da wuri sosai — tabbaci na gaba zai yiwu cikin minti {0}",
+  "checkinNoContacts": "Ƙara lambar sadarwa da farko don aika tabbaci",
+  "checkinSendFailed": "Ba a iya aika tabbacin ba"
 }

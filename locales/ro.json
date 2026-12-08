@@ -1258,5 +1258,18 @@
   "ccInvalidField": "Câmpul cardului de contact {0} este invalid.",
   "ccNoBreeze": "Această carte nu are identitate Breeze pentru a adăuga ca un contact de chat.",
   "ccSafetyMismatch": "Numărul de siguranţă Breeze nu se potriveşte cu cheia publică.",
-  "ccKeyConflict": "O cheie diferită este deja salvată pentru această identificare de contact."
+  "ccKeyConflict": "O cheie diferită este deja salvată pentru această identificare de contact.",
+  "checkinTitle": "Anunț de siguranță",
+  "checkinSafe": "Sunt bine",
+  "checkinHelp": "Am nevoie de ajutor",
+  "checkinSheetText": "Trimite starea ta tuturor contactelor dintr-o dată. Nu se atașează nicio locație.",
+  "checkinAck": "Confirmă",
+  "checkinAckSafe": "Primit — mă bucur că ești bine ✅",
+  "checkinAckHelp": "Primit — sunt aici. De ce ai nevoie?",
+  "checkinFallbackSafe": "✅ Sunt bine (anunț de siguranță)",
+  "checkinFallbackHelp": "🆘 Am nevoie de ajutor (anunț de siguranță)",
+  "checkinSent": "Anunț trimis către {0} contacte",
+  "checkinCooldown": "Prea devreme — următorul anunț este posibil în {0} min",
+  "checkinNoContacts": "Adaugă mai întâi un contact pentru a trimite un anunț",
+  "checkinSendFailed": "Anunțul nu a putut fi trimis"
 }

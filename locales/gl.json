@@ -1251,5 +1251,18 @@
   "ccInvalidField": "O campo da tarxeta de contacto {0} é inválido.",
   "ccNoBreeze": "Esta tarxeta non ten identidade Breeze para engadir como contacto de chat.",
   "ccSafetyMismatch": "O número de seguridade de Breeze non coincide coa chave pública.",
-  "ccKeyConflict": "Xa está guardada unha clave diferente para este identificador de contacto."
+  "ccKeyConflict": "Xa está guardada unha clave diferente para este identificador de contacto.",
+  "checkinTitle": "Aviso de seguridade",
+  "checkinSafe": "Estou ben",
+  "checkinHelp": "Necesito axuda",
+  "checkinSheetText": "Envía o teu estado a todos os teus contactos á vez. Non se anexa ningunha localización.",
+  "checkinAck": "Confirmar",
+  "checkinAckSafe": "Recibido — alégrome de que esteas ben ✅",
+  "checkinAckHelp": "Recibido — estou aquí. Que necesitas?",
+  "checkinFallbackSafe": "✅ Estou ben (aviso de seguridade)",
+  "checkinFallbackHelp": "🆘 Necesito axuda (aviso de seguridade)",
+  "checkinSent": "Aviso enviado a {0} contactos",
+  "checkinCooldown": "Demasiado pronto — o próximo aviso é posible en {0} min",
+  "checkinNoContacts": "Engade primeiro un contacto para enviar un aviso",
+  "checkinSendFailed": "Non se puido enviar o aviso"
 }

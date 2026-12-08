@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Kontaktikaardi väljapunkt {0} on kehtetu.",
   "ccNoBreeze": "Selle kaardiga pole Breeze'i identiteeti, mida lisada chati kontaktina.",
   "ccSafetyMismatch": "Breeze ohutusnumber ei vasta avalikku võti.",
-  "ccKeyConflict": "Selle kontakt-ID jaoks on juba salvestatud teine võtm."
+  "ccKeyConflict": "Selle kontakt-ID jaoks on juba salvestatud teine võtm.",
+  "checkinTitle": "Ohutusteade",
+  "checkinSafe": "Mul on kõik korras",
+  "checkinHelp": "Vajan abi",
+  "checkinSheetText": "Saada oma olek kõigile kontaktidele korraga. Asukohta ei lisata.",
+  "checkinAck": "Kinnita",
+  "checkinAckSafe": "Sain kätte — hea, et sul on kõik korras ✅",
+  "checkinAckHelp": "Sain kätte — olen siin. Mida sul vaja on?",
+  "checkinFallbackSafe": "✅ Mul on kõik korras (ohutusteade)",
+  "checkinFallbackHelp": "🆘 Vajan abi (ohutusteade)",
+  "checkinSent": "Teade saadetud {0} kontaktile",
+  "checkinCooldown": "Liiga vara — järgmine teade on võimalik {0} min pärast",
+  "checkinNoContacts": "Teate saatmiseks lisa esmalt kontakt",
+  "checkinSendFailed": "Teadet ei saanud saata"
 }

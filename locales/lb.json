@@ -1251,5 +1251,18 @@
   "ccInvalidField": "De Kontaktkaartfeld {0} ass onrechtméisseg.",
   "ccNoBreeze": "Dës Kaart huet keng Breeze Identitéit fir als Chatkontakt bäizefügen.",
   "ccSafetyMismatch": "D'Breeze Sécherheetsnummer passt net mam ëffentlechen Schlëssel.",
-  "ccKeyConflict": "Eng aner Schlëssel ass scho fir dës Kontakt ID gespäichert."
+  "ccKeyConflict": "Eng aner Schlëssel ass scho fir dës Kontakt ID gespäichert.",
+  "checkinTitle": "Sécherheetsmeldung",
+  "checkinSafe": "Et geet mer gutt",
+  "checkinHelp": "Ech brauch Hëllef",
+  "checkinSheetText": "Schéckt Äre Status un all Är Kontakter op eemol. Et gëtt kee Standuert ugehaangen.",
+  "checkinAck": "Bestätegen",
+  "checkinAckSafe": "Kritt — frou, datt et Dir gutt geet ✅",
+  "checkinAckHelp": "Kritt — ech sinn do. Wat brauchs Du?",
+  "checkinFallbackSafe": "✅ Et geet mer gutt (Sécherheetsmeldung)",
+  "checkinFallbackHelp": "🆘 Ech brauch Hëllef (Sécherheetsmeldung)",
+  "checkinSent": "Meldung un {0} Kontakter geschéckt",
+  "checkinCooldown": "Ze fréi — déi nächst Meldung ass a {0} Minutten méiglech",
+  "checkinNoContacts": "Füügt als éischt e Kontakt derbäi fir eng Meldung ze schécken",
+  "checkinSendFailed": "D'Meldung konnt net geschéckt ginn"
 }

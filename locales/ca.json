@@ -1251,5 +1251,18 @@
   "ccInvalidField": "El camp de la targeta de contacte {0} és invalide.",
   "ccNoBreeze": "Aquesta targeta no té identitat Breeze per afegir com a contacte de chat.",
   "ccSafetyMismatch": "El número de seguretat de Breeze no coincideix amb la clau pública.",
-  "ccKeyConflict": "Una clau diferent ja està guardada per a aquesta identificació de contacte."
+  "ccKeyConflict": "Una clau diferent ja està guardada per a aquesta identificació de contacte.",
+  "checkinTitle": "Registre de seguretat",
+  "checkinSafe": "Estic bé",
+  "checkinHelp": "Necessito ajuda",
+  "checkinSheetText": "Envia el teu estat a tots els contactes alhora. No s'adjunta cap ubicació.",
+  "checkinAck": "Confirma",
+  "checkinAckSafe": "Rebut — m'alegro que estiguis bé ✅",
+  "checkinAckHelp": "Rebut — soc aquí. Què necessites?",
+  "checkinFallbackSafe": "✅ Estic bé (registre de seguretat)",
+  "checkinFallbackHelp": "🆘 Necessito ajuda (registre de seguretat)",
+  "checkinSent": "Registre enviat a {0} contactes",
+  "checkinCooldown": "Massa aviat — el proper registre és possible d'aquí a {0} min",
+  "checkinNoContacts": "Afegeix primer un contacte per enviar un registre",
+  "checkinSendFailed": "No s'ha pogut enviar el registre"
 }

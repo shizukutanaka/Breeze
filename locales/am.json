@@ -1251,5 +1251,18 @@
   "ccInvalidField": "የግንኙነት ካርድ መስክ {0} ልክ ያልሆነ ነው.",
   "ccNoBreeze": "ይህ ካርድ እንደ የውይይት ግንኙነት ለማከል የብሪዝ ማንነት የለውም.",
   "ccSafetyMismatch": "የ \"ብሪዝ\" የደህንነት ቁጥር ከሕዝብ ቁልፍ ጋር አይጣጣምም።",
-  "ccKeyConflict": "ለዚህ የእውቂያ መታወቂያ የተለየ ቁልፍ ቀድሞውኑ ተቀምጧል።"
+  "ccKeyConflict": "ለዚህ የእውቂያ መታወቂያ የተለየ ቁልፍ ቀድሞውኑ ተቀምጧል።",
+  "checkinTitle": "የደህንነት ማረጋገጫ",
+  "checkinSafe": "ደህና ነኝ",
+  "checkinHelp": "እርዳታ እፈልጋለሁ",
+  "checkinSheetText": "ሁኔታዎን ለሁሉም እውቂያዎች በአንድ ጊዜ ይላኩ። ምንም አካባቢ አልተያያዘም።",
+  "checkinAck": "አረጋግጫለሁ",
+  "checkinAckSafe": "ገብቶኛል — ደህና መሆንዎ ደስ ብሎኛል ✅",
+  "checkinAckHelp": "ገብቶኛል — እዚህ ነኝ። ምን ይፈልጋሉ?",
+  "checkinFallbackSafe": "✅ ደህና ነኝ (የደህንነት ማረጋገጫ)",
+  "checkinFallbackHelp": "🆘 እርዳታ እፈልጋለሁ (የደህንነት ማረጋገጫ)",
+  "checkinSent": "ማረጋገጫ ወደ {0} እውቂያዎች ተልኳል",
+  "checkinCooldown": "በጣም ፈጣን — ቀጣዩ ማረጋገጫ በ {0} ደቂቃ ውስጥ ይቻላል",
+  "checkinNoContacts": "ማረጋገጫ ለመላክ መጀመሪያ እውቂያ ያክሉ",
+  "checkinSendFailed": "ማረጋገጫውን መላክ አልተቻለም"
 }

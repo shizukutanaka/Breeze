@@ -1265,5 +1265,18 @@
   "ccInvalidField": "Tha an raon cairt conaltraidh {0} neo-dligheach.",
   "ccNoBreeze": "Chan eil dearbh-aithne Breeze aig a' chàrda seo airson a chur ris mar neach-conaltradh còmhraidh.",
   "ccSafetyMismatch": "Chan eil an àireamh sàbhailteachd Breeze a 'co-chòrdail ris a' phrìomh phrìomh phobaill.",
-  "ccKeyConflict": "Tha prìomh-clàr eadar-dhealaichte air a shàbhaladh mu thràth airson an ID conaltradh seo."
+  "ccKeyConflict": "Tha prìomh-clàr eadar-dhealaichte air a shàbhaladh mu thràth airson an ID conaltradh seo.",
+  "checkinTitle": "Sgrùdadh sàbhailteachd",
+  "checkinSafe": "Tha mi sàbhailte",
+  "checkinHelp": "Tha feum agam air cuideachadh",
+  "checkinSheetText": "Cuir do staid gu na ceanglaichean uile aig an aon àm. Chan eil àite ceangailte ris.",
+  "checkinAck": "Dearbh",
+  "checkinAckSafe": "Air fhaighinn — toilichte gu bheil thu sàbhailte ✅",
+  "checkinAckHelp": "Air fhaighinn — tha mi an seo. Dè tha a dhìth ort?",
+  "checkinFallbackSafe": "✅ Tha mi sàbhailte (sgrùdadh sàbhailteachd)",
+  "checkinFallbackHelp": "🆘 Tha feum agam air cuideachadh (sgrùdadh sàbhailteachd)",
+  "checkinSent": "Sgrùdadh air a chur gu {0} ceanglaichean",
+  "checkinCooldown": "Ro thràth — tha an ath sgrùdadh comasach ann an {0} mion",
+  "checkinNoContacts": "Cuir ceangal ris an toiseach gus sgrùdadh a chur",
+  "checkinSendFailed": "Cha b' urrainnear an sgrùdadh a chur"
 }

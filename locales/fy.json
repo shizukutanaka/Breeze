@@ -1251,5 +1251,18 @@
   "ccInvalidField": "The contact card field {0} is invalid.",
   "ccNoBreeze": "This card has no Breeze identity to add as a chat contact.",
   "ccSafetyMismatch": "The Breeze safety number does not match the public key.",
-  "ccKeyConflict": "A different key is already saved for this contact ID."
+  "ccKeyConflict": "A different key is already saved for this contact ID.",
+  "checkinTitle": "Feiligenskontrôle",
+  "checkinSafe": "Ik bin feilich",
+  "checkinHelp": "Ik haw help nedich",
+  "checkinSheetText": "Stjoer dyn status yn ien kear nei alle kontakten. Der wurdt gjin lokaasje taheakke.",
+  "checkinAck": "Befêstigje",
+  "checkinAckSafe": "Ûntfongen — bliid datst feilich bist ✅",
+  "checkinAckHelp": "Ûntfongen — ik bin hjir. Wat hast nedich?",
+  "checkinFallbackSafe": "✅ Ik bin feilich (feiligenskontrôle)",
+  "checkinFallbackHelp": "🆘 Ik haw help nedich (feiligenskontrôle)",
+  "checkinSent": "Kontrôle stjoerd nei {0} kontakten",
+  "checkinCooldown": "Te betiid — de folgjende kontrôle is mooglik oer {0} min",
+  "checkinNoContacts": "Foegje earst in kontakt ta om in kontrôle te stjoeren",
+  "checkinSendFailed": "De kontrôle koe net stjoerd wurde"
 }

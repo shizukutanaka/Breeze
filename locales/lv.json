@@ -1258,5 +1258,18 @@
   "ccInvalidField": "Kontakta kartes laukums {0} ir nepareizi.",
   "ccNoBreeze": "Šai kartei nav Breeze identitātes, ko pievienot kā klepu kontaktam.",
   "ccSafetyMismatch": "Brīzes drošības numurs neatbilst publiskai.",
-  "ccKeyConflict": "Šī kontaktatestība jau ir savākta ar citu klavieru."
+  "ccKeyConflict": "Šī kontaktatestība jau ir savākta ar citu klavieru.",
+  "checkinTitle": "Drošības paziņojums",
+  "checkinSafe": "Man viss kārtībā",
+  "checkinHelp": "Man vajag palīdzību",
+  "checkinSheetText": "Nosūtiet savu statusu visiem kontaktiem vienlaikus. Atrašanās vieta netiek pievienota.",
+  "checkinAck": "Apstiprināt",
+  "checkinAckSafe": "Saņemts — priecājos, ka tev viss kārtībā ✅",
+  "checkinAckHelp": "Saņemts — es esmu šeit. Kas tev vajadzīgs?",
+  "checkinFallbackSafe": "✅ Man viss kārtībā (drošības paziņojums)",
+  "checkinFallbackHelp": "🆘 Man vajag palīdzību (drošības paziņojums)",
+  "checkinSent": "Paziņojums nosūtīts {0} kontaktiem",
+  "checkinCooldown": "Pārāk ātri — nākamais paziņojums iespējams pēc {0} min",
+  "checkinNoContacts": "Lai nosūtītu paziņojumu, vispirms pievienojiet kontaktu",
+  "checkinSendFailed": "Paziņojumu neizdevās nosūtīt"
 }

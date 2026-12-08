@@ -1265,5 +1265,18 @@
   "ccInvalidField": "Kontaktinės kortelės laukas {0} yra negaliojamas.",
   "ccNoBreeze": "Ši kortelė neturi Breeze tapatybės, kurią galima pridėti kaip pokalbio kontaktą.",
   "ccSafetyMismatch": "Saugumo numeris \"Breeze\" neatitinka viešosios raktos.",
-  "ccKeyConflict": "Užsirašyti kitas raktas už šį kontaktinį ID."
+  "ccKeyConflict": "Užsirašyti kitas raktas už šį kontaktinį ID.",
+  "checkinTitle": "Saugos pranešimas",
+  "checkinSafe": "Man viskas gerai",
+  "checkinHelp": "Man reikia pagalbos",
+  "checkinSheetText": "Siųskite savo būseną visiems kontaktams iš karto. Vieta nepridedama.",
+  "checkinAck": "Patvirtinti",
+  "checkinAckSafe": "Gavau — džiaugiuosi, kad tau viskas gerai ✅",
+  "checkinAckHelp": "Gavau — aš čia. Ko tau reikia?",
+  "checkinFallbackSafe": "✅ Man viskas gerai (saugos pranešimas)",
+  "checkinFallbackHelp": "🆘 Man reikia pagalbos (saugos pranešimas)",
+  "checkinSent": "Pranešimas išsiųstas {0} kontaktų",
+  "checkinCooldown": "Per anksti — kitas pranešimas galimas po {0} min",
+  "checkinNoContacts": "Kad išsiųstumėte pranešimą, pirmiausia pridėkite kontaktą",
+  "checkinSendFailed": "Pranešimo išsiųsti nepavyko"
 }

@@ -1265,5 +1265,18 @@
   "ccInvalidField": "Pole kontaktní karty {0} je neplatné.",
   "ccNoBreeze": "Tato karta nemá Breeze identitu, kterou by se mohla přidat jako kontakt.",
   "ccSafetyMismatch": "Bezpečnostní číslo Breeze se neslučuje s veřejným klíčem.",
-  "ccKeyConflict": "Pro toto kontaktní číslo je už uložen jiný klíč."
+  "ccKeyConflict": "Pro toto kontaktní číslo je už uložen jiný klíč.",
+  "checkinTitle": "Hlášení bezpečí",
+  "checkinSafe": "Jsem v bezpečí",
+  "checkinHelp": "Potřebuji pomoc",
+  "checkinSheetText": "Odešlete svůj stav všem kontaktům najednou. Poloha se nepřikládá.",
+  "checkinAck": "Potvrdit",
+  "checkinAckSafe": "Rozumím — jsem rád, že jsi v bezpečí ✅",
+  "checkinAckHelp": "Rozumím — jsem tu. Co potřebuješ?",
+  "checkinFallbackSafe": "✅ Jsem v bezpečí (hlášení bezpečí)",
+  "checkinFallbackHelp": "🆘 Potřebuji pomoc (hlášení bezpečí)",
+  "checkinSent": "Hlášení odesláno {0} kontaktům",
+  "checkinCooldown": "Příliš brzy — další hlášení je možné za {0} min",
+  "checkinNoContacts": "Chcete-li odeslat hlášení, nejprve přidejte kontakt",
+  "checkinSendFailed": "Hlášení se nepodařilo odeslat"
 }

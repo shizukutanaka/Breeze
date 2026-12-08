@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Fältet för kontaktkortet {0} är ogiltigt.",
   "ccNoBreeze": "Det här kortet har ingen Breeze-identitet att lägga till som en chattkontakt.",
   "ccSafetyMismatch": "Breeze-nummeret motsvarar inte den offentliga nyckeln.",
-  "ccKeyConflict": "En ny nyckel är redan lagrad för kontaktidentiteten."
+  "ccKeyConflict": "En ny nyckel är redan lagrad för kontaktidentiteten.",
+  "checkinTitle": "Säkerhetsmeddelande",
+  "checkinSafe": "Jag är i säkerhet",
+  "checkinHelp": "Jag behöver hjälp",
+  "checkinSheetText": "Skicka din status till alla kontakter på en gång. Ingen plats bifogas.",
+  "checkinAck": "Bekräfta",
+  "checkinAckSafe": "Mottaget — skönt att du är i säkerhet ✅",
+  "checkinAckHelp": "Mottaget — jag är här. Vad behöver du?",
+  "checkinFallbackSafe": "✅ Jag är i säkerhet (säkerhetsmeddelande)",
+  "checkinFallbackHelp": "🆘 Jag behöver hjälp (säkerhetsmeddelande)",
+  "checkinSent": "Meddelande skickat till {0} kontakter",
+  "checkinCooldown": "För tidigt — nästa meddelande är möjligt om {0} min",
+  "checkinNoContacts": "Lägg först till en kontakt för att skicka ett meddelande",
+  "checkinSendFailed": "Meddelandet kunde inte skickas"
 }

@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Inkambu yekhadi lokuxhumana {0} ayisebenzi.",
   "ccNoBreeze": "Leli khadi alinalo igama likaBreeze lokungeza njengesixhumanisi sokuxoxa.",
   "ccSafetyMismatch": "Inombolo yokuphepha yeBreeze ayifani nesibonakaliso somphakathi.",
-  "ccKeyConflict": "Isihluthulelo esihlukile sesivele sigcinwe kule nkomba yokuxhumana."
+  "ccKeyConflict": "Isihluthulelo esihlukile sesivele sigcinwe kule nkomba yokuxhumana.",
+  "checkinTitle": "Isaziso sokuphepha",
+  "checkinSafe": "Ngiphephile",
+  "checkinHelp": "Ngidinga usizo",
+  "checkinSheetText": "Thumela isimo sakho kubo bonke othintana nabo ngesikhathi esisodwa. Ayikho indawo enamathiselwe.",
+  "checkinAck": "Qinisekisa",
+  "checkinAckSafe": "Kutholiwe — ngiyajabula ukuthi uphephile ✅",
+  "checkinAckHelp": "Kutholiwe — ngilapha. Udingani?",
+  "checkinFallbackSafe": "✅ Ngiphephile (isaziso sokuphepha)",
+  "checkinFallbackHelp": "🆘 Ngidinga usizo (isaziso sokuphepha)",
+  "checkinSent": "Isaziso sithunyelwe koxhumana nabo abangu-{0}",
+  "checkinCooldown": "Kusheshe kakhulu — isaziso esilandelayo singathunyelwa emizuzwini engu-{0}",
+  "checkinNoContacts": "Faka oxhumana naye kuqala ukuze uthumele isaziso",
+  "checkinSendFailed": "Isaziso asithunyelwanga"
 }

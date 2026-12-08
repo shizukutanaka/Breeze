@@ -1244,5 +1244,18 @@
   "ccInvalidField": "연락처 카드 필드 {0}는 무효입니다.",
   "ccNoBreeze": "이 카드에는 채팅 연락처로 추가할 수 있는 브리즈 아이덴티티가 없습니다.",
   "ccSafetyMismatch": "브리즈 안전 번호는 공개 열쇠와 일치하지 않습니다.",
-  "ccKeyConflict": "이 연락처 ID에 다른 키가 이미 저장되어 있습니다."
+  "ccKeyConflict": "이 연락처 ID에 다른 키가 이미 저장되어 있습니다.",
+  "checkinTitle": "안부 확인",
+  "checkinSafe": "무사합니다",
+  "checkinHelp": "도움이 필요합니다",
+  "checkinSheetText": "모든 연락처에 현재 상태를 한 번에 보냅니다. 위치 정보는 첨부되지 않습니다.",
+  "checkinAck": "확인",
+  "checkinAckSafe": "받았어요 — 무사해서 다행이에요 ✅",
+  "checkinAckHelp": "받았어요 — 여기 있어요. 무엇이 필요하세요?",
+  "checkinFallbackSafe": "✅ 무사합니다 (안부 확인)",
+  "checkinFallbackHelp": "🆘 도움이 필요합니다 (안부 확인)",
+  "checkinSent": "연락처 {0}곳에 보냈습니다",
+  "checkinCooldown": "너무 빠릅니다 — 다음 확인은 {0}분 후에 가능합니다",
+  "checkinNoContacts": "안부를 보내려면 먼저 연락처를 추가하세요",
+  "checkinSendFailed": "안부를 보낼 수 없었습니다"
 }

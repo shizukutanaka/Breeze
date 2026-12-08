@@ -235,6 +235,15 @@ input:focus, textarea:focus, select:focus, .field:focus { background: var(--s3);
 .sticker-cell img { width: 56px; height: 56px; object-fit: contain }
 .sticker-cell .stk-emoji { font-size: 40px }
 .msg-loc a { color: var(--g) }
+.safety-bar { width: 100%; margin: var(--sp-1) 0; background: var(--gl); color: var(--gd); border: 1px solid var(--g); font-weight: 700; min-height: var(--touch) }
+.safety-bar.safety-emergency { background: var(--r); border-color: var(--r); color: #fff }
+.safety-card { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--rad); border: 1.5px solid var(--g); background: var(--gl); font-weight: 600 }
+.safety-card.safety-help { border-color: var(--r); background: var(--s1) }
+.safety-card .safety-ico { font-size: var(--fs-display); line-height: 1 }
+.safety-card .safety-txt { flex: 1; min-width: 0 }
+.safety-marker { margin-left: 6px; font-size: var(--fs-sub) }
+.safety-actions { flex-direction: column; align-items: stretch }
+.safety-actions .btn { min-height: var(--touch) }
 .live-chip { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--s1); border-top: 1px solid var(--b1); font-size: var(--fs-sub) }
 .contact .info { flex: 1; min-width: 0 }
 .contact .info .name { font-weight: 600; font-size: var(--fs-name); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -1276,6 +1285,7 @@ del.md-del { opacity: .6 }
           <button class="btn btn-o btn-sm" id="b-msg-settings" data-i18n-aria="helpSettings"><span data-icon="settings"></span></button>
           <button class="btn btn-g btn-sm" id="b-msg-add" data-i18n="addContactTitle" data-i18n-aria="ariaAddContact">Add friend</button>
         </div>
+        <button class="btn safety-bar" id="b-msg-safety" data-i18n="checkinTitle" data-i18n-aria="checkinTitle">Safety check-in</button>
         <div id="msg-short-id" class="sidebar-id" role="button" tabindex="0" data-i18n-title="ttClickToCopy"></div>
         <button class="btn btn-o btn-sm request-button" id="b-msg-requests" data-i18n="mrTitle">Requests</button>
         <div class="folder-tabs" id="folder-tabs" role="tablist">
@@ -1490,6 +1500,8 @@ window.__breezeInfoPanels = { createInfoPanels, createDataPanels };
 import { CAPS_LOC as _CAPS_LOC_STR, createLocationShare, sanitizeLoc, buildLocationPayload, parseLocationPayload, groupTextForLocation, parseGroupLocationText, osmUrl, locLabel, liveRecordId, LIVE_INTERVAL_MS, LIVE_DURATIONS_MIN } from './src/app/location.js';
 window.__breezeLocation = { sanitizeLoc, buildLocationPayload, parseLocationPayload, groupTextForLocation, parseGroupLocationText, osmUrl, locLabel, liveRecordId, LIVE_INTERVAL_MS, LIVE_DURATIONS_MIN };
 window.__breezeLocationUI = { createLocationShare };
+import { CAPS_SAFETY as _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload } from './src/app/safety-checkin.js';
+window.__breezeSafety = { CAPS_SAFETY: _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload };
 import { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX } from './src/app/group-file.js'; window.__breezeGroupFile = { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX };
 import { planLiveTargets, createGroupLive } from './src/app/group-live.js'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
 import { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields } from './src/app/group-author.js'; window.__breezeGroupAuthor = { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields };
@@ -1875,6 +1887,19 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     locGroupNoCap: "Location sharing needs every group member on a supporting version", groupLegacyNoFs: '⚠️ Forward secrecy is off for this group: a member is on an older version without group v5. Ask them to update to enable it.',
     locLiveAlready: "You are already sharing live location here",
     locStop: "Stop",
+    checkinTitle: "Safety check-in",
+    checkinSafe: "I'm safe",
+    checkinHelp: "I need help",
+    checkinSheetText: "Send your status to all contacts at once. No location is attached.",
+    checkinAck: "Acknowledge",
+    checkinAckSafe: "Got it — glad you're safe ✅",
+    checkinAckHelp: "Got it — I'm here. What do you need?",
+    checkinFallbackSafe: "✅ I'm safe (safety check-in)",
+    checkinFallbackHelp: "🆘 I need help (safety check-in)",
+    checkinSent: "Check-in sent to {0} contacts",
+    checkinCooldown: "Too soon — the next check-in is possible in {0} min",
+    checkinNoContacts: "Add a contact first to send a check-in",
+    checkinSendFailed: "Could not send the check-in",
     voiceCall: 'Voice call',
     videoCall: 'Video call',
     // Errors
@@ -2768,7 +2793,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     mockSeedG1: 'Welcome to the sample group.',
     mockSeedG2: 'This helps show what group conversations look like.',
   },
-  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする' },
+  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする', checkinTitle: '安否確認', checkinSafe: '無事です', checkinHelp: '助けが必要です', checkinSheetText: '全連絡先へ今の状態を一斉送信します。位置情報は付きません。', checkinAck: '確認した', checkinAckSafe: 'よかった、無事で何よりです ✅', checkinAckHelp: '気づきました。こちらにいます — 何が必要ですか？', checkinFallbackSafe: '✅ 無事です（安否確認）', checkinFallbackHelp: '🆘 助けが必要です（安否確認）', checkinSent: '{0} 件の連絡先へ送信しました', checkinCooldown: '間隔が短すぎます。次の送信は {0} 分後からできます', checkinNoContacts: '先に連絡先を追加してください', checkinSendFailed: '送信できませんでした' },
   // Other ja strings and future locales live in locales/<lang>.json, fetched at boot and merged here; these three ship inline because the ask can precede that fetch. English remains the reference/fallback; locale files are validated by tools/i18n-check.mjs.
 };
 // Locales with a full translation file in locales/. Everything else falls back to English.
@@ -3273,9 +3298,18 @@ function _powerPollFloorMs() {
 }
 function _powerWindowDelayMs(intervalMs, nowMs) { if (!(intervalMs > 0)) return intervalMs; const r = nowMs % intervalMs; return r === 0 ? intervalMs : intervalMs - r; }
 function _powerPresenceOff() { return _effectivePowerMode() !== 'normal'; }
+// Safety check-in: in the emergency tier the sidebar safety bar turns
+// alarm-red on its own — nobody should have to hunt for it with a
+// dying battery. Refreshed on battery changes and list renders.
+function _refreshSafetyBar() {
+  try {
+    const bar = _DOM.get('b-msg-safety');
+    if (bar) bar.classList.toggle('safety-emergency', _effectivePowerMode() === 'emergency');
+  } catch { /* bar not in DOM yet */ }
+}
 if (typeof navigator !== 'undefined' && navigator.getBattery) {
   navigator.getBattery().then(b => {
-    const upd = () => { _powerState.level = b.level; _powerState.charging = b.charging; };
+    const upd = () => { _powerState.level = b.level; _powerState.charging = b.charging; _refreshSafetyBar(); };
     upd();
     b.addEventListener('levelchange', upd);
     b.addEventListener('chargingchange', upd);
@@ -5503,6 +5537,7 @@ async function initMessenger(dbName) {
     fanout: 2,               // stage-2 step 6: how many of a contact's home relays receive a copy of each message (1–3; 2 = one redundant copy)
     ktBlockOnTamper: false,  // D05: opt-in — refuse to start a session when the KT chain verdict is tampered or the pinned chain head vanished (default: warn only)
     powerMode: 'auto',       // power saving: auto (by battery) | normal | saver | emergency. Throttles LISTENING only — sending is never delayed. See _effectivePowerMode.
+    safetyCheckinLast: null, // safety check-in: last broadcast { kind, ts } — persists the anti-spam cooldown across reloads. Local-only; never sent anywhere.
     backupNudgeShown: false, // one-time card after the first contact is added, pointing at Settings → Backup. Once shown (or dismissed) it never comes back.
     autoBackup: true,        // automatic cloud backup after data changes (src/app/backup.js). On by default; runs only when a backup passphrase is armed for the session and the relay stores backups.
     showPeerName: true,      // display: alongside a local nickname, also show the name the contact set for themselves (contact list + chat header). Local-only display choice; nothing is sent anywhere.
@@ -5779,6 +5814,7 @@ async function initMessenger(dbName) {
     caps.push(CAPS_PROFILE); // stage 5 step 4: E2EE profile distribution is always offered
     caps.push(CAPS_STICKER); // stage 5 step 5: sticker distribution is always offered
     caps.push(CAPS_LOC); // stage 5 step 6: location sharing is always offered
+    caps.push(CAPS_SAFETY); // safety check-in: broadcast statuses are always offered
     // Stage-3 step 5 (plan D5): advertise 'pqxdh' only behind the flag AND only
     // when this bundle actually carries the signed PQ pair — never advertise a
     // capability the served bundle cannot fulfil (a mint failure above degrades
@@ -6045,6 +6081,7 @@ async function initMessenger(dbName) {
   const CAPS_PROFILE = 'profile-v1'; // must match src/app/profile.js (CAPS_PROFILE)
   const CAPS_STICKER = 'sticker-v1'; // must match src/app/stickers.js (CAPS_STICKER)
   const CAPS_LOC = 'loc-v1'; // must match src/app/location.js (CAPS_LOC)
+  const CAPS_SAFETY = 'safety-v1'; // must match src/app/safety-checkin.js (CAPS_SAFETY)
 
   function _parsePeerCaps(bundle) {
     if (!bundle) return [];
@@ -8721,6 +8758,7 @@ async function initMessenger(dbName) {
     get _drafts() { return _drafts; }, get peers() { return peers; }, get _presenceCache() { return _presenceCache; }, get activeContact() { return activeContact; }, set activeContact(v) { activeContact = v; },
     get t() { return t; }, get getTimeSection() { return getTimeSection; }, get _iconSlot() { return _iconSlot; }, get esc() { return esc; },
     get _statusIcon() { return _statusIcon; }, get LABEL_COLORS() { return LABEL_COLORS; }, get listTime() { return listTime; }, get _typingContacts() { return _typingContacts; },
+    get safetyMarker() { return (c) => _safetyUI?.markerFor(c, Date.now()) || ''; },
     get safeSetHTML() { return safeSetHTML; }, get _contactVerify() { return _contactVerify; }, get contactPeerNameHtml() { return contactPeerNameHtml; }, get openConversation() { return openConversation; },
     get IS_TOUCH() { return IS_TOUCH; }, get haptic() { return haptic; }, get dbPut() { return dbPut; }, get showToast() { return showToast; },
     get _dbg() { return _dbg; }, get CONFIG() { return CONFIG; }, get showContextMenu() { return showContextMenu; }, get showPrompt() { return showPrompt; },
@@ -8861,7 +8899,7 @@ async function initMessenger(dbName) {
           msgId: m.msgId, replyTo: m.replyTo, edited: m.edited,
           deleted: m.deleted, pinned: m.pinned, senderName: m.senderName, senderId: m.senderId,
           disappearAt: m.disappearAt, voice: m.voice, reactions: m.reactions, sticker: m.sticker,
-          loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded,
+          loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded, safety: m.safety,
           forwarded: m.forwarded, bookmarked: m.bookmarked, failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt,
           verified: m.verified, tampered: m.tampered, authorVerified: m.authorVerified,
           replyCount: _replyCounts[m.msgId] || 0,
@@ -9172,6 +9210,11 @@ async function initMessenger(dbName) {
     // Voice message
     else if (meta.loc) {
       content += `<div class="msg-loc">${_locUI?.locCardInner({ loc: meta.loc, liveUntil: meta.liveUntil, liveEnded: meta.liveEnded }) || ''}</div>`;
+    }
+    // Safety check-in card: re-validated by the engine (cardHtml
+    // sanitizes the stored kind) — a corrupted record renders nothing.
+    else if (meta.safety) {
+      content += _safetyUI?.cardHtml(meta.safety, { mine: isMine, msgId: meta.msgId, senderName: meta.senderName }) || '';
     }
     else if (meta.voice) {
       try {
@@ -10841,6 +10884,70 @@ async function initMessenger(dbName) {
     lastSendTs: () => _lastSendTs, setLastSendTs: (v) => { _lastSendTs = v; },
     isBlocked: () => _vault.isBlocked(),
   });
+  const _safetyUI = globalThis.__breezeSafety?.createSafetyCheckin({
+    t, esc, dbg: _dbg,
+    dbGet, dbPut, dbGetAll, encryptFor, relaySend, appendMsg,
+    fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
+    fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
+    shouldAlert: (c, text) => _shouldAlert(c, text),
+    renderContacts: () => _renderContactsThrottled(),
+    playNotif: () => playNotif(),
+    activeId: () => activeContact?.id,
+    myId: () => myId, myName: () => myName, myPubB64: () => myPubB64,
+    now: () => correctedNow(),
+    nextTs: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
+    rateLimit: () => _rateLimiter.consume(),
+    getCooldown: () => _settings.safetyCheckinLast,
+    setCooldown: (rec) => { _settings.safetyCheckinLast = rec; saveSettings(); },
+  });
+
+  // Safety check-in sheet: two big choices, one tap each. Reached from
+  // the sidebar safety bar (1 tap to open, 1 tap to send).
+  async function _openSafetySheet() {
+    if (!_safetyUI) return;
+    const [dlg, titleId] = _makeDialog();
+    safeSetHTML(dlg, `<div class="modal-title" id="${titleId}">${esc(t('checkinTitle'))}</div>
+    <div class="modal-desc">${esc(t('checkinSheetText'))}</div>
+    <div class="modal-actions safety-actions">
+      <button class="btn btn-g" value="safe">✅ ${esc(t('checkinSafe'))}</button>
+      <button class="btn btn-r" value="help">🆘 ${esc(t('checkinHelp'))}</button>
+      <button class="btn btn-o btn-sm" value="cancel">${esc(t('cancel'))}</button>
+    </div>`);
+    _showDialog(dlg);
+    const close = (kind) => { dlg.close(); dlg.remove(); if (kind) _sendSafetyBroadcast(kind); };
+    dlg.querySelector('[value="safe"]').onclick = () => close('safe');
+    dlg.querySelector('[value="help"]').onclick = () => close('help');
+    _wireDialogDismiss(dlg, close, null);
+  }
+
+  async function _sendSafetyBroadcast(kind) {
+    if (!_safetyUI) return;
+    let res;
+    try { res = await _safetyUI.broadcast(kind); } catch (e) { _dbg(e, 'safety-broadcast'); res = null; }
+    if (res?.ok) { showToast(t('checkinSent', res.sent + res.fellBack), 'success'); _renderContactsThrottled(); }
+    else if (res?.reason === 'cooldown') showToast(t('checkinCooldown', Math.max(1, Math.ceil((res.retryAfterMs || 0) / MS.MIN))), 'info');
+    else if (res?.reason === 'no-contacts') showToast(t('checkinNoContacts'), 'info');
+    else if (res?.reason === 'rate') showToast(t('toastRateLimit'), 'error');
+    else showToast(t('checkinSendFailed'), 'error');
+  }
+
+  // One-tap acknowledgement: replies to the safety card with the canned
+  // acknowledgement for its kind (same _setReply + sendMessage path as
+  // the /reply command).
+  async function _safetyAckReply(msgId) {
+    if (!activeContact || !msgId) return;
+    let stored = null;
+    try { stored = await dbGet('messages', msgId); } catch (e) { _dbg(e, 'safety-ack'); }
+    if (!stored || stored.contactId !== activeContact.id) return;
+    const kind = stored.safety?.kind === 'help' ? 'help' : 'safe';
+    if (!_setReply({ msgId, text: stored.text || '', disappearAt: stored.disappearAt })) return;
+    const input = _DOM.get('msg-input');
+    if (input) input.value = t(kind === 'help' ? 'checkinAckHelp' : 'checkinAckSafe');
+    await sendMessage();
+  }
+
+  _DOM.get('b-msg-safety')?.addEventListener('click', () => { _refreshSafetyBar(); _openSafetySheet(); });
+
   const _stickersUI = globalThis.__breezeStickersUI?.createStickersUI({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg, downloadBlob,
     imgFromFile: (f) => _imgFromFile(f),
@@ -11353,6 +11460,18 @@ async function initMessenger(dbName) {
           renderContacts();
           return;
         }
+        // Safety check-in self-sync: store the banner shape, never the raw payload JSON.
+        if (msg.isSafety) {
+          const sp = globalThis.__breezeSafety?.parseSafetyPayload(syncText);
+          if (!sp) return;
+          const sLabel = sp.kind === 'help' ? t('checkinHelp') : t('checkinSafe');
+          await dbPut('messages', { msgId: syncId, contactId: target.id, text: sLabel, mine: true, ts: msg.ts, safety: { kind: sp.kind }, synced: true });
+          target.lastMsg = sLabel; target.lastMsgAt = msg.ts;
+          await dbPut('contacts', target);
+          if (activeContact?.id === target.id) appendMsg(sLabel, true, msg.ts, null, null, { msgId: syncId, safety: { kind: sp.kind }, synced: true });
+          renderContacts();
+          return;
+        }
         await dbPut('messages', { msgId: syncId, contactId: target.id, text: syncText, mine: true, ts: msg.ts, synced: true, disappearAt: msg.disappearAt });
         target.lastMsg = syncText.slice(0, 40); target.lastMsgAt = msg.ts; target.lastDisappearAt = msg.disappearAt;
         await dbPut('contacts', target);
@@ -11691,6 +11810,21 @@ async function initMessenger(dbName) {
         const p = globalThis.__breezeLocation?.parseLocationPayload(decrypted);
         if (p) await _locUI?.applyLocation(msg.from, msg.from, p, msg.ts, null);
       } catch(e) { _dbg(e, 'location'); }
+      return;
+    }
+
+    // === Safety check-in (broadcast status) ===
+    // Fail-closed: an undecryptable or malformed payload renders as
+    // NOTHING — no bubble, no marker (parseSafetyPayload is strict).
+    if (msg.isSafety) {
+      const contact = await dbGet('contacts', msg.from);
+      if (!contact) return;
+      try {
+        const decrypted = await decryptFrom(msg.payload, contact.pubB64);
+        if (!decrypted) return;
+        const p = globalThis.__breezeSafety?.parseSafetyPayload(decrypted);
+        if (p) await _safetyUI?.applySafety(contact, p, msg.ts);
+      } catch(e) { _dbg(e, 'safety'); }
       return;
     }
 
@@ -13449,6 +13583,9 @@ async function initMessenger(dbName) {
     // v3.5: Poll vote
     const vote = e.target.closest('[data-action="vote"]');
     if (vote) { votePoll(vote.dataset.msgid, parseInt(vote.dataset.idx)); return; }
+    // Safety check-in: one-tap acknowledgement reply
+    const safetyAck = e.target.closest('[data-action="safety-ack"]');
+    if (safetyAck) { _safetyAckReply(safetyAck.dataset.msgid); return; }
     // v3.5: Quote scroll → handled by v3.6 reply-jump above (with highlight + haptic)
     // v3.5: Reply count scroll
     const replyScroll = e.target.closest('[data-action="reply-scroll"]');

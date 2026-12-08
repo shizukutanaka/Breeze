@@ -1244,5 +1244,18 @@
   "ccInvalidField": "連絡先カードの項目 {0} が不正です。",
   "ccNoBreeze": "このカードにはチャット連絡先として追加できる Breeze 側の身元がありません。",
   "ccSafetyMismatch": "Breeze の安全番号が公開鍵と一致しません。",
-  "ccKeyConflict": "この連絡先 ID には別の鍵がすでに保存されています。"
+  "ccKeyConflict": "この連絡先 ID には別の鍵がすでに保存されています。",
+  "checkinTitle": "安否確認",
+  "checkinSafe": "無事です",
+  "checkinHelp": "助けが必要です",
+  "checkinSheetText": "全連絡先へ今の状態を一斉送信します。位置情報は付きません。",
+  "checkinAck": "確認した",
+  "checkinAckSafe": "よかった、無事で何よりです ✅",
+  "checkinAckHelp": "気づきました。こちらにいます — 何が必要ですか？",
+  "checkinFallbackSafe": "✅ 無事です（安否確認）",
+  "checkinFallbackHelp": "🆘 助けが必要です（安否確認）",
+  "checkinSent": "{0} 件の連絡先へ送信しました",
+  "checkinCooldown": "間隔が短すぎます。次の送信は {0} 分後からできます",
+  "checkinNoContacts": "先に連絡先を追加してください",
+  "checkinSendFailed": "送信できませんでした"
 }

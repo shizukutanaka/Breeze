@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Feltet med kontaktkort {0} er ugyldigt.",
   "ccNoBreeze": "Dette kort har ingen Breeze-identitet til at tilføje som en chat kontakt.",
   "ccSafetyMismatch": "Breeze-nummeret stemmer ikke overens med den offentlige nøgle.",
-  "ccKeyConflict": "En anden nøgle er allerede gemt til denne kontakt-ID."
+  "ccKeyConflict": "En anden nøgle er allerede gemt til denne kontakt-ID.",
+  "checkinTitle": "Sikkerhedstjek",
+  "checkinSafe": "Jeg er i sikkerhed",
+  "checkinHelp": "Jeg har brug for hjælp",
+  "checkinSheetText": "Send din status til alle kontakter på én gang. Ingen placering vedhæftes.",
+  "checkinAck": "Bekræft",
+  "checkinAckSafe": "Modtaget — godt at høre, du er i sikkerhed ✅",
+  "checkinAckHelp": "Modtaget — jeg er her. Hvad har du brug for?",
+  "checkinFallbackSafe": "✅ Jeg er i sikkerhed (sikkerhedstjek)",
+  "checkinFallbackHelp": "🆘 Jeg har brug for hjælp (sikkerhedstjek)",
+  "checkinSent": "Tjek sendt til {0} kontakter",
+  "checkinCooldown": "For tidligt — næste tjek er muligt om {0} min",
+  "checkinNoContacts": "Tilføj først en kontakt for at sende et tjek",
+  "checkinSendFailed": "Tjekket kunne ikke sendes"
 }

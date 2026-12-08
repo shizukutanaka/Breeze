@@ -1251,5 +1251,18 @@
   "ccInvalidField": "Kontakt karta maydoni {0} haqiqiy emas.",
   "ccNoBreeze": "Ushbu kartaga chat kontakt sifatida qo'shish uchun Breeze kimligi yo'q.",
   "ccSafetyMismatch": "Breeze xavfsizligi raqami jamoatchilik kalitini o'zlashtirmaydi.",
-  "ccKeyConflict": "Ushbu aloqa identifikatori uchun boshqa kalit allaqachon saqlangan."
+  "ccKeyConflict": "Ushbu aloqa identifikatori uchun boshqa kalit allaqachon saqlangan.",
+  "checkinTitle": "Xavfsizlik xabari",
+  "checkinSafe": "Men yaxshiman",
+  "checkinHelp": "Menga yordam kerak",
+  "checkinSheetText": "Holatingizni barcha kontaktlarga bir vaqtda yuboring. Joylashuv ilova qilinmaydi.",
+  "checkinAck": "Tasdiqlash",
+  "checkinAckSafe": "Qabul qildim — yaxshi ekanligingizdan xursandman ✅",
+  "checkinAckHelp": "Qabul qildim — men shu yerdaman. Sizga nima kerak?",
+  "checkinFallbackSafe": "✅ Men yaxshiman (xavfsizlik xabari)",
+  "checkinFallbackHelp": "🆘 Menga yordam kerak (xavfsizlik xabari)",
+  "checkinSent": "Xabar {0} ta kontaktga yuborildi",
+  "checkinCooldown": "Juda erta — keyingi xabar {0} daqiqada mumkin",
+  "checkinNoContacts": "Xabar yuborish uchun avval kontakt qo'shing",
+  "checkinSendFailed": "Xabar yuborilmadi"
 }
