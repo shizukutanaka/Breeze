@@ -27,16 +27,26 @@ Kila faili inaambatana na namba za kulinganisha (SHA256SUMS.txt). Ikiwa una wasi
 ### Mipangilio ya kwanza
 
 1. Fungua programu.
-2. Bonyeza "Anza na ID ya nasibu". Hiyo tu, umekuwa tayari. Hakuna usajili, hakuna namba ya simu.
+2. Jina lililoundwa kwa ajili yako tayari liko kwenye uwanja wa jina. Gusa tu «Anza» na uko tayari. Hakuna usajili, hakuna nambari ya simu.
 
-- Ukiweka "Jina lako (jina la kuonyesha)" katika sehemu iliyo juu ya kitufe, unaanza na jina hilo. Unaweza pia kubonyeza kitufe ukiiacha sehemu ikiwa tupu. Unaweza kubadilisha jina la kuonyesha baadaye, katika sehemu ya wasifu ya mipangilio.
-- Pia kuna njia ya kuunda utambulisho kwa jina na ID ya Breeze unayochagua mwenyewe. Katika hali hiyo, kishazi cha kurejesha hutolewa na kuonyeshwa kwenye skrini. Kishazi cha kurejesha ni maneno yanayokuwezesha kurudisha utambulisho huo kwenye kifaa kingine. Kiandike kwenye karatasi au mahali salama.
+- Unaweza kuhariri jina kabla ya kugusa. Ukilifuta, unaanza kama «Anonymous». Jina la kuonyesha linaweza kubadilishwa baadaye katika sehemu ya wasifu ya mipangilio.
+- Kitambulisho chako cha Breeze huundwa kiotomatiki. Jina la @alias halichaguliwi wakati wa kuunda; liweke baadaye kwa amri ya `/alias` au kwenye wasifu wako.
+- Pia kuna njia ya kuunda utambulisho inayotoa kishazi cha urejeshaji: «Unda Utambulisho — Bure», kinachopatikana kwa kufungua «Rejesha akaunti iliyopo». Katika hali hii kishazi cha urejeshaji huonyeshwa kwenye skrini. Kishazi cha urejeshaji ni maneno yanayokuruhusu kurudisha utambulisho huo kwenye kifaa kingine. Kiandike kwenye karatasi au mahali salama.
 - Ikiwa unataka kurudisha utambulisho ulioutengeneza awali, fungua "Rejesha akaunti iliyopo" na njia za kurejesha (rejesha kutoka kwenye faili ya nakala rudufu, rejesha kwa kishazi cha kurejesha, rejesha kwa akaunti + kishazi cha siri) zitatokea.
 - Uundaji ukimalizika, kadi itatokea inayokuongoza kulinda ufunguo wako kwa kifungu cha siri (haitoweki baada ya muda). Kwa utambulisho muhimu, fuata mwongozo na uongeze ulinzi.
 
 Wakati huu, "ufunguo" unatengenezwa ndani ya kifaa. Huo ndio utambulisho wako wenyewe.
 **Hakuna orodha ya akaunti kwenye seva.** Utambulisho wako uko ndani ya kifaa chako tu.
 Jambo hili ni muhimu katika sura ya akiba (9).
+
+### Kuunganisha kwenye seva
+
+Uundaji ukikamilika, skrini ya «Seva inahitajika» inaweza kutokea (haitokei unapofungua Breeze inayopangishwa kwenye seva yako mwenyewe, kwa sababu seva hiyo hutumika kama ilivyo). Breeze haina seva rasmi, kwa hivyo chagua mojawapo ya yafuatayo.
+
+- **Anzisha seva kwenye kifaa hiki**: lango la kuzungumza na watu walio karibu. Kifaa hiki hufanya kazi kama seva maadamu kiko hapa na kimeamka. Hakuna seva ya nje inayotumika.
+- **Ongeza seva yako**: bandika tu ule «mfuatano wa muunganisho» mmoja uliopokea kutoka kwa mwendeshaji wa seva. Huchanganuliwa kiotomatiki na muunganisho hujaribiwa, na seva huongezwa tu inapounganishwa. Unaweza pia kuchanganua msimbo wa QR. Mfuatano wa muunganisho ulionakiliwa unapokuwa kwenye ubao wako wa kunakili, kitufe cha kuuongeza moja kwa moja pia huonekana.
+
+Jinsi ya kupangisha seva imeandikwa katika mwongozo wa usakinishaji tofauti.
 
 ### Kuhusu "utambulisho wa kutupa" wa zamani
 
@@ -62,7 +72,7 @@ Ikiwa mwenzako naye amefungua programu, mnaweza kuunganishwa moja kwa moja na ku
 
 - Andika tu ujumbe na uutume. Unaweza pia kutuma picha, stika, na eneo.
 - Fungua "+" iliyo karibu na sehemu ya kuingiza, na viambatisho vya faili, ujumbe wa sauti, uingizaji wa sauti, taarifa za eneo, stika, mpangilio wa "hakuna jibu linalohitajika", na zaidi vitatokea pamoja.
-- **Kutuma faili**: Katika mazungumzo ya mtu mmoja kwa mmoja, hadi 50MB. Katika vikundi, ni kidogo zaidi, wapatao 50KB.
+- **Kutuma faili**: Katika mazungumzo ya mtu mmoja kwa mmoja, hadi 50MB. Katika vikundi, ni kidogo zaidi, wapatao 45KB.
 - Faili za miundo hatari kama faili zinazoweza kuendeshwa huzuiwa kiotomatiki.
 - Ikiwa mwenzako hajafungua programu, hubaki imefungwa kwa usiri katika "sanduku la kuhifadhia", na humfikia atakapoifungua. Seva inayobeba sanduku haiwezi kusoma yaliyomo. Barua ambazo hazijafika hutoweka kiotomatiki baada ya **siku 7 zaidi**.
 - Historia ya mazungumzo inaweza kuandikwa kwenye faili au kuingizwa kutoka faili.
@@ -87,7 +97,7 @@ Baadhi ya shughuli, kama mipangilio na kuunganisha vifaa, hufanywa kupitia amri.
 
 - Kikundi kinaweza kuwa na hadi watu **1,000**.
 - Ili kuunda, weka tu jina la kikundi chini ya "Tengeneza kikundi" katika "Ongeza rafiki" (unaweza pia kuunda kwa amri ya `/newgroup`). Mwaliko hufanywa kupitia "kiungo cha mwaliko wa kikundi". Mtu anayepokea kiungo anaweza kujiunga kwa kuweka jina lake.
-- Unaweza pia kutuma faili katika vikundi, lakini kikomo ni wapatao 50KB, kidogo zaidi. Ujumbe wa sauti bado hauwezi kutumwa katika vikundi.
+- Unaweza pia kutuma faili katika vikundi, lakini kikomo ni wapatao 45KB, kidogo zaidi. Ujumbe wa sauti bado hauwezi kutumwa katika vikundi.
 - Ikiwa kuna mwanachama anayetumia toleo la zamani la programu, njia mpya salama zaidi (kikundi v5) haiwezi kutumika katika kikundi hicho, na onyo litatokea kwenye skrini. Itakuwa na ufanisi wakati kila mtu atakuwa kwenye toleo jipya zaidi.
 
 ---
@@ -110,7 +120,7 @@ Baadhi ya shughuli, kama mipangilio na kuunganisha vifaa, hufanywa kupitia amri.
 - **Jinsi ya kutengeneza akaunti**: Bonyeza kitufe cha "+" kilicho karibu na vichupo vya akaunti juu kabisa ya orodha ya waasiliani. Weka jina na uchague emoji ya aikoni, na akaunti mpya itatengenezwa na kubadilishwa kiotomatiki kwenda kwake.
 - **Kubadilisha akaunti**: Vichupo vya akaunti vinaonyeshwa kila wakati juu kabisa ya orodha ya waasiliani. Bonyeza kimoja kubadilisha (kwenye kompyuta unaweza pia kubadilisha kwa Ctrl+1–9). Bonyeza na ushikilie kichupo ili kukipa jina jipya, kubadilisha aikoni yake, au kukifuta.
 - Waasiliani na funguo ni tofauti kwa kila akaunti. Badilishaneni waasiliani tena kwa kila akaunti.
-- Lugha huchaguliwa kiotomatiki kutoka lugha 51, ikiwemo Kiingereza, kulingana na lugha ya kifaa chako.
+- Lugha huchaguliwa kiotomatiki kutoka lugha 108, ikiwemo Kiingereza, kulingana na lugha ya kifaa chako.
 
 ---
 
@@ -139,6 +149,16 @@ Katika mpangilio wa "Hali ya nishati", unaweza kuchagua jinsi betri inavyotumika
 Kinachomaliza betri si kiasi cha mawasiliano bali ni idadi ya mara ambazo redio huamka. Kwa hiyo upande wa kutuma hauachwi kwa vipindi; ni upande wa kusikiliza tu. Kutuma bado kunatoka mara moja, kama kawaida. Unapoanza kuchaji, inarudi kiotomatiki hatua moja kuelekea upande mwepesi zaidi.
 
 Kwenye vifaa ambavyo haviwezi kusoma kiwango cha betri kiotomatiki (kama kivinjari cha iPhone), "Kiotomatiki" hufanya kazi kama Kawaida, na chaguo la mikono hufanya kazi kama lilivyochaguliwa.
+
+### Arifa ya usalama
+
+Kwa kitufe cha «Arifa ya usalama» kwenye upau wa kando unaweza kutuma hali yako ya sasa kwa anwani zako zote kwa wakati mmoja. Itumie katika janga au hali kama hiyo.
+
+- Unaweza kutuma aina mbili tu: «Niko salama» na «Ninahitaji msaada». Hakuna eneo lililoambatishwa.
+- Mpokeaji huona kadi inayoonekana wazi na anaweza kujibu «Thibitisha» kwa mguso mmoja. Alama ya usalama hubaki kwenye orodha ya anwani kwa saa 24.
+- Ili kuzuia kutuma kupita kiasi, kutuma kwa kurudia huwekwa kwa nafasi (dakika 5 kwa aina ile ile, sekunde 60 hata unapobadilisha aina).
+- Ikiwa programu ya mtu mwingine haiungi mkono arifa ya usalama, hufika kama ujumbe wa kawaida.
+- Katika hali ya nishati ya dharura, kitufe cha «Arifa ya usalama» huangaziwa kwa rangi nyekundu.
 
 ---
 
@@ -227,7 +247,7 @@ Ikiwa itashindwa katikati ya usasishaji (kama kulinganisha faili hakulingani), *
 |---|---|
 | Ujumbe hauwezi kutumwa | Tafadhali thibitisha kama saa ya kifaa haijakosea. Ikiwa saa imekosea, utumaji utashindwa. |
 | Haufiki kwa mwenzako | Hadi mwenzako atakapofungua programu, unasubiri katika sanduku la kuhifadhia (hadi siku 7). |
-| Faili haiwezi kutumwa | Tafadhali thibitisha kama haujakivuka kikomo cha ukubwa (mtu mmoja kwa mmoja: 50MB, kikundi: wapatao 50KB), na kama haijazuiwa kama muundo hatari. |
+| Faili haiwezi kutumwa | Tafadhali thibitisha kama haujakivuka kikomo cha ukubwa (mtu mmoja kwa mmoja: 50MB, kikundi: wapatao 45KB), na kama haijazuiwa kama muundo hatari. |
 | Msimbo wa uthibitisho wa simu haulingani | Kata simu na upige tena. Usiendelee ukiwa haulingani. |
 | Umesahau nenosiri | Urejeshaji hauwezekani. Tengeneza utambulisho mpya na umwambie mwenzako tena. |
 | Umepoteza kifaa | Ikiwa una akiba, unaweza kurejesha kwenye kifaa kipya. Ikiwa huna, unakuwa utambulisho mpya. |
@@ -247,4 +267,4 @@ Ulinganisho wa kina na wajumbe wengine umeandikwa katika "ukurasa wa ulinganisho
 
 ---
 
-*Mwongozo huu unaonyesha hali ya Breeze kufikia 2026-11-25.*
+*Mwongozo huu unaonyesha hali ya Breeze kufikia 2026-12-09.*

@@ -27,16 +27,26 @@ Har bir faylga tekshirish raqami (SHA256SUMS.txt) ilova qilingan. Xohlasangiz, y
 ### Dastlabki sozlash
 
 1. Ilovani oching.
-2. «Tasodifiy ID bilan boshlash» tugmasini bosing. Tayyorgarlik shu bilan tugaydi. Ro'yxatdan o'tish ham, telefon raqami ham kerak emas.
+2. Ism maydonida siz uchun yaratilgan ism allaqachon bor. Shunchaki «Boshlash» tugmasini bossangiz bo‘ldi, tayyorsiz. Ro‘yxatdan o‘tish ham, telefon raqami ham kerak emas.
 
-- Tugma ustidagi maydonga «Ismingiz (ko'rsatiladigan ism)»ni kiritsangiz, shu ism bilan boshlaysiz. Maydonni bo'sh qoldirib ham tugmani bosishingiz mumkin. Ko'rsatiladigan ismni keyin sozlamalardagi profil bo'limida o'zgartirishingiz mumkin.
-- Ism va o'zingiz tanlagan Breeze ID bilan shaxs yaratish usuli ham bor. Bunday holda tiklash iborasi beriladi va ekranda ko'rsatiladi. Tiklash iborasi — shu shaxsni boshqa qurilmada qaytarish imkonini beradigan so'zlar. Uni qog'ozga yoki xavfsiz joyga yozib saqlang.
+- Ismni bosishdan oldin tahrirlashingiz mumkin. Uni tozalasangiz, «Anonymous» bo‘lib boshlaysiz. Ko‘rsatiladigan ismni keyinroq sozlamalarning profil bo‘limida o‘zgartirishingiz mumkin.
+- Breeze ID-ingiz avtomatik yaratiladi. @alias nomi yaratish paytida tanlanmaydi; uni keyinroq `/alias` buyrug‘i bilan yoki profilingizda o‘rnating.
+- Tiklash iborasini beradigan shaxs yaratish yo‘li ham bor: «Mavjud hisobni tiklash» bandini ochish orqali topiladigan «Shaxs yaratish — Bepul». Bu holda tiklash iborasi ekranda ko‘rsatiladi. Tiklash iborasi — o‘sha shaxsni boshqa qurilmada qaytarib olish imkonini beradigan so‘zlar. Uni qog‘ozga yoki ishonchli joyga yozib oling.
 - Avval yaratgan shaxsingizni qaytarmoqchi bo'lsangiz, «Mavjud hisobni tiklash»ni oching va tiklash usullari (zaxira faylidan tiklash, tiklash iborasi bilan tiklash, hisob + maxfiy ibora bilan tiklash) chiqadi.
 - Yaratish tugaganda kalitingizni parol iborasi bilan himoya qilishga yo'naltiruvchi karta chiqadi (u bir muddatdan keyin yo'qolmaydi). Muhim shaxs uchun ko'rsatmaga amal qiling va himoyani qo'shing.
 
 Shu payt qurilmangiz ichida «kalit» yaratiladi. U sizning shaxsingizning o'zi.
 **Hisoblar ro'yxati serverda yo'q.** Shaxs faqat sizning qurilmangizda bor.
 Bu jihat zaxira nusxa bobida (9) muhim bo'ladi.
+
+### Serverga ulanish
+
+Yaratish tugagach, «Server talab qilinadi» ekrani chiqishi mumkin (o‘z serveringizda joylashtirilgan Breeze-ni ochganingizda chiqmaydi, chunki o‘sha server boricha ishlatiladi). Breeze-ning rasmiy serveri yo‘q, shuning uchun quyidagilardan birini tanlang.
+
+- **Bu qurilmada serverni ishga tushirish**: yaqin atrofdagi odamlar bilan gaplashish uchun kirish yo‘li. Bu qurilma shu yerda va uyg‘oq bo‘lgancha server vazifasini bajaradi. Tashqi server ishlatilmaydi.
+- **Serveringizni qo‘shing**: server operatoridan olgan yagona «ulanish satrini» qo‘ysangiz kifoya. U avtomatik tahlil qilinadi va ulanish tekshiriladi, server esa faqat ulangandagina qo‘shiladi. QR kodni ham skanerlashingiz mumkin. Nusxalangan ulanish satri almashinish buferingizda bo‘lsa, uni to‘g‘ridan-to‘g‘ri qo‘shish tugmasi ham chiqadi.
+
+Serverni qanday joylashtirish alohida joylashtirish qo‘llanmasida yozilgan.
 
 ### Avvalgi «bir martalik shaxs» haqida
 
@@ -62,7 +72,7 @@ Ikkinchi tomon ham ilovani ochgan bo'lsa, to'g'ridan-to'g'ri ulanib suhbatlasha 
 
 - Xabar yozib yuborsangiz bo'ldi. Surat, stiker va joylashuv ham yuborish mumkin.
 - Kiritish maydoni yonidagi «+»ni ochsangiz, fayl biriktirmalari, ovozli xabarlar, ovozli kiritish, joylashuv ma'lumoti, stikerlar, «javob talab qilinmaydi» sozlamasi va boshqalar birgalikda chiqadi.
-- **Fayl yuborish**: Yakkama-yakka suhbatlarda ko'pi bilan 50MB gacha. Guruhlarda taxminan 50KB gacha, kichikroq.
+- **Fayl yuborish**: Yakkama-yakka suhbatlarda ko'pi bilan 50MB gacha. Guruhlarda taxminan 45KB gacha, kichikroq.
 - Bajariladigan fayllar kabi xavfli formatlar avtomatik bloklanadi.
 - Ikkinchi tomon ilovani ochmagan bo'lsa, xat shifrlangan holda «saqlash qutisiga» qo'yiladi va u ochganda yetkaziladi. Saqlash qutisini tashuvchi server mazmunni o'qiy olmaydi. Yetkazilmagan xatlar **ko'pi bilan 7 kunda** avtomatik o'chiriladi.
 - Suhbat tarixini faylga chiqarish yoki fayldan olish mumkin.
@@ -87,7 +97,7 @@ Sozlamalar va qurilmalarni bog'lash kabi ba'zi amallar buyruqlardan bajariladi.
 
 - Guruhga ko'pi bilan **1 000 kishi** kira oladi.
 - Yaratish uchun «Do'st qo'shish»dagi «Guruh yaratish» ostiga guruh nomini kiritsangiz bo'ldi (shuningdek `/newgroup` buyrug'i bilan ham yaratishingiz mumkin). Taklif «guruh taklif havolasi» orqali qilinadi. Havolani olgan odam ismini kiritib qo'shila oladi.
-- Guruhlarda ham fayl yuborish mumkin, lekin chegarasi taxminan 50KB, kichikroq. Ovozli xabarlarni guruhlarda hali yuborib bo'lmaydi.
+- Guruhlarda ham fayl yuborish mumkin, lekin chegarasi taxminan 45KB, kichikroq. Ovozli xabarlarni guruhlarda hali yuborib bo'lmaydi.
 - Eski versiyadagi ilovadan foydalanayotgan a'zo bo'lsa, shu guruhda xavfsizligi yuqori yangi usul (guruh v5) ishlatilmaydi va ekranda ogohlantirish chiqadi. Hamma eng so'nggi versiyaga o'tganda yoqiladi.
 
 ---
@@ -110,7 +120,7 @@ Sozlamalar va qurilmalarni bog'lash kabi ba'zi amallar buyruqlardan bajariladi.
 - **Hisob qanday yaratiladi**: Kontaktlar ro'yxatining eng yuqorisidagi hisob yorliqlarining yonidagi «+» tugmasini bosing. Ism kiritib emoji belgisini tanlasangiz, yangi hisob yaratiladi va avtomatik unga o'tiladi.
 - **Hisoblarni almashtirish**: Hisob yorliqlari har doim kontaktlar ro'yxatining eng yuqorisida ko'rsatiladi. Almashtirish uchun birini bosing (kompyuterda Ctrl+1–9 bilan ham almashtirishingiz mumkin). Yorliqni bosib ushlab tursangiz, uning ismini o'zgartirishingiz, belgisini o'zgartirishingiz yoki o'chirishingiz mumkin.
 - Kontaktlar va kalitlar har bir hisob uchun alohida. Har bir hisob uchun kontaktlar bilan yana almashing.
-- Til ingliz tilini ham qo'shganda 51 tildan qurilmangiz tiliga mos ravishda avtomatik tanlanadi.
+- Til ingliz tilini ham qo'shganda 108 tildan qurilmangiz tiliga mos ravishda avtomatik tanlanadi.
 
 ---
 
@@ -139,6 +149,16 @@ Sozlamalar o'z ekrani sifatida ochiladi. Telefonda ularni ekranning pastki qismi
 Batareyani sarflaydigan narsa aloqa miqdori emas, radioning uyg'onish sonidir. Shuning uchun yuboruvchi tomon siyraklashtirilmaydi; faqat tinglovchi tomon siyraklashtiriladi. Yuborish odatdagidek darhol chiqadi. Quvvatlashni boshlasangiz, u avtomatik bir qadam yengil tomonga qaytadi.
 
 Batareya darajasini avtomatik o'qiy olmaydigan qurilmalarda (iPhone brauzeri kabi) «Avtomatik» Normal sifatida ishlaydi, qo'lda tanlov esa tanlangandek ishlaydi.
+
+### Xavfsizlik xabari
+
+Yon paneldagi «Xavfsizlik xabari» tugmasi bilan joriy holatingizni barcha kontaktlaringizga birvarakayiga yuborishingiz mumkin. Uni falokat yoki shunga o‘xshash vaziyatda ishlating.
+
+- Faqat ikki turni yuborishingiz mumkin: «Men yaxshiman» va «Menga yordam kerak». Joylashuv ilova qilinmaydi.
+- Qabul qiluvchi ko‘zga tashlanadigan kartani ko‘radi va bir tegish bilan «Tasdiqlash» deb javob berishi mumkin. Xavfsizlik belgisi kontaktlar ro‘yxatida 24 soat qoladi.
+- Ortiqcha yuborishning oldini olish uchun takroriy yuborishlar oraliq bilan ajratiladi (bir xil tur uchun 5 daqiqa, turni o‘zgartirsangiz ham 60 soniya).
+- Boshqa odamning ilovasi xavfsizlik xabarini qo‘llab-quvvatlamasa, u oddiy xabar bo‘lib yetib boradi.
+- Favqulodda quvvat rejimida «Xavfsizlik xabari» tugmasi qizil bilan ajratib ko‘rsatiladi.
 
 ---
 
@@ -227,7 +247,7 @@ Yangilash paytida xato yuz bersa (fayl tekshiruvi mos kelmasa va h.k.), **yangil
 |---|---|
 | Xabar yuborilmaydi | Qurilma soati adashmaganini tekshiring. Soat adashgan bo'lsa, yuborish muvaffaqiyatsiz bo'ladi. |
 | Ikkinchi tomonga yetmaydi | Ikkinchi tomon ilovani ochgunicha saqlash qutisida kutadi (ko'pi bilan 7 kun). |
-| Fayl yuborilmaydi | Hajm chegarasidan (yakkama-yakkada 50MB, guruhlarda taxminan 50KB) oshmaganingizni va xavfli format sifatida bloklanmaganini tekshiring. |
+| Fayl yuborilmaydi | Hajm chegarasidan (yakkama-yakkada 50MB, guruhlarda taxminan 45KB) oshmaganingizni va xavfli format sifatida bloklanmaganini tekshiring. |
 | Qo'ng'iroq tekshirish kodi mos kelmaydi | Qo'ng'iroqni uzib, qayta qo'ng'iroq qiling. Mos kelmagan holda davom ettirmang. |
 | Parol iborasini unutdingiz | Tiklash mumkin emas. Yangi shaxs yaratib, ikkinchi tomonga qayta xabar bering. |
 | Qurilmani yo'qotdingiz | Zaxira nusxangiz bo'lsa, yangi qurilmada tiklashingiz mumkin. Bo'lmasa, yangi shaxs bo'ladi. |
@@ -247,4 +267,4 @@ Boshqa messenjerlar bilan batafsil taqqoslash repozitoriydagi «taqqoslash sahif
 
 ---
 
-*Bu qo'llanma Breeze-ning 2026-11-25 holatidagi holatini aks ettiradi.*
+*Bu qo'llanma Breeze-ning 2026-12-09 holatidagi holatini aks ettiradi.*

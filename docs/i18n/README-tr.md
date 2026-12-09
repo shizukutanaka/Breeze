@@ -23,9 +23,9 @@ Ayrıntılı kullanım, [kullanım kılavuzunda](MANUAL-tr.md) yer alır (diğer
 
 ## Kullanım (3 adım)
 
-1. Kendi sunucunuza kurduğunuz Breeze'i (veya kuran kişinin size bildirdiği adresi) açın ve "Rastgele bir kimlikle başla" düğmesine basın (isterseniz bir ad girebilirsiniz). Hazırlık bununla tamamdır (kayıt da telefon numarası da gerekmez). Bu sırada cihazın içinde, kimliğiniz olacak bir "anahtar" oluşturulur.
-2. Kendi kimliğinizi (ID) veya QR kodunuzu, konuşmak istediğiniz kişiye verin.
-3. Karşı taraf da uygulamayı açmışsa, doğrudan bağlanıp konuşabilirsiniz. Karşı taraf açmamışsa, mesaj şifreli olarak "emanet kutusunda" bekler ve açtığında teslim edilir. Emanet kutusunu taşıyan sunucu içeriği okuyamaz. Teslim edilemeyen mektuplar en geç 7 gün sonra otomatik olarak silinir.
+1. Breeze’i açın. Ad alanında sizin için oluşturulmuş bir ad zaten var — sadece "Başla"ya basmanız yeterli, hazırsınız (adı önce düzenleyebilirsiniz. Kayıt da telefon numarası da gerekmez). O anda cihazınızın içinde bir "anahtar" oluşturulur ve o anahtar kimliğiniz olur. Bir ID de otomatik olarak oluşturulur (@alias adını daha sonra profilinizde ayarlayabilirsiniz).
+2. Bir sunucuya bağlanın. Kendi sunucunuzda barındırılan bir Breeze’i açtıysanız, o sunucu olduğu gibi kullanılır. "Sunucu gerekli" ekranı görünürse, "Sunucunuzu ekleyin"i seçin ve operatörden aldığınız bağlantı dizesini yapıştırın (veya QR kodunu tarayın) — otomatik olarak test edilir ve yalnızca bağlandığında eklenir. Yakındaki kişilerle konuşmak için "Bu cihazda sunucu başlat"ı da seçebilirsiniz.
+3. Kendi kimliğinizi (ID) veya QR kodunuzu, konuşmak istediğiniz kişiye verin. Karşı taraf da uygulamayı açmışsa, doğrudan bağlanıp konuşabilirsiniz. Karşı taraf açmamışsa, mesaj şifreli olarak "emanet kutusunda" bekler ve açtığında teslim edilir. Emanet kutusunu taşıyan sunucu içeriği okuyamaz. Teslim edilemeyen mektuplar en geç 7 gün sonra otomatik olarak silinir.
 
 ## Sözlerimiz (yapmadıklarımız)
 
@@ -45,10 +45,11 @@ Dürüst olmak için kapsamı da yazarız. Teslimat için sunucuda kısa süreli
 - Birden çok cihazı ve birden çok hesabı ayrı ayrı kullanma (iş ve özel gibi; cihaz sayısı da hesap sayısı da ücretsiz ve sınırsızdır)
 - Otomatik yedekleme (bir şey değiştiğinde, şifreli bir yedek kendi sunucunuza otomatik olarak kaydedilir. Yeni bir cihazda, kimliğinizi geri getirdiğinizde bir yedek otomatik olarak bulunur ve size sunulur. Ayarlar, yeni bir cihaza geçişte de size yol gösterir)
 - Her kişi için kendinizin seçtiği bir ad (her kişiyi yeniden adlandırabilirsiniz; yalnızca bu cihazda saklanır. Her kişinin kendisi için belirlediği adın gösterilip gösterilmeyeceğini de seçebilirsiniz)
-- 51 dil (İngilizce artı 50 dil dosyası), cihazınızın diliyle eşleşecek şekilde otomatik seçilir
+- 108 dil (İngilizce artı 107 dil dosyası), cihazınızın diliyle eşleşecek şekilde otomatik seçilir
 - Fotoğraflı profil, çıkartmalar, konum paylaşımı
 - `/help` gibi komutlarla kullanım (71 çeşit)
 - Pilinize uygun güç modları (otomatik / normal / güç tasarrufu / acil durum). Pil azaldıkça teslim denetimleri seyreltilir, böylece pil daha uzun dayanır. Afetler ve şarj edemediğiniz başka zamanlar için bir güvence
+- Güvenlik bildirimi (güvenlik yayını): kenar çubuğundaki "Güvenlik bildirimi" öğesinden tüm kişilerinize birden "İyiyim" veya "Yardıma ihtiyacım var" gönderin. Konum eklenmez. Alan taraf tek dokunuşla onaylayabilir ve bir güvenlik işareti kişi listesinde 24 saat kalır
 - Telefonda alt sekmeler (Sohbetler / Aramalar / Kişiler / Kartım / Ayarlar. Hangi sekmelerin gösterileceği ayarlardan seçilebilir)
 - Okunaklı ekranlar (renk kontrastına, metin boyutuna ve yalnızca klavyeyle kullanıma özen gösterilir)
 

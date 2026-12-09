@@ -27,16 +27,26 @@ Bij elk bestand horen controlewaarden (SHA256SUMS.txt). Wie wil, kan controleren
 ### Eerste instelling
 
 1. Open de app.
-2. Druk op “Start met een willekeurige ID”. Daarmee is de voorbereiding klaar. Geen registratie en geen telefoonnummer nodig.
+2. In het naamveld staat al een voor je gemaakte naam. Druk gewoon op “Aan de slag” en je bent klaar. Geen registratie, geen telefoonnummer.
 
-- Als je in het veld boven de knop “Je naam (weergavenaam)” invoert, begin je met die naam. Je kunt ook op de knop drukken terwijl het veld leeg is. De weergavenaam kun je later wijzigen, in het profielgedeelte van de instellingen.
-- Er is ook een manier om een identiteit aan te maken met een naam en een Breeze-ID die je zelf kiest. In dat geval wordt er een herstelzin uitgegeven en op het scherm weergegeven. De herstelzin zijn de woorden waarmee je die identiteit op een ander apparaat kunt terughalen. Schrijf hem op papier of ergens veilig op.
+- Je kunt de naam bewerken voordat je drukt. Als je hem leegmaakt, begin je als “Anonymous”. Je kunt de weergavenaam later wijzigen, in het profielgedeelte van de instellingen.
+- Je Breeze-ID wordt automatisch gemaakt. De @alias wordt niet bij het maken gekozen; stel hem later in met het commando `/alias` of in je profiel.
+- Er is ook een manier om een identiteit te maken waarbij een herstelzin wordt uitgegeven: “Identiteit maken — Gratis”, te vinden door “Een bestaand account herstellen” te openen. In dat geval wordt er een herstelzin op het scherm getoond. De herstelzin zijn de woorden waarmee je die identiteit op een ander apparaat kunt terughalen. Schrijf hem op papier of ergens veilig op.
 - Als je een eerder gemaakte identiteit wilt terughalen, open dan “Een bestaand account herstellen” en de herstelmethoden (herstellen vanuit een back-upbestand, herstellen met een herstelzin, herstellen met account + wachtwoordzin) verschijnen.
 - Als het aanmaken klaar is, verschijnt er een kaart die je begeleidt om je sleutel met een wachtwoordzin te beschermen (deze verdwijnt niet na een tijdje). Volg voor een belangrijke identiteit de begeleiding en voeg de bescherming toe.
 
 Op dat moment wordt er in je apparaat een “sleutel” gemaakt. Die is je identiteit zelf.
 **Er is geen lijst met accounts op de server.** Je identiteit bevindt zich alleen in je apparaat.
 Dit punt wordt belangrijk in het hoofdstuk over back-up (9).
+
+### Verbinding maken met een server
+
+Als het maken klaar is, kan er een scherm “Er is een server vereist” verschijnen (het verschijnt niet als je een Breeze hebt geopend die op je eigen server draait, omdat die server wordt gebruikt zoals hij is). Breeze heeft geen officiële server, dus kies een van de volgende mogelijkheden.
+
+- **Start een server op dit apparaat**: een ingang om met mensen in de buurt te praten. Dit apparaat werkt als server zolang het hier is en wakker is. Er wordt geen server van buiten gebruikt.
+- **Je server toevoegen**: plak gewoon de ene “verbindingsreeks” die je van de beheerder van de server hebt gekregen. Hij wordt automatisch ontleed en de verbinding wordt getest, en de server wordt alleen toegevoegd als de verbinding lukt. Je kunt ook een QR-code scannen. Als er een gekopieerde verbindingsreeks op je klembord staat, verschijnt er ook een knop om hem direct toe te voegen.
+
+Hoe je een server host, staat in de aparte “installatiehandleiding”.
 
 ### Over de voormalige “wegwerpidentiteit”
 
@@ -62,7 +72,7 @@ Als de andere persoon de app ook open heeft, maak je rechtstreeks verbinding en 
 
 - Je hoeft alleen een bericht te typen en te verzenden. Je kunt ook foto's, stickers en locatie sturen.
 - Open de “+” naast het invoerveld en bestandsbijlagen, spraakberichten, spraakinvoer, locatiegegevens, stickers, de instelling “geen antwoord nodig” en meer verschijnen samen.
-- **Bestanden verzenden**: in een-op-eengesprekken tot 50 MB. In groepen is de limiet kleiner, ongeveer 50 KB.
+- **Bestanden verzenden**: in een-op-eengesprekken tot 50 MB. In groepen is de limiet kleiner, ongeveer 45 KB.
 - Bestanden in gevaarlijke formaten, zoals uitvoerbare bestanden, worden automatisch geblokkeerd.
 - Als de andere persoon de app niet open heeft, wordt het bericht versleuteld in een “wachtbak” gelegd en bezorgd zodra die de app opent. De server die de wachtbak vervoert, kan de inhoud niet lezen. Brieven die niet worden bezorgd, worden automatisch verwijderd na **maximaal 7 dagen**.
 - De gespreksgeschiedenis kan naar een bestand worden geëxporteerd en geïmporteerd.
@@ -87,7 +97,7 @@ Sommige handelingen, zoals instellingen en het koppelen van apparaten, doe je me
 
 - Groepen kunnen tot **1.000 mensen** bevatten.
 - Om een groep te maken, voer je alleen een groepsnaam in bij “Een groep maken” in “Vriend toevoegen” (je kunt er ook een maken met het commando `/newgroup`). Uitnodigen gaat via de “groepsuitnodigingslink”. Wie de link ontvangt, kan deelnemen door een naam in te voeren.
-- Ook in groepen kun je bestanden sturen, maar de limiet is kleiner, ongeveer 50 KB. Spraakberichten kunnen in groepen nog niet worden verstuurd.
+- Ook in groepen kun je bestanden sturen, maar de limiet is kleiner, ongeveer 45 KB. Spraakberichten kunnen in groepen nog niet worden verstuurd.
 - Als er leden zijn die een oude versie van de app gebruiken, kan in die groep de nieuwe, veiligere methode (groep v5) niet worden gebruikt en verschijnt er een waarschuwing op het scherm. Die wordt actief zodra iedereen op de nieuwste versie zit.
 
 ---
@@ -110,7 +120,7 @@ Sommige handelingen, zoals instellingen en het koppelen van apparaten, doe je me
 - **Een account aanmaken**: druk op de knop “+” naast de accounttabbladen helemaal bovenaan de contactenlijst. Voer een naam in en kies een pictogram-emoji, en er wordt een nieuw account aangemaakt waar automatisch naartoe wordt overgeschakeld.
 - **Van account wisselen**: de accounttabbladen worden altijd helemaal bovenaan de contactenlijst weergegeven. Druk op een tabblad om te wisselen (op een computer kun je ook wisselen met Ctrl+1–9). Druk lang op een tabblad om het te hernoemen, het pictogram te wijzigen of het te verwijderen.
 - Contacten en sleutels zijn voor elk account apart. Wissel voor elk account opnieuw contacten uit.
-- De taal wordt automatisch gekozen uit 51 talen, waaronder Engels, afgestemd op de taal van je apparaat.
+- De taal wordt automatisch gekozen uit 108 talen, waaronder Engels, afgestemd op de taal van je apparaat.
 
 ---
 
@@ -139,6 +149,16 @@ In de instelling “Energiemodus” kun je kiezen hoe de batterij wordt gebruikt
 Wat de batterij leegtrekt, is niet de hoeveelheid communicatie, maar het aantal keren dat de radio wakker wordt. Daarom wordt de verzendende kant niet uitgespreid; alleen de luisterende kant. Verzenden gaat nog steeds meteen, zoals altijd. Als je begint met opladen, schuift het automatisch één stap terug naar de lichtere kant.
 
 Op apparaten die het batterijniveau niet automatisch kunnen lezen (zoals een iPhone-browser), gedraagt “Automatisch” zich als Normaal, en een handmatige keuze werkt zoals gekozen.
+
+### Veiligheidsmelding
+
+Met de knop “Veiligheidsmelding” in de zijbalk kun je je huidige toestand in één keer naar al je contacten sturen. Gebruik hem bij een ramp of een vergelijkbare situatie.
+
+- Je kunt maar twee soorten sturen: “Ik ben veilig” en “Ik heb hulp nodig”. Er wordt geen locatie bijgevoegd.
+- De ontvanger ziet een opvallende kaart en kan met één tik “Bevestigen” terugsturen. Er blijft 24 uur een veiligheidsmarkering op de contactenlijst staan.
+- Om te veel sturen te voorkomen, worden herhaalde verzendingen gespreid (5 minuten voor dezelfde soort, 60 seconden ook als je van soort wisselt).
+- Als de app van de andere persoon de veiligheidsmelding niet ondersteunt, komt hij aan als een gewoon bericht.
+- In de noodstroommodus wordt de knop “Veiligheidsmelding” rood gemarkeerd.
 
 ---
 
@@ -227,7 +247,7 @@ Als er tijdens het bijwerken iets misgaat (de controlewaarden komen niet overeen
 |---|---|
 | Kan geen berichten verzenden | Controleer of de tijd op je apparaat niet afwijkt. Als de tijd afwijkt, mislukt het verzenden. |
 | Komt niet aan bij de andere persoon | Tot de andere persoon de app opent, wacht het bericht in de wachtbak (maximaal 7 dagen). |
-| Kan geen bestanden verzenden | Controleer of je de groottelimiet niet hebt overschreden (50 MB een-op-een, ongeveer 50 KB in groepen) en of het bestand niet als gevaarlijk formaat is geblokkeerd. |
+| Kan geen bestanden verzenden | Controleer of je de groottelimiet niet hebt overschreden (50 MB een-op-een, ongeveer 45 KB in groepen) en of het bestand niet als gevaarlijk formaat is geblokkeerd. |
 | De bevestigingscode van het gesprek komt niet overeen | Beëindig het gesprek en bel opnieuw. Ga niet verder als hij niet overeenkomt. |
 | Wachtwoordzin vergeten | Herstel is niet mogelijk. Maak een nieuwe identiteit en laat het je contacten opnieuw weten. |
 | Apparaat kwijt | Als je een back-up hebt, kun je op een nieuw apparaat herstellen. Zo niet, dan wordt het een nieuwe identiteit. |
@@ -247,4 +267,4 @@ De gedetailleerde vergelijking met andere messengers staat op de “vergelijking
 
 ---
 
-*Deze handleiding weerspiegelt de stand van Breeze per 2026-11-25.*
+*Deze handleiding weerspiegelt de stand van Breeze per 2026-12-09.*

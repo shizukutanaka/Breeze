@@ -27,16 +27,26 @@ Hər fayla yoxlama rəqəmi (SHA256SUMS.txt) əlavə olunub. İstəsəniz, yükl
 ### İlkin quraşdırma
 
 1. Tətbiqi açın.
-2. «Təsadüfi ID ilə başla» düyməsini basın. Hazırlıq bununla bitir. Nə qeydiyyat, nə də telefon nömrəsi lazımdır.
+2. Ad sahəsində sizin üçün yaradılmış ad artıq var. Sadəcə «Başla» düyməsini basın və hazırsınız. Nə qeydiyyat, nə də telefon nömrəsi lazımdır.
 
-- Düymənin üstündəki sahəyə «Adınız (göstərilən ad)» daxil etsəniz, həmin adla başlayırsınız. Sahəni boş qoyub düyməni də basa bilərsiniz. Göstərilən adı sonra parametrlərin profil bölməsində dəyişə bilərsiniz.
-- Özünüz seçdiyiniz ad və Breeze ID-si ilə şəxsiyyət yaratmağın da yolu var. Bu halda bərpa ifadəsi verilir və ekranda göstərilir. Bərpa ifadəsi həmin şəxsiyyəti başqa cihazda geri qaytarmağa imkan verən sözlərdir. Onu kağıza və ya təhlükəsiz yerə yazın.
+- Adı basmazdan əvvəl redaktə edə bilərsiniz. Onu təmizləsəniz, «Anonymous» kimi başlayırsınız. Göstərilən adı sonra parametrlərin profil bölməsində dəyişə bilərsiniz.
+- Breeze ID-niz avtomatik yaranır. @alias adı yaratma zamanı seçilmir; onu sonra `/alias` əmri ilə və ya profilinizdə təyin edin.
+- Bərpa ifadəsi verən şəxsiyyət yaratma yolu da var: «Mövcud hesabı bərpa et» bəndini açmaqla tapılan «Şəxsiyyət yarat — Pulsuz». Bu halda bərpa ifadəsi ekranda göstərilir. Bərpa ifadəsi həmin şəxsiyyəti başqa cihazda geri qaytarmağa imkan verən sözlərdir. Onu kağıza və ya etibarlı bir yerə yazın.
 - Əvvəllər yaratdığınız şəxsiyyəti geri qaytarmaq istəyirsinizsə, «Mövcud hesabı bərpa et» bölməsini açın və bərpa üsulları (ehtiyat nüsxə faylından bərpa et, bərpa ifadəsi ilə bərpa et, hesab + parol ifadəsi ilə bərpa et) görünəcək.
 - Yaratma bitəndə açarınızı parol ifadəsi ilə qorumağa yönəldən kart görünür (bir müddət sonra yox olmur). Vacib şəxsiyyət üçün təlimata əməl edin və qorumanı əlavə edin.
 
 Bu zaman cihazınızın içində «açar» yaradılır. O, sizin şəxsiyyətinizin özüdür.
 **Hesabların siyahısı serverdə yoxdur.** Şəxsiyyət yalnız sizin cihazınızdadır.
 Bu məqam ehtiyat nüsxə fəslində (9) vacib olacaq.
+
+### Serverə qoşulma
+
+Yaratma bitdikdə «Server tələb olunur» ekranı görünə bilər (öz serverinizdə yerləşən Breeze-i açdığınız zaman görünmür, çünki həmin server olduğu kimi istifadə olunur). Breeze-in rəsmi serveri yoxdur, ona görə aşağıdakılardan birini seçin.
+
+- **Bu cihazda server başlat**: yaxınlıqdakı insanlarla danışmaq üçün girişdir. Bu cihaz burada və oyaq olduğu müddətdə server kimi işləyir. Kənar server istifadə olunmur.
+- **Serverinizi əlavə edin**: serverin operatorundan aldığınız yeganə «qoşulma sətrini» yapışdırmağınız kifayətdir. O, avtomatik təhlil edilir və qoşulma test edilir, server isə yalnız qoşulduqda əlavə olunur. QR kodu da skan edə bilərsiniz. Köçürülmüş qoşulma sətri mübadilə buferinizdə olduqda, onu birbaşa əlavə etmək üçün düymə də görünür.
+
+Serveri necə yerləşdirmək ayrıca yerləşdirmə təlimatında yazılıb.
 
 ### Keçmiş «birdəfəlik şəxsiyyət» haqqında
 
@@ -62,7 +72,7 @@ Qarşı tərəf də tətbiqi açıbsa, birbaşa qoşulub söhbət edə bilərsin
 
 - Sadəcə mesaj yazıb göndərin. Şəkil, stiker və məkan da göndərmək olar.
 - Daxiletmə sahəsinin yanındakı «+» işarəsini açın və fayl qoşmaları, səsli mesajlar, səsli daxiletmə, məkan məlumatı, stikerlər, «cavab tələb olunmur» parametri və daha çoxu birlikdə görünəcək.
-- **Fayl göndərmə**: Təkbətək söhbətlərdə ən çox 50MB-a qədər. Qruplarda təxminən 50KB-a qədər, daha kiçikdir.
+- **Fayl göndərmə**: Təkbətək söhbətlərdə ən çox 50MB-a qədər. Qruplarda təxminən 45KB-a qədər, daha kiçikdir.
 - İcra olunan fayllar kimi təhlükəli formatlar avtomatik bloklanır.
 - Qarşı tərəf tətbiqi açmayıbsa, məktub şifrələnmiş halda «saxlama qutusuna» qoyulur və o, tətbiqi açanda çatdırılır. Saxlama qutusunu daşıyan server məzmunu oxuya bilməz. Çatdırıla bilməyən məktublar **ən geci 7 günə** avtomatik silinir.
 - Söhbət tarixçəsini fayla ixrac etmək və ya idxal etmək olar.
@@ -87,7 +97,7 @@ Parametrlər və cihazların əlaqələndirilməsi kimi bəzi əməliyyatlar əm
 
 - Qrupa ən çox **1.000 nəfər** daxil ola bilər.
 - Yaratmaq üçün «Dost əlavə et» bölməsindəki «Qrup yarat» altında sadəcə qrup adını daxil edin (həmçinin `/newgroup` əmri ilə də yarada bilərsiniz). Dəvət «qrup dəvət linki»ndən edilir. Linki alan şəxs adını daxil edib qoşula bilər.
-- Qruplarda da fayl göndərmək olur, lakin limit təxminən 50KB ilə kiçikdir. Səsli mesajlar qruplarda hələ göndərilə bilmir.
+- Qruplarda da fayl göndərmək olur, lakin limit təxminən 45KB ilə kiçikdir. Səsli mesajlar qruplarda hələ göndərilə bilmir.
 - Köhnə versiyalı tətbiqdən istifadə edən üzv varsa, həmin qrupda daha təhlükəsiz yeni üsul (qrup v5) istifadə oluna bilmir və ekranda xəbərdarlıq görünür. Hamı ən son versiyaya keçəndə aktivləşir.
 
 ---
@@ -110,7 +120,7 @@ Parametrlər və cihazların əlaqələndirilməsi kimi bəzi əməliyyatlar əm
 - **Hesab necə yaradılır**: Kontakt siyahısının ən yuxarısındakı hesab vərəqlərinin yanındakı «+» düyməsini basın. Ad daxil edib emoji nişanı seçin, yeni hesab yaradılacaq və avtomatik ona keçiləcək.
 - **Hesabları dəyişmək**: Hesab vərəqləri həmişə kontakt siyahısının ən yuxarısında göstərilir. Keçmək üçün birinə basın (kompüterdə Ctrl+1–9 ilə də keçə bilərsiniz). Vərəqi basıb saxlayaraq adını dəyişə, nişanını dəyişə və ya silə bilərsiniz.
 - Kontaktlar və açarlar hər hesab üçün ayrıdır. Hər hesab üçün kontaktları yenidən mübadilə edin.
-- Dil ingilis dili daxil olmaqla 51 dildən cihazınızın dilinə uyğun avtomatik seçilir.
+- Dil ingilis dili daxil olmaqla 108 dildən cihazınızın dilinə uyğun avtomatik seçilir.
 
 ---
 
@@ -139,6 +149,16 @@ Parametrlər öz ekranı kimi açılır. Telefonda onları ekranın alt hissəsi
 Batareyanı tükədən rabitə miqdarı deyil, radionun oyanma sayıdır. Buna görə göndərən tərəf seyrəldilmir; yalnız dinləyən tərəf seyrəldilir. Göndərmə həmişəki kimi dərhal çıxır. Enerji doldurmağa başlayanda avtomatik bir addım yüngül tərəfə qayıdır.
 
 Batareya səviyyəsini avtomatik oxuya bilməyən cihazlarda (iPhone brauzeri kimi) «Avtomatik» Normal kimi davranır, əl ilə seçim isə seçildiyi kimi işləyir.
+
+### Təhlükəsizlik bildirişi
+
+Yan paneldəki «Təhlükəsizlik bildirişi» düyməsi ilə cari vəziyyətinizi bütün kontaktlarınıza birdən göndərə bilərsiniz. Ondan fəlakət və ya oxşar vəziyyətdə istifadə edin.
+
+- Yalnız iki növ göndərə bilərsiniz: «Mən təhlükəsizəm» və «Köməyə ehtiyacım var». Məkan əlavə olunmur.
+- Alan tərəf nəzərəçarpan bir kart görür və bir toxunuşla «Təsdiqlə» cavabı verə bilər. Təhlükəsizlik işarəsi kontaktlar siyahısında 24 saat qalır.
+- Həddindən artıq göndərmənin qarşısını almaq üçün təkrar göndərmələr fasilələrlə ayrılır (eyni növ üçün 5 dəqiqə, növü dəyişdikdə də 60 saniyə).
+- Digər şəxsin tətbiqi təhlükəsizlik bildirişini dəstəkləmirsə, o, adi mesaj kimi gəlir.
+- Fövqəladə enerji rejimində «Təhlükəsizlik bildirişi» düyməsi qırmızı ilə vurğulanır.
 
 ---
 
@@ -227,7 +247,7 @@ Yeniləmə zamanı xəta baş verərsə (fayl yoxlaması uyğun gəlməzsə və 
 |---|---|
 | Mesaj göndərilə bilmir | Cihazın saatının səhv olub-olmadığını yoxlayın. Saat səhvdirsə, göndərmə uğursuz olur. |
 | Qarşı tərəfə çatmır | Qarşı tərəf tətbiqi açana qədər saxlama qutusunda gözləyir (ən çox 7 gün). |
-| Fayl göndərilə bilmir | Ölçü limitini (təkbətək 50MB, qruplarda təxminən 50KB) aşmadığınızı və təhlükəli format kimi bloklanmadığını yoxlayın. |
+| Fayl göndərilə bilmir | Ölçü limitini (təkbətək 50MB, qruplarda təxminən 45KB) aşmadığınızı və təhlükəli format kimi bloklanmadığını yoxlayın. |
 | Zəng yoxlama kodu uyğun gəlmir | Zəngi kəsin və yenidən zəng edin. Uyğun gəlmədiyi halda davam etməyin. |
 | Parol ifadəsini unutmusunuz | Bərpa mümkün deyil. Yeni şəxsiyyət yaradın və qarşı tərəfə yenidən bildirin. |
 | Cihazı itirmisiniz | Ehtiyat nüsxəniz varsa, yeni cihazda bərpa edə bilərsiniz. Yoxdursa, yeni şəxsiyyət yaranır. |
@@ -247,4 +267,4 @@ Digər messencerlərlə ətraflı müqayisə repozitoriyadakı «müqayisə səh
 
 ---
 
-*Bu təlimat Breeze-in 2026-11-25 tarixinə olan vəziyyətini əks etdirir.*
+*Bu təlimat Breeze-in 2026-12-09 tarixinə olan vəziyyətini əks etdirir.*

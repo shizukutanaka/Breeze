@@ -23,9 +23,9 @@ Mer detaljerade anvisningar finns i [manualen](MANUAL-sv.md) (versioner på andr
 
 ## Så här använder du den (3 steg)
 
-1. Öppna den Breeze du har placerat på din egen server (eller adressen du fått av den som placerade den), och tryck på "Börja med ett slumpmässigt ID" (du kan ange ett namn om du vill). Det är allt – du är redo (ingen registrering, inget telefonnummer behövs). Då skapas en "nyckel" inuti din enhet, och den är din identitet.
-2. Ge din ID eller QR-kod till den person du vill prata med.
-3. Om den andra personen också har appen öppen kan ni ansluta direkt och prata. Om de inte har den öppen placeras meddelandet, fortfarande krypterat, i en "brevlåda" och levereras när de öppnar appen. Servern som transporterar brevlådan kan inte läsa innehållet. Brev som aldrig levereras raderas automatiskt efter högst 7 dagar.
+1. Öppna Breeze. I namnfältet finns redan ett namn som skapats för dig — tryck bara på "Kom igång" så är du redo (du kan redigera namnet först. Ingen registrering, inget telefonnummer). I det ögonblicket skapas en "nyckel" i din enhet, och den nyckeln blir din identitet. Ett ID skapas också automatiskt (du kan ange ett @alias senare i din profil).
+2. Anslut till en server. Om du öppnade en Breeze som körs på din egen server används den servern som den är. Om en skärm med "En server krävs" visas, välj "Lägg till din server" och klistra in anslutningssträngen du fått av operatören (eller skanna dess QR-kod) — den testas automatiskt och läggs bara till när den ansluter. För att prata med personer i närheten kan du också välja "Starta en server på den här enheten".
+3. Ge din ID eller QR-kod till den person du vill prata med. Om den andra personen också har appen öppen kan ni ansluta direkt och prata. Om de inte har den öppen placeras meddelandet, fortfarande krypterat, i en "brevlåda" och levereras när de öppnar appen. Servern som transporterar brevlådan kan inte läsa innehållet. Brev som aldrig levereras raderas automatiskt efter högst 7 dagar.
 
 ## Löften (vad vi inte gör)
 
@@ -45,10 +45,11 @@ Vi skriver också ärligt om gränserna. För att leverera meddelanden finns det
 - Flera enheter och flera konton för olika ändamål (till exempel arbete och privat. Både antal enheter och konton är gratis och obegränsade)
 - Automatisk säkerhetskopiering (när något ändras sparas en krypterad säkerhetskopia automatiskt på din egen server. På en ny enhet, när du har återställt din identitet, hittas en säkerhetskopia automatiskt och erbjuds dig. Inställningarna vägleder dig också genom flytten till en ny enhet)
 - Ett namn du väljer för varje kontakt (du kan byta namn på varje kontakt, lagras bara på den här enheten. Du kan också välja om namnet som varje kontakt själv har ställt in ska visas)
-- 51 språk (engelska plus 50 språkfiler), väljs automatiskt för att matcha enhetens språk
+- 108 språk (engelska plus 107 språkfiler), väljs automatiskt för att matcha enhetens språk
 - Profiler med foto, klistermärken, platsdelning
 - Kommandon som `/help` (71 typer)
 - Energilägen anpassade till ditt batteri (automatiskt / normalt / energisparläge / nödläge). När batteriet tar slut sprids leveranskontroller ut så att batteriet räcker längre. Ett skydd för katastrofer och andra tider då du inte kan ladda
+- Säkerhetsmeddelande (säkerhetsutsändning): skicka från "Säkerhetsmeddelande" i sidofältet "Jag är i säkerhet" eller "Jag behöver hjälp" till alla dina kontakter på en gång. Ingen plats bifogas. Den som tar emot kan bekräfta med en tryckning, och en säkerhetsmarkering finns kvar på kontaktlistan i 24 timmar
 - Nedre flikar på en telefon (Chattar / Samtal / Kontakter / Mitt kort / Inställningar. Vilka flikar som visas kan väljas i inställningarna)
 - Lättlästa skärmar (uppmärksamhet på färgkontrast, textstorlek och användning med enbart tangentbordet)
 

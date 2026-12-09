@@ -27,16 +27,26 @@ Kowane fayil yana da lambar tabbatarwa (SHA256SUMS.txt). Idan ka damu, za ka iya
 ### Saita na farko
 
 1. Buɗe manhajar.
-2. Danna "Fara da ID na bazata". Shi ke nan, an gama shiri. Ba rajista, ba lambar waya.
+2. Akwai suna da aka ƙirƙira maka a filin suna. Kawai danna «Fara» kuma ka shirya. Babu rajista, babu lambar waya.
 
-- Idan ka shigar da "Sunanka (sunan nunawa)" a filin da ke saman maɓallin, za ka fara da wannan suna. Za ka iya danna maɓallin ma kana barin filin a wofi. Za ka iya canza sunan nunawa daga baya, a sashen bayanin martaba na saituna.
-- Akwai kuma hanyar ƙirƙirar asali da suna da Breeze ID da ka zaɓa da kanka. A wannan yanayi, ana ba da kalmar farfadowa a nuna ta a allo. Kalmar farfadowa ita ce kalmomin da suke ba ka damar dawo da wannan asali a wata na'ura. Rubuta ta a takarda ko wuri mai tsaro.
+- Za ka iya gyara sunan kafin dannawa. Idan ka share shi, za ka fara a matsayin «Anonymous». Ana iya canza sunan nunawa daga baya a sashin bayana na saituna.
+- Ana ƙirƙirar ID ɗinka na Breeze ta atomatik. Ba a zaɓar sunan @alias a lokacin ƙirƙira; saita shi daga baya da umarnin `/alias` ko a cikin bayananka.
+- Akwai kuma hanyar ƙirƙirar shaida wacce ke ba da jumlar dawo da abu: «Ƙirƙiri Shaida — Kyauta», wacce ake samu ta hanyar buɗe «Mayar da asusun da ke akwai». A wannan yanayin, ana nuna jumlar dawo da abun a kan allo. Jumlar dawo da abun su ne kalmomin da ke ba ka damar dawo da wannan shaidar a kan wata na’ura. Rubuta ta a kan takarda ko a wuri mai tsaro.
 - Idan kana son dawo da asalin da ka ƙirƙira a baya, buɗe "Maido da asusun da ke akwai" kuma hanyoyin dawo da shi (maido daga fayil ɗin ajiya, farfado da kalmar farfadowa, maido da asusu + kalmar sirri) za su fito.
 - Idan ƙirƙira ta gama, kati zai fito da yake jagorantar ka ka kare maɓallinka da kalmar sirri (ba ya ɓacewa bayan wani lokaci). Ga asali mai muhimmanci, bi jagorar ka ƙara kariyar.
 
 A wannan lokacin, ana ƙirƙirar "maɓalli" a cikin na'urarka. Shi ne asalinka da kansa.
 **Babu jerin asusu a saba.** Asalinka yana cikin na'urarka kaɗai.
 Wannan batu yana da muhimmanci a babin ajiyar tanadi (9).
+
+### Haɗawa zuwa sabar
+
+Idan ƙirƙira ta ƙare, allon «Ana buƙatar sabar» na iya bayyana (ba ya bayyana idan ka bude Breeze da ke karɓar baƙuncin sabar ka, saboda ana amfani da wannan sabar yadda take). Breeze ba ta da sabar hukuma, don haka zaɓi ɗaya daga cikin waɗannan.
+
+- **Fara sabar a kan wannan na’ura**: ƙofar shiga don yin magana da mutanen da ke kusa. Wannan na’ura tana aiki a matsayin sabar muddin tana nan kuma a farke. Ba a amfani da wata sabar waje.
+- **Ƙara sabar ɗinka**: kawai liƙa waccan «igiyar haɗi» guda ɗaya da ka karɓa daga ma’aikacin sabar. Ana rarrabe ta ta atomatik kuma ana gwada haɗin, kuma ana ƙara sabar ne kawai lokacin da ta haɗu. Za ka iya duba lambar QR kuma. Lokacin da igiyar haɗin da aka kwafa take cikin allo na ɗan lokaci, maɓallin ƙara ta kai tsaye yana bayyana kuma.
+
+Yadda ake karɓar sabar an rubuta shi a cikin jagorar saiti daban.
 
 ### Game da tsohon "asali na zubarwa"
 
@@ -62,7 +72,7 @@ Idan ɗayan ma ya buɗe manhajar, za ku haɗu kai tsaye ku yi tattaunawa.
 
 - Kawai ka shigar da saƙo ka aiko. Za ka iya aiko hotuna, sitika, da wuri ma.
 - Buɗe "+" da ke kusa da filin shigarwa, kuma haɗe-haɗen fayil, saƙonnin murya, shigar da murya, bayanan wuri, sitika, saitin "ba a buƙatar amsa", da ƙari za su fito tare.
-- **Aika fayiloli**: Har zuwa 50MB a tattaunawa ta mutum ɗaya da ɗaya. A ƙungiyoyi, ƙarama ce, har zuwa kimanin 50KB.
+- **Aika fayiloli**: Har zuwa 50MB a tattaunawa ta mutum ɗaya da ɗaya. A ƙungiyoyi, ƙarama ce, har zuwa kimanin 45KB.
 - Fayiloli masu haɗari kamar fayilolin da ake gudanarwa ana toshe su ta atomatik.
 - Idan ɗayan bai buɗe manhajar ba, saƙon yana zama a cikin "akwatin ajiya" a ɓoye, kuma yana isa gare shi idan ya buɗe. Sabar da ke ɗauke da akwatin ajiya ba za ta iya karanta abin da ke ciki ba. Wasikun da ba su isa ba suna gogewa ta atomatik bayan **kwanaki 7** a mafi yawa.
 - Za ka iya fitar da tarihin tattaunawa zuwa fayil, ko shigo da shi.
@@ -87,7 +97,7 @@ Wasu ayyuka, kamar saitawa da haɗa na'urori, ana yin su daga umarnai.
 
 - Ƙungiya za ta iya ƙunsar har zuwa **mutane 1,000**.
 - Don ƙirƙira, kawai shigar da sunan ƙungiya a ƙarƙashin "Ƙirƙiri ƙungiya" a cikin "Ƙara aboki" (za ka iya ƙirƙira da umarnin `/newgroup` ma). Gayyata tana ta "hanyar gayyatar ƙungiya". Wanda ya karɓi hanyar zai iya shiga ta hanyar shigar da suna.
-- Ana iya aiko fayiloli a ƙungiyoyi ma, amma iyakar ƙarama ce, kimanin 50KB. Saƙonnin murya ba a iya aikawa a ƙungiyoyi tukuna ba.
+- Ana iya aiko fayiloli a ƙungiyoyi ma, amma iyakar ƙarama ce, kimanin 45KB. Saƙonnin murya ba a iya aikawa a ƙungiyoyi tukuna ba.
 - Idan akwai memba da ke amfani da tsohuwar sigar manhajar, wannan ƙungiya ba za ta iya amfani da sabuwar hanyar tsaro mai ƙarfi (ƙungiya v5) ba, kuma gargadi zai fito a allo. Zai kunna idan kowa ya sabunta zuwa sabuwar siga.
 
 ---
@@ -110,7 +120,7 @@ Wasu ayyuka, kamar saitawa da haɗa na'urori, ana yin su daga umarnai.
 - **Yadda ake ƙirƙirar asusu**: Danna maɓallin "+" da ke kusa da shafukan asusu a saman jerin lambobin sadarwa. Shigar da suna ka zaɓi emoji na gunkin, kuma sabon asusu zai ƙirƙiru kuma a canza zuwa gare shi ta atomatik.
 - **Canza asusu**: Shafukan asusu suna bayyana kullum a saman jerin lambobin sadarwa. Danna ɗaya don canzawa (a kwamfuta za ka iya canzawa da Ctrl+1–9 ma). Danna ka riƙe shafi don sake masa suna, canza gunkinsa, ko goge shi.
 - Lambobin sadarwa da maɓallai sun bambanta ga kowane asusu. Sake musayar lambobin sadarwa ga kowane asusu.
-- Ana zaɓar harshe ta atomatik daga harsuna 51, ciki har da Turanci, bisa harshen na'urarka.
+- Ana zaɓar harshe ta atomatik daga harsuna 108, ciki har da Turanci, bisa harshen na'urarka.
 
 ---
 
@@ -139,6 +149,16 @@ A saitin "Yanayin wuta", za ka iya zaɓar yadda ake amfani da batir.
 Abin da ke cin batir ba yawan sadarwa ba ne, adadin lokutan da rediyo ke farkawa ne. Don haka ɓangaren aikawa ba a faɗaɗa shi ba; ɓangaren sauraro kaɗai. Aikawa har yanzu yana fita nan da nan, kamar yadda aka saba. Idan ka fara caji, yana komawa ta atomatik mataki ɗaya zuwa ɓangaren da ya fi sauƙi.
 
 A na'urorin da ba za su iya karanta matakin batir ta atomatik ba (kamar burauzar iPhone), "Ta atomatik" yana aiki kamar Na yau da kullum, kuma zaɓin hannu yana aiki kamar yadda aka zaɓa.
+
+### Sanarwar tsaro
+
+Da maɓallin «Sanarwar tsaro» a gefen mashaya za ka iya aika halin da kake ciki yanzu zuwa ga duk lambobin sadarwarka a lokaci guda. Yi amfani da shi a cikin bala’i ko irin wannan yanayi.
+
+- Za ka iya aika nau’i biyu kawai: «Ina lafiya» da «Ina buƙatar taimako». Babu wurin da aka makala.
+- Mai karɓa yana ganin kati mai fitowa kuma zai iya amsa «Tabbatar» da taɓawa ɗaya. Alamar tsaro ta kasance a cikin jerin lambobin sadarwa na tsawon sa’o’i 24.
+- Don hana aikawa da yawa, ana raba aikawa mai maimaitawa da tazara (minti 5 don nau’i ɗaya, daƙiƙa 60 ko da ka canza nau’in).
+- Idan manhajar ɗayan mutum ba ta goyan bayan sanarwar tsaro, za ta zo a matsayin saƙo na yau da kullun.
+- A cikin yanayin wutar gaggawa, ana haskaka maɓallin «Sanarwar tsaro» da ja.
 
 ---
 
@@ -227,7 +247,7 @@ Idan gazawa ta faru a tsakiyar sabuntawa (kamar lambar tabbatarwa ba ta dace ba)
 |---|---|
 | Ba a iya aiko saƙo | Duba cewa lokacin na'urarka bai kauce ba. Idan lokaci ya kauce, aikawa zai gaza. |
 | Ba ya isa ga ɗayan | Yana jira a akwatin ajiya har sai ɗayan ya buɗe manhajar (har zuwa kwanaki 7). |
-| Ba a iya aiko fayil | Duba cewa bai wuce iyakar girma ba (50MB ga mutum ɗaya da ɗaya, kimanin 50KB ga ƙungiyoyi), kuma ba a toshe shi a matsayin tsari mai haɗari ba. |
+| Ba a iya aiko fayil | Duba cewa bai wuce iyakar girma ba (50MB ga mutum ɗaya da ɗaya, kimanin 45KB ga ƙungiyoyi), kuma ba a toshe shi a matsayin tsari mai haɗari ba. |
 | Lambar tabbatar da kira ba ta dace ba | Katse kiran, ka sake kira. Kada ka ci gaba alhali ba ta dace ba. |
 | Ka manta kalmar sirri | Ba za a iya dawo da shi ba. Ƙirƙiri sabon asali, ka sake gaya wa ɗayan. |
 | Ka rasa na'urarka | Idan akwai ajiyar tanadi, za ka iya dawo da shi a sabuwar na'ura. Idan babu, zai zama sabon asali. |
@@ -247,4 +267,4 @@ Kwatance dalla-dalla da sauran manzonni an rubuta shi a cikin "shafin kwatance" 
 
 ---
 
-*Wannan littafin bayani yana nuna halin Breeze a ranar 2026-11-25.*
+*Wannan littafin bayani yana nuna halin Breeze a ranar 2026-12-09.*

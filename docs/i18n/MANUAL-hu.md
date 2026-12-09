@@ -27,16 +27,26 @@ Minden fájlhoz tartozik egy ellenőrző szám (SHA256SUMS.txt). Aki aggódik, e
 ### Első beállítás
 
 1. Nyissa meg az alkalmazást.
-2. Nyomja meg a „Kezdés véletlen azonosítóval” gombot. Ezzel kész is a beállítás. Sem regisztráció, sem telefonszám nem kell.
+2. A névmezőben már ott van egy Önnek létrehozott név. Csak nyomja meg a „Kezdés” gombot, és kész is. Sem regisztráció, sem telefonszám.
 
-- Ha a gomb feletti mezőbe beírja „Az Ön neve (megjelenített név)” értékét, azzal a névvel kezd. A gombot üres mezővel is megnyomhatja. A megjelenített nevet később a beállítások profil szakaszában módosíthatja.
-- Van olyan mód is, amellyel saját maga által választott névvel és Breeze-azonosítóval hoz létre személyazonosságot. Ilyenkor a rendszer helyreállító kifejezést ad ki, amely megjelenik a képernyőn. A helyreállító kifejezés azokból a szavakból áll, amelyekkel ez a személyazonosság egy másik eszközön visszahozható. Írja fel papírra vagy más biztonságos helyre.
+- A nevet megnyomás előtt szerkesztheti. Ha törli, „Anonymous” néven kezd. A megjelenített nevet később a beállítások profil részében módosíthatja.
+- A Breeze ID-je automatikusan jön létre. Az @alias név nem a létrehozáskor kerül kiválasztásra; állítsa be később az `/alias` paranccsal vagy a profiljában.
+- Van olyan módja is az azonosító létrehozásának, amely helyreállítási kifejezést ad ki: az „Azonosító létrehozása — ingyenes”, amely a „Meglévő fiók visszaállítása” megnyitásával érhető el. Ebben az esetben a helyreállítási kifejezés megjelenik a képernyőn. A helyreállítási kifejezés azok a szavak, amelyekkel ez az azonosító egy másik eszközön visszahozható. Írja le papírra vagy egy biztonságos helyre.
 - Ha egy korábban létrehozott személyazonosságot szeretne visszahozni, nyissa meg a „Meglévő fiók visszaállítása” lehetőséget, és megjelennek a helyreállítási módok (visszaállítás biztonsági mentés fájljából, helyreállítás helyreállító kifejezéssel, visszaállítás fiókkal + jelmondattal).
 - Amikor a létrehozás befejeződik, megjelenik egy kártya, amely útmutatást ad a kulcs jelmondattal való védelméhez (nem tűnik el egy idő után). Fontos személyazonosság esetén kövesse az útmutatást, és adja hozzá a védelmet.
 
 Ekkor az eszközön belül létrejön egy „kulcs”. Ez maga az Ön személyazonossága.
 **A fiókok listája nincs meg a szerveren.** A személyazonosság csak az Ön eszközén belül létezik.
 Ez a pont lesz fontos a biztonsági mentésről szóló fejezetben (9).
+
+### Csatlakozás egy szerverhez
+
+A létrehozás befejezésekor megjelenhet a „Szerver szükséges” képernyő (nem jelenik meg, ha a saját szerverén futó Breeze-t nyitotta meg, mert az a szerver úgy kerül használatra, ahogy van). A Breeze-nek nincs hivatalos szervere, ezért válasszon az alábbiak közül.
+
+- **Szerver indítása ezen az eszközön**: belépési pont a közelben lévő emberekkel való beszélgetéshez. Ez az eszköz szerverként működik, amíg itt van és ébren van. Külső szerver nem kerül használatra.
+- **Saját szerver hozzáadása**: csak illessze be azt az egyetlen „kapcsolati karakterláncot”, amelyet a szerver üzemeltetőjétől kapott. A rendszer automatikusan értelmezi és teszteli a kapcsolatot, és a szerver csak akkor kerül hozzáadásra, ha kapcsolódik. QR-kódot is beolvashat. Ha egy másolt kapcsolati karakterlánc van a vágólapján, megjelenik egy gomb is, amellyel közvetlenül hozzáadhatja.
+
+A szerver üzemeltetésének módja a külön telepítési útmutatóban található.
 
 ### A korábbi „eldobható személyazonosságról”
 
@@ -62,7 +72,7 @@ Ha a másik fél is megnyitotta az alkalmazást, közvetlenül kapcsolódhatnak 
 
 - Csak írja be az üzenetet és küldje el. Fotó, matrica és hely is küldhető.
 - Nyissa meg a beviteli mező melletti „+” jelet, és együtt jelennek meg a fájlmellékletek, a hangüzenetek, a hangbevitel, a helyadatok, a matricák, a „válasz nem szükséges” beállítás és még mások.
-- **Fájlküldés**: egyéni beszélgetésben legfeljebb 50 MB-ig. Csoportban kisebb, körülbelül 50 KB-ig.
+- **Fájlküldés**: egyéni beszélgetésben legfeljebb 50 MB-ig. Csoportban kisebb, körülbelül 45 KB-ig.
 - A veszélyes formátumú fájlok, például a futtatható fájlok, automatikusan letiltásra kerülnek.
 - Ha a másik fél nem nyitotta meg az alkalmazást, az üzenet titkosítva a „letéti dobozban” marad, és akkor kézbesül, amikor megnyitja. A letéti dobozt továbbító szerver nem tudja elolvasni a tartalmat. A kézbesítetlen levelek **legfeljebb 7 nap** után automatikusan törlődnek.
 - A beszélgetések előzményei fájlba írhatók és beolvashatók.
@@ -87,7 +97,7 @@ Egyes műveletek, például a beállítások és az eszközök összekapcsolása
 
 - Egy csoportba legfeljebb **1 000 fő** léphet be.
 - A létrehozáshoz csak egy csoportnevet kell megadni az „Ismerős hozzáadása” menü „Csoport létrehozása” pontjában (a `/newgroup` paranccsal is létrehozható). A meghívás a „csoportmeghívó hivatkozásból” történik. Aki megkapta a hivatkozást, a neve megadásával csatlakozhat.
-- Csoportban is küldhető fájl, de a korlát kisebb, körülbelül 50 KB. Hangüzenet csoportban még nem küldhető.
+- Csoportban is küldhető fájl, de a korlát kisebb, körülbelül 45 KB. Hangüzenet csoportban még nem küldhető.
 - Ha egy tag az alkalmazás régi változatát használja, abban a csoportban nem használható a biztonságosabb új módszer (csoport v5), és figyelmeztetés jelenik meg a képernyőn. Akkor kapcsol be, amikor mindenki a legújabb változatra frissít.
 
 ---
@@ -110,7 +120,7 @@ Egyes műveletek, például a beállítások és az eszközök összekapcsolása
 - **Fiók létrehozása**: Nyomja meg a „+” gombot a fióklapok mellett a névjegyzék legtetején. Adjon meg egy nevet, és válasszon egy ikon-emojit; ekkor új fiók jön létre, és a rendszer automatikusan átvált rá.
 - **Fiókváltás**: A fióklapok mindig a névjegyzék legtetején láthatók. Nyomja meg az egyiket a váltáshoz (számítógépen a Ctrl+1–9 billentyűkkel is válthat). Nyomja meg hosszan egy lapot az átnevezéséhez, az ikonja megváltoztatásához vagy a törléséhez.
 - A névjegyek és a kulcsok minden fióknál külön vannak. Minden fiókhoz külön cseréljen névjegyeket.
-- A nyelv automatikusan kerül kiválasztásra 51 nyelv közül, az angolt is beleértve, az eszköz nyelvéhez igazodva.
+- A nyelv automatikusan kerül kiválasztásra 108 nyelv közül, az angolt is beleértve, az eszköz nyelvéhez igazodva.
 
 ---
 
@@ -139,6 +149,16 @@ Az „Energiamód” beállításban kiválaszthatja, hogyan használja a rendsz
 Az akkumulátort nem a kommunikáció mennyisége meríti, hanem az, hogy a rádió hányszor ébred fel. Ezért a küldési oldalt nem ritkítjuk; csak a hallgatási oldalt. A küldés továbbra is azonnal kimegy, mint mindig. Amikor tölteni kezd, automatikusan egy lépést visszalép a könnyebb oldal felé.
 
 Azokon az eszközökön, amelyek nem tudják automatikusan leolvasni az akkumulátor szintjét (például iPhone böngészőben), az „Automatikus” Normálként viselkedik, és a kézi választás a választott módon működik.
+
+### Biztonsági bejelentés
+
+Az oldalsáv „Biztonsági bejelentés” gombjával elküldheti aktuális állapotát minden kapcsolatának egyszerre. Használja katasztrófa vagy hasonló helyzet esetén.
+
+- Csak két fajtát küldhet: „Biztonságban vagyok” és „Segítségre van szükségem”. Helyadat nem csatolódik.
+- A fogadó fél egy feltűnő kártyát lát, és egy érintéssel „Visszaigazolás” választ küldhet. A kapcsolatlistán 24 órán át biztonsági jelzés marad.
+- A túlzott küldés megelőzése érdekében az ismételt küldések időben elosztásra kerülnek (5 perc ugyanannál a fajtánál, 60 másodperc fajtaváltás esetén is).
+- Ha a másik fél alkalmazása nem támogatja a biztonsági bejelentést, az közönséges üzenetként érkezik meg.
+- A vészhelyzeti energiamódban a „Biztonsági bejelentés” gomb pirosan kiemelésre kerül.
 
 ---
 
@@ -227,7 +247,7 @@ Ha a frissítés közben hiba történik (például az ellenőrző szám nem egy
 |---|---|
 | Nem küldhető üzenet | Ellenőrizze, hogy az eszköz órája nem tér-e el. Ha az idő eltolódott, a küldés sikertelen lesz. |
 | Nem érkezik meg a másik félhez | Amíg a másik fél nem nyitja meg az alkalmazást, a letéti dobozban várakozik (legfeljebb 7 nap). |
-| Nem küldhető fájl | Ellenőrizze, hogy nem lépte-e túl a méretkorlátot (egyéni: 50 MB, csoport: körülbelül 50 KB), és nem lett-e veszélyes formátumként letiltva. |
+| Nem küldhető fájl | Ellenőrizze, hogy nem lépte-e túl a méretkorlátot (egyéni: 50 MB, csoport: körülbelül 45 KB), és nem lett-e veszélyes formátumként letiltva. |
 | A hívás ellenőrző kódja nem egyezik | Bontsa a hívást, és hívjon újra. Ne folytassa egyezés nélkül. |
 | Elfelejtette a jelmondatot | A visszaállítás nem lehetséges. Hozzon létre új személyazonosságot, és értesítse újra a másik felet. |
 | Elvesztette az eszközt | Ha van biztonsági mentés, új eszközön helyreállítható. Ha nincs, új személyazonosság lesz. |
@@ -247,4 +267,4 @@ A többi üzenetküldővel való részletes összehasonlítás a tárhely „ös
 
 ---
 
-*Ez a kézikönyv a Breeze 2026-11-25-i állapotát tükrözi.*
+*Ez a kézikönyv a Breeze 2026-12-09-i állapotát tükrözi.*

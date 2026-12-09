@@ -23,9 +23,9 @@ Per l'uso dettagliato, consulta il [manuale](MANUAL-it.md) (dall'inizio del manu
 
 ## Come si usa (3 passaggi)
 
-1. Apri il Breeze che hai installato sul tuo server (oppure l'indirizzo che ti ha comunicato la persona che lo ha installato) e premi «Inizia con un ID casuale» (se vuoi, puoi inserire un nome). Con questo la preparazione è completa (nessuna registrazione, nessun numero di telefono). In quel momento, dentro il tuo dispositivo viene creata una «chiave», e quella chiave diventa la tua identità.
-2. Consegna il tuo ID o il tuo codice QR alla persona con cui vuoi parlare.
-3. Se anche l'altra persona ha l'app aperta, vi collegate direttamente e potete parlare. Quando non l'ha aperta, il messaggio attende, cifrato così com'è, in una «casella di deposito» e viene consegnato quando apre l'app. Il server che trasporta la casella di deposito non può leggerne il contenuto. Una lettera mai consegnata viene eliminata automaticamente dopo al massimo 7 giorni.
+1. Apri Breeze. Il campo del nome contiene già un nome generato per te: premi semplicemente «Inizia» e sei pronto (puoi modificare prima il nome. Nessuna registrazione, nessun numero di telefono). In quel momento, dentro il tuo dispositivo viene creata una «chiave», e quella chiave diventa la tua identità. Anche un ID viene creato automaticamente (potrai impostare un @alias più tardi nel tuo profilo).
+2. Collegati a un server. Se hai aperto un Breeze ospitato sul tuo server, quel server viene usato così com’è. Se appare una schermata «È necessario un server», scegli «Aggiungi il tuo server» e incolla la stringa di connessione ricevuta dall’operatore (oppure scansiona il suo codice QR): viene provata automaticamente e aggiunta solo quando la connessione riesce. Per parlare con persone vicine, puoi anche scegliere «Avvia un server su questo dispositivo».
+3. Consegna il tuo ID o il tuo codice QR alla persona con cui vuoi parlare. Se anche l'altra persona ha l'app aperta, vi collegate direttamente e potete parlare. Quando non l'ha aperta, il messaggio attende, cifrato così com'è, in una «casella di deposito» e viene consegnato quando apre l'app. Il server che trasporta la casella di deposito non può leggerne il contenuto. Una lettera mai consegnata viene eliminata automaticamente dopo al massimo 7 giorni.
 
 ## Promesse (ciò che non faremo)
 
@@ -45,10 +45,11 @@ Scriviamo onestamente anche la portata. Per poter consegnare i messaggi, il serv
 - Uso su più dispositivi e con più account (per esempio lavoro e uso personale. Sia il numero di dispositivi sia il numero di account sono gratuiti e illimitati)
 - Backup automatico (quando qualcosa cambia, un backup cifrato viene salvato automaticamente sul tuo server. Su un nuovo dispositivo, una volta recuperata la tua identità, un backup viene trovato automaticamente e ti viene proposto. Le impostazioni ti guidano anche nel passaggio a un nuovo dispositivo)
 - Un nome scelto da te per ciascun contatto (puoi rinominare ciascun contatto; il nome è conservato solo su questo dispositivo. Puoi anche scegliere se mostrare il nome che ciascun contatto ha impostato per sé)
-- 51 lingue (inglese più 50 file di lingua), scelte automaticamente in base alla lingua del tuo dispositivo
+- 108 lingue (inglese più 107 file di lingua), scelte automaticamente in base alla lingua del tuo dispositivo
 - Profili con foto, adesivi, condivisione della posizione
 - Operazioni a comando come `/help` (71 tipi)
 - Modalità di energia in base alla batteria (automatica / normale / risparmio energetico / emergenza). Quando la batteria cala, i controlli di ricezione si diradano perché la batteria duri più a lungo. Una salvaguardia per le catastrofi e gli altri momenti in cui non puoi ricaricare
+- Avviso di sicurezza (diffusione di sicurezza): da «Avviso di sicurezza» nella barra laterale, invia «Sto bene» o «Ho bisogno di aiuto» a tutti i tuoi contatti in una volta. Non viene allegata nessuna posizione. Chi riceve può confermare con un tocco, e un segno di sicurezza resta nell’elenco dei contatti per 24 ore
 - Schede inferiori su un telefono (Chat / Chiamate / Contatti / La mia scheda / Impostazioni. Quali schede mostrare può essere scelto nelle impostazioni)
 - Schermi facili da leggere (attenzione al contrasto dei colori, alla dimensione del testo e all'uso con la sola tastiera)
 

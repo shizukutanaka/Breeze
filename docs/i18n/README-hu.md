@@ -23,9 +23,9 @@ A részletes használati leírás a [kézikönyvben](MANUAL-hu.md) található (
 
 ## Használat (3 lépés)
 
-1. Nyissa meg a saját szerverére telepített Breeze-t (vagy azt a címet, amelyet a telepítést végző személy adott meg), és nyomja meg a „Kezdés véletlen azonosítóval” gombot (ha szeretné, nevet is megadhat). Ezzel kész is a beállítás (sem regisztráció, sem telefonszám nem kell). Ekkor az eszközön belül létrejön egy „kulcs”, amely az Ön személyazonossága lesz.
-2. Adja át a saját azonosítóját vagy QR-kódját annak, akivel beszélni szeretne.
-3. Ha a másik fél is megnyitotta az alkalmazást, közvetlenül kapcsolódhatnak és beszélgethetnek. Ha a másik fél nem nyitotta meg, az üzenet titkosítva a „letéti dobozban” marad, és akkor kézbesül, amikor megnyitja. A letéti dobozt továbbító szerver nem tudja elolvasni a tartalmat. A kézbesítetlen levelek legfeljebb 7 nap után automatikusan törlődnek.
+1. Nyissa meg a Breeze-t. A névmezőben már ott van egy Önnek létrehozott név — csak nyomja meg a „Kezdés” gombot, és kész is (a nevet előtte szerkesztheti. Sem regisztráció, sem telefonszám). Ebben a pillanatban egy „kulcs” jön létre az eszközében, és az a kulcs lesz az Ön azonosítója. Automatikusan létrejön egy ID is (az @alias nevet később a profiljában állíthatja be).
+2. Csatlakozzon egy szerverhez. Ha a saját szerverén futó Breeze-t nyitotta meg, az a szerver úgy kerül használatra, ahogy van. Ha megjelenik a „Szerver szükséges” képernyő, válassza a „Saját szerver hozzáadása” lehetőséget, és illessze be az üzemeltetőtől kapott kapcsolati karakterláncot (vagy olvassa be annak QR-kódját) — a rendszer automatikusan teszteli, és csak akkor adja hozzá, ha kapcsolódik. A közelben lévő emberekkel való beszélgetéshez a „Szerver indítása ezen az eszközön” lehetőséget is választhatja.
+3. Adja át a saját azonosítóját vagy QR-kódját annak, akivel beszélni szeretne. Ha a másik fél is megnyitotta az alkalmazást, közvetlenül kapcsolódhatnak és beszélgethetnek. Ha a másik fél nem nyitotta meg, az üzenet titkosítva a „letéti dobozban” marad, és akkor kézbesül, amikor megnyitja. A letéti dobozt továbbító szerver nem tudja elolvasni a tartalmat. A kézbesítetlen levelek legfeljebb 7 nap után automatikusan törlődnek.
 
 ## Ígéretek (amit nem teszünk)
 
@@ -45,10 +45,11 @@ Az őszinteség kedvéért a határokat is leírjuk. A kézbesítés érdekében
 - Több eszköz és több fiók külön használata (például munkahelyi és magán; az eszközök és a fiókok száma is ingyenes és korlátlan)
 - Automatikus biztonsági mentés (amikor valami megváltozik, a titkosított biztonsági mentés automatikusan a saját szerverére kerül. Új eszközön, a személyazonosság visszaállítása után a rendszer automatikusan megtalálja a biztonsági mentést, és felajánlja Önnek. A beállítások az új eszközre való átköltözésben is útmutatást adnak)
 - Minden névjegyhez saját maga által választott név (minden névjegyet átnevezhet; ez csak ezen az eszközön tárolódik. Azt is kiválaszthatja, hogy megjelenjen-e a név, amelyet az egyes névjegyek maguknak beállítottak)
-- 51 nyelv (angol plusz 50 nyelvi fájl), automatikusan kiválasztva az eszköz nyelvéhez igazodva
+- 108 nyelv (angol plusz 107 nyelvi fájl), automatikusan kiválasztva az eszköz nyelvéhez igazodva
 - Fotóval ellátott profil, matricák, helymegosztás
 - Parancsok használata, például `/help` (71 féle)
 - Az akkumulátorhoz igazodó energiamódok (automatikus / normál / energiatakarékos / vészhelyzeti). Ahogy merül az akkumulátor, a kézbesítési ellenőrzések ritkulnak, hogy az akkumulátor tovább tartson. Védelem katasztrófákra és más olyan helyzetekre, amikor nem tud tölteni
+- Biztonsági bejelentés (biztonsági körüzenet): az oldalsáv „Biztonsági bejelentés” pontjából küldje el a „Biztonságban vagyok” vagy a „Segítségre van szükségem” üzenetet minden kapcsolatának egyszerre. Helyadat nem csatolódik. A fogadó fél egy érintéssel visszaigazolhat, és a kapcsolatlistán 24 órán át biztonsági jelzés marad
 - Alsó fülek telefonon (Csevegések / Hívások / Névjegyek / Saját kártyám / Beállítások. Hogy mely fülek jelenjenek meg, a beállításokban választható ki)
 - Jól olvasható képernyők (figyelem a színkontrasztra, a szövegméretre és a csak billentyűzettel történő kezelésre)
 

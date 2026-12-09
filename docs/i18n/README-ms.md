@@ -23,9 +23,9 @@ Cara penggunaan yang terperinci ada dalam [manual](MANUAL-ms.md) (bahasa lain bo
 
 ## Cara penggunaan (3 langkah)
 
-1. Buka Breeze yang telah anda letakkan pada pelayan anda sendiri (atau alamat yang diberitahu oleh orang yang meletakkannya), dan tekan "Mulakan dengan ID rawak" (anda boleh memasukkan nama jika anda mahu). Itu sahaja persediaannya (tiada pendaftaran, tiada nombor telefon). Pada masa ini, sebuah "kunci" dicipta di dalam peranti, dan kunci itu menjadi identiti anda.
-2. Berikan ID atau kod QR anda kepada orang yang ingin anda ajak berbual.
-3. Jika pihak satu lagi juga membuka aplikasi, anda boleh berhubung secara terus dan berbual. Jika mereka tidak membukanya, mesej diletakkan dalam keadaan terenkripsi di dalam "peti simpanan", dan akan dihantar apabila mereka membukanya. Pelayan yang membawa peti simpanan tidak boleh membaca kandungannya. Surat yang tidak sampai akan dipadam secara automatik selepas maksimum 7 hari.
+1. Buka Breeze. Nama yang dicipta untuk anda sudah ada dalam medan nama — cuma ketik "Mula" dan anda sudah bersedia (anda boleh menyunting nama itu terlebih dahulu. Tiada pendaftaran, tiada nombor telefon). Pada ketika itu satu "kunci" dicipta di dalam peranti anda, dan kunci itu menjadi identiti anda. Satu ID juga dicipta secara automatik (nama @alias boleh ditetapkan kemudian dalam profil anda).
+2. Sambung ke server. Jika anda membuka Breeze yang dihoskan pada server anda sendiri, server itu digunakan sebagaimana adanya. Jika skrin "Server diperlukan" muncul, pilih "Tambah server anda" dan tampal rentetan sambungan yang anda terima daripada pengendali (atau imbas kod QR-nya) — ia diuji secara automatik dan ditambah hanya apabila berjaya disambung. Untuk bercakap dengan orang berdekatan, anda juga boleh memilih "Mulakan server pada peranti ini".
+3. Berikan ID atau kod QR anda kepada orang yang ingin anda ajak berbual. Jika pihak satu lagi juga membuka aplikasi, anda boleh berhubung secara terus dan berbual. Jika mereka tidak membukanya, mesej diletakkan dalam keadaan terenkripsi di dalam "peti simpanan", dan akan dihantar apabila mereka membukanya. Pelayan yang membawa peti simpanan tidak boleh membaca kandungannya. Surat yang tidak sampai akan dipadam secara automatik selepas maksimum 7 hari.
 
 ## Janji (perkara yang tidak kami lakukan)
 
@@ -45,10 +45,11 @@ Kami juga menulis skopnya dengan jujur. Untuk penghantaran, pelayan menyimpan be
 - Penggunaan berbilang peranti dan berbilang akaun (seperti untuk kerja dan peribadi. Bilangan peranti dan akaun kedua-duanya percuma dan tanpa had)
 - Sandaran automatik (apabila sesuatu berubah, sandaran terenkripsi disimpan secara automatik ke pelayan anda sendiri. Pada peranti baharu, setelah anda memulihkan identiti anda, sandaran ditemui secara automatik dan ditawarkan kepada anda. Tetapan juga memandu anda untuk berpindah ke peranti baharu)
 - Nama yang anda pilih untuk setiap kenalan (anda boleh menamakan semula setiap kenalan, disimpan hanya pada peranti ini. Anda juga boleh memilih sama ada nama yang ditetapkan oleh setiap kenalan untuk diri mereka sendiri dipaparkan)
-- 51 bahasa (Bahasa Inggeris ditambah 50 fail bahasa), dipilih secara automatik mengikut bahasa peranti anda
+- 108 bahasa (Bahasa Inggeris ditambah 107 fail bahasa), dipilih secara automatik mengikut bahasa peranti anda
 - Profil dengan gambar, pelekat, perkongsian lokasi
 - Operasi arahan seperti `/help` (71 jenis)
 - Mod kuasa mengikut bateri anda (automatik / biasa / penjimatan kuasa / kecemasan). Apabila bateri semakin berkurangan, semakan penghantaran dijarakkan supaya bateri tahan lebih lama. Perlindungan untuk bencana dan ketika anda tidak dapat mengecas
+- Pemberitahuan keselamatan (siaran keselamatan): daripada item "Pemberitahuan keselamatan" di bar sisi, hantar "Saya selamat" atau "Saya perlukan bantuan" kepada semua kenalan anda sekaligus. Tiada lokasi dilampirkan. Penerima boleh mengesahkan dengan satu ketikan, dan tanda keselamatan kekal dalam senarai kenalan selama 24 jam
 - Tab bawah pada telefon (Sembang / Panggilan / Kenalan / Kad saya / Tetapan. Tab mana yang dipaparkan boleh dipilih dalam tetapan)
 - Skrin yang mudah dibaca (menitikberatkan kontras warna, saiz teks, dan pengendalian dengan papan kekunci sahaja)
 

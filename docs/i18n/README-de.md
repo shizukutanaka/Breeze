@@ -23,9 +23,9 @@ Die ausführliche Nutzung steht in der [Anleitung](MANUAL-de.md) (weitere Sprach
 
 ## Nutzung (3 Schritte)
 
-1. Öffnen Sie das Breeze, das Sie auf Ihrem eigenen Server installiert haben (oder die Adresse, die Ihnen die installierende Person mitgeteilt hat), und drücken Sie „Mit einer zufälligen ID starten“ (Sie können einen Namen eingeben, wenn Sie möchten). Damit ist alles bereit (keine Registrierung, keine Telefonnummer). In diesem Moment wird in Ihrem Gerät ein „Schlüssel“ erzeugt, und dieser Schlüssel wird zu Ihrer Identität.
-2. Geben Sie Ihre ID oder Ihren QR-Code an die Person weiter, mit der Sie sprechen möchten.
-3. Wenn die andere Person die App ebenfalls geöffnet hat, verbinden Sie sich direkt und können sprechen. Wenn sie sie nicht geöffnet hat, wartet die Nachricht verschlüsselt in einem „Briefkasten“ und wird zugestellt, sobald sie die App öffnet. Der Server, der den Briefkasten transportiert, kann den Inhalt nicht lesen. Ein Brief, der nie zugestellt wird, wird nach spätestens 7 Tagen automatisch gelöscht.
+1. Öffnen Sie Breeze. Im Namensfeld steht bereits ein für Sie erzeugter Name — drücken Sie einfach „Los geht’s“, und alles ist bereit (Sie können den Namen vorher ändern. Keine Registrierung, keine Telefonnummer). In diesem Moment wird in Ihrem Gerät ein „Schlüssel“ erzeugt, und dieser Schlüssel wird zu Ihrer Identität. Auch eine ID wird automatisch erzeugt (einen @Alias-Namen können Sie später in Ihrem Profil festlegen).
+2. Verbinden Sie sich mit einem Server. Wenn Sie ein Breeze geöffnet haben, das auf Ihrem eigenen Server läuft, wird dieser Server so verwendet, wie er ist. Erscheint ein Bildschirm „Ein Server ist erforderlich“, wählen Sie „Deinen Server hinzufügen“ und fügen Sie die Verbindungszeichenfolge ein, die Sie von der betreibenden Person erhalten haben (oder scannen Sie deren QR-Code) — sie wird automatisch getestet und nur hinzugefügt, wenn die Verbindung gelingt. Um mit Menschen in Ihrer Nähe zu sprechen, können Sie auch „Server auf diesem Gerät starten“ wählen.
+3. Geben Sie Ihre ID oder Ihren QR-Code an die Person weiter, mit der Sie sprechen möchten. Wenn die andere Person die App ebenfalls geöffnet hat, verbinden Sie sich direkt und können sprechen. Wenn sie sie nicht geöffnet hat, wartet die Nachricht verschlüsselt in einem „Briefkasten“ und wird zugestellt, sobald sie die App öffnet. Der Server, der den Briefkasten transportiert, kann den Inhalt nicht lesen. Ein Brief, der nie zugestellt wird, wird nach spätestens 7 Tagen automatisch gelöscht.
 
 ## Versprechen (was wir nicht tun)
 
@@ -45,10 +45,11 @@ Auch den Umfang schreiben wir ehrlich. Zur Zustellung bewahrt der Server Dinge f
 - Nutzung mit mehreren Geräten und mehreren Konten (z. B. beruflich und privat. Sowohl die Geräteanzahl als auch die Kontenanzahl ist kostenlos und unbegrenzt)
 - Automatische Sicherung (wenn sich etwas ändert, wird eine verschlüsselte Sicherung automatisch auf Ihrem eigenen Server gespeichert. Auf einem neuen Gerät wird nach der Wiederherstellung Ihrer Identität automatisch eine Sicherung gefunden und Ihnen angeboten. Die Einstellungen führen Sie auch durch den Umzug auf ein neues Gerät)
 - Ein Name, den Sie für jeden Kontakt wählen (Sie können jeden Kontakt umbenennen, nur auf diesem Gerät gespeichert. Sie können auch wählen, ob der Name angezeigt wird, den jeder Kontakt selbst festgelegt hat)
-- 51 Sprachen (Englisch plus 50 Sprachdateien), automatisch passend zur Sprache Ihres Geräts ausgewählt
+- 108 Sprachen (Englisch plus 107 Sprachdateien), automatisch passend zur Sprache Ihres Geräts ausgewählt
 - Profile mit Foto, Sticker, Standortfreigabe
 - Befehlsbedienung wie `/help` (71 Arten)
 - Leistungsmodi passend zu Ihrem Akku (automatisch / normal / Energiesparen / Notfall). Wenn der Akku leerer wird, werden die Empfangsprüfungen weiter auseinandergezogen, damit der Akku länger hält. Eine Vorsorge für Katastrophen und andere Zeiten, in denen Sie nicht aufladen können
+- Sicherheitsmeldung: Senden Sie über die „Sicherheitsmeldung“ in der Seitenleiste an alle Ihre Kontakte auf einmal „Mir geht es gut“ oder „Ich brauche Hilfe“. Es wird kein Standort angehängt. Die empfangende Seite kann mit einem Fingertipp bestätigen, und in der Kontaktliste bleibt 24 Stunden lang ein Sicherheitszeichen
 - Untere Tabs auf einem Telefon (Chats / Anrufe / Kontakte / Meine Karte / Einstellungen. Welche Tabs angezeigt werden, kann in den Einstellungen gewählt werden)
 - Gut lesbare Bildschirme (Achtung auf Farbkontrast, Textgröße und Bedienung nur mit der Tastatur)
 

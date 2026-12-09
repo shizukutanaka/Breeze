@@ -27,16 +27,26 @@ Jokaisen tiedoston mukana on tarkistusluku (SHA256SUMS.txt). Jos olet huolissasi
 ### Ensiasetukset
 
 1. Avaa sovellus.
-2. Paina "Aloita satunnaisella tunnuksella". Siinä kaikki – olet valmis. Rekisteröitymistä tai puhelinnumeroa ei tarvita.
+2. Nimikentässä on jo sinulle luotu nimi. Paina vain "Aloita", niin olet valmis. Ei rekisteröitymistä, ei puhelinnumeroa.
 
-- Jos syötät kenttään painikkeen yläpuolella "Nimesi (näyttönimi)", aloitat sillä nimellä. Voit myös painaa painiketta kentän ollessa tyhjä. Näyttönimen voi vaihtaa myöhemmin asetusten profiiliosiossa.
-- On myös tapa luoda identiteetti nimellä ja Breeze-tunnuksella, jonka valitset itse. Tällöin annetaan palautuslause, joka näytetään näytöllä. Palautuslause on sanat, joilla voit tuoda identiteetin takaisin toisella laitteella. Kirjoita se muistiin paperille tai turvalliseen paikkaan.
+- Voit muokata nimeä ennen painamista. Jos tyhjennät sen, aloitat nimellä "Anonymous". Voit vaihtaa näyttönimen myöhemmin asetusten profiiliosiossa.
+- Breeze-tunnuksesi luodaan automaattisesti. @aliasta ei valita luotaessa; aseta se myöhemmin komennolla `/alias` tai profiilissasi.
+- On myös tapa luoda henkilöllisyys, joka antaa palautuslauseen: "Luo henkilöllisyys — ilmaiseksi", joka löytyy avaamalla "Palauta olemassa oleva tili". Siinä tapauksessa palautuslause näytetään näytöllä. Palautuslause on ne sanat, joilla voit tuoda kyseisen henkilöllisyyden takaisin toiselle laitteelle. Kirjoita se paperille tai johonkin turvalliseen paikkaan.
 - Jos haluat palauttaa aiemmin tekemäsi identiteetin, avaa "Palauta olemassa oleva tili", niin palautustavat (palauta varmuuskopiotiedostosta, palauta palautuslauseella, palauta tilillä + tunnuslauseella) tulevat näkyviin.
 - Kun luominen on valmis, näkyviin tulee kortti, joka ohjaa sinua suojaamaan avaimesi tunnuslauseella (se ei katoa ajan kuluttua). Tärkeän identiteetin kohdalla noudata ohjetta ja lisää suojaus.
 
 Tällöin laitteesi sisällä luodaan "avain". Se on itse identiteettisi.
 **Palvelimella ei ole tililuetteloa.** Identiteettisi on vain laitteesi sisällä.
 Tämä tulee tärkeäksi varmuuskopiointiluvussa (9).
+
+### Yhdistäminen palvelimeen
+
+Kun luominen on valmis, näkyviin voi tulla näyttö "Palvelin vaaditaan" (se ei tule näkyviin, kun avasit omalla palvelimellasi toimivan Breezen, koska sitä palvelinta käytetään sellaisenaan). Breezellä ei ole virallista palvelinta, joten valitse jokin seuraavista.
+
+- **Käynnistä palvelin tällä laitteella**: sisäänkäynti lähellä olevien ihmisten kanssa puhumiseen. Tämä laite toimii palvelimena niin kauan kuin se on täällä ja hereillä. Mitään ulkopuolista palvelinta ei käytetä.
+- **Lisää palvelimesi**: liitä vain se yksi "yhteysmerkkijono", jonka sait palvelimen operaattorilta. Se jäsennetään ja yhteys testataan automaattisesti, ja palvelin lisätään vain, kun yhteys onnistuu. Voit myös skannata QR-koodin. Kun kopioitu yhteysmerkkijono on leikepöydälläsi, näkyviin tulee myös painike, jolla sen voi lisätä suoraan.
+
+Palvelimen ylläpito on kuvattu erillisessä asennusoppaassa.
 
 ### Entisestä "kertakäyttöidentiteetistä"
 
@@ -62,7 +72,7 @@ Jos myös toisella henkilöllä on sovellus auki, voitte yhdistyä suoraan ja ke
 
 - Kirjoita vain viesti ja lähetä se. Voit lähettää myös kuvia, tarroja ja sijainnin.
 - Avaa syöttökentän vieressä oleva "+", niin tiedostoliitteet, ääniviestit, äänisyöttö, sijaintitiedot, tarrat, asetus "vastausta ei tarvita" ja muuta tulee näkyviin yhdessä.
-- **Tiedostojen lähetys**: Kahdenkeskisissä keskusteluissa enintään 50 MB. Ryhmissä se on pienempi, noin 50 KB.
+- **Tiedostojen lähetys**: Kahdenkeskisissä keskusteluissa enintään 50 MB. Ryhmissä se on pienempi, noin 45 KB.
 - Vaaralliset tiedostomuodot, kuten suoritettavat tiedostot, estetään automaattisesti.
 - Jos toisella henkilöllä ei ole sovellusta auki, viesti asetetaan edelleen salattuna "postilaatikkoon" ja toimitetaan, kun hän avaa sovelluksen. Postilaatikkoa kuljettava palvelin ei voi lukea sisältöä. Kirjeet, joita ei koskaan toimiteta, poistetaan automaattisesti **viimeistään 7 päivän** kuluttua.
 - Keskusteluhistorian voi viedä tiedostoon ja tuoda siitä.
@@ -87,7 +97,7 @@ Jotkin toiminnot, kuten asetukset ja laitteiden linkitys, tehdään komennoilla.
 
 - Ryhmässä voi olla enintään **1 000 henkilöä**.
 - Luot ryhmän syöttämällä vain ryhmän nimen kohdassa "Luo ryhmä" valikossa "Lisää ystävä" (voit luoda sen myös komennolla `/newgroup`). Kutsut tehdään "Ryhmäkutsulinkillä". Linkin saanut henkilö voi liittyä syöttämällä nimensä.
-- Myös ryhmissä voi lähettää tiedostoja, mutta raja on pienempi, noin 50 KB. Ääniviestejä ei vielä voi lähettää ryhmissä.
+- Myös ryhmissä voi lähettää tiedostoja, mutta raja on pienempi, noin 45 KB. Ääniviestejä ei vielä voi lähettää ryhmissä.
 - Jos jäsen käyttää sovelluksen vanhaa versiota, ryhmä ei voi käyttää uudempaa, turvallisempaa tilaa (ryhmä v5), ja näytöllä näkyy varoitus. Se otetaan käyttöön, kun kaikilla on uusin versio.
 
 ---
@@ -110,7 +120,7 @@ Jotkin toiminnot, kuten asetukset ja laitteiden linkitys, tehdään komennoilla.
 - **Tilin luominen**: Paina painiketta "+" tilivälilehtien vieressä yhteystietoluettelon aivan yläosassa. Syötä nimi ja valitse kuvake-emoji, niin uusi tili luodaan ja siihen vaihdetaan automaattisesti.
 - **Tilien vaihtaminen**: Tilivälilehdet näkyvät aina yhteystietoluettelon aivan yläosassa. Vaihda painamalla yhtä (tietokoneella voit vaihtaa myös näppäimillä Ctrl+1–9). Paina välilehteä pitkään nimetäksesi sen uudelleen, vaihtaaksesi sen kuvakkeen tai poistaaksesi sen.
 - Yhteystiedot ja avaimet ovat erilliset jokaisella tilillä. Vaihda yhteystietoja uudelleen jokaisella tilillä.
-- Kieli valitaan automaattisesti 51 kielestä, englanti mukaan lukien, laitteesi kielen mukaan.
+- Kieli valitaan automaattisesti 108 kielestä, englanti mukaan lukien, laitteesi kielen mukaan.
 
 ---
 
@@ -139,6 +149,16 @@ Asetuksessa "Virtatila" voit valita, miten akkua käytetään.
 Akkua kuluttaa ei viestinnän määrä vaan se, kuinka monta kertaa radio herää. Siksi lähetyspuolta ei harvenneta; vain kuuntelupuoli harvennetaan. Lähetys lähtee silti heti, kuten aina. Kun aloitat lataamisen, se siirtyy automaattisesti yhden askeleen takaisin kevyempään suuntaan.
 
 Laitteilla, jotka eivät voi lukea akun tasoa automaattisesti (kuten iPhone-selain), "Automaattinen" toimii kuten Normaali, ja manuaalinen valinta toimii valitulla tavalla.
+
+### Turvailmoitus
+
+Sivupalkin "Turvailmoitus"-painikkeesta voit lähettää nykyisen tilasi kaikille yhteystiedoillesi kerralla. Käytä sitä katastrofissa tai vastaavassa tilanteessa.
+
+- Voit lähettää vain kahta lajia: "Olen turvassa" ja "Tarvitsen apua". Sijaintia ei liitetä.
+- Vastaanottaja näkee näyttävän kortin ja voi vastata "Kuittaa" yhdellä napautuksella. Turvamerkki pysyy yhteystietoluettelossa 24 tuntia.
+- Liiallisen lähettämisen estämiseksi toistuvat lähetykset hajautetaan (5 minuuttia samalle lajille, 60 sekuntia myös lajia vaihtaessasi).
+- Jos toisen henkilön sovellus ei tue turvailmoitusta, se saapuu tavallisena viestinä.
+- Hätävirtatilassa "Turvailmoitus"-painike korostetaan punaisella.
 
 ---
 
@@ -227,7 +247,7 @@ Jos päivityksen aikana menee jotain pieleen (esimerkiksi tiedoston tarkistus ei
 |---|---|
 | Viestejä ei voi lähettää | Tarkista, ettei laitteesi kello ole väärässä. Jos aika on väärä, lähetys epäonnistuu. |
 | Ei tavoita toista henkilöä | Se odottaa postilaatikossa, kunnes toinen henkilö avaa sovelluksen (enintään 7 päivää). |
-| Tiedostoja ei voi lähettää | Tarkista, ettet ylitä kokorajaa (kahdenkeskisissä 50 MB, ryhmissä noin 50 KB) ja ettei tiedostoa estetä vaarallisena muotona. |
+| Tiedostoja ei voi lähettää | Tarkista, ettet ylitä kokorajaa (kahdenkeskisissä 50 MB, ryhmissä noin 45 KB) ja ettei tiedostoa estetä vaarallisena muotona. |
 | Puhelun vahvistuskoodi ei täsmää | Katkaise puhelu ja soita uudelleen. Älä jatka, kun se ei täsmää. |
 | Unohtunut tunnuslause | Palautus on mahdotonta. Luo uusi identiteetti ja kerro yhteyshenkilöillesi uudelleen. |
 | Kadonnut laite | Jos sinulla on varmuuskopio, voit palauttaa uudella laitteella. Jos ei, siitä tulee uusi identiteetti. |
@@ -247,4 +267,4 @@ Yksityiskohtainen vertailu muihin viestisovelluksiin on arkiston "vertailusivull
 
 ---
 
-*Tämä opas vastaa Breezen tilaa 25.11.2026.*
+*Tämä opas vastaa Breezen tilaa 9.12.2026.*

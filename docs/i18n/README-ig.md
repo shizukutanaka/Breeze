@@ -23,9 +23,9 @@ Nkọwa ojiji zuru oke dị n'ime [akwụkwọ ntuziaka](MANUAL-ig.md) (ị nwer
 
 ## Otu esi eji ya (usoro 3)
 
-1. Mepee Breeze ị tinyere na sava nke gị (ma ọ bụ adreesị onye tinyere ya gwara gị), ma pịa "Malite na ID enweghị usoro" (ị nwere ike itinye aha ma ọ bụrụ na ịchọrọ). Naanị ya, nkwadebe agwụla (enweghị ndebanye aha, enweghị nọmba ekwentị). N'oge a, a na-emepụta "igodo" n'ime ngwaọrụ gị, ọ bụkwa njirimara gị.
-2. Nye onye ị chọrọ ịgwa okwu ID gị ma ọ bụ koodu QR gị.
-3. Ọ bụrụ na onye nke ọzọ emepela ngwa ahụ, unu ga-ejikọ ozugbo ma kwurịta okwu. Ọ bụrụ na o meghereghị ya, ozi ahụ na-anọ n'ime "igbe nchekwa" n'ezoro ezo, ọ ga-erukwa ya mgbe o meghere ya. Sava na-ebu igbe nchekwa ahụ enweghị ike ịgụ ihe dị n'ime ya. Akwụkwọ ozi ndị na-erughị na-ehichapụ onwe ha mgbe ụbọchị 7 gachara na kacha.
+1. Mepee Breeze. Aha e kereere gị adịlarị n’ọhịa aha — naanị pịa «Malite» ma ị dịla njikere (ị nwere ike dezie aha ahụ tupu oge. Enweghị ndebanye aha, enweghị nọmba ekwentị). N’oge ahụ, a na-emepụta «igodo» n’ime ngwaọrụ gị, igodo ahụ wee ghọọ njirimara gị. A na-emepụtakwa ID na-akpaghị aka (enwere ike ịtọ aha @alias ma emechaa na profaịlụ gị).
+2. Jikọọ na sava. Ọ bụrụ na ị mepee Breeze a na-anabata na sava nke gị, a na-eji sava ahụ dịka ọ dị. Ọ bụrụ na ihuenyo «Achọrọ sava» apụta, họrọ «Tinye sava gị» ma mado eriri njikọ ị nwetara n’aka onye ọrụ (ma ọ bụ nyochaa koodu QR ya) — a na-anwale ya na-akpaghị aka ma a na-etinye ya naanị mgbe ọ jikọtara. Iji kwurịta okwu n’etiti ndị nọ nso, ị nwekwara ike ịhọrọ «Malite sava na ngwaọrụ a».
+3. Nye onye ị chọrọ ịgwa okwu ID gị ma ọ bụ koodu QR gị. Ọ bụrụ na onye nke ọzọ emepela ngwa ahụ, unu ga-ejikọ ozugbo ma kwurịta okwu. Ọ bụrụ na o meghereghị ya, ozi ahụ na-anọ n'ime "igbe nchekwa" n'ezoro ezo, ọ ga-erukwa ya mgbe o meghere ya. Sava na-ebu igbe nchekwa ahụ enweghị ike ịgụ ihe dị n'ime ya. Akwụkwọ ozi ndị na-erughị na-ehichapụ onwe ha mgbe ụbọchị 7 gachara na kacha.
 
 ## Nkwa (ihe anyị na-agaghị eme)
 
@@ -45,10 +45,11 @@ Anyị ga-edekwa oke ya n'eziokwu. Iji ziga, sava na-echekwa ozi ruo nwa oge (en
 - Iji ọtụtụ ngwaọrụ na ọtụtụ akaụntụ (dịka maka ọrụ na nke onwe. Ọnụọgụ ngwaọrụ na akaụntụ bụ n'efu na-enweghị oke)
 - Nkwado na-akpaghị aka (mgbe ihe gbanwere, a na-echekwa nkwado ezoro ezo na-akpaghị aka na sava nke gị. Na ngwaọrụ ọhụrụ, ozugbo i weghachitere njirimara gị, a na-achọta nkwado na-akpaghị aka ma nye gị ya. Ntọala na-eduzikwa gị ịkwaga na ngwaọrụ ọhụrụ)
 - Aha ị họọrọ maka kọntaktị ọ bụla (ị nwere ike ịdegharị aha kọntaktị ọ bụla, nke echekwara naanị na ngwaọrụ a. Ị nwekwara ike ịhọrọ ma a ga-egosi aha kọntaktị ọ bụla tọrọ maka onwe ya)
-- Asụsụ 51 (Bekee na faịlụ asụsụ 50), a na-ahọrọ ya na-akpaghị aka ka o kwekọọ n'asụsụ ngwaọrụ gị
+- Asụsụ 108 (Bekee na faịlụ asụsụ 107), a na-ahọrọ ya na-akpaghị aka ka o kwekọọ n'asụsụ ngwaọrụ gị
 - Profaịlụ nwere foto, stika, ikesa ọnọdụ
 - Ọrụ iwu dịka `/help` (ụdị 71)
 - Ụdị ike dabara na batrị gị (na-akpaghị aka / nkịtị / ichekwa ike / mberede). Ka batrị na-ebelata, a na-agbatị oge nlele nnyefe ka batrị na-adị ogologo. Nchebe maka ọdachi na oge ndị ọzọ ị na-enweghị ike ịchaji
+- Ọkwa nchekwa (mgbasa ozi nchekwa): site n’ihe «Ọkwa nchekwa» dị na sidebar, ziga «Adị m mma» ma ọ bụ «Achọrọ m enyemaka» nye ndị kọntaktị gị niile n’otu oge. Enweghị ebe a ga-ejikọ. Onye nnata nwere ike ikwenye site n’otu mmetụ, akara nchekwa na-anọgidekwa na ndepụta kọntaktị ruo awa 24
 - Taabụ ndị dị n'okpuru na ekwentị (Mkparịta ụka / Oku / Kọntaktị / Kaadị m / Ntọala. Taabụ ndị a ga-egosi enwere ike ịhọrọ na ntọala)
 - Ihuenyo ndị dị mfe ịgụ (nlebara anya na ọdịiche agba, nha ederede, na iji naanị kiiboodu rụọ ọrụ)
 

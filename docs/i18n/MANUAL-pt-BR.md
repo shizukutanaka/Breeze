@@ -27,16 +27,26 @@ Cada arquivo acompanha valores de verificação (SHA256SUMS.txt). Quem quiser po
 ### Configuração inicial
 
 1. Abra o aplicativo.
-2. Toque em “Começar com um ID aleatório”. Só isso e está pronto. Sem cadastro e sem número de telefone.
+2. O campo de nome já contém um nome gerado para você. Basta tocar em “Começar” e está pronto. Sem cadastro e sem número de telefone.
 
-- Se você digitar “Seu nome (nome de exibição)” no campo acima do botão, começará com esse nome. Você também pode tocar no botão com o campo vazio. O nome de exibição pode ser alterado depois, na seção de perfil das configurações.
-- Também há um modo de criar uma identidade com um nome e um ID do Breeze escolhidos por você. Nesse caso, uma frase de recuperação é emitida e exibida na tela. A frase de recuperação são as palavras que permitem trazer essa identidade de volta em outro dispositivo. Anote-a no papel ou em algum lugar seguro.
+- Você pode editar o nome antes de tocar. Se o apagar, você começa como “Anonymous”. Você pode mudar o nome de exibição depois, na seção de perfil das configurações.
+- Seu ID do Breeze é criado automaticamente. O @alias não é escolhido na criação; defina-o depois com o comando `/alias` ou no seu perfil.
+- Também há uma forma de criar uma identidade que emite uma frase de recuperação: “Criar identidade — Grátis”, encontrada ao abrir “Restaurar uma conta existente”. Nesse caso, uma frase de recuperação é mostrada na tela. A frase de recuperação são as palavras que permitem trazer essa identidade de volta em outro dispositivo. Anote-a em papel ou em algum lugar seguro.
 - Se você quiser trazer de volta uma identidade que criou antes, abra “Restaurar uma conta existente” e os métodos de recuperação (restaurar de um arquivo de backup, recuperar com uma frase de recuperação, restaurar com conta + senha) aparecem.
 - Quando a criação termina, aparece um cartão orientando você a proteger sua chave com uma frase secreta (ele não desaparece depois de um tempo). Para uma identidade importante, siga a orientação e adicione a proteção.
 
 Nesse momento, uma “chave” é criada dentro do seu dispositivo. Ela é a sua própria identidade.
 **Não há lista de contas no servidor.** Sua identidade existe apenas dentro do seu dispositivo.
 Esse ponto se torna importante no capítulo sobre backup (9).
+
+### Conectar-se a um servidor
+
+Quando a criação termina, pode aparecer uma tela “É necessário um servidor” (ela não aparece quando você abriu um Breeze hospedado no seu próprio servidor, porque esse servidor é usado como está). O Breeze não tem um servidor oficial, então escolha uma das opções a seguir.
+
+- **Iniciar um servidor neste dispositivo**: uma entrada para falar com pessoas próximas. Este dispositivo atua como servidor enquanto está aqui e acordado. Nenhum servidor externo é usado.
+- **Adicionar seu servidor**: basta colar a única “sequência de conexão” que você recebeu do operador do servidor. Ela é analisada e a conexão é testada automaticamente, e o servidor só é adicionado quando conecta. Você também pode ler um código QR. Quando uma sequência de conexão copiada está na sua área de transferência, também aparece um botão para adicioná-la diretamente.
+
+Como hospedar um servidor está no “guia de instalação”, em separado.
 
 ### Sobre a antiga “identidade descartável”
 
@@ -62,7 +72,7 @@ Se a outra pessoa também estiver com o aplicativo aberto, vocês se conectam di
 
 - Basta digitar a mensagem e enviar. Também é possível enviar fotos, figurinhas e localização.
 - Abra o “+” ao lado do campo de entrada e anexos de arquivos, mensagens de voz, entrada por voz, localização, figurinhas, a configuração “não precisa responder” e muito mais aparecem juntos.
-- **Envio de arquivos**: em conversas individuais, até 50 MB. Em grupos, o limite é menor, cerca de 50 KB.
+- **Envio de arquivos**: em conversas individuais, até 50 MB. Em grupos, o limite é menor, cerca de 45 KB.
 - Arquivos em formatos perigosos, como executáveis, são bloqueados automaticamente.
 - Se a outra pessoa não estiver com o aplicativo aberto, a mensagem fica guardada, ainda criptografada, na “caixa de espera” e é entregue quando ela abrir o aplicativo. O servidor que transporta a caixa de espera não consegue ler o conteúdo. Cartas que não forem entregues são apagadas automaticamente em **no máximo 7 dias**.
 - O histórico de conversas pode ser exportado para um arquivo e importado.
@@ -87,7 +97,7 @@ Algumas operações, como configurações e vínculo de dispositivos, são feita
 
 - Os grupos comportam até **1.000 pessoas**.
 - Para criar, basta digitar o nome do grupo em “Criar um grupo”, dentro de “Adicionar amigo” (também é possível criar com o comando `/newgroup`). O convite é feito pelo “link de convite do grupo”. Quem receber o link pode participar digitando o nome.
-- Também é possível enviar arquivos em grupos, mas o limite é menor, cerca de 50 KB. Mensagens de voz ainda não podem ser enviadas em grupos.
+- Também é possível enviar arquivos em grupos, mas o limite é menor, cerca de 45 KB. Mensagens de voz ainda não podem ser enviadas em grupos.
 - Se houver membros usando uma versão antiga do aplicativo, o novo método mais seguro (grupo v5) não poderá ser usado nesse grupo, e um aviso aparecerá na tela. Ele é ativado quando todos estiverem na versão mais recente.
 
 ---
@@ -110,7 +120,7 @@ Algumas operações, como configurações e vínculo de dispositivos, são feita
 - **Como criar uma conta**: toque no botão “+” ao lado das abas de contas, bem no topo da lista de contatos. Digite um nome e escolha um emoji de ícone, e uma nova conta é criada e selecionada automaticamente.
 - **Trocar de conta**: as abas de contas são sempre exibidas bem no topo da lista de contatos. Toque em uma para trocar (em um computador, também é possível trocar com Ctrl+1–9). Toque e segure uma aba para renomeá-la, mudar seu ícone ou excluí-la.
 - Contatos e chaves são separados para cada conta. Troque contatos novamente para cada conta.
-- O idioma é selecionado automaticamente entre 51 idiomas, incluindo o inglês, de acordo com o idioma do seu dispositivo.
+- O idioma é selecionado automaticamente entre 108 idiomas, incluindo o inglês, de acordo com o idioma do seu dispositivo.
 
 ---
 
@@ -139,6 +149,16 @@ Na configuração “Modo de energia”, você pode escolher como a bateria é u
 O que consome a bateria não é a quantidade de comunicação, mas o número de vezes que o rádio acorda. Por isso, o lado que envia não é espaçado; apenas o lado que escuta. O envio continua saindo na hora, como sempre. Quando você começa a carregar, ele volta automaticamente um passo em direção ao lado mais leve.
 
 Em dispositivos que não conseguem ler o nível da bateria automaticamente (como um iPhone no navegador), “Automático” se comporta como Normal, e uma escolha manual funciona como escolhida.
+
+### Aviso de segurança
+
+No botão “Aviso de segurança”, na barra lateral, você pode enviar seu estado atual para todos os seus contatos de uma vez. Use em um desastre ou situação semelhante.
+
+- Você só pode enviar dois tipos: “Estou bem” e “Preciso de ajuda”. Nenhuma localização é anexada.
+- Quem recebe vê um cartão de destaque e pode responder “Confirmar” com um toque. Um marcador de segurança permanece na lista de contatos por 24 horas.
+- Para evitar envios excessivos, os envios repetidos são espaçados (5 minutos para o mesmo tipo, 60 segundos mesmo quando você muda o tipo).
+- Se o aplicativo da outra pessoa não oferecer suporte ao aviso de segurança, ele chega como uma mensagem comum.
+- No modo de energia de emergência, o botão “Aviso de segurança” é destacado em vermelho.
 
 ---
 
@@ -227,7 +247,7 @@ Se algo falhar durante a atualização (os valores de verificação não coincid
 |---|---|
 | Não consigo enviar mensagens | Verifique se o relógio do dispositivo não está adiantado ou atrasado. Com o relógio errado, o envio falha. |
 | Não chega para a outra pessoa | Até a outra pessoa abrir o aplicativo, a mensagem espera na caixa de espera (no máximo 7 dias). |
-| Não consigo enviar arquivos | Verifique se você não ultrapassou o limite de tamanho (50 MB individual, cerca de 50 KB em grupos) e se o arquivo não foi bloqueado como formato perigoso. |
+| Não consigo enviar arquivos | Verifique se você não ultrapassou o limite de tamanho (50 MB individual, cerca de 45 KB em grupos) e se o arquivo não foi bloqueado como formato perigoso. |
 | O código de confirmação da chamada não coincide | Encerre a chamada e ligue de novo. Não continue sem coincidir. |
 | Esqueci a frase secreta | Não é possível restaurar. Crie uma nova identidade e avise seus contatos novamente. |
 | Perdi o dispositivo | Se houver backup, você pode recuperar em um novo dispositivo. Se não houver, será uma nova identidade. |
@@ -247,4 +267,4 @@ A comparação detalhada com outros mensageiros está escrita na “página de c
 
 ---
 
-*Este manual reflete o estado do Breeze em 2026-11-25.*
+*Este manual reflete o estado do Breeze em 2026-12-09.*

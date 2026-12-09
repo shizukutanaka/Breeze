@@ -23,9 +23,9 @@ Detaljna je uporaba u [uputama](MANUAL-hr.md) (druge jezike možete odabrati na 
 
 ## Uporaba (3 koraka)
 
-1. Otvorite Breeze koji ste postavili na svoj poslužitelj (ili adresu koju vam je rekao onaj tko ga je postavio) i pritisnite «Započni s nasumičnim ID-jem» (ime možete unijeti ako želite). Time je priprema gotova (ne treba ni registracija ni broj telefona). Tada se u vašem uređaju stvara «ključ» i on postaje vaš identitet.
-2. Dajte svoj ID ili QR kod osobi s kojom želite razgovarati.
-3. Ako i druga strana otvori aplikaciju, možete se izravno povezati i razgovarati. Ako je ne otvori, pismo se šifrirano stavlja u «spremnik za čuvanje» i dostavlja se kad je otvori. Poslužitelj koji prenosi spremnik ne može pročitati sadržaj. Pisma koja ne budu dostavljena automatski se brišu najkasnije za 7 dana.
+1. Otvorite Breeze. Polje za ime već sadrži ime stvoreno za vas — samo pritisnite «Započni» i spremni ste (ime možete prije urediti. Bez registracije, bez broja telefona). U tom se trenutku u vašem uređaju stvara «ključ» i taj ključ postaje vaš identitet. Automatski se stvara i ID (naziv @alias možete postaviti kasnije u svom profilu).
+2. Povežite se s poslužiteljem. Ako ste otvorili Breeze koji radi na vašem vlastitom poslužitelju, taj se poslužitelj koristi takav kakav jest. Ako se pojavi zaslon «Potreban je poslužitelj», odaberite «Dodajte svoj poslužitelj» i zalijepite povezujući niz koji ste dobili od operatera (ili skenirajte njegov QR kod) — automatski se testira i dodaje samo kada se poveže. Za razgovor s ljudima u blizini možete odabrati i «Pokreni poslužitelj na ovom uređaju».
+3. Dajte svoj ID ili QR kod osobi s kojom želite razgovarati. Ako i druga strana otvori aplikaciju, možete se izravno povezati i razgovarati. Ako je ne otvori, pismo se šifrirano stavlja u «spremnik za čuvanje» i dostavlja se kad je otvori. Poslužitelj koji prenosi spremnik ne može pročitati sadržaj. Pisma koja ne budu dostavljena automatski se brišu najkasnije za 7 dana.
 
 ## Obećanja (ono što ne radimo)
 
@@ -45,10 +45,11 @@ Iskreno pišemo i opseg. Radi dostave, na poslužitelju postoji kratkotrajno ču
 - Korištenje više uređaja i više računa (na primjer, poslovni i privatni. I broj uređaja i broj računa besplatni su i neograničeni)
 - Automatska sigurnosna kopija (kada se nešto promijeni, šifrirana sigurnosna kopija automatski se sprema na vaš poslužitelj. Na novom uređaju, kada oporavite identitet, sigurnosna kopija automatski se pronalazi i nudi vam se. Postavke vas također vode kroz prelazak na novi uređaj)
 - Ime koje sami birate za svaki kontakt (svaki kontakt možete preimenovati, a čuva se samo na ovom uređaju. Možete odabrati i prikazuje li se ime koje je svaki kontakt sam sebi postavio)
-- 51 jezik (engleski i 50 jezičnih datoteka), automatski se bira prema jeziku vašeg uređaja
+- 108 jezik (engleski i 107 jezičnih datoteka), automatski se bira prema jeziku vašeg uređaja
 - Profil s fotografijom, naljepnice, dijeljenje lokacije
 - Naredbene operacije poput `/help` (71 vrsta)
 - Načini napajanja prilagođeni vašoj bateriji (automatski / normalni / ušteda energije / hitni). Kako se baterija prazni, provjere isporuke razrjeđuju se kako bi baterija dulje trajala. Zaštita za katastrofe i druga vremena kada se ne možete napuniti
+- Provjera sigurnosti (sigurnosno emitiranje): iz stavke «Provjera sigurnosti» na bočnoj traci pošaljite «Siguran/na sam» ili «Trebam pomoć» svim svojim kontaktima odjednom. Ne prilaže se nikakva lokacija. Strana koja primi može potvrditi jednim dodirom, a oznaka sigurnosti ostaje na popisu kontakata 24 sata
 - Donje kartice na telefonu (Razgovori / Pozivi / Kontakti / Moja kartica / Postavke. Koje će se kartice prikazivati može se odabrati u postavkama)
 - Čitljivi zasloni (pozornost na kontrast boja, veličinu teksta i upravljanje samo tipkovnicom)
 

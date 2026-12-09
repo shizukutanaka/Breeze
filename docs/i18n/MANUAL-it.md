@@ -27,16 +27,26 @@ Ogni file è accompagnato da un valore di controllo (SHA256SUMS.txt). Se sei pre
 ### Prima configurazione
 
 1. Apri l'app.
-2. Premi «Inizia con un ID casuale». Con questo la preparazione è completa. Nessuna registrazione, nessun numero di telefono.
+2. Il campo del nome contiene già un nome generato per te. Premi semplicemente «Inizia» e sei pronto. Nessuna registrazione, nessun numero di telefono.
 
-- Se nel campo sopra il pulsante inserisci «Il tuo nome (nome visualizzato)», inizi con quel nome. Puoi anche premere il pulsante lasciando il campo vuoto. Il nome visualizzato si può cambiare in seguito, nella sezione del profilo delle impostazioni.
-- C'è anche un modo per creare un'identità con un nome e un ID Breeze scelti da te. In quel caso, viene emessa una frase di recupero, mostrata sullo schermo. La frase di recupero è l'insieme di parole che ti permette di riportare quell'identità su un altro dispositivo. Annotala su carta o in un luogo sicuro.
+- Puoi modificare il nome prima di premere. Se lo cancelli, inizi come «Anonymous». Puoi cambiare il nome visualizzato più tardi, nella sezione profilo delle impostazioni.
+- Il tuo ID Breeze viene creato automaticamente. L’@alias non si sceglie alla creazione; impostalo più tardi con il comando `/alias` o nel tuo profilo.
+- C’è anche un modo di creare un’identità che emette una frase di recupero: «Crea identità — Gratis», che si trova aprendo «Ripristina un account esistente». In quel caso, una frase di recupero viene mostrata sullo schermo. La frase di recupero sono le parole che ti permettono di riportare quell’identità su un altro dispositivo. Scrivila su carta o in un posto sicuro.
 - Se vuoi recuperare un'identità che hai creato in precedenza, apri «Ripristina un account esistente» e compariranno i metodi di recupero (ripristina da un file di backup, recupera con una frase di recupero, ripristina con account + passphrase).
 - Quando la creazione finisce, compare una scheda che ti guida a proteggere la tua chiave con una frase segreta (non scompare dopo un po' di tempo). Per un'identità importante, segui la guida e aggiungi la protezione.
 
 In quel momento, dentro il tuo dispositivo viene creata una «chiave». Quella è la tua identità stessa.
 **Sul server non c'è un elenco degli account.** La tua identità esiste solo dentro il tuo dispositivo.
 Questo punto diventa importante nel capitolo sul backup (9).
+
+### Collegarsi a un server
+
+Quando la creazione finisce, può apparire una schermata «È necessario un server» (non appare quando hai aperto un Breeze ospitato sul tuo server, perché quel server viene usato così com’è). Breeze non ha un server ufficiale, quindi scegli una delle seguenti possibilità.
+
+- **Avvia un server su questo dispositivo**: un ingresso per parlare con persone vicine. Questo dispositivo fa da server finché è qui e sveglio. Non viene usato nessun server esterno.
+- **Aggiungi il tuo server**: incolla semplicemente l’unica «stringa di connessione» ricevuta dall’operatore del server. Viene analizzata e la connessione viene provata automaticamente, e il server viene aggiunto solo quando la connessione riesce. Puoi anche scansionare un codice QR. Quando una stringa di connessione copiata è nei tuoi appunti, appare anche un pulsante per aggiungerla direttamente.
+
+Come ospitare un server è spiegato nella separata «guida all’installazione sul proprio server».
 
 ### Sulla precedente «identità usa e getta»
 
@@ -62,7 +72,7 @@ Se anche l'altra persona ha l'app aperta, vi collegate direttamente e potete par
 
 - Basta scrivere un messaggio e inviarlo. Si possono inviare anche foto, adesivi e informazioni sulla posizione.
 - Apri il «+» accanto al campo di inserimento e compariranno insieme gli allegati, i messaggi vocali, l'input vocale, le informazioni sulla posizione, gli adesivi, l'impostazione «non serve rispondere» e altro ancora.
-- **Invio di file**: fino a 50MB nelle conversazioni individuali. Nei gruppi è più piccolo, circa 50KB.
+- **Invio di file**: fino a 50MB nelle conversazioni individuali. Nei gruppi è più piccolo, circa 45KB.
 - I file in formati pericolosi, come i file eseguibili, vengono bloccati automaticamente.
 - Quando l'altra persona non ha l'app aperta, il messaggio attende, cifrato così com'è, in una «casella di deposito» e viene consegnato quando apre l'app. Il server che trasporta la casella di deposito non può leggerne il contenuto. Una lettera mai consegnata viene eliminata automaticamente dopo **al massimo 7 giorni**.
 - La cronologia delle conversazioni può essere esportata in un file e importata.
@@ -87,7 +97,7 @@ Alcune operazioni, come le impostazioni e il collegamento dei dispositivi, si ef
 
 - In un gruppo possono entrare fino a **1.000 persone**.
 - Per crearlo basta inserire un nome del gruppo in «Crea un gruppo», dentro «Aggiungi amico» (puoi anche crearlo con il comando `/newgroup`). Gli inviti si fanno dal «collegamento di invito al gruppo». Chi riceve il collegamento può partecipare inserendo il proprio nome.
-- Anche nei gruppi si possono inviare file, ma il limite è più piccolo, circa 50KB. I messaggi vocali nei gruppi non si possono ancora inviare.
+- Anche nei gruppi si possono inviare file, ma il limite è più piccolo, circa 45KB. I messaggi vocali nei gruppi non si possono ancora inviare.
 - Se c'è un membro che usa una versione vecchia dell'app, in quel gruppo non si può usare il nuovo metodo più sicuro (gruppo v5) e sullo schermo compare un avviso. Diventa attivo quando tutti aggiornano all'ultima versione.
 
 ---
@@ -110,7 +120,7 @@ Alcune operazioni, come le impostazioni e il collegamento dei dispositivi, si ef
 - **Come creare un account**: premi il pulsante «+» accanto alle schede degli account, in cima all'elenco dei contatti. Inserisci un nome e scegli un'emoji come icona, e un nuovo account verrà creato e selezionato automaticamente.
 - **Cambiare account**: le schede degli account sono sempre mostrate in cima all'elenco dei contatti. Premine una per cambiare (su un computer puoi anche cambiare con Ctrl+1–9). Tieni premuta una scheda per rinominarla, cambiarne l'icona o eliminarla.
 - I contatti e le chiavi sono separati per ciascun account. Scambia di nuovo i contatti per ciascun account.
-- La lingua viene scelta automaticamente tra 51 lingue, inglese compreso, in base alla lingua del tuo dispositivo.
+- La lingua viene scelta automaticamente tra 108 lingue, inglese compreso, in base alla lingua del tuo dispositivo.
 
 ---
 
@@ -139,6 +149,16 @@ Nell'impostazione «Modalità di energia» puoi scegliere come viene usata la ba
 Ciò che consuma la batteria non è la quantità di comunicazione, ma il numero di volte in cui la radio si sveglia. Perciò il lato che invia non viene diradato; solo quello che ascolta. L'invio parte comunque subito, come sempre. Quando inizi a caricare, torna automaticamente di un passo verso il lato più leggero.
 
 Sui dispositivi che non possono leggere automaticamente il livello della batteria (come un browser su iPhone), «Automatica» si comporta come Normale, e una scelta manuale funziona come scelto.
+
+### Avviso di sicurezza
+
+Dal pulsante «Avviso di sicurezza» nella barra laterale, puoi inviare il tuo stato attuale a tutti i tuoi contatti in una volta. Usalo in un disastro o in una situazione simile.
+
+- Puoi inviare solo due tipi: «Sto bene» e «Ho bisogno di aiuto». Non viene allegata nessuna posizione.
+- Chi riceve vede una scheda ben visibile e può rispondere «Conferma» con un tocco. Un segno di sicurezza resta nell’elenco dei contatti per 24 ore.
+- Per evitare invii eccessivi, gli invii ripetuti sono distanziati (5 minuti per lo stesso tipo, 60 secondi anche quando cambi tipo).
+- Se l’app dell’altra persona non supporta l’avviso di sicurezza, arriva come un messaggio ordinario.
+- Nella modalità di energia di emergenza, il pulsante «Avviso di sicurezza» è evidenziato in rosso.
 
 ---
 
@@ -227,7 +247,7 @@ Se qualcosa fallisce durante l'aggiornamento (per esempio, la verifica del file 
 |---|---|
 | Non si riesce a inviare un messaggio | Verifica che l'orologio del tuo dispositivo non sia sfasato. Se l'orologio è sfasato, l'invio fallisce. |
 | Non arriva all'altra persona | Attende nella casella di deposito finché l'altra persona apre l'app (al massimo 7 giorni). |
-| Non si riesce a inviare un file | Verifica di non superare il limite di dimensione (50MB in individuale, circa 50KB nei gruppi) e che non sia bloccato come formato pericoloso. |
+| Non si riesce a inviare un file | Verifica di non superare il limite di dimensione (50MB in individuale, circa 45KB nei gruppi) e che non sia bloccato come formato pericoloso. |
 | I codici di conferma della chiamata non coincidono | Interrompi la chiamata e richiama. Non continuare mentre non coincidono. |
 | Hai dimenticato la frase segreta | Il recupero è impossibile. Crea una nuova identità e avvisa di nuovo i tuoi interlocutori. |
 | Hai perso il dispositivo | Se hai un backup, puoi recuperare su un nuovo dispositivo. Altrimenti, sarà una nuova identità. |
@@ -247,4 +267,4 @@ Il confronto dettagliato con altri messenger è scritto nella «pagina di confro
 
 ---
 
-*Questo manuale riflette lo stato di Breeze al 25 novembre 2026.*
+*Questo manuale riflette lo stato di Breeze al 9 dicembre 2026.*

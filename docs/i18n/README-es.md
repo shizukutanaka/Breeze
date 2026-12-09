@@ -23,9 +23,9 @@ Para un uso detallado, consulta el [manual](MANUAL-es.md) (puedes elegir otros i
 
 ## Cómo se usa (3 pasos)
 
-1. Abre el Breeze que alojaste en tu propio servidor (o la dirección que te haya indicado la persona que lo alojó) y pulsa «Empezar con un ID aleatorio» (puedes introducir un nombre si quieres). Con eso ya está todo listo (sin registro y sin número de teléfono). En ese momento se crea una «clave» dentro de tu dispositivo, y esa clave se convierte en tu identidad.
-2. Entrega tu ID o tu código QR a la persona con la que quieres hablar.
-3. Si la otra persona también tiene la aplicación abierta, os conectáis directamente y podéis hablar. Cuando no la tiene abierta, el mensaje queda, cifrado tal cual, en un «buzón» y se entrega cuando abra la aplicación. El servidor que transporta el buzón no puede leer el contenido. Una carta que no se entrega se elimina automáticamente en un máximo de 7 días.
+1. Abre Breeze. El campo del nombre ya contiene un nombre generado para ti: solo pulsa «Empezar» y estarás listo (puedes editar el nombre antes. Sin registro y sin número de teléfono). En ese momento se crea una «clave» dentro de tu dispositivo, y esa clave se convierte en tu identidad. También se crea un ID automáticamente (puedes establecer un @alias más tarde en tu perfil).
+2. Conéctate a un servidor. Si abriste un Breeze alojado en tu propio servidor, ese servidor se usa tal cual. Si aparece una pantalla de «Se requiere un servidor», elige «Añadir tu servidor» y pega la cadena de conexión que recibiste del operador (o escanea su código QR): se prueba automáticamente y solo se añade cuando conecta. Para hablar con personas cercanas, también puedes elegir «Iniciar un servidor en este dispositivo».
+3. Entrega tu ID o tu código QR a la persona con la que quieres hablar. Si la otra persona también tiene la aplicación abierta, os conectáis directamente y podéis hablar. Cuando no la tiene abierta, el mensaje queda, cifrado tal cual, en un «buzón» y se entrega cuando abra la aplicación. El servidor que transporta el buzón no puede leer el contenido. Una carta que no se entrega se elimina automáticamente en un máximo de 7 días.
 
 ## Promesas (lo que no haremos)
 
@@ -45,10 +45,11 @@ También escribimos el alcance con honestidad. Para poder entregar los mensajes,
 - Uso con varios dispositivos y varias cuentas (por ejemplo, trabajo y personal. Tanto el número de dispositivos como el de cuentas es gratuito e ilimitado)
 - Copia de seguridad automática (cuando algo cambia, una copia cifrada se guarda automáticamente en tu propio servidor. En un dispositivo nuevo, una vez recuperada tu identidad, se encuentra automáticamente una copia y se te ofrece. Los ajustes también te guían para pasar a un dispositivo nuevo)
 - Un nombre que eliges para cada contacto (puedes cambiar el nombre de cada contacto, guardado solo en este dispositivo. También puedes elegir si se muestra el nombre que cada contacto se puso a sí mismo)
-- 51 idiomas (inglés más 50 archivos de idioma), elegidos automáticamente según el idioma de tu dispositivo
+- 108 idiomas (inglés más 107 archivos de idioma), elegidos automáticamente según el idioma de tu dispositivo
 - Perfiles con foto, pegatinas y compartir la ubicación
 - Operaciones por comandos, como `/help` (71 tipos)
 - Modos de energía según tu batería (automático / normal / ahorro de energía / emergencia). Cuando la batería baja, las comprobaciones de recepción se espacian para que la batería dure más. Una salvaguarda para desastres y otros momentos en los que no puedes recargar
+- Aviso de seguridad (difusión de seguridad): desde «Aviso de seguridad» en la barra lateral, envía «Estoy bien» o «Necesito ayuda» a todos tus contactos a la vez. No se adjunta ninguna ubicación. Quien lo recibe puede confirmar con un toque, y un marcador de seguridad permanece en la lista de contactos durante 24 horas
 - Pestañas inferiores en un teléfono (Chats / Llamadas / Contactos / Mi tarjeta / Ajustes. Qué pestañas se muestran se puede elegir en los ajustes)
 - Pantallas fáciles de leer (atención al contraste de colores, el tamaño del texto y el uso solo con el teclado)
 

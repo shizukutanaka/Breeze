@@ -23,9 +23,9 @@ Podrobné pokyny k používání jsou v [příručce](MANUAL-cs.md) (verze v jin
 
 ## Jak používat (3 kroky)
 
-1. Otevřete Breeze, který jste umístili na vlastní server (nebo adresu, kterou vám sdělila osoba, která jej umístila), a stiskněte "Začít s náhodným ID" (pokud chcete, můžete zadat jméno). Tím jste připraveni (není potřeba registrace ani telefonní číslo). V tu chvíli se uvnitř vašeho zařízení vytvoří "klíč" a ten je vaší identitou.
-2. Předejte své ID nebo QR kód osobě, se kterou chcete mluvit.
-3. Pokud má i druhá osoba aplikaci otevřenou, můžete se připojit přímo a mluvit. Pokud ji otevřenou nemá, zpráva se stále zašifrovaná uloží do "schránky" a doručí se, až aplikaci otevře. Server, který schránku přepravuje, nemůže obsah číst. Dopisy, které nejsou nikdy doručeny, se automaticky smažou nejpozději po 7 dnech.
+1. Otevřete Breeze. V poli pro jméno už je jméno vytvořené pro vás — stačí stisknout "Začít" a jste připraveni (jméno můžete předtím upravit. Žádná registrace, žádné telefonní číslo). V tom okamžiku se ve vašem zařízení vytvoří "klíč" a ten klíč se stane vaší identitou. Automaticky se vytvoří i ID (přezdívku @alias si můžete nastavit později ve svém profilu).
+2. Připojte se k serveru. Pokud jste otevřeli Breeze provozovaný na vašem vlastním serveru, použije se ten server tak, jak je. Pokud se objeví obrazovka "Je vyžadován server", zvolte "Přidat váš server" a vložte připojovací řetězec, který jste dostali od provozovatele (nebo naskenujte jeho QR kód) — automaticky se otestuje a přidá se jen tehdy, když se připojí. Chcete-li mluvit s lidmi v blízkosti, můžete také zvolit "Spustit server na tomto zařízení".
+3. Předejte své ID nebo QR kód osobě, se kterou chcete mluvit. Pokud má i druhá osoba aplikaci otevřenou, můžete se připojit přímo a mluvit. Pokud ji otevřenou nemá, zpráva se stále zašifrovaná uloží do "schránky" a doručí se, až aplikaci otevře. Server, který schránku přepravuje, nemůže obsah číst. Dopisy, které nejsou nikdy doručeny, se automaticky smažou nejpozději po 7 dnech.
 
 ## Sliby (co neděláme)
 
@@ -45,10 +45,11 @@ Poctivě píšeme i o mezích. Kvůli doručování existuje na serveru krátkod
 - Používání více zařízení a více účtů pro různé účely (například pracovní a soukromé. Počet zařízení i účtů je zdarma a neomezený)
 - Automatické zálohování (když se něco změní, zašifrovaná záloha se automaticky uloží na váš vlastní server. Na novém zařízení se po obnovení identity záloha najde automaticky a nabídne se vám. Nastavení vás také provede přechodem na nové zařízení)
 - Jméno, které si sami zvolíte pro každý kontakt (každý kontakt si můžete přejmenovat; ukládá se pouze v tomto zařízení. Můžete si také zvolit, zda se zobrazí jméno, které si každý kontakt sám nastavil)
-- 51 jazyků (angličtina plus 50 jazykových souborů), vybírá se automaticky podle jazyka vašeho zařízení
+- 108 jazyků (angličtina plus 107 jazykových souborů), vybírá se automaticky podle jazyka vašeho zařízení
 - Profily s fotografií, samolepky, sdílení polohy
 - Příkazy jako `/help` (71 druhů)
 - Režimy napájení přizpůsobené vaší baterii (automatický / normální / úsporný / nouzový). Když baterie dochází, kontroly doručení se rozloží, aby baterie vydržela déle. Pojistka pro katastrofy a jiné situace, kdy nemůžete nabíjet
+- Hlášení bezpečí (bezpečnostní vysílání): z položky "Hlášení bezpečí" v postranním panelu pošlete "Jsem v bezpečí" nebo "Potřebuji pomoc" všem svým kontaktům najednou. Nepřikládá se žádná poloha. Příjemce může potvrdit jedním klepnutím a značka bezpečí zůstane v seznamu kontaktů 24 hodin
 - Spodní karty v telefonu (Chaty / Hovory / Kontakty / Moje karta / Nastavení. Které karty se zobrazí, lze vybrat v nastavení)
 - Čitelné obrazovky (pozornost věnovaná kontrastu barev, velikosti textu a ovládání pouze klávesnicí)
 

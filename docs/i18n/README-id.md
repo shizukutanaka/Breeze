@@ -23,9 +23,9 @@ Untuk petunjuk penggunaan yang terperinci, lihat [manual](MANUAL-id.md) (bahasa 
 
 ## Cara menggunakan (3 langkah)
 
-1. Buka Breeze yang dihosting di server Anda sendiri (atau alamat yang diberikan oleh seseorang yang menghostingnya kepada Anda), dan tekan "Mulai dengan ID acak" (Anda dapat memasukkan nama jika Anda mau). Hanya itu — Anda siap (tanpa pendaftaran, tanpa nomor telepon). Pada saat ini, sebuah "kunci" dibuat di dalam perangkat Anda, dan kunci itu menjadi identitas Anda.
-2. Berikan ID atau kode QR Anda kepada orang yang ingin Anda ajak bicara.
-3. Jika orang lain juga membuka aplikasinya, Anda dapat terhubung langsung dan berbicara. Ketika mereka tidak membukanya, pesan Anda ditempatkan dalam keadaan terenkripsi di sebuah "kotak surat" dan dikirimkan ketika mereka membukanya. Server yang membawa kotak surat tidak dapat membaca isinya. Surat yang tidak pernah terkirim akan otomatis terhapus setelah maksimal 7 hari.
+1. Buka Breeze. Sudah ada nama yang dibuatkan untuk Anda di kolom nama — cukup ketuk "Mulai" dan Anda siap (Anda dapat mengedit nama terlebih dahulu. Tanpa pendaftaran, tanpa nomor telepon). Pada saat itu sebuah "kunci" dibuat di dalam perangkat Anda, dan kunci itu menjadi identitas Anda. Sebuah ID juga dibuat secara otomatis (nama @alias dapat diatur nanti di profil Anda).
+2. Hubungkan ke server. Jika Anda membuka Breeze yang dihosting di server Anda sendiri, server itu digunakan apa adanya. Jika layar "Server diperlukan" muncul, pilih "Tambahkan server Anda" dan tempelkan string koneksi yang Anda terima dari operator (atau pindai kode QR-nya) — string itu diuji secara otomatis dan ditambahkan hanya ketika berhasil terhubung. Untuk berbicara dengan orang di sekitar, Anda juga dapat memilih "Mulai server di perangkat ini".
+3. Berikan ID atau kode QR Anda kepada orang yang ingin Anda ajak bicara. Jika orang lain juga membuka aplikasinya, Anda dapat terhubung langsung dan berbicara. Ketika mereka tidak membukanya, pesan Anda ditempatkan dalam keadaan terenkripsi di sebuah "kotak surat" dan dikirimkan ketika mereka membukanya. Server yang membawa kotak surat tidak dapat membaca isinya. Surat yang tidak pernah terkirim akan otomatis terhapus setelah maksimal 7 hari.
 
 ## Janji (hal yang tidak kami lakukan)
 
@@ -45,10 +45,11 @@ Kami juga menuliskan cakupannya dengan jujur. Untuk pengiriman, ada penyimpanan 
 - Menggunakan banyak perangkat dan banyak akun (misalnya untuk pekerjaan dan pribadi. Jumlah perangkat dan akun gratis dan tidak terbatas)
 - Cadangan otomatis (ketika ada perubahan, cadangan terenkripsi disimpan secara otomatis ke server Anda sendiri. Di perangkat baru, setelah Anda memulihkan identitas Anda, cadangan ditemukan secara otomatis dan ditawarkan kepada Anda. Pengaturan juga memandu Anda untuk pindah ke perangkat baru)
 - Nama yang Anda pilih untuk setiap kontak (Anda dapat mengganti nama setiap kontak, disimpan hanya di perangkat ini. Anda juga dapat memilih apakah nama yang ditetapkan setiap kontak untuk dirinya sendiri ditampilkan)
-- 51 bahasa (Inggris ditambah 50 file bahasa), dipilih secara otomatis sesuai bahasa perangkat Anda
+- 108 bahasa (Inggris ditambah 107 file bahasa), dipilih secara otomatis sesuai bahasa perangkat Anda
 - Profil dengan foto, stiker, berbagi lokasi
 - Perintah seperti `/help` (71 jenis)
 - Mode daya yang disesuaikan dengan baterai Anda (otomatis / normal / hemat daya / darurat). Saat baterai berkurang, pemeriksaan pengiriman diberi jarak agar baterai lebih tahan lama. Sebuah pengaman untuk bencana dan keadaan lain ketika Anda tidak dapat mengisi daya
+- Pemberitahuan keselamatan (siaran keselamatan): dari item "Pemberitahuan keselamatan" di bilah sisi, kirim "Saya aman" atau "Saya butuh bantuan" ke semua kontak Anda sekaligus. Tidak ada lokasi yang dilampirkan. Penerima dapat mengonfirmasi dengan satu ketukan, dan tanda keselamatan tetap ada di daftar kontak selama 24 jam
 - Tab bawah di ponsel (Obrolan / Panggilan / Kontak / Kartu saya / Pengaturan. Tab mana yang ditampilkan dapat dipilih di pengaturan)
 - Layar yang mudah dibaca (memperhatikan kontras warna, ukuran teks, dan pengoperasian hanya dengan keyboard)
 

@@ -23,9 +23,9 @@ Pour l'utilisation détaillée, consultez le [manuel](MANUAL-fr.md) (vous pouvez
 
 ## Utilisation (3 étapes)
 
-1. Ouvrez le Breeze que vous avez hébergé sur votre propre serveur (ou l'adresse que vous a indiquée la personne qui l'a hébergé) et appuyez sur « Commencer avec un ID aléatoire » (vous pouvez saisir un nom si vous le souhaitez). C'est tout, vous êtes prêt (ni inscription, ni numéro de téléphone). À ce moment-là, une « clé » est créée dans votre appareil, et cette clé devient votre identité.
-2. Donnez votre ID ou votre code QR à la personne avec qui vous voulez parler.
-3. Si l'autre personne a aussi l'application ouverte, vous vous connectez directement et pouvez discuter. Quand elle ne l'a pas ouverte, le message attend, toujours chiffré, dans une « boîte de dépôt » et lui est remis lorsqu'elle ouvre l'application. Le serveur qui transporte la boîte de dépôt ne peut pas en lire le contenu. Une lettre qui n'est jamais remise est automatiquement supprimée au bout de 7 jours au maximum.
+1. Ouvrez Breeze. Le champ du nom contient déjà un nom généré pour vous — appuyez simplement sur « Commencer » et vous êtes prêt (vous pouvez d’abord modifier le nom. Ni inscription, ni numéro de téléphone). À ce moment-là, une « clé » est créée dans votre appareil, et cette clé devient votre identité. Un ID est aussi créé automatiquement (vous pourrez définir un nom d’@alias plus tard dans votre profil).
+2. Connectez-vous à un serveur. Si vous avez ouvert un Breeze hébergé sur votre propre serveur, ce serveur est utilisé tel quel. Si un écran « Un serveur est requis » apparaît, choisissez « Ajouter votre serveur » et collez la chaîne de connexion reçue de l’opérateur (ou scannez son code QR) — elle est testée automatiquement et ajoutée seulement si la connexion réussit. Pour parler avec des personnes proches, vous pouvez aussi choisir « Démarrer un serveur sur cet appareil ».
+3. Donnez votre ID ou votre code QR à la personne avec qui vous voulez parler. Si l'autre personne a aussi l'application ouverte, vous vous connectez directement et pouvez discuter. Quand elle ne l'a pas ouverte, le message attend, toujours chiffré, dans une « boîte de dépôt » et lui est remis lorsqu'elle ouvre l'application. Le serveur qui transporte la boîte de dépôt ne peut pas en lire le contenu. Une lettre qui n'est jamais remise est automatiquement supprimée au bout de 7 jours au maximum.
 
 ## Promesses (ce que nous ne ferons pas)
 
@@ -45,10 +45,11 @@ Nous écrivons aussi la portée honnêtement. Pour pouvoir livrer les messages, 
 - Utilisation sur plusieurs appareils et avec plusieurs comptes (par exemple travail et personnel. Le nombre d'appareils comme le nombre de comptes sont gratuits et illimités)
 - Sauvegarde automatique (quand quelque chose change, une sauvegarde chiffrée est enregistrée automatiquement sur votre propre serveur. Sur un nouvel appareil, une fois votre identité récupérée, une sauvegarde est trouvée automatiquement et vous est proposée. Les réglages vous guident aussi pour passer à un nouvel appareil)
 - Un nom que vous choisissez pour chaque contact (vous pouvez renommer chaque contact, enregistré uniquement sur cet appareil. Vous pouvez aussi choisir si le nom que chaque contact s'est donné est affiché)
-- 51 langues (l'anglais plus 50 fichiers de langue), choisies automatiquement selon la langue de votre appareil
+- 108 langues (l'anglais plus 107 fichiers de langue), choisies automatiquement selon la langue de votre appareil
 - Profils avec photo, stickers, partage de position
 - Commandes comme `/help` (71 types)
 - Modes d'énergie adaptés à votre batterie (automatique / normal / économie d'énergie / urgence). Quand la batterie baisse, les vérifications de réception s'espacent pour que la batterie dure plus longtemps. Une sauvegarde pour les catastrophes et les autres moments où vous ne pouvez pas recharger
+- Signal de sécurité (diffusion de sécurité) : depuis « Signal de sécurité » dans la barre latérale, envoyez « Je vais bien » ou « J’ai besoin d’aide » à tous vos contacts en une fois. Aucune position n’est jointe. Le côté qui reçoit peut accuser réception d’une touche, et un marqueur de sécurité reste sur la liste des contacts pendant 24 heures
 - Onglets inférieurs sur un téléphone (Discussions / Appels / Contacts / Ma carte / Réglages. Les onglets affichés peuvent être choisis dans les réglages)
 - Des écrans lisibles (attention au contraste des couleurs, à la taille du texte et à l'utilisation au clavier seul)
 

@@ -23,9 +23,9 @@ Nasa [manwal](MANUAL-tl.md) ang detalyadong paraan ng paggamit (maaaring piliin 
 
 ## Paraan ng paggamit (3 hakbang)
 
-1. Buksan ang Breeze na inilagay mo sa sarili mong server (o ang address na sinabi sa iyo ng nag-install), at pindutin ang "Magsimula gamit ang random na ID" (maaari kang maglagay ng pangalan kung gusto mo). Iyon lang, handa na (walang rehistro, walang numero ng telepono). Sa oras na ito, isang "susi" ang ginagawa sa loob ng device, at iyon ang magiging pagkakakilanlan mo.
-2. Ibigay ang iyong ID o QR code sa taong gusto mong kausapin.
-3. Kung bukas din ang app ng kausap, maaari kayong direktang kumonekta at mag-usap. Kung hindi niya ito binuksan, mananatili itong naka-encrypt sa "kahon ng imbakan", at darating kapag binuksan niya ito. Hindi mababasa ng server na nagdadala ng kahon ang nilalaman nito. Ang mga liham na hindi dumating ay awtomatikong mawawala pagkalipas ng pinakamaraming 7 araw.
+1. Buksan ang Breeze. May pangalan nang ginawa para sa iyo sa field ng pangalan — i-tap lang ang "Magsimula" at handa ka na (maaari mo munang i-edit ang pangalan. Walang rehistrasyon, walang numero ng telepono). Sa sandaling iyon, isang "susi" ang nalilikha sa loob ng iyong device, at ang susing iyon ang nagiging pagkakakilanlan mo. Awtomatik ding nalilikha ang isang ID (maaaring itakda ang pangalang @alias mamaya sa iyong profile).
+2. Kumonekta sa isang server. Kung binuksan mo ang Breeze na naka-host sa sarili mong server, ang server na iyon ang ginagamit nang ganoon na lang. Kung lumabas ang screen na "Kailangan ng server", piliin ang "Idagdag ang iyong server" at i-paste ang connection string na natanggap mo mula sa operator (o i-scan ang QR code nito) — awtomatiko itong sinusuri at idinaragdag lamang kapag nakakonekta. Para makipag-usap sa mga taong malapit, maaari mo ring piliin ang "Mag-start ng server sa device na ito".
+3. Ibigay ang iyong ID o QR code sa taong gusto mong kausapin. Kung bukas din ang app ng kausap, maaari kayong direktang kumonekta at mag-usap. Kung hindi niya ito binuksan, mananatili itong naka-encrypt sa "kahon ng imbakan", at darating kapag binuksan niya ito. Hindi mababasa ng server na nagdadala ng kahon ang nilalaman nito. Ang mga liham na hindi dumating ay awtomatikong mawawala pagkalipas ng pinakamaraming 7 araw.
 
 ## Mga pangako (mga hindi namin ginagawa)
 
@@ -45,10 +45,11 @@ Tapat din naming isinusulat ang saklaw. Para sa paghahatid, may maikling pag-iim
 - Paghihiwalay ng gamit ng maraming device at maraming account (para sa trabaho at personal, halimbawa. Walang limitasyon sa bilang ng device at account, at libre)
 - Awtomatikong backup (kapag may nagbago, awtomatikong sine-save ang naka-encrypt na backup sa sarili mong server. Sa bagong device, kapag naibalik mo na ang iyong pagkakakilanlan, awtomatikong mahahanap ang backup at iaalok sa iyo. Ginagabayan ka rin ng mga setting sa paglipat sa bagong device)
 - Pangalang ikaw ang pumipili para sa bawat contact (maaari mong palitan ang pangalan ng bawat contact, na nakaimbak lamang sa device na ito. Maaari mo ring piliin kung ipapakita ang pangalang itinakda ng bawat contact para sa sarili)
-- 51 wika (Ingles at 50 file ng wika), awtomatikong pinipili ayon sa wika ng iyong device
+- 108 wika (Ingles at 107 file ng wika), awtomatikong pinipili ayon sa wika ng iyong device
 - Profile na may larawan, mga sticker, pagbabahagi ng lokasyon
 - Mga utos tulad ng `/help` (71 uri)
 - Mga power mode na akma sa iyong baterya (awtomatiko / normal / pagtitipid ng kuryente / emergency). Habang nauubos ang baterya, pinapalayo ang mga pagsusuri ng paghahatid para mas tumagal ang baterya. Isang pananggalang para sa mga sakuna at iba pang panahong hindi ka makapag-charge
+- Abiso sa kaligtasan (safety broadcast): mula sa item na "Abiso sa kaligtasan" sa sidebar, ipadala ang "Ligtas ako" o "Kailangan ko ng tulong" sa lahat ng iyong contact nang sabay-sabay. Walang lokasyong kalakip. Maaaring kumpirmahin ng tumanggap sa isang tap, at mananatili ang isang marka ng kaligtasan sa listahan ng contact sa loob ng 24 na oras
 - Mga tab sa ibaba sa isang telepono (Mga Chat / Mga Tawag / Mga Contact / Aking Card / Mga Setting. Aling mga tab ang ipapakita ay maaaring piliin sa mga setting)
 - Mga screen na madaling basahin (pansin sa contrast ng kulay, laki ng teksto, at pagpapatakbo gamit ang keyboard lamang)
 

@@ -27,16 +27,26 @@ Setiap file disertai nilai untuk verifikasi (SHA256SUMS.txt). Jika Anda mau, And
 ### Pengaturan pertama
 
 1. Buka aplikasinya.
-2. Tekan "Mulai dengan ID acak". Hanya itu — Anda siap. Tanpa pendaftaran, tanpa nomor telepon.
+2. Sudah ada nama yang dibuatkan untuk Anda di kolom nama. Cukup ketuk "Mulai" dan Anda siap. Tanpa pendaftaran, tanpa nomor telepon.
 
-- Jika Anda memasukkan "Nama Anda (nama tampilan)" di kolom di atas tombol, Anda mulai dengan nama itu. Anda juga dapat menekan tombol dengan kolom dibiarkan kosong. Anda dapat mengubah nama tampilan nanti, di bagian profil pada pengaturan.
-- Ada juga cara untuk membuat identitas dengan nama dan Breeze ID yang Anda pilih sendiri. Dalam hal itu, frasa pemulihan diterbitkan dan ditampilkan di layar. Frasa pemulihan adalah kata-kata yang memungkinkan Anda mengembalikan identitas itu di perangkat lain. Tuliskan di kertas atau di tempat yang aman.
+- Anda dapat mengedit nama sebelum mengetuk. Jika Anda mengosongkannya, Anda mulai sebagai "Anonymous". Nama tampilan dapat diubah nanti di bagian profil pada pengaturan.
+- ID Breeze Anda dibuat secara otomatis. Nama @alias tidak dipilih saat pembuatan; atur nanti dengan perintah `/alias` atau di profil Anda.
+- Ada juga cara membuat identitas yang menerbitkan frasa pemulihan: "Buat Identitas — Gratis", yang ditemukan dengan membuka "Pulihkan akun yang ada". Dalam hal ini frasa pemulihan ditampilkan di layar. Frasa pemulihan adalah kata-kata yang memungkinkan Anda mendapatkan kembali identitas itu di perangkat lain. Tuliskan di kertas atau di tempat yang aman.
 - Jika Anda ingin mengembalikan identitas yang pernah Anda buat sebelumnya, buka "Pulihkan akun yang sudah ada" dan cara-cara pemulihan (pulihkan dari berkas cadangan, pulihkan dengan frasa pemulihan, pulihkan dengan akun + frasa sandi) akan muncul.
 - Ketika pembuatan selesai, sebuah kartu muncul yang memandu Anda untuk melindungi kunci Anda dengan frasa sandi (kartu itu tidak hilang setelah beberapa saat). Untuk identitas yang penting, ikuti panduan tersebut dan tambahkan perlindungannya.
 
 Pada saat ini, sebuah "kunci" dibuat di dalam perangkat Anda. Itulah identitas Anda.
 **Tidak ada daftar akun di server.** Identitas Anda hanya ada di dalam perangkat Anda.
 Hal ini menjadi penting dalam bab cadangan (9).
+
+### Menghubungkan ke server
+
+Ketika pembuatan selesai, layar "Server diperlukan" mungkin muncul (tidak muncul ketika Anda membuka Breeze yang dihosting di server Anda sendiri, karena server itu digunakan apa adanya). Breeze tidak memiliki server resmi, jadi pilih salah satu dari berikut ini.
+
+- **Mulai server di perangkat ini**: pintu masuk untuk berbicara dengan orang di sekitar. Perangkat ini bertindak sebagai server selama berada di sini dan tetap terjaga. Tidak ada server eksternal yang digunakan.
+- **Tambahkan server Anda**: cukup tempelkan satu-satunya "string koneksi" yang Anda terima dari operator server. String itu diuraikan secara otomatis dan koneksinya diuji, dan server ditambahkan hanya ketika berhasil terhubung. Anda juga dapat memindai kode QR. Ketika string koneksi yang disalin ada di papan klip Anda, tombol untuk menambahkannya secara langsung juga muncul.
+
+Cara menghosting server ditulis dalam panduan penyiapan terpisah.
 
 ### Tentang "identitas sekali pakai" yang dulu ada
 
@@ -62,7 +72,7 @@ Jika orang lain juga membuka aplikasinya, Anda terhubung langsung dan dapat berb
 
 - Cukup ketik pesan dan kirim. Anda juga dapat mengirim foto, stiker, dan lokasi Anda.
 - Buka "+" di samping kolom input dan lampiran file, pesan suara, input suara, informasi lokasi, stiker, pengaturan "tidak perlu balasan", dan lainnya akan muncul bersamaan.
-- **Mengirim file**: Hingga maksimal 50MB dalam percakapan satu lawan satu. Dalam grup, ukurannya kecil, sekitar 50KB.
+- **Mengirim file**: Hingga maksimal 50MB dalam percakapan satu lawan satu. Dalam grup, ukurannya kecil, sekitar 45KB.
 - File dengan format berbahaya, seperti file yang dapat dieksekusi, akan otomatis diblokir.
 - Ketika orang lain tidak membuka aplikasinya, pesan Anda ditempatkan dalam keadaan terenkripsi di sebuah "kotak surat" dan dikirimkan ketika mereka membukanya. Server yang membawa kotak surat tidak dapat membaca isinya. Surat yang tidak pernah terkirim akan otomatis terhapus setelah **maksimal 7 hari**.
 - Riwayat percakapan dapat ditulis ke file, atau diimpor dari file.
@@ -87,7 +97,7 @@ Beberapa operasi, seperti pengaturan dan penautan perangkat, dilakukan melalui p
 
 - Sebuah grup dapat menampung hingga maksimal **1.000 orang**.
 - Untuk membuatnya, cukup masukkan nama grup di "Buat grup" pada "Tambah teman" (Anda juga dapat membuatnya dengan perintah `/newgroup`). Undangan diberikan melalui "tautan undangan grup". Orang yang menerima tautan dapat bergabung dengan memasukkan namanya.
-- File juga dapat dikirim dalam grup, tetapi batasnya kecil, sekitar 50KB. Pesan suara belum dapat dikirim dalam grup.
+- File juga dapat dikirim dalam grup, tetapi batasnya kecil, sekitar 45KB. Pesan suara belum dapat dikirim dalam grup.
 - Jika seorang anggota menggunakan versi aplikasi yang lama, metode baru yang lebih aman (grup v5) tidak dapat digunakan dalam grup tersebut, dan sebuah peringatan akan muncul di layar. Metode itu menjadi aktif ketika semua orang memperbarui ke versi terbaru.
 
 ---
@@ -110,7 +120,7 @@ Beberapa operasi, seperti pengaturan dan penautan perangkat, dilakukan melalui p
 - **Cara membuat akun**: Tekan tombol "+" di samping tab akun di bagian paling atas daftar kontak. Masukkan nama dan pilih emoji ikon, maka akun baru dibuat dan otomatis beralih ke akun itu.
 - **Beralih akun**: Tab akun selalu ditampilkan di bagian paling atas daftar kontak. Tekan salah satu untuk beralih (di komputer Anda juga dapat beralih dengan Ctrl+1–9). Tekan dan tahan sebuah tab untuk mengganti namanya, mengubah ikonnya, atau menghapusnya.
 - Kontak dan kunci terpisah untuk setiap akun. Tukarkan kontak lagi untuk setiap akun.
-- Bahasa dipilih secara otomatis dari 51 bahasa, termasuk Inggris, disesuaikan dengan bahasa perangkat Anda.
+- Bahasa dipilih secara otomatis dari 108 bahasa, termasuk Inggris, disesuaikan dengan bahasa perangkat Anda.
 
 ---
 
@@ -139,6 +149,16 @@ Dalam pengaturan "Mode daya", Anda dapat memilih bagaimana baterai digunakan.
 Yang menguras baterai bukanlah jumlah komunikasi, melainkan berapa kali radio bangun. Jadi sisi pengirim tidak diberi jarak; hanya sisi pendengar. Pengiriman tetap langsung terkirim, seperti biasa. Ketika Anda mulai mengisi daya, mode otomatis bergerak kembali satu langkah ke sisi yang lebih ringan.
 
 Pada perangkat yang tidak dapat membaca tingkat baterai secara otomatis (seperti browser iPhone), "Otomatis" berperilaku sebagai Normal, dan pilihan manual bekerja sesuai pilihan.
+
+### Pemberitahuan keselamatan
+
+Dengan tombol "Pemberitahuan keselamatan" di bilah sisi, Anda dapat mengirim status Anda saat ini ke semua kontak Anda sekaligus. Gunakan saat bencana atau situasi serupa.
+
+- Anda hanya dapat mengirim dua jenis: "Saya aman" dan "Saya butuh bantuan". Tidak ada lokasi yang dilampirkan.
+- Penerima melihat kartu yang mencolok dan dapat membalas "Konfirmasi" dengan satu ketukan. Tanda keselamatan tetap ada di daftar kontak selama 24 jam.
+- Untuk mencegah pengiriman berlebihan, pengiriman berulang diberi jarak (5 menit untuk jenis yang sama, 60 detik bahkan saat mengganti jenis).
+- Jika aplikasi orang lain tidak mendukung pemberitahuan keselamatan, pesan itu tiba sebagai pesan biasa.
+- Dalam mode daya darurat, tombol "Pemberitahuan keselamatan" disorot dengan warna merah.
 
 ---
 
@@ -227,7 +247,7 @@ Jika sesuatu gagal selama pembaruan (misalnya verifikasi file tidak cocok), **pe
 |---|---|
 | Pesan tidak dapat dikirim | Periksa apakah waktu perangkat Anda tidak salah. Jika waktunya salah, pengiriman akan gagal. |
 | Tidak sampai ke orang lain | Ia menunggu di kotak surat hingga orang lain membuka aplikasi (maksimal 7 hari). |
-| File tidak dapat dikirim | Periksa apakah Anda tidak melebihi batas ukuran (50MB untuk satu lawan satu, sekitar 50KB untuk grup), dan apakah itu tidak diblokir sebagai format berbahaya. |
+| File tidak dapat dikirim | Periksa apakah Anda tidak melebihi batas ukuran (50MB untuk satu lawan satu, sekitar 45KB untuk grup), dan apakah itu tidak diblokir sebagai format berbahaya. |
 | Kode verifikasi panggilan tidak cocok | Putuskan panggilan dan telepon kembali. Jangan melanjutkan selagi tidak cocok. |
 | Lupa frasa sandi | Pemulihan tidak mungkin dilakukan. Buat identitas baru dan beritahu orang lain lagi. |
 | Kehilangan perangkat | Jika Anda memiliki cadangan, Anda dapat memulihkannya di perangkat baru. Jika tidak, itu akan menjadi identitas baru. |
@@ -247,4 +267,4 @@ Perbandingan terperinci dengan aplikasi pesan lain ditulis di "halaman perbandin
 
 ---
 
-*Manual ini mencerminkan keadaan Breeze per 2026-11-25.*
+*Manual ini mencerminkan keadaan Breeze per 2026-12-09.*

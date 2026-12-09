@@ -23,9 +23,9 @@ Breeze-in «operator şirkət serveri» yoxdur. **İstifadə etmək üçün yerl
 
 ## İstifadə qaydası (3 addım)
 
-1. Öz serverinizə yerləşdirdiyiniz Breeze-i (və ya onu yerləşdirən şəxsdən öyrəndiyiniz ünvanı) açın və «Təsadüfi ID ilə başla» düyməsini basın (istəsəniz ad daxil edə bilərsiniz). Hazırlıq bununla bitir (nə qeydiyyat, nə də telefon nömrəsi lazımdır). Bu zaman cihazınızın içində «açar» yaradılır və o, sizin şəxsiyyətiniz olur.
-2. Öz ID-nizi və ya QR kodunuzu danışmaq istədiyiniz şəxsə verin.
-3. Qarşı tərəf də tətbiqi açıbsa, birbaşa qoşulub söhbət edə bilərsiniz. Qarşı tərəf açmayıbsa, məktub şifrələnmiş halda «saxlama qutusuna» qoyulur və o, tətbiqi açanda çatdırılır. Saxlama qutusunu daşıyan server məzmunu oxuya bilməz. Çatdırıla bilməyən məktublar ən geci 7 günə avtomatik silinir.
+1. Breeze-i açın. Ad sahəsində sizin üçün yaradılmış ad artıq var — sadəcə «Başla» düyməsini basın və hazırsınız (adı əvvəlcə redaktə edə bilərsiniz. Nə qeydiyyat, nə də telefon nömrəsi lazımdır). Həmin anda cihazınızın içində bir «açar» yaranır və o açar sizin şəxsiyyətiniz olur. ID də avtomatik yaranır (@alias adını sonra profilinizdə təyin edə bilərsiniz).
+2. Serverə qoşulun. Öz serverinizdə yerləşən Breeze-i açmısınızsa, həmin server olduğu kimi istifadə olunur. «Server tələb olunur» ekranı görünsə, «Serverinizi əlavə edin» seçimini edib operatordan aldığınız qoşulma sətrini yapışdırın (və ya onun QR kodunu skan edin) — o, avtomatik test edilir və yalnız qoşulduqda əlavə olunur. Yaxınlıqdakı insanlarla danışmaq üçün «Bu cihazda server başlat» seçimini də edə bilərsiniz.
+3. Öz ID-nizi və ya QR kodunuzu danışmaq istədiyiniz şəxsə verin. Qarşı tərəf də tətbiqi açıbsa, birbaşa qoşulub söhbət edə bilərsiniz. Qarşı tərəf açmayıbsa, məktub şifrələnmiş halda «saxlama qutusuna» qoyulur və o, tətbiqi açanda çatdırılır. Saxlama qutusunu daşıyan server məzmunu oxuya bilməz. Çatdırıla bilməyən məktublar ən geci 7 günə avtomatik silinir.
 
 ## Vədlər (etmədiklərimiz)
 
@@ -45,10 +45,11 @@ Dürüstcəsinə əhatə dairəsini də yazırıq. Çatdırılma üçün serverd
 - Bir neçə cihaz və bir neçə hesabdan istifadə (məsələn, iş və şəxsi. Həm cihaz sayı, həm də hesab sayı pulsuz və limitsizdir)
 - Avtomatik ehtiyat nüsxə (bir şey dəyişəndə şifrələnmiş ehtiyat nüsxə avtomatik olaraq öz serverinizə saxlanılır. Yeni cihazda şəxsiyyətinizi bərpa edən kimi ehtiyat nüsxə avtomatik tapılır və sizə təklif olunur. Parametrlər yeni cihaza keçməyinizə də kömək edir)
 - Hər kontakt üçün seçdiyiniz ad (hər kontaktın adını dəyişə bilərsiniz, yalnız bu cihazda saxlanılır. Hər kontaktın özü üçün təyin etdiyi adın göstərilib-göstərilməməsini də seçə bilərsiniz)
-- 51 dil (ingilis dili və 50 dil faylı), cihazınızın dilinə uyğun avtomatik seçilir
+- 108 dil (ingilis dili və 107 dil faylı), cihazınızın dilinə uyğun avtomatik seçilir
 - Şəkilli profil, stikerlər, məkan paylaşımı
 - `/help` kimi əmr əməliyyatları (71 növ)
 - Batareyanıza uyğun enerji rejimləri (avtomatik / normal / enerjiyə qənaət / fövqəladə). Batareya azaldıqca çatdırılma yoxlamaları seyrəkləşir ki, batareya daha uzun davam etsin. Fəlakətlər və enerji doldura bilmədiyiniz digər vaxtlar üçün qorunma
+- Təhlükəsizlik bildirişi (təhlükəsizlik yayımı): yan paneldəki «Təhlükəsizlik bildirişi» bəndindən bütün kontaktlarınıza birdən «Mən təhlükəsizəm» və ya «Köməyə ehtiyacım var» göndərin. Məkan əlavə olunmur. Alan tərəf bir toxunuşla təsdiqləyə bilər və təhlükəsizlik işarəsi kontaktlar siyahısında 24 saat qalır
 - Telefonda alt nişanlar (Söhbətlər / Zənglər / Kontaktlar / Kartım / Parametrlər. Hansı nişanların göstəriləcəyi parametrlərdə seçilə bilər)
 - Oxunaqlı ekranlar (rəng kontrastına, mətn ölçüsünə və yalnız klaviatura ilə idarəetməyə diqqət)
 

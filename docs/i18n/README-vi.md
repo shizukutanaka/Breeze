@@ -23,9 +23,9 @@ Cách sử dụng chi tiết có trong [sách hướng dẫn](MANUAL-vi.md) (có
 
 ## Cách sử dụng (3 bước)
 
-1. Mở Breeze mà bạn đã đặt trên máy chủ của mình (hoặc địa chỉ được người đã đặt cho biết), và nhấn "Bắt đầu với ID ngẫu nhiên" (bạn có thể nhập tên nếu muốn). Chỉ vậy là xong phần chuẩn bị (không cần đăng ký, không cần số điện thoại). Lúc này, một "khóa" được tạo ra bên trong thiết bị, và khóa đó trở thành danh tính của bạn.
-2. Đưa ID hoặc mã QR của bạn cho người bạn muốn trò chuyện.
-3. Nếu người kia cũng đang mở ứng dụng, hai bạn có thể kết nối trực tiếp và trò chuyện. Nếu họ chưa mở, tin nhắn được đặt ở trạng thái đã mã hóa trong "hộp lưu giữ", và sẽ được chuyển đến khi họ mở ứng dụng. Máy chủ vận chuyển hộp lưu giữ không thể đọc nội dung. Thư không đến được sẽ tự động bị xóa sau tối đa 7 ngày.
+1. Mở Breeze. Đã có sẵn một cái tên được tạo cho bạn trong trường tên — chỉ cần chạm "Bắt đầu" là xong (bạn có thể sửa tên trước. Không đăng ký, không số điện thoại). Ngay lúc đó, một "khóa" được tạo bên trong thiết bị của bạn, và khóa đó trở thành danh tính của bạn. Một ID cũng được tạo tự động (tên @alias có thể đặt sau trong hồ sơ của bạn).
+2. Kết nối tới một máy chủ. Nếu bạn mở Breeze được lưu trữ trên máy chủ của riêng mình, máy chủ đó được dùng nguyên trạng. Nếu màn hình "Cần có máy chủ" xuất hiện, hãy chọn "Thêm máy chủ của bạn" và dán chuỗi kết nối bạn nhận được từ nhà điều hành (hoặc quét mã QR của nó) — nó được kiểm tra tự động và chỉ được thêm khi kết nối thành công. Để trò chuyện với những người ở gần, bạn cũng có thể chọn "Khởi động máy chủ trên thiết bị này".
+3. Đưa ID hoặc mã QR của bạn cho người bạn muốn trò chuyện. Nếu người kia cũng đang mở ứng dụng, hai bạn có thể kết nối trực tiếp và trò chuyện. Nếu họ chưa mở, tin nhắn được đặt ở trạng thái đã mã hóa trong "hộp lưu giữ", và sẽ được chuyển đến khi họ mở ứng dụng. Máy chủ vận chuyển hộp lưu giữ không thể đọc nội dung. Thư không đến được sẽ tự động bị xóa sau tối đa 7 ngày.
 
 ## Cam kết (những điều chúng tôi không làm)
 
@@ -45,10 +45,11 @@ Chúng tôi cũng viết trung thực về phạm vi. Để chuyển phát, máy
 - Sử dụng nhiều thiết bị, nhiều tài khoản (chẳng hạn công việc và cá nhân. Cả số thiết bị và số tài khoản đều miễn phí và không giới hạn)
 - Sao lưu tự động (khi có thay đổi, một bản sao lưu đã mã hóa được lưu tự động vào máy chủ của riêng bạn. Trên thiết bị mới, sau khi bạn khôi phục danh tính, một bản sao lưu được tìm thấy tự động và được đề xuất cho bạn. Cài đặt cũng hướng dẫn bạn chuyển sang thiết bị mới)
 - Tên bạn chọn cho mỗi liên hệ (bạn có thể đổi tên mỗi liên hệ, chỉ lưu trên thiết bị này. Bạn cũng có thể chọn có hiển thị tên mà mỗi liên hệ đã đặt cho chính họ hay không)
-- 51 ngôn ngữ (tiếng Anh cộng thêm 50 tệp ngôn ngữ), được chọn tự động theo ngôn ngữ của thiết bị của bạn
+- 108 ngôn ngữ (tiếng Anh cộng thêm 107 tệp ngôn ngữ), được chọn tự động theo ngôn ngữ của thiết bị của bạn
 - Hồ sơ có ảnh, nhãn dán, chia sẻ vị trí
 - Thao tác bằng lệnh như `/help` (71 loại)
 - Chế độ nguồn phù hợp với pin của bạn (tự động / bình thường / tiết kiệm pin / khẩn cấp). Khi pin yếu dần, việc kiểm tra thư đến được giãn cách để pin dùng được lâu hơn. Một biện pháp bảo vệ cho thảm họa và những lúc không thể sạc pin
+- Thông báo an toàn (phát sóng an toàn): từ mục "Thông báo an toàn" ở thanh bên, gửi "Tôi an toàn" hoặc "Tôi cần trợ giúp" tới tất cả liên hệ của bạn cùng lúc. Không đính kèm vị trí. Người nhận có thể xác nhận bằng một lần chạm, và một dấu an toàn ở lại trong danh sách liên hệ trong 24 giờ
 - Tab dưới cùng trên điện thoại (Trò chuyện / Cuộc gọi / Danh bạ / Thẻ của tôi / Cài đặt. Tab nào được hiển thị có thể được chọn trong cài đặt)
 - Màn hình dễ đọc (chú trọng độ tương phản màu, cỡ chữ và thao tác chỉ bằng bàn phím)
 

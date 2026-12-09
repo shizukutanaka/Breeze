@@ -23,9 +23,9 @@ Detaljerte bruksanvisninger finner du i [manualen](MANUAL-nb.md) (versjoner på 
 
 ## Slik bruker du den (3 trinn)
 
-1. Åpne Breeze-en du har plassert på din egen server (eller adressen du har fått oppgitt av den som plasserte den), og trykk på «Start med en tilfeldig ID» (du kan skrive inn et navn hvis du vil). Da er du klar (ingen registrering, intet telefonnummer nødvendig). Da opprettes det en «nøkkel» inne i enheten din, og den er identiteten din.
-2. Gi ID-en din eller QR-koden til personen du vil snakke med.
-3. Hvis den andre personen også har appen åpen, kan dere koble dere direkte sammen og snakke. Hvis de ikke har den åpen, legges meldingen, fortsatt kryptert, i en «postboks» og leveres når de åpner appen. Serveren som frakter postboksen, kan ikke lese innholdet. Brev som aldri blir levert, slettes automatisk etter maks 7 dager.
+1. Åpne Breeze. I navnefeltet står det allerede et navn som er laget for deg — trykk bare på «Kom i gang», så er du klar (du kan redigere navnet først. Ingen registrering, intet telefonnummer). I det øyeblikket lages det en «nøkkel» i enheten din, og den nøkkelen blir identiteten din. Det lages også automatisk en ID (du kan sette et @alias senere i profilen din).
+2. Koble til en server. Hvis du åpnet en Breeze som kjører på din egen server, brukes den serveren som den er. Hvis det vises en skjerm med «En server kreves», velger du «Legg til serveren din» og limer inn tilkoblingsstrengen du fikk av operatøren (eller skanner QR-koden til den) — den testes automatisk og legges bare til når den kobler til. For å snakke med folk i nærheten kan du også velge «Start en server på denne enheten».
+3. Gi ID-en din eller QR-koden til personen du vil snakke med. Hvis den andre personen også har appen åpen, kan dere koble dere direkte sammen og snakke. Hvis de ikke har den åpen, legges meldingen, fortsatt kryptert, i en «postboks» og leveres når de åpner appen. Serveren som frakter postboksen, kan ikke lese innholdet. Brev som aldri blir levert, slettes automatisk etter maks 7 dager.
 
 ## Løfter (det vi ikke gjør)
 
@@ -45,10 +45,11 @@ Vi skriver også ærlig om grensene. For å levere meldinger finnes det en kortv
 - Flere enheter og flere kontoer til ulike formål (for eksempel jobb og privat. Både antall enheter og antall kontoer er gratis og ubegrenset)
 - Automatisk sikkerhetskopiering (når noe endres, lagres en kryptert sikkerhetskopi automatisk på din egen server. På en ny enhet, når du har gjenopprettet identiteten din, blir en sikkerhetskopi funnet automatisk og tilbudt deg. Innstillingene veileder deg også gjennom flyttingen til en ny enhet)
 - Et navn du velger for hver kontakt (du kan gi hver kontakt nytt navn, lagres bare på denne enheten. Du kan også velge om navnet hver kontakt selv har angitt skal vises)
-- 51 språk (engelsk pluss 50 språkfiler), velges automatisk for å passe til enhetens språk
+- 108 språk (engelsk pluss 107 språkfiler), velges automatisk for å passe til enhetens språk
 - Profiler med bilde, klistremerker, posisjonsdeling
 - Kommandoer som `/help` (71 typer)
 - Strømmoduser tilpasset batteriet ditt (automatisk / normal / strømsparing / nødmodus). Etter hvert som batteriet tømmes, spres leveringskontroller ut slik at batteriet varer lenger. En sikring for katastrofer og andre tider da du ikke kan lade
+- Sikkerhetsmelding (sikkerhetskringkasting): send fra «Sikkerhetsmelding» i sidefeltet «Jeg er trygg» eller «Jeg trenger hjelp» til alle kontaktene dine på én gang. Ingen posisjon legges ved. Den som mottar, kan bekrefte med ett trykk, og en sikkerhetsmarkering blir stående på kontaktlisten i 24 timer
 - Nederste faner på en telefon (Chatter / Anrop / Kontakter / Mitt kort / Innstillinger. Hvilke faner som vises, kan velges i innstillingene)
 - Lettleste skjermer (oppmerksomhet på fargekontrast, tekststørrelse og betjening med bare tastaturet)
 

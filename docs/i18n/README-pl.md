@@ -23,9 +23,9 @@ Szczegóły użytkowania znajdują się w [instrukcji obsługi](MANUAL-pl.md) (w
 
 ## Jak korzystać (3 kroki)
 
-1. Otwórz Breeze postawionego na własnym serwerze (lub pod adresem, który podał ci ten, kto go postawił) i naciśnij „Zacznij od losowego ID” (jeśli chcesz, możesz wpisać imię). Na tym przygotowanie się kończy (nie trzeba rejestracji ani numeru telefonu). W tym momencie wewnątrz urządzenia powstaje „klucz” i to on jest twoją tożsamością.
-2. Przekaż swój identyfikator lub kod QR osobie, z którą chcesz rozmawiać.
-3. Jeśli druga osoba też ma otwartą aplikację, łączycie się bezpośrednio i możecie rozmawiać. Jeśli nie ma otwartej aplikacji, wiadomość trafia w zaszyfrowanej postaci do „skrzynki oczekiwania” i zostaje dostarczona, gdy otworzy aplikację. Serwer, który przenosi skrzynkę oczekiwania, nie może odczytać treści. Niedostarczone listy są automatycznie usuwane najpóźniej po 7 dniach.
+1. Otwórz Breeze. W polu nazwy jest już nazwa utworzona dla ciebie — po prostu naciśnij „Zacznij”, a wszystko będzie gotowe (nazwę możesz wcześniej edytować. Bez rejestracji, bez numeru telefonu). W tym momencie w twoim urządzeniu tworzony jest „klucz” i ten klucz staje się twoją tożsamością. Automatycznie tworzone jest też ID (nazwę @alias możesz ustawić później w swoim profilu).
+2. Połącz się z serwerem. Jeśli otworzyłeś Breeze działające na twoim własnym serwerze, ten serwer jest używany tak, jak jest. Jeśli pojawi się ekran „Serwer jest wymagany”, wybierz „Dodaj swój serwer” i wklej ciąg połączenia, który otrzymałeś od operatora (lub zeskanuj jego kod QR) — zostanie on automatycznie przetestowany i dodany tylko wtedy, gdy się połączy. Aby rozmawiać z osobami w pobliżu, możesz także wybrać „Uruchom serwer na tym urządzeniu”.
+3. Przekaż swój identyfikator lub kod QR osobie, z którą chcesz rozmawiać. Jeśli druga osoba też ma otwartą aplikację, łączycie się bezpośrednio i możecie rozmawiać. Jeśli nie ma otwartej aplikacji, wiadomość trafia w zaszyfrowanej postaci do „skrzynki oczekiwania” i zostaje dostarczona, gdy otworzy aplikację. Serwer, który przenosi skrzynkę oczekiwania, nie może odczytać treści. Niedostarczone listy są automatycznie usuwane najpóźniej po 7 dniach.
 
 ## Obietnice (czego nie robimy)
 
@@ -45,10 +45,11 @@ Uczciwie podajemy też zakres. Aby dostarczyć wiadomość, serwer przechowuje d
 - Wiele urządzeń i wiele kont (np. służbowe i prywatne. Zarówno liczba urządzeń, jak i kont jest bezpłatna i nieograniczona)
 - Automatyczna kopia zapasowa (gdy coś się zmienia, zaszyfrowana kopia zapasowa jest automatycznie zapisywana na twoim własnym serwerze. Na nowym urządzeniu, gdy odzyskasz swoją tożsamość, kopia zapasowa jest znajdowana automatycznie i ci proponowana. Ustawienia prowadzą cię też przez przejście na nowe urządzenie)
 - Imię, które wybierasz dla każdego kontaktu (każdy kontakt możesz przemianować; jest przechowywane wyłącznie na tym urządzeniu. Możesz też wybrać, czy imię, które każdy kontakt ustawił dla siebie, ma być pokazywane)
-- 51 języków (angielski plus 50 plików językowych), wybieranych automatycznie zgodnie z językiem twojego urządzenia
+- 108 języków (angielski plus 107 plików językowych), wybieranych automatycznie zgodnie z językiem twojego urządzenia
 - Profil ze zdjęciem, naklejki, udostępnianie lokalizacji
 - Polecenia takie jak `/help` (71 rodzajów)
 - Tryby zasilania dopasowane do baterii (automatyczny / normalny / oszczędzanie energii / awaryjny). W miarę rozładowywania się baterii kontrole dostarczania są rozkładane w czasie, aby bateria wystarczała dłużej. Zabezpieczenie na wypadek katastrof i innych sytuacji, gdy nie możesz się naładować
+- Zgłoszenie bezpieczeństwa (rozgłoszenie bezpieczeństwa): z pozycji „Zgłoszenie bezpieczeństwa” na pasku bocznym wyślij „U mnie wszystko w porządku” lub „Potrzebuję pomocy” do wszystkich swoich kontaktów naraz. Nie jest dołączana żadna lokalizacja. Odbiorca może potwierdzić jednym dotknięciem, a znacznik bezpieczeństwa pozostaje na liście kontaktów przez 24 godziny
 - Dolne karty w telefonie (Czaty / Połączenia / Kontakty / Moja karta / Ustawienia. To, które karty są pokazywane, można wybrać w ustawieniach)
 - Czytelne ekrany (dbałość o kontrast kolorów, rozmiar tekstu i obsługę wyłącznie klawiaturą)
 
