@@ -28,7 +28,7 @@ test('vault-only idle lock: shared activity, persisted setting, two accounts and
   await A.locator('dialog[open] button[value="ok"]').click();
   await A.locator('dialog[open] button[value="ok"]').click();
   await expect(A.locator('#msg-setup')).toBeVisible();
-  await A.locator('#msg-name').fill('Idle second');
+  await A.locator('#msg-name-random').fill('Idle second');
   await submitSetup(A);
   await expect(A.locator('#msg-contacts .self-card')).toContainText('Idle second');
   await A.reload();

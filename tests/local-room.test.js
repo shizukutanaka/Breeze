@@ -65,10 +65,7 @@ function gateHarness(settings, { setupVisible = true, mainVisible = false, param
     'msg-setup': makeEl(!setupVisible),
     'msg-main': makeEl(!mainVisible),
     'msg-name-random': makeEl(false),
-    'msg-name': makeEl(false),
-    'msg-alias': makeEl(false),
     'b-msg-setup-random': makeEl(false),
-    'b-msg-setup': makeEl(false),
     'b-msg-setup-simple': makeEl(true),
     'b-msg-setup-restore-toggle': makeEl(false),
     'setup-restore-more': makeEl(true),
@@ -93,15 +90,15 @@ describe('local room and the server gate', () => {
     const h = gateHarness(settings);
     h._updateServerGate();
     expect(h.els['msg-server-gate-panel'].classes.has('hidden')).toBe(true);
-    expect(h.els['msg-name'].classes.has('hidden')).toBe(false);
+    expect(h.els['msg-name-random'].classes.has('hidden')).toBe(false);
     delete settings.localRoom;
     h._updateServerGate();
     expect(h.els['msg-server-gate-panel'].classes.has('hidden')).toBe(false);
-    expect(h.els['msg-name'].classes.has('hidden')).toBe(true);
+    expect(h.els['msg-name-random'].classes.has('hidden')).toBe(true);
   });
 
   it('both gate surfaces offer the local entry with its honest-limit copy', () => {
-    const buttons = INDEX.match(/class="btn btn-o server-gate-local"/g) || [];
+    const buttons = INDEX.match(/class="btn btn-g server-gate-local"/g) || [];
     expect(buttons.length).toBe(2);
     const descs = INDEX.match(/data-i18n="gateLocalDesc"/g) || [];
     expect(descs.length).toBe(2);

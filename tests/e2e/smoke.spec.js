@@ -20,12 +20,12 @@ test('boots to the setup screen with no console errors', async ({ page }) => {
 
 test('creating an identity reveals the main messenger UI', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#msg-name').fill('E2E Smoke Test');
+  await page.locator('#msg-name-random').fill('E2E Smoke Test');
   await submitSetup(page);
 
   await expect(page.locator('#msg-main')).toBeVisible();
   await expect(page.locator('#msg-setup')).toBeHidden();
-  // Check the container the app explicitly toggles (b-msg-setup's click handler
+  // Check the container the app explicitly toggles (the setup create handler
   // removes 'hidden' from #msg-input-bar) rather than the nested textarea directly —
   // more robust against incidental layout/rendering details of the inner element.
   await expect(page.locator('#msg-input-bar')).toBeVisible();
@@ -41,7 +41,7 @@ test('the contact list survives a reload', async ({ browser }) => {
   const A = await ctxA.newPage(), B = await ctxB.newPage();
   const idOf = async (page, name) => {
     await page.goto('/');
-    await page.locator('#msg-name').fill(name);
+    await page.locator('#msg-name-random').fill(name);
     await submitSetup(page);
     await expect(page.locator('#msg-main')).toBeVisible();
     return page.evaluate(() => new Promise((resolve) => {
@@ -83,7 +83,7 @@ test('messages still arrive after a reload (boot runs to completion)', async ({ 
   const A = await ctxA.newPage(), B = await ctxB.newPage();
   const idOf = async (page, name) => {
     await page.goto('/');
-    await page.locator('#msg-name').fill(name);
+    await page.locator('#msg-name-random').fill(name);
     await submitSetup(page);
     await expect(page.locator('#msg-main')).toBeVisible();
     return page.evaluate(() => new Promise((resolve) => {
@@ -131,7 +131,7 @@ test('messages still arrive after a reload (boot runs to completion)', async ({ 
 
 test('identity persists across a reload (IndexedDB actually wrote)', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#msg-name').fill('Persisted Identity');
+  await page.locator('#msg-name-random').fill('Persisted Identity');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 

@@ -30,12 +30,13 @@ test('renaming your @alias releases the OLD handle instead of squatting it forev
   const ctx = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.97' } });
   const page = await ctx.newPage();
 
-  // The old handle is claimed the way a real user gets one: typed into the setup form
-  // at identity creation. Since recovery-plan step 5 the Worker requires an Ed25519
+  // The old handle is claimed the way a real user gets one: the `/alias` command
+  // right after identity creation (the setup form no longer has an alias field).
+  // Since recovery-plan step 5 the Worker requires an Ed25519
   // ownership signature for registration, so the previous setup trick — an unsigned
   // direct /api/alias/set from the test — is refused by design (AUTH_REQUIRED); the
   // client's own claim path (bundle upload, then signed + PoW claim) is the only way
-  // in, which also makes this spec cover the step-5 creation-time claim for real.
+  // in, which also makes this spec cover the step-5 claim for real.
   const oldAlias = 'oldh' + Date.now().toString(36).slice(-8);
   await createIdentity(page, 'Renamer', { alias: oldAlias });
 

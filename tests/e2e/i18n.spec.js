@@ -37,7 +37,7 @@ test('a Japanese browser gets the full Japanese UI from locales/ja.json', async 
   await expect(page.locator('#b-msg-setup')).toHaveText(ja.createFree, { timeout: 10_000 });
 
   // Dynamic UI reads the merged table too: create an identity and check a post-boot screen.
-  await page.locator('#msg-name').fill('花子');
+  await page.locator('#msg-name-random').fill('花子');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
   await expect(page.locator('#msg-input')).toHaveAttribute('placeholder', ja.msgPlaceholder);

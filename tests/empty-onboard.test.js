@@ -67,10 +67,13 @@ describe('renderContacts zero-contact onboarding', () => {
     expect(compact).toContain("text = contacts.length === 0 ? t('emptyOnboard') : t('uiAddFirst');");
   });
 
-  it('offers exactly one primary invite action in the zero-contact case', () => {
+  it('offers exactly one primary share-my-contact action in the zero-contact case', () => {
+    // 2026-12-09 friction pass, spec item 5: the first element of the
+    // zero-contact state is "Share my contact" — the shortest path to
+    // the first success (a first message arriving).
     const branch = finalElseBlock();
     const compact = branch.replace(/\s+/g, ' ');
-    expect(compact).toContain("{ label: t('btnInviteFriend'), primary: true, onClick: () => shareInvite() }");
+    expect(compact).toContain("{ label: t('shareMyContact'), primary: true, onClick: () => shareInvite() }");
     expect((branch.match(/onClick:/g) || []).length).toBe(1);
   });
 

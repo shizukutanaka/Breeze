@@ -13,7 +13,7 @@ export function applyLandingLinks({ addKey, addName, joinToken, shareText, apiRe
         if (!data) return;
         const title = DOM.get('msg-setup-title');
         const desc = DOM.get('msg-setup-desc');
-        const btn = DOM.get('b-msg-setup');
+        const btn = DOM.get('b-msg-setup-random');
         if (title) title.textContent = t('joinGroup', data.name);
         if (desc) desc.textContent = t('invitedBy', data.creatorName, data.members.length);
         if (btn) btn.textContent = t('joinBtn');

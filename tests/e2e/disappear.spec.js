@@ -177,7 +177,7 @@ test('a message set to disappear in 1h is not deleted within the first 90 second
   // the 90s wait alone exceeds the default 30s test timeout, let alone with setup.
   test.setTimeout(150_000);
   await page.goto('/');
-  await page.locator('#msg-name').fill('Disappear Tester');
+  await page.locator('#msg-name-random').fill('Disappear Tester');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 

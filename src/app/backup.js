@@ -364,8 +364,8 @@ export function createBackupTools(D) {
   // Two shapes, one anchor:
   //   - seed-derived account: the phrase + passphrase RE-DERIVE the
   //     identity and signing keys byte-for-byte; the records written are
-  //     exactly what creation wrote (name/alias come from the setup
-  //     fields; the alias claim is re-attempted and adopted only when the
+  //     exactly what creation wrote (name/alias come from the restore
+  //     dialog's own optional fields; the alias claim is re-attempted and adopted only when the
   //     relay accepts it — the relay-side record never stopped pointing
   //     at this key).
   //   - legacy account: the phrase + passphrase UNLOCK the recovery-kit
@@ -404,8 +404,8 @@ export function createBackupTools(D) {
     let m;
     try { m = await seedH.deriveIdentityMaterial(entropy, res.passphrase || ''); }
     catch(e) { _dbg(e, 'phrase-derive'); showToast(t('toastRecoveryUnavailable'), 'error'); return; }
-    const name = _DOM.get('msg-name').value.trim().slice(0, 64) || 'Anonymous';
-    const aliasWanted = (_DOM.get('msg-alias').value.trim() || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
+    const name = (typeof res.name === 'string' ? res.name : '').trim().slice(0, 64) || 'Anonymous';
+    const aliasWanted = (typeof res.alias === 'string' ? res.alias : '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
     // The passphrase guard: BIP39 cannot detect a wrong PASSPHRASE (it
     // silently derives a different, empty account — every mnemonic wallet
     // shares this property). But when the user typed their @alias, the

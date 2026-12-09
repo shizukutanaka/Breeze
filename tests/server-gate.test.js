@@ -69,10 +69,7 @@ function gateHarness(settings, { setupVisible = true, mainVisible = false, param
     'msg-setup': makeEl(!setupVisible),
     'msg-main': makeEl(!mainVisible),
     'msg-name-random': makeEl(false),
-    'msg-name': makeEl(false),
-    'msg-alias': makeEl(false),
     'b-msg-setup-random': makeEl(false),
-    'b-msg-setup': makeEl(false),
     'b-msg-setup-simple': makeEl(true),
     'b-msg-setup-restore-toggle': makeEl(false),
     'setup-restore-more': makeEl(true),
@@ -97,7 +94,7 @@ describe('server-required gate state', () => {
     h._updateServerGate();
     expect(h.els['msg-server-gate-panel'].classes.has('hidden')).toBe(false);
     expect(h.els['msg-server-gate'].classes.has('hidden')).toBe(true);
-    for (const id of ['msg-name-random', 'msg-name', 'msg-alias', 'b-msg-setup-random', 'b-msg-setup', 'b-msg-setup-simple', 'b-msg-setup-restore-toggle']) {
+    for (const id of ['msg-name-random', 'b-msg-setup-random', 'b-msg-setup-simple', 'b-msg-setup-restore-toggle']) {
       expect(h.els[id].classes.has('hidden'), id).toBe(true);
     }
     expect(h.restoreButtons.map(b => b.classes.has('hidden'))).toEqual([true, true, true]);
@@ -106,10 +103,7 @@ describe('server-required gate state', () => {
     h._updateServerGate();
     expect(h.els['msg-server-gate-panel'].classes.has('hidden')).toBe(true);
     expect(h.els['msg-name-random'].classes.has('hidden')).toBe(false);
-    expect(h.els['msg-name'].classes.has('hidden')).toBe(false);
-    expect(h.els['msg-alias'].classes.has('hidden')).toBe(false);
     expect(h.els['b-msg-setup-random'].classes.has('hidden')).toBe(false);
-    expect(h.els['b-msg-setup'].classes.has('hidden')).toBe(false);
     expect(h.els['b-msg-setup-simple'].classes.has('hidden')).toBe(true);
     expect(h.els['b-msg-setup-restore-toggle'].classes.has('hidden')).toBe(false);
     expect(h.restoreButtons.map(b => b.classes.has('hidden'))).toEqual([false, false, true]);
@@ -186,11 +180,28 @@ describe('server gate progress display', () => {
     expect(openTag[1].split(/\s+/)).toEqual(['msg-server-gate-desc', 'msg-server-gate-steps']);
   });
 
-  it('the inline English text states the expected time and step count', () => {
+  it('the inline English text describes the one-field paste flow', () => {
+    // 2026-12-09 friction pass: the two-step address+fingerprint
+    // ceremony is gone — the line now promises one paste, auto-tested.
     const en = inlineEnglish();
     expect(en.gateServerSteps).toBeTypeOf('string');
-    expect(en.gateServerSteps).toContain('minute');
-    expect(en.gateServerSteps).toContain('2 steps');
+    expect(en.gateServerSteps).toContain('connection string');
+    expect(en.gateServerSteps).toContain('one field');
+    expect(en.gateServerSteps).not.toContain('2 steps');
+  });
+
+  it('the local entry is the primary action on both gate surfaces', () => {
+    const panel = sliceBetween('id="msg-server-gate-panel"', '<input type="text" id="msg-name-random"');
+    expect(panel).toContain('class="btn btn-g server-gate-local"');
+    expect(panel).toContain('class="btn btn-o server-gate-add"');
+    expect(panel.indexOf('server-gate-local')).toBeLessThan(panel.indexOf('server-gate-add'));
+    const overlay = sliceBetween('id="msg-server-gate" class=', '<!-- Bottom tab bar');
+    expect(overlay).toContain('class="btn btn-g server-gate-local"');
+    expect(overlay).toContain('class="btn btn-o server-gate-add"');
+    expect(overlay.indexOf('server-gate-local')).toBeLessThan(overlay.indexOf('server-gate-add'));
+    // The clipboard offer exists on both surfaces, hidden until a
+    // connection string is actually found in the clipboard.
+    expect(INDEX.match(/class="btn btn-o server-gate-clipboard hidden"/g) || []).toHaveLength(2);
   });
 
   it('every locale defines the steps key as a real translation', () => {

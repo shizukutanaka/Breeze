@@ -1241,21 +1241,20 @@ del.md-del { opacity: .6 }
     <p id="msg-setup-desc" class="setup-desc" data-i18n="heroDesc"></p>
     <div id="msg-server-gate-panel" class="server-gate-panel hidden" role="alert">
       <div class="server-gate-title" data-i18n="gateServerTitle"></div>
+      <p class="server-gate-desc" data-i18n="gateLocalDesc"></p>
+      <button type="button" class="btn btn-g server-gate-local" data-i18n="gateStartLocal"></button>
+      <button type="button" class="btn btn-o server-gate-clipboard hidden" data-i18n="gateClipboardAdd"></button>
       <p class="server-gate-desc" data-i18n="gateServerDesc"></p>
       <p class="server-gate-steps" data-i18n="gateServerSteps"></p>
-      <button type="button" class="btn btn-g server-gate-add" data-i18n="gateAddServer"></button>
-      <p class="server-gate-desc" data-i18n="gateLocalDesc"></p>
-      <button type="button" class="btn btn-o server-gate-local" data-i18n="gateStartLocal"></button>
+      <button type="button" class="btn btn-o server-gate-add" data-i18n="gateAddServer"></button>
       <button type="button" class="btn btn-g server-gate-join hidden"></button>
     </div>
     <input type="text" id="msg-name-random" class="field setup-input" data-i18n-ph="yourDisplayName" data-i18n-aria="yourDisplayName" maxlength="64" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false">
-    <button class="btn btn-g setup-cta" id="b-msg-setup-random" data-i18n="setupRandom"></button>
-    <input type="text" id="msg-name" class="field setup-input" data-i18n-ph="yourName" data-i18n-aria="ariaDisplayName" maxlength="64" autocomplete="off" autocapitalize="words" enterkeyhint="next">
-    <input type="text" id="msg-alias" class="field setup-input-alt" data-i18n-ph="breezeId" data-i18n-aria="ariaBreezeId" maxlength="20" pattern="[a-z0-9_]+" autocomplete="off" autocapitalize="none" enterkeyhint="done" spellcheck="false">
-    <button class="btn btn-o setup-restore" id="b-msg-setup" data-i18n="createFree"></button>
+    <button class="btn btn-g setup-cta" id="b-msg-setup-random" data-i18n="setupStart"></button>
     <button class="btn btn-o setup-restore hidden" id="b-msg-setup-simple" data-i18n="setupSimple"></button>
     <button class="btn btn-o setup-restore" id="b-msg-setup-restore-toggle" data-i18n="setupRestoreToggle" aria-expanded="false" aria-controls="setup-restore-more"></button>
     <div id="setup-restore-more" class="setup-restore-more hidden">
+      <button class="btn btn-o setup-restore" id="b-msg-setup" data-i18n="createFree"></button>
       <button class="btn btn-o setup-restore" id="b-msg-setup-restore" data-i18n="setupRestore"></button>
       <button class="btn btn-o setup-restore" id="b-msg-setup-phrase" data-i18n="setupPhrase"></button>
       <button class="btn btn-o setup-restore hidden" id="b-msg-setup-simple-restore" data-i18n="setupSimpleRestore"></button>
@@ -1393,11 +1392,12 @@ del.md-del { opacity: .6 }
     <div id="msg-server-gate" class="server-gate-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="msg-server-gate-title" aria-describedby="msg-server-gate-desc msg-server-gate-steps">
       <div class="server-gate-card">
         <div id="msg-server-gate-title" class="server-gate-title" data-i18n="gateServerTitle"></div>
+        <p class="server-gate-desc" data-i18n="gateLocalDesc"></p>
+        <button type="button" class="btn btn-g server-gate-local" data-i18n="gateStartLocal"></button>
+        <button type="button" class="btn btn-o server-gate-clipboard hidden" data-i18n="gateClipboardAdd"></button>
         <p id="msg-server-gate-desc" class="server-gate-desc" data-i18n="gateServerDesc"></p>
         <p id="msg-server-gate-steps" class="server-gate-steps" data-i18n="gateServerSteps"></p>
-        <button type="button" class="btn btn-g server-gate-add" data-i18n="gateAddServer"></button>
-        <p class="server-gate-desc" data-i18n="gateLocalDesc"></p>
-        <button type="button" class="btn btn-o server-gate-local" data-i18n="gateStartLocal"></button>
+        <button type="button" class="btn btn-o server-gate-add" data-i18n="gateAddServer"></button>
       </div>
     </div>
 
@@ -1510,6 +1510,7 @@ window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
 import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };
+import { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow } from './src/app/setup-flow.js'; window.__breezeSetupFlow = { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow };
 import * as expiryModule from './src/app/disappearing.js'; window.__breezeDisappearing = expiryModule;
 import { createFileTransfer } from './src/app/file-transfer.js'; window.__breezeFiles = { createFileTransfer };
 import { createQRHelper } from './src/app/qr.js';
@@ -1808,7 +1809,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     setupSimple: 'Simple recovery (account + passphrase)',
     setupSimpleRestore: 'Restore with account + passphrase',
     setupRestoreToggle: 'Restore an existing account',
-    setupRandom: 'Start with a random ID',
+    setupStart: 'Get started',
     noCreditCard: 'No credit card. No email. No sign-up.',
     searchPh: 'Search...',
     searchEmojiPh: 'Search emoji...',
@@ -1907,7 +1908,8 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     gateServerTitle: 'A server is required',
     gateServerDesc: 'Breeze has no official server. Add your own server to start. An invite link alone is not enough — you still need a server of your own.',
     gateAddServer: 'Add your server',
-    gateServerSteps: 'About a minute, in 2 steps: 1) Enter your server address. 2) Check the fingerprint shown and confirm.',
+    gateServerSteps: 'Paste the connection string from your server operator — one field, tested automatically.',
+    gateClipboardAdd: 'Add the server from your clipboard',
     noIdentity: 'Create an identity in the messenger first',
     // Misc
     deleted: 'Message deleted',
@@ -2015,8 +2017,6 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     helpKeys: 'Keys',
     voiceMsg: 'Voice message',
     fullSizeImage: 'Full size image',
-    ariaDisplayName: 'Display name',
-    ariaBreezeId: 'Breeze ID',
     ariaFilterContacts: 'Filter contacts',
     ariaSearchChat: 'Search messages',
     ariaMessage: 'Message',
@@ -2212,6 +2212,13 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     relayAddBtn: 'Add relay', helpSetAddRelay: "Adds another home relay after showing its fingerprint for confirmation. Extra home relays can improve availability, but each one can see metadata such as when and how much encrypted traffic passes through it.",
     relayRemoveBtn: 'Remove', helpSetRemoveRelay: "Removes one added home relay from this device's list. The relay keeps ciphertext it already received until normal expiry; removal only stops future copies from using that relay.",
     relayAddPrompt: 'Relay URL to add as a home relay',
+    relayConnectTitle: 'Add a server',
+    relayConnectLabel: 'Server connection string',
+    relayConnectHint: 'Paste the connection string from your server operator — the address, fingerprint and access pass in one. The server is tested automatically.',
+    relayConnectChecking: 'Testing the server…',
+    relayConnectReady: 'Server found: {0} — fingerprint {1}. Tap Add relay to pin it.',
+    relayPinMismatch: 'The fingerprint in the pasted text does not match the server that answered — nothing was added. Check the text with whoever gave it to you.',
+    shareMyContact: 'Share my contact',
     relayAddConfirm: 'Add {0} as a home relay? Fingerprint: {1} — add it only if this matches the fingerprint the relay operator published.',
     relayAddInvalid: 'That is not a valid relay URL.',
     relayAddSelf: 'That URL is this relay itself — it is already your home relay.',
@@ -3089,6 +3096,8 @@ function _promptRecoveryPhraseRestore() {
       <label class="modal-desc">${esc(t('recoveryPhraseLabel'))}<textarea class="field modal-input rp-phrase" dir="ltr" rows="3" placeholder="${esc(t('recoveryPhraseLabel'))}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-labelledby="${titleId}"></textarea></label>
       <label class="modal-desc">${esc(t('recoveryPassLabel'))}<input class="field modal-input rp-pass" type="password" placeholder="${esc(t('recoveryPassLabel'))}" autocomplete="current-password" aria-label="${esc(t('recoveryPassLabel'))}"></label>
       <label class="modal-desc">${esc(t('recoveryKitFileLabel'))}<input class="field modal-input rp-kit" type="file" accept="application/json,.json"></label>
+      <label class="modal-desc">${esc(t('yourName'))}<input class="field modal-input rp-name" type="text" maxlength="64" autocomplete="off" autocapitalize="words" aria-label="${esc(t('yourName'))}"></label>
+      <label class="modal-desc">${esc(t('breezeId'))}<input class="field modal-input rp-alias" type="text" maxlength="20" pattern="[a-z0-9_]+" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(t('breezeId'))}"></label>
       <div class="modal-actions">
         <button class="btn btn-o btn-sm" value="cancel">${t('cancel')}</button>
         <button class="btn btn-g btn-sm" value="ok">${t('restoreBtn')}</button>
@@ -3101,6 +3110,8 @@ function _promptRecoveryPhraseRestore() {
       phrase: dlg.querySelector('.rp-phrase').value,
       passphrase: dlg.querySelector('.rp-pass').value || '',
       kitFile: dlg.querySelector('.rp-kit').files?.[0] || null,
+      name: dlg.querySelector('.rp-name').value,
+      alias: dlg.querySelector('.rp-alias').value,
     });
         _wireDialogDismiss(dlg, close);
   });
@@ -4913,6 +4924,30 @@ async function initMessenger(dbName) {
     }
   }
   function _serverGateAdd() { _addRelayFlow().catch(e => _dbg(e, 'server-gate-add')); }
+  // Gate clipboard offer (2026-12-09 spec item 4): when the gate comes
+  // up, peek at the clipboard ONCE; only a string that parses as a
+  // connection string WITH credentials earns the extra button. The
+  // read is best-effort — no permission, no API, or a non-matching
+  // clipboard all leave the gate exactly as it was, with no error
+  // shown. The text is read again nowhere else and never sent anywhere;
+  // it only prefills the add dialog when the user taps the button.
+  let _gateWasActive = false;
+  let _gateClipboardText = '';
+  function _setGateClipboardVisible(on) {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('.server-gate-clipboard').forEach(b => b.classList.toggle('hidden', !on));
+  }
+  async function _probeGateClipboard() {
+    try {
+      if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) return;
+      const text = await navigator.clipboard.readText();
+      if (!_gateWasActive) return; // the gate closed while reading
+      if (globalThis.__breezeSetupFlow?.isClipboardConnectString?.(text)) {
+        _gateClipboardText = text;
+        _setGateClipboardVisible(true);
+      }
+    } catch(e) { _dbg(e, 'gate-clipboard'); }
+  }
   // Local room actions live in src/app/local-room.js (extracted under the line budget: feature work extracts at least what it adds).
   const _localRoomActions = globalThis.__breezeLocalRoom?.createLocalRoomActions({ getSettings: () => _settings, saveSettings, updateGate: () => _updateServerGate(), showToast, t, shareInvite: (...a) => shareInvite(...a), getMyId: () => myId, dbg: _dbg, P }) || null;
   const _serverHints = globalThis.__breezeServerHints?.createServerHints({ dom: id => _DOM.get(id), t, isNoDefault: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true, relayCount: () => homeRelays().length, hasRoom: () => !!_settings.localRoom, onBannerClick: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); }, getActiveContact: () => activeContact, isMock: () => !!globalThis.__breezeMock?.enabled?.(), contactHomes: c => Array.isArray(c?.home) ? c.home.length : 0, queuedFor: pub => _outbox.get(pub)?.length || 0, peerOpen: pub => { const p = peers[pub]; return !!(p?.connected && p.dc?.readyState === 'open'); }, openRendezvous: c => _rendezvous?.open(c), inputBar: () => _DOM.get('msg-input-bar'), roomJoined: () => !!_settings.localRoom?.joined, openPairing: () => _offlinePairing?.open() }) || null;
@@ -4946,8 +4981,11 @@ async function initMessenger(dbName) {
     }
     overlay.classList.toggle('hidden', !mainGated);
     for (const child of main.children || []) _serverGateInert(child, child !== overlay && mainGated);
-    if (mainGated && overlayWasHidden) overlay.querySelector?.('.server-gate-add')?.focus();
-    for (const id of ['msg-name-random', 'msg-name', 'msg-alias', 'b-msg-setup-random', 'b-msg-setup', 'b-msg-setup-simple', 'b-msg-setup-restore-toggle']) _serverGateControl(_DOM.get(id), setupGated);
+    if (mainGated && overlayWasHidden) overlay.querySelector?.('.server-gate-local')?.focus();
+    const gateActive = setupGated || mainGated;
+    if (gateActive && !_gateWasActive) { _gateWasActive = true; _probeGateClipboard(); }
+    if (!gateActive && _gateWasActive) { _gateWasActive = false; _gateClipboardText = ''; _setGateClipboardVisible(false); }
+    for (const id of ['msg-name-random', 'b-msg-setup-random', 'b-msg-setup-simple', 'b-msg-setup-restore-toggle']) _serverGateControl(_DOM.get(id), setupGated);
     _DOM.get('setup-restore-more')?.querySelectorAll('button').forEach(btn => _serverGateControl(btn, setupGated));
     if (typeof _updateNoDefaultBanner === 'function') _updateNoDefaultBanner(); if (typeof _updateDeliveryHint === 'function') _updateDeliveryHint();
   }
@@ -4985,7 +5023,23 @@ async function initMessenger(dbName) {
     return { url, relayKey: r.relayKey, health: r.health, fingerprint: await relayFingerprint(r.relayKey) };
   }
   function _relayAddErrorKey(error) {
-    return { invalid: 'relayAddInvalid', self: 'relayAddSelf', duplicate: 'relayAddDuplicate', keyless: 'relayAddKeyless', insecure: 'relayAddInsecure', unreachable: 'relayAddUnreachable', timeout: 'relayAddTimeout', 'not-breeze': 'relayAddNotBreeze' }[error] || 'relayAddUnreachable';
+    return { invalid: 'relayAddInvalid', self: 'relayAddSelf', duplicate: 'relayAddDuplicate', keyless: 'relayAddKeyless', insecure: 'relayAddInsecure', unreachable: 'relayAddUnreachable', timeout: 'relayAddTimeout', 'not-breeze': 'relayAddNotBreeze', 'pin-mismatch': 'relayPinMismatch' }[error] || 'relayAddUnreachable';
+  }
+  // The connection-string add path (src/app/setup-flow.js): attest the
+  // parsed URL exactly like the legacy flow, then check the string's
+  // own pin/fingerprint against what the relay just proved. The stored
+  // pin is ALWAYS the attested key — the pasted values are only an
+  // expectation, and a mismatch refuses the add (fail-closed).
+  async function _attestConnect(parsed) {
+    const res = await attestNewRelay(parsed.url);
+    if (res.error) return res;
+    if (parsed.pin && parsed.pin !== res.relayKey) return { error: 'pin-mismatch' };
+    if (parsed.fingerprint) {
+      const want = parsed.fingerprint.replace(/[^0-9a-f]/gi, '').toLowerCase();
+      const got = (res.fingerprint || '').replace(/[^0-9a-f]/gi, '').toLowerCase();
+      if (!want || want !== got) return { error: 'pin-mismatch' };
+    }
+    return res;
   }
   async function addHomeRelay(entry) {
     const list = (Array.isArray(_settings.relays) ? _settings.relays : [])
@@ -5044,7 +5098,22 @@ async function initMessenger(dbName) {
     showToast(t('billingPassOk'), 'success');
     return true;
   }
-  async function _addRelayFlow() {
+  async function _addRelayFlow(initialText = '') {
+    // The one-field dialog (src/app/setup-flow.js): paste or scan a
+    // connection string, the connection test runs automatically, and
+    // Add stays disabled until the test passes — the fingerprint is
+    // shown as information next to the result, no separate confirm
+    // modal. Nothing is stored before the test passes (fail-closed).
+    const flow = globalThis.__breezeSetupFlow?.createRelayConnectFlow?.({
+      t, showToast, dbg: _dbg,
+      attest: (parsed) => _attestConnect(parsed),
+      add: (res, parsed) => finish(res, parsed),
+      errorText: (error) => t(_relayAddErrorKey(error)),
+      startScan: (...a) => globalThis.__breezeQR?.startScan?.(...a),
+    });
+    if (flow) { flow.open(typeof initialText === 'string' ? initialText : ''); return; }
+    // Fallback (module failed to load): the legacy prompt → attest →
+    // fingerprint-confirm path, unchanged.
     const raw = await showPrompt(t('relayAddPrompt'), '', { placeholder: 'https://relay.example.com' });
     if (!raw) return;
     const res = await attestNewRelay(raw);
@@ -5055,23 +5124,33 @@ async function initMessenger(dbName) {
     }
     const ok = await showConfirm(t('relayAddConfirm', res.url, res.fingerprint), { okText: t('relayAddBtn') });
     if (!ok) return;
-    let label = '';
-    try { label = new URL(res.url).host; } catch(_e) { label = res.url; }
-    await addHomeRelay({ url: res.url, pin: res.relayKey, label, health: res.health });
-    if (res.health?.billing?.required) { try { await _billingPassFlow(res.url, res.health.billing); } catch(e) { _dbg(e, 'billing-flow'); } }
-    showToast(t('relayAdded', res.url), 'success');
-    auditLog('security', `Home relay added: ${res.url} — fingerprint ${res.fingerprint}.`);
-    // Take effect now, not at the next timer tick: the replenish
-    // path sees the new relay's missing bundle (status 404) and
-    // uploads; polling, presence and the wake-up socket pick the
-    // relay up from their next cycles.
-    _lastPreKeyCheck = 0;
-    checkAndReplenishPreKeys();
-    maybeStartMailboxWs();
-    if (typeof _shareTools !== 'undefined' && _shareTools) {
-      try {
-        if (await showConfirm(t('relayAddedInvitePrompt'), { okText: t('btnInviteFriend') })) { await shareInvite(); }
-      } catch(e) { _dbg(e, 'relay-add-invite'); }
+    await finish(res, null);
+    // Shared finish for every add path: store the ATTESTED pin, run
+    // the billing step, announce, take effect immediately. A pass
+    // carried by the connection string is stored first so the billing
+    // flow verifies it like any stored pass (and clears it if the
+    // relay rejects it — never trusted blind). Declared as a hoisted
+    // inner function so both branches above can call it.
+    async function finish(res, parsed) {
+      let label = '';
+      try { label = new URL(res.url).host; } catch(_e) { label = res.url; }
+      await addHomeRelay({ url: res.url, pin: res.relayKey, label, health: res.health });
+      if (parsed?.pass) { try { await _setBillingPass(res.url, parsed.pass); } catch(e) { _dbg(e, 'billing-pass-store'); } }
+      if (res.health?.billing?.required) { try { await _billingPassFlow(res.url, res.health.billing); } catch(e) { _dbg(e, 'billing-flow'); } }
+      showToast(t('relayAdded', res.url), 'success');
+      auditLog('security', `Home relay added: ${res.url} — fingerprint ${res.fingerprint}.`);
+      // Take effect now, not at the next timer tick: the replenish
+      // path sees the new relay's missing bundle (status 404) and
+      // uploads; polling, presence and the wake-up socket pick the
+      // relay up from their next cycles.
+      _lastPreKeyCheck = 0;
+      checkAndReplenishPreKeys();
+      maybeStartMailboxWs();
+      if (typeof _shareTools !== 'undefined' && _shareTools) {
+        try {
+          if (await showConfirm(t('relayAddedInvitePrompt'), { okText: t('btnInviteFriend') })) { await shareInvite(); }
+        } catch(e) { _dbg(e, 'relay-add-invite'); }
+      }
     }
   }
   // Remove this account's push registration from every home relay
@@ -8204,6 +8283,15 @@ async function initMessenger(dbName) {
     }
     _DOM.get('msg-setup').classList.remove('hidden');
     _DOM.get('msg-main').classList.add('hidden');
+    // One-tap setup: prefill the name field with a generated name so
+    // the primary button alone completes setup. Only when empty — a
+    // name the user typed (or a mock/manual flow set) is never
+    // overwritten.
+    const setupNameInput = _DOM.get('msg-name-random');
+    if (setupNameInput && !setupNameInput.value) {
+      const generated = globalThis.__breezeSetupFlow?.generateDisplayName?.();
+      if (generated) setupNameInput.value = generated;
+    }
     // Recovery plan step 4: the simple-mode entries exist only where
     // the connected relay stores backups (the health check above ran
     // before _boot, so the features are already known). Both buttons
@@ -8217,12 +8305,15 @@ async function initMessenger(dbName) {
   } // end _boot
 
   async function _runSetupCreate(disposable, simpleCreds = null) {
-    // The one-tap random start: the display name is the only optional
-    // input (empty keeps the existing 'Anonymous' default; the name can
-    // be changed later in the profile / settings). No alias is claimed.
-    // Every other mode reads the setup form as before.
-    const name = disposable === 'random' ? _DOM.get('msg-name-random')?.value.trim().slice(0, 64) || 'Anonymous' : _DOM.get('msg-name').value.trim().slice(0, 64) || 'Anonymous';
-    const alias = disposable === 'random' ? '' : (_DOM.get('msg-alias').value.trim() || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
+    // The one-field setup (2026-12-09): the display name is the only
+    // input, prefilled with a generated name (empty keeps the existing
+    // 'Anonymous' default; the name can be changed later in the
+    // profile / settings). No alias is claimed at setup in any mode —
+    // the handle is set later via /alias. The phrase mode's name comes
+    // from the same field; phrase restore collects its own name/alias
+    // in the restore dialog (src/app/backup.js).
+    const name = _DOM.get('msg-name-random')?.value.trim().slice(0, 64) || 'Anonymous';
+    const alias = '';
     // Recovery plan step 3: createIdentity returns false when the user
     // cancels at the recovery-phrase step (or derivation failed) — stay on
     // the setup screen with nothing created.
@@ -8276,6 +8367,7 @@ async function initMessenger(dbName) {
     _openSettingsFromUrl();
   }
   document.querySelectorAll('.server-gate-add').forEach(btn => btn.addEventListener('click', _serverGateAdd, { signal: _ac.signal }));
+  document.querySelectorAll('.server-gate-clipboard').forEach(btn => btn.addEventListener('click', () => { if (_gateClipboardText) _addRelayFlow(_gateClipboardText).catch(e => _dbg(e, 'server-gate-clipboard')); }, { signal: _ac.signal }));
   document.querySelectorAll('.server-gate-local').forEach(btn => btn.addEventListener('click', () => { _startLocalRoom().catch(e => _dbg(e, 'local-room-start')); }, { signal: _ac.signal }));
   document.querySelectorAll('.server-gate-join').forEach(btn => btn.addEventListener('click', () => { _joinLocalRoom().catch(e => _dbg(e, 'local-room-join')); }, { signal: _ac.signal }));
   // The first screen's primary action: one tap mints a random identity
@@ -8330,17 +8422,9 @@ async function initMessenger(dbName) {
     _runSetupCreate('simple', { account, passphrase: creds.passphrase });
   }, { signal: _ac.signal });
   _DOM.get('b-msg-setup-simple-restore')?.addEventListener('click', () => { restoreSimpleBackup(); }, { signal: _ac.signal });
-  // Enter on the random-start name field → start (matches enterkeyhint="done")
+  // Enter on the name field → start (matches enterkeyhint="done")
   _DOM.get('msg-name-random')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); _DOM.get('b-msg-setup-random')?.click(); }
-  });
-  // Enter on name field → move focus to alias (matches enterkeyhint="next")
-  _DOM.get('msg-name')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); _DOM.get('msg-alias')?.focus(); }
-  });
-  // Enter on alias field → submit (matches enterkeyhint="done")
-  _DOM.get('msg-alias')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); _DOM.get('b-msg-setup')?.click(); }
   });
 
   // ===== Contacts =====

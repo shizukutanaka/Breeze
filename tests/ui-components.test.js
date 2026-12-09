@@ -72,7 +72,7 @@ describe('unified text-input component', () => {
   });
 
   it('every first-run, search, modal and settings-name input carries .field with its modifier', () => {
-    const modifiers = ['setup-input', 'setup-input-alt', 'contact-filter', 'modal-input', 'settings-name-input'];
+    const modifiers = ['setup-input', 'contact-filter', 'modal-input', 'settings-name-input'];
     for (const modifier of modifiers) {
       const uses = deployedClassLists.filter(({ tokens }) => tokens.includes(modifier));
       expect(uses.length, `${modifier} is used`).toBeGreaterThan(0);

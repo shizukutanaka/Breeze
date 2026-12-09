@@ -168,6 +168,6 @@ test('enable → cross-tab lock → reload → unlock → message; locked quick 
 test('missing vault module never reaches identity creation', async ({ page }) => {
   await page.route('**/src/app/vault.js', route => route.abort());
   await page.goto('/');
-  await expect(page.locator('#msg-name')).toBeHidden();
+  await expect(page.locator('#msg-name-random')).toBeHidden();
   expect(await page.evaluate(async () => (await indexedDB.databases()).some(db => db.name === 'breeze-messenger'))).toBe(false);
 });

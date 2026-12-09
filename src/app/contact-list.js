@@ -288,7 +288,7 @@ export function createContactList(D) {
       else {
         text = contacts.length === 0 ? D.t('emptyOnboard') : D.t('uiAddFirst');
         if (contacts.length === 0) actions = [
-          { label: D.t('btnInviteFriend'), primary: true, onClick: () => D.shareInvite() },
+          { label: D.t('shareMyContact'), primary: true, onClick: () => D.shareInvite() },
         ];
       }
       frag.appendChild(D._emptyState(text, actions));

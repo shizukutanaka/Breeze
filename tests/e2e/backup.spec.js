@@ -18,7 +18,7 @@ test('restoring a backup shows its confirmation toast for a real interval before
   test.setTimeout(60_000);
   await page.addInitScript(() => { try { localStorage.setItem('brz-consent', String(Date.now())); } catch {} });
   await page.goto('/');
-  await page.locator('#msg-name').fill('Restore Timing');
+  await page.locator('#msg-name-random').fill('Restore Timing');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 

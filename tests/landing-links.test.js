@@ -9,7 +9,7 @@ import { applyLandingLinks } from '../src/app/landing-links.js';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 
-const IDS = ['msg-setup-title', 'msg-setup-desc', 'b-msg-setup', 'b-msg-setup-random', 'msg-input'];
+const IDS = ['msg-setup-title', 'msg-setup-desc', 'b-msg-setup-random', 'msg-input'];
 
 function fixture(overrides = {}) {
   const els = Object.fromEntries(IDS.map(id => [id, { textContent: '', value: '', focus: vi.fn() }]));
@@ -91,7 +91,9 @@ describe('group invite fronting', () => {
     expect(deps.postAPIRaw).toHaveBeenCalledWith('/group/info', { token: 'tok123' });
     expect(els['msg-setup-title'].textContent).toBe('joinGroup:Team');
     expect(els['msg-setup-desc'].textContent).toBe('invitedBy:Alice:3');
-    expect(els['b-msg-setup'].textContent).toBe('joinBtn');
+    // The one setup CTA carries the join label (2026-12-09: the named
+    // phrase-mode button no longer exists on the first screen).
+    expect(els['b-msg-setup-random'].textContent).toBe('joinBtn');
     expect(deps.dbg).not.toHaveBeenCalled();
   });
 
@@ -101,7 +103,7 @@ describe('group invite fronting', () => {
     applyLandingLinks(deps);
     await flush();
     expect(deps.postAPIRaw).toHaveBeenCalledWith('/group/info', { token: 'tok123' });
-    for (const id of ['msg-setup-title', 'msg-setup-desc', 'b-msg-setup']) expect(els[id].textContent).toBe('');
+    for (const id of ['msg-setup-title', 'msg-setup-desc', 'b-msg-setup-random']) expect(els[id].textContent).toBe('');
   });
 });
 

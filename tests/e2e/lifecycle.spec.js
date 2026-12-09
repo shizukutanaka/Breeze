@@ -97,7 +97,7 @@ test('a reloaded member still receives group messages (sender-key state survives
   // A second member joins, then RELOADS before any group traffic flows.
   await B.addInitScript(() => { try { localStorage.setItem('brz-consent', String(Date.now())); } catch {} });
   await B.goto(joinUrl);
-  await B.locator('#msg-name').fill('Joiner');
+  await B.locator('#msg-name-random').fill('Joiner');
   await submitSetup(B);
   await expect(B.locator('#msg-conv-name')).toContainText('Lifecycle Group');
   await B.reload();
