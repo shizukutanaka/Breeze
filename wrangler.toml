@@ -14,7 +14,7 @@ compatibility_date = "2024-12-01"
 # below with yours before deploying.
 [[kv_namespaces]]
 binding = "KV"
-id = "42edcaffc1474f73bca2c6f89817e8aa"
+id = "c49c771f70d843f0b5fcba72a875c8ba"
 
 # Durable Object mailbox backend (stage-1 step 2, 2026-11-13). MailboxDO
 # lives in _worker.js: one instance per recipient holds both queue families
