@@ -1,7 +1,9 @@
 // ============================================================================
 // MESH PEER RELAY — ANTENNA_PLAN stage 1 (consent + optional persistence),
 // stage 2 (typed payloads: safety / location / sticker envelopes ride the
-// mesh with their routing flags — see RELAY_FLAG_KEYS below).
+// mesh with their routing flags — see RELAY_FLAG_KEYS below), stage 3
+// (§8.3 settlements, 2026-12-10: a cross-target total cap — §4.3 — enforced
+// here; the settings screen shows the live held count via total()).
 //
 // The relay is only an overlay: mailbox deposit + the sender's outbox remain
 // the delivery guarantee. This factory owns the small store-and-forward queue
@@ -28,6 +30,16 @@
 
 const DEFAULT_MAX_PER_TARGET = 20;
 const DEFAULT_MAX_PAYLOAD_CHARS = 65536;
+// §4.3 total cap (settled 2026-12-10, ANTENNA_PLAN §8.3 #3): the per-target
+// cap alone lets the held total grow without bound for a user with many
+// contacts (20 × contacts × up to 64 KiB each, mirrored into IndexedDB when
+// persistence is on). The total cap is 10 targets' worth of the per-target
+// cap — far above ordinary use (a few offline contacts), so it only ever
+// stops abnormal concentration. Overflow drops the globally oldest
+// envelopes first: the same "newest wins" rule the per-target prune
+// applies, extended across targets. Dropping is safe by design — the
+// mailbox deposit + sender outbox remain the delivery guarantee (§0-1).
+const DEFAULT_MAX_TOTAL = 200;
 
 // Stage 2: typed payloads (safety / location / sticker) ride the mesh too.
 // The only part of a typed envelope that travels OUTSIDE the ciphertext is
@@ -73,6 +85,7 @@ export function createMeshRelay(D = {}) {
   const now = typeof D.now === 'function' ? D.now : () => Date.now();
   const ttlMs = (typeof D.ttlMs === 'number' && D.ttlMs > 0) ? D.ttlMs : 60 * 60 * 1000;
   const maxPerTarget = (typeof D.maxPerTarget === 'number' && D.maxPerTarget > 0) ? Math.floor(D.maxPerTarget) : DEFAULT_MAX_PER_TARGET;
+  const maxTotal = (typeof D.maxTotal === 'number' && D.maxTotal > 0) ? Math.floor(D.maxTotal) : DEFAULT_MAX_TOTAL;
   const maxPayloadChars = (typeof D.maxPayloadChars === 'number' && D.maxPayloadChars > 0) ? Math.floor(D.maxPayloadChars) : DEFAULT_MAX_PAYLOAD_CHARS;
   const enabled = typeof D.enabled === 'function' ? D.enabled : () => true;
   const persistEnabled = typeof D.persistEnabled === 'function' ? D.persistEnabled : () => false;
@@ -125,6 +138,32 @@ export function createMeshRelay(D = {}) {
     return kept;
   }
 
+  // Enforce the cross-target total cap (§4.3): drop the globally oldest
+  // live envelopes until the held total fits. Returns how many were dropped.
+  function trimTotal() {
+    const pruned = new Map();
+    let total = 0;
+    for (const [targetId, entries] of queues) {
+      const kept = prune(entries);
+      pruned.set(targetId, kept);
+      total += kept.length;
+    }
+    let excess = total - maxTotal;
+    if (excess <= 0) return 0;
+    const all = [];
+    for (const [targetId, entries] of pruned) for (const e of entries) all.push(e);
+    all.sort((a, b) => a.ts - b.ts);
+    const drop = new Set(all.slice(0, excess));
+    let removed = 0;
+    for (const [targetId, entries] of pruned) {
+      const kept = entries.filter(e => !drop.has(e));
+      removed += entries.length - kept.length;
+      if (kept.length) queues.set(targetId, kept);
+      else queues.delete(targetId);
+    }
+    return removed;
+  }
+
   function accept(contact, data) {
     if (!enabled()) return { held: false, reason: 'consent' };
     let req;
@@ -141,8 +180,11 @@ export function createMeshRelay(D = {}) {
     const flags = sanitizeRelayFlags(req.flags);
     const entry = { payload: req.payload, ts, from, ...groupFields(req), ...(Object.keys(flags).length ? { flags } : {}) };
     const held = remember(targetId, [...(queues.get(targetId) || []), entry]);
+    const inPerTarget = held.includes(entry);
+    if (inPerTarget) trimTotal();
+    const still = inPerTarget && (queues.get(targetId) || []).includes(entry);
     schedulePersist();
-    return { held: held.includes(entry), reason: held.includes(entry) ? 'held' : 'expired', targetId, count: held.length };
+    return { held: still, reason: still ? 'held' : (inPerTarget ? 'capacity' : 'expired'), targetId, count: (queues.get(targetId) || []).length };
   }
 
   // Remove and return the target's live envelopes. The caller sends them after
@@ -182,6 +224,7 @@ export function createMeshRelay(D = {}) {
       if (kept.length !== before) dirty = true;
       loaded += kept.length;
     }
+    if (trimTotal() > 0) { dirty = true; loaded = totalCount(); }
     if (dirty) schedulePersist();
     return loaded;
   }
@@ -198,13 +241,16 @@ export function createMeshRelay(D = {}) {
     await writeChain;
   }
 
+  function totalCount() { let n = 0; for (const entries of queues.values()) n += prune(entries).length; return n; }
+
   return {
     accept, drain, dropTarget, load, policyChanged,
     resetMemory() { queues.clear(); },
     async flush() { await writeChain; },
     count(targetId) { return prune(queues.get(targetId) || []).length; },
-    total() { let n = 0; for (const entries of queues.values()) n += prune(entries).length; return n; },
+    total: totalCount,
     get maxPerTarget() { return maxPerTarget; },
+    get maxTotal() { return maxTotal; },
     get maxPayloadChars() { return maxPayloadChars; },
     get ttlMs() { return ttlMs; },
   };

@@ -241,6 +241,79 @@ describe('mesh relay stage 2: typed envelopes', () => {
   });
 });
 
+describe('mesh relay stage 3: cross-target total cap (§4.3, §8.3 #3)', () => {
+  function cappedRelay(maxTotal, extra = {}) {
+    const clock = { now: 1000000 };
+    const relay = createMeshRelay({
+      now: () => clock.now, ttlMs: 3600000, maxTotal,
+      enabled: () => true, persistEnabled: () => false, ...extra,
+    });
+    return { relay, clock };
+  }
+  const reqFor = (tid, payload, ts) => JSON.stringify({ type: 'peer_relay_request', targetId: tid, payload, ts });
+
+  it('defaults the total cap to 200 (10 targets × the per-target cap of 20)', () => {
+    const { relay } = harness();
+    expect(relay.maxTotal).toBe(200);
+    expect(relay.maxPerTarget).toBe(20);
+  });
+
+  it('drops the globally oldest envelopes across targets when the total cap is exceeded', () => {
+    const { relay, clock } = cappedRelay(3);
+    relay.accept(sender, reqFor('target000001', 'oldest'));
+    clock.now += 1000;
+    relay.accept(sender, reqFor('target000002', 'middle'));
+    clock.now += 1000;
+    relay.accept(sender, reqFor('target000001', 'newer'));
+    clock.now += 1000;
+    expect(relay.total()).toBe(3);
+    expect(relay.accept(sender, reqFor('target000002', 'newest')).held).toBe(true);
+    expect(relay.total()).toBe(3);
+    expect(relay.drain('target000001').map(e => e.payload)).toEqual(['newer']);
+    expect(relay.drain('target000002').map(e => e.payload)).toEqual(['middle', 'newest']);
+  });
+
+  it('reports capacity when the new envelope itself is the one trimmed', () => {
+    const { relay } = cappedRelay(1);
+    relay.accept(sender, reqFor('target000001', 'kept'));
+    // A group-style request carries its own ts; backdated, it is the
+    // globally oldest entry and the cap drops the new envelope itself.
+    const res = relay.accept(sender, JSON.stringify({
+      type: 'peer_relay_request', targetId: 'target000002', payload: 'backdated',
+      ts: 1, groupId: 'g1', from: sender.id,
+    }));
+    expect(res).toMatchObject({ held: false, reason: 'capacity' });
+    expect(relay.total()).toBe(1);
+    expect(relay.count('target000001')).toBe(1);
+    expect(relay.count('target000002')).toBe(0);
+  });
+
+  it('trims a persisted queue that exceeds the cap on load and stores the trimmed copy', async () => {
+    const store = backing();
+    const writer = createMeshRelay({
+      now: () => 1000000, ttlMs: 3600000, maxTotal: 500,
+      enabled: () => true, persistEnabled: () => true,
+      load: store.load, save: store.save, clear: store.clear,
+    });
+    writer.accept(sender, reqFor('target000001', 'one'));
+    writer.accept(sender, reqFor('target000002', 'two'));
+    writer.accept(sender, reqFor('target000001', 'three'));
+    await writer.flush();
+    expect(store.state.value.targets.target000001).toHaveLength(2);
+
+    const reader = createMeshRelay({
+      now: () => 1000000, ttlMs: 3600000, maxTotal: 2,
+      enabled: () => true, persistEnabled: () => true,
+      load: store.load, save: store.save, clear: store.clear,
+    });
+    expect(await reader.load()).toBe(2);
+    expect(reader.total()).toBe(2);
+    await reader.flush();
+    const storedTotal = Object.values(store.state.value.targets).flat().length;
+    expect(storedTotal).toBe(2);
+  });
+});
+
 describe('mesh relay deployed wiring', () => {
   it('is an offline-precached deployed ESM bridge', () => {
     expect(html).toContain("import { createMeshRelay, sanitizeRelayFlags } from './src/app/mesh-relay.js';");
