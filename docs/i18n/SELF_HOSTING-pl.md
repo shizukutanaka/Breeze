@@ -236,7 +236,7 @@ Dockera.
 | Przekaźnik TURN | ✓ | Open Relay (20 GB/miesiąc bezpłatnie) |
 | Grupy (1 000 członków) | ✓ | Sender Key O(1) |
 | Transfer plików | ✓ | Do 50 MB przez P2P |
-| 51 języków | ✓ | Angielski wbudowany + 50 pełnych plików lokalizacji, wykrywane automatycznie |
+| 108 języków | ✓ | Angielski wbudowany + 107 pełnych plików lokalizacji, wykrywane automatycznie |
 | Offline/PWA | ✓ | Service Worker |
 | Powiadomienia push | ✗ | Wymaga kluczy VAPID |
 

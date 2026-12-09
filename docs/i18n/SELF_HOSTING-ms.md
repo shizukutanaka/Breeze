@@ -224,7 +224,7 @@ tertutup-secara-lalai ialah laluan Docker di atas.
 | Geganti TURN | ✓ | Open Relay (20GB/bulan percuma) |
 | Kumpulan (1,000 ahli) | ✓ | Sender Key O(1) |
 | Pemindahan fail | ✓ | Sehingga 50MB melalui P2P |
-| 51 bahasa | ✓ | Bahasa Inggeris terbina dalam + 50 fail lokal penuh, dikesan automatik |
+| 108 bahasa | ✓ | Bahasa Inggeris terbina dalam + 107 fail lokal penuh, dikesan automatik |
 | Luar talian/PWA | ✓ | Service Worker |
 | Pemberitahuan tolak | ✗ | Memerlukan kunci VAPID |
 

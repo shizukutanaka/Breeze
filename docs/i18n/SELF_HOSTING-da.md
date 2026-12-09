@@ -224,7 +224,7 @@ lukket-som-standard-pakning er Docker-vejen ovenfor.
 | TURN-relæ | ✓ | Open Relay (20GB/måned gratis) |
 | Grupper (1.000 medlemmer) | ✓ | Sender Key O(1) |
 | Filoverførsel | ✓ | Op til 50MB via P2P |
-| 51 sprog | ✓ | Engelsk indbygget + 50 fulde lokalefiler, opdages automatisk |
+| 108 sprog | ✓ | Engelsk indbygget + 107 fulde lokalefiler, opdages automatisk |
 | Offline/PWA | ✓ | Service Worker |
 | Push-notifikationer | ✗ | Kræver VAPID-nøgler |
 

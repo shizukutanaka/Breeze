@@ -221,7 +221,7 @@ empaquetado cerrado por defecto es la ruta de Docker anterior.
 | Retransmisor TURN | ✓ | Open Relay (20GB/mes gratis) |
 | Grupos (1.000 miembros) | ✓ | Sender Key O(1) |
 | Transferencia de archivos | ✓ | Hasta 50MB por P2P |
-| 51 idiomas | ✓ | Inglés integrado + 50 archivos de configuración regional completos, detección automática |
+| 108 idiomas | ✓ | Inglés integrado + 107 archivos de configuración regional completos, detección automática |
 | Sin conexión/PWA | ✓ | Service Worker |
 | Notificaciones push | ✗ | Necesita claves VAPID |
 

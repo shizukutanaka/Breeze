@@ -220,7 +220,7 @@ alapértelmezés szerint zárt csomagolás a fenti Docker-út.
 | TURN közvetítő | ✓ | Open Relay (20 GB/hónap ingyenes) |
 | Csoportok (1 000 tag) | ✓ | Sender Key O(1) |
 | Fájlátvitel | ✓ | Akár 50 MB P2P-n |
-| 51 nyelv | ✓ | Angol beépítve + 50 teljes locale-fájl, automatikusan felismerve |
+| 108 nyelv | ✓ | Angol beépítve + 107 teljes locale-fájl, automatikusan felismerve |
 | Offline/PWA | ✓ | Service Worker |
 | Push értesítések | ✗ | VAPID kulcsok szükségesek |
 

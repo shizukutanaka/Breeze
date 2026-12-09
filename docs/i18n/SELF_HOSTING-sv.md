@@ -224,7 +224,7 @@ stängda-som-standard-paketeringen är Docker-vägen ovan.
 | TURN-relä | ✓ | Open Relay (20GB/månad gratis) |
 | Grupper (1 000 medlemmar) | ✓ | Sender Key O(1) |
 | Filöverföring | ✓ | Upp till 50MB via P2P |
-| 51 språk | ✓ | Engelska inbyggt + 50 fulla lokalfiler, upptäcks automatiskt |
+| 108 språk | ✓ | Engelska inbyggt + 107 fulla lokalfiler, upptäcks automatiskt |
 | Offline/PWA | ✓ | Service Worker |
 | Push-aviseringar | ✗ | Kräver VAPID-nycklar |
 

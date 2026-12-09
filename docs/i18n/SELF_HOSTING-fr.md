@@ -221,7 +221,7 @@ paquet fermé par défaut est la voie Docker ci-dessus.
 | Relais TURN | ✓ | Open Relay (20 Go/mois gratuits) |
 | Groupes (1 000 membres) | ✓ | Sender Key O(1) |
 | Transfert de fichiers | ✓ | Jusqu'à 50 Mo via P2P |
-| 51 langues | ✓ | Anglais intégré + 50 fichiers de locale complets, détection automatique |
+| 108 langues | ✓ | Anglais intégré + 107 fichiers de locale complets, détection automatique |
 | Hors ligne/PWA | ✓ | Service Worker |
 | Notifications push | ✗ | Nécessite des clés VAPID |
 

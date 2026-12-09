@@ -234,7 +234,7 @@ standaard gesloten verpakking is het Docker-pad hierboven.
 | TURN-relay | ✓ | Open Relay (20 GB/maand gratis) |
 | Groepen (1.000 leden) | ✓ | Sender Key O(1) |
 | Bestandsoverdracht | ✓ | Tot 50 MB via P2P |
-| 51 talen | ✓ | Engels ingebouwd + 50 volledige locale-bestanden, automatisch gedetecteerd |
+| 108 talen | ✓ | Engels ingebouwd + 107 volledige locale-bestanden, automatisch gedetecteerd |
 | Offline/PWA | ✓ | Service Worker |
 | Pushmeldingen | ✗ | Heeft VAPID-sleutels nodig |
 

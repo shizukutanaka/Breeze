@@ -217,7 +217,7 @@ Cloudflare 배포에서의 등록은, 직접 `REGISTRATION_ALLOWLIST`를
 | TURN 중계 | ✓ | Open Relay(월 20GB 무료) |
 | 그룹(1,000명) | ✓ | Sender Key O(1) |
 | 파일 전송 | ✓ | P2P로 최대 50MB |
-| 51개 언어 | ✓ | 영어 내장 + 완전한 로케일 파일 50개, 자동 감지 |
+| 108개 언어 | ✓ | 영어 내장 + 완전한 로케일 파일 107개, 자동 감지 |
 | 오프라인/PWA | ✓ | Service Worker |
 | 푸시 알림 | ✗ | VAPID 키가 필요 |
 

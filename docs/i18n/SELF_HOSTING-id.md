@@ -222,7 +222,7 @@ tertutup-secara-bawaan adalah jalur Docker di atas.
 | Relay TURN | ✓ | Open Relay (20GB/bulan gratis) |
 | Grup (1.000 anggota) | ✓ | Sender Key O(1) |
 | Transfer file | ✓ | Hingga 50MB melalui P2P |
-| 51 bahasa | ✓ | Bahasa Inggris bawaan + 50 file lokal penuh, terdeteksi otomatis |
+| 108 bahasa | ✓ | Bahasa Inggris bawaan + 107 file lokal penuh, terdeteksi otomatis |
 | Offline/PWA | ✓ | Service Worker |
 | Notifikasi push | ✗ | Membutuhkan kunci VAPID |
 

@@ -224,7 +224,7 @@ ufungaji wa kufungwa-kama-chaguomsingi ni njia ya Docker hapo juu.
 | Relay ya TURN | ✓ | Open Relay (20GB/mwezi bure) |
 | Vikundi (wanachama 1,000) | ✓ | Sender Key O(1) |
 | Uhamishaji wa faili | ✓ | Hadi 50MB kupitia P2P |
-| Lugha 51 | ✓ | Kiingereza kimejengwa ndani + faili 50 kamili za maeneo, hugunduliwa kiotomatiki |
+| Lugha 108 | ✓ | Kiingereza kimejengwa ndani + faili 107 kamili za maeneo, hugunduliwa kiotomatiki |
 | Nje ya mtandao/PWA | ✓ | Service Worker |
 | Arifa za push | ✗ | Inahitaji funguo za VAPID |
 

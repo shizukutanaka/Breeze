@@ -223,7 +223,7 @@ uzavřené-ve-výchozím-nastavení balení je cesta Docker výše.
 | Relé TURN | ✓ | Open Relay (20GB/měsíc zdarma) |
 | Skupiny (1 000 členů) | ✓ | Sender Key O(1) |
 | Přenos souborů | ✓ | Až 50MB přes P2P |
-| 51 jazyků | ✓ | Angličtina vestavěná + 50 úplných souborů lokalizací, zjišťováno automaticky |
+| 108 jazyků | ✓ | Angličtina vestavěná + 107 úplných souborů lokalizací, zjišťováno automaticky |
 | Offline/PWA | ✓ | Service Worker |
 | Push oznámení | ✗ | Vyžaduje klíče VAPID |
 

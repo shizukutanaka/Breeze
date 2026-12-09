@@ -227,7 +227,7 @@ baxın); bağlı ilkin qablaşdırma yuxarıdakı Docker yoludur.
 | TURN ötürücüsü | ✓ | Open Relay (ayda 20GB pulsuz) |
 | Qruplar (1,000 üzv) | ✓ | Sender Key O(1) |
 | Fayl ötürülməsi | ✓ | P2P üzərindən 50MB-a qədər |
-| 51 dil | ✓ | İngilis dili daxili + 50 tam lokal faylı, avtomatik aşkarlanır |
+| 108 dil | ✓ | İngilis dili daxili + 107 tam lokal faylı, avtomatik aşkarlanır |
 | Oflayn/PWA | ✓ | Service Worker |
 | Push bildirişləri | ✗ | VAPID açarları lazımdır |
 

@@ -218,7 +218,7 @@ bir Cloudflare kurulumunda kayıt, siz kendiniz `REGISTRATION_ALLOWLIST` ayarlam
 | TURN aktarımı | ✓ | Open Relay (ayda 20 GB ücretsiz) |
 | Gruplar (1.000 üye) | ✓ | Sender Key O(1) |
 | Dosya aktarımı | ✓ | P2P üzerinden 50 MB'a kadar |
-| 51 dil | ✓ | İngilizce yerleşik + 50 tam locale dosyası, otomatik algılanır |
+| 108 dil | ✓ | İngilizce yerleşik + 107 tam locale dosyası, otomatik algılanır |
 | Çevrimdışı/PWA | ✓ | Service Worker |
 | Push bildirimleri | ✗ | VAPID anahtarları gerekir |
 

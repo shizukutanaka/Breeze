@@ -220,7 +220,7 @@ wrangler pages deploy . --project-name=breeze
 | מתווך TURN | ✓ | Open Relay (20GB/חודש חינם) |
 | קבוצות (1,000 חברים) | ✓ | Sender Key O(1) |
 | העברת קבצים | ✓ | עד 50MB דרך P2P |
-| 51 שפות | ✓ | אנגלית מובנית + 50 קובצי locale מלאים, זיהוי אוטומטי |
+| 108 שפות | ✓ | אנגלית מובנית + 107 קובצי locale מלאים, זיהוי אוטומטי |
 | לא מקוון/PWA | ✓ | Service Worker |
 | התראות Push | ✗ | צריך מפתחות VAPID |
 

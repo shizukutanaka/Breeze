@@ -221,7 +221,7 @@ setați dumneavoastră `REGISTRATION_ALLOWLIST` (vedeți `.env.example`); ambala
 | Releu TURN | ✓ | Open Relay (20 GB/lună gratuit) |
 | Grupuri (1.000 de membri) | ✓ | Sender Key O(1) |
 | Transfer de fișiere | ✓ | Până la 50 MB prin P2P |
-| 51 de limbi | ✓ | Engleza inclusă + 50 de fișiere locale complete, detectate automat |
+| 108 de limbi | ✓ | Engleza inclusă + 107 de fișiere locale complete, detectate automat |
 | Offline/PWA | ✓ | Service Worker |
 | Notificări push | ✗ | Necesită chei VAPID |
 

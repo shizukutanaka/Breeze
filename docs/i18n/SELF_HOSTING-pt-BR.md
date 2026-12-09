@@ -233,7 +233,7 @@ acima.
 | Relay TURN | ✓ | Open Relay (20 GB/mês grátis) |
 | Grupos (1.000 membros) | ✓ | Sender Key O(1) |
 | Transferência de arquivos | ✓ | Até 50 MB via P2P |
-| 51 idiomas | ✓ | Inglês incorporado + 50 arquivos de locale completos, detectados automaticamente |
+| 108 idiomas | ✓ | Inglês incorporado + 107 arquivos de locale completos, detectados automaticamente |
 | Offline/PWA | ✓ | Service Worker |
 | Notificações push | ✗ | Precisa de chaves VAPID |
 

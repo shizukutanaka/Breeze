@@ -223,7 +223,7 @@ tí ó wà ní títì ní àbáwọlé ni ọ̀nà Docker tí ó wà lókè.
 | Olùgbé TURN | ✓ | Open Relay (20GB/oṣù ọ̀fẹ́) |
 | Àwọn ẹgbẹ́ (ọmọ ẹgbẹ́ 1,000) | ✓ | Sender Key O(1) |
 | Gbígbé fáìlì | ✓ | Títí di 50MB nípasẹ̀ P2P |
-| Àwọn èdè 51 | ✓ | Gẹ̀ẹ́sì tí a kọ́ sínú rẹ̀ + àwọn fáìlì ààyè gidi 50 kíkún, a ń ṣàwárí fúnra wọn |
+| Àwọn èdè 108 | ✓ | Gẹ̀ẹ́sì tí a kọ́ sínú rẹ̀ + àwọn fáìlì ààyè gidi 107 kíkún, a ń ṣàwárí fúnra wọn |
 | Àìsí ayélujára/PWA | ✓ | Service Worker |
 | Àwọn ìfitónilétí títì | ✗ | Ó nílò àwọn kọ́kọ́rọ́ VAPID |
 

@@ -231,7 +231,7 @@ qarang); dastlab yopiq qadoqlash yuqoridagi Docker yo'lidir.
 | TURN uzatuvchisi | ✓ | Open Relay (oyiga 20GB bepul) |
 | Guruhlar (1,000 a'zo) | ✓ | Sender Key O(1) |
 | Fayl uzatish | ✓ | P2P orqali 50MB gacha |
-| 51 til | ✓ | Ingliz tili o'rnatilgan + 50 ta to'liq til fayli, avtomatik aniqlanadi |
+| 108 til | ✓ | Ingliz tili o'rnatilgan + 107 ta to'liq til fayli, avtomatik aniqlanadi |
 | Oflayn/PWA | ✓ | Service Worker |
 | Push bildirishnomalari | ✗ | VAPID kalitlari kerak |
 

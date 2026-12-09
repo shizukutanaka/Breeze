@@ -223,7 +223,7 @@ zatvoreno zadano Docker je put iznad.
 | TURN relej | ✓ | Open Relay (20GB mjesečno besplatno) |
 | Grupe (1,000 članova) | ✓ | Sender Key O(1) |
 | Prijenos datoteka | ✓ | Do 50MB preko P2P |
-| 51 jezik | ✓ | Engleski ugrađen + 50 potpunih datoteka jezika, automatski otkriveno |
+| 108 jezik | ✓ | Engleski ugrađen + 107 potpunih datoteka jezika, automatski otkriveno |
 | Izvanmrežno/PWA | ✓ | Service Worker |
 | Push obavijesti | ✗ | Potrebni su VAPID ključevi |
 

@@ -224,7 +224,7 @@ suljettu-oletuksena-pakkaus on yllä oleva Docker-polku.
 | TURN-välittäjä | ✓ | Open Relay (20GB/kuukausi ilmaiseksi) |
 | Ryhmät (1 000 jäsentä) | ✓ | Sender Key O(1) |
 | Tiedostonsiirto | ✓ | Enintään 50MB P2P:n kautta |
-| 51 kieltä | ✓ | Englanti sisäänrakennettuna + 50 täyttä lokaalitiedostoa, tunnistetaan automaattisesti |
+| 108 kieltä | ✓ | Englanti sisäänrakennettuna + 107 täyttä lokaalitiedostoa, tunnistetaan automaattisesti |
 | Offline/PWA | ✓ | Service Worker |
 | Push-ilmoitukset | ✗ | Vaatii VAPID-avaimet |
 

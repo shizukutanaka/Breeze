@@ -224,7 +224,7 @@ tự đặt `REGISTRATION_ALLOWLIST` (xem `.env.example`); gói
 | Chuyển tiếp TURN | ✓ | Open Relay (20GB/tháng miễn phí) |
 | Nhóm (1.000 thành viên) | ✓ | Sender Key O(1) |
 | Truyền tệp | ✓ | Tối đa 50MB qua P2P |
-| 51 ngôn ngữ | ✓ | Tiếng Anh tích hợp sẵn + 50 tệp bản địa hóa đầy đủ, tự động phát hiện |
+| 108 ngôn ngữ | ✓ | Tiếng Anh tích hợp sẵn + 107 tệp bản địa hóa đầy đủ, tự động phát hiện |
 | Ngoại tuyến/PWA | ✓ | Service Worker |
 | Thông báo đẩy | ✗ | Cần khóa VAPID |
 

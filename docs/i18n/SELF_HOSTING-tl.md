@@ -223,7 +223,7 @@ sarado-bilang-default na packaging ay ang Docker na landas sa itaas.
 | TURN relay | ✓ | Open Relay (20GB/buwan libre) |
 | Mga grupo (1,000 miyembro) | ✓ | Sender Key O(1) |
 | Paglipat ng file | ✓ | Hanggang 50MB sa pamamagitan ng P2P |
-| 51 wika | ✓ | Ingles na built in + 50 buong file ng locale, awtomatikong natutukoy |
+| 108 wika | ✓ | Ingles na built in + 107 buong file ng locale, awtomatikong natutukoy |
 | Offline/PWA | ✓ | Service Worker |
 | Mga push notification | ✗ | Kailangan ng VAPID keys |
 

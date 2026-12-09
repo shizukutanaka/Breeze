@@ -222,7 +222,7 @@ pacchetto chiuso per impostazione predefinita è la via Docker qui sopra.
 | Relè TURN | ✓ | Open Relay (20GB/mese gratuiti) |
 | Gruppi (1.000 membri) | ✓ | Sender Key O(1) |
 | Trasferimento di file | ✓ | Fino a 50MB tramite P2P |
-| 51 lingue | ✓ | Inglese integrato + 50 file di locale completi, rilevamento automatico |
+| 108 lingue | ✓ | Inglese integrato + 107 file di locale completi, rilevamento automatico |
 | Offline/PWA | ✓ | Service Worker |
 | Notifiche push | ✗ | Servono chiavi VAPID |
 

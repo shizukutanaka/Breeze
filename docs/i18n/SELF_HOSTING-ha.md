@@ -223,7 +223,7 @@ da ke a rufe a asali ita ce hanyar Docker da ke sama.
 | Isarwar TURN | ✓ | Open Relay (20GB/wata kyauta) |
 | Ƙungiyoyi (mambobi 1,000) | ✓ | Sender Key O(1) |
 | Isar da fayil | ✓ | Har zuwa 50MB ta P2P |
-| Harsuna 51 | ✓ | Turanci a gina a ciki + cikakkun fayilolin wuraren gida 50, ana ganowa ta atomatik |
+| Harsuna 108 | ✓ | Turanci a gina a ciki + cikakkun fayilolin wuraren gida 107, ana ganowa ta atomatik |
 | Ba-kan-layi/PWA | ✓ | Service Worker |
 | Sanarwar turawa | ✗ | Ana buƙatar maɓallan VAPID |
 

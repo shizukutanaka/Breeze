@@ -223,7 +223,7 @@ emechiri-na-ndabara bụ ụzọ Docker dị n'elu.
 | Nnyefe TURN | ✓ | Open Relay (20GB/ọnwa n'efu) |
 | Otu (ndị otu 1,000) | ✓ | Sender Key O(1) |
 | Nnyefe faịlụ | ✓ | Ruo 50MB site na P2P |
-| Asụsụ 51 | ✓ | Bekee arụnyere n'ime + faịlụ mpaghara 50 zuru oke, a na-achọpụta na-akpaghị aka |
+| Asụsụ 108 | ✓ | Bekee arụnyere n'ime + faịlụ mpaghara 107 zuru oke, a na-achọpụta na-akpaghị aka |
 | Na-anọghị n'ịntanetị/PWA | ✓ | Service Worker |
 | Ọkwa ntanye | ✗ | Ọ chọrọ igodo VAPID |
 

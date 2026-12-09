@@ -223,7 +223,7 @@ standardmäßig geschlossene Verpackung ist der obige Docker-Weg.
 | TURN-Relay | ✓ | Open Relay (20 GB/Monat kostenlos) |
 | Gruppen (1.000 Mitglieder) | ✓ | Sender Key O(1) |
 | Dateiübertragung | ✓ | Bis 50 MB über P2P |
-| 51 Sprachen | ✓ | Englisch eingebaut + 50 vollständige Locale-Dateien, automatisch erkannt |
+| 108 Sprachen | ✓ | Englisch eingebaut + 107 vollständige Locale-Dateien, automatisch erkannt |
 | Offline/PWA | ✓ | Service Worker |
 | Push-Benachrichtigungen | ✗ | Benötigt VAPID-Schlüssel |
 
