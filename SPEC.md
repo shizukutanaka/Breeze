@@ -463,14 +463,17 @@ utility names are legacy hooks rather than literal measurements — for example
   in `auto` the mode follows `navigator.getBattery()` (>50% normal,
   20–50% saver, ≤20% emergency; charging steps one level back). Listening
   is throttled, sending never is.
-- **First-run screen**: the primary action is the one-tap "Start with a
-  random ID" button, with an optional display-name field ("Your name
-  (display name)") above it; the identity it mints carries no recovery
-  mode, so it stays eligible for backup and the recovery kit. The named
-  path (name + @alias) creates a phrase identity whose recovery phrase
-  is shown at creation, and a "Restore an existing account" expander
-  holds the three restore entries (backup file, recovery phrase,
-  account + passphrase). There is no disposable / no-recovery creation
+- **First-run screen**: the primary action is the one-tap "Get started"
+  button, with the display-name field ("Your name (display name)")
+  above it prefilled with a generated name (editable; empty falls back
+  to 'Anonymous'); the identity it mints carries no recovery mode, so
+  it stays eligible for backup and the recovery kit. No alias is
+  claimed at setup in any mode — the handle is set later via `/alias`.
+  The phrase path ("Create Identity — Free", in the same expander)
+  creates a phrase identity from the same name field, whose recovery
+  phrase is shown at creation, and a "Restore an existing account"
+  expander holds the three restore entries (backup file, recovery
+  phrase, account + passphrase). There is no disposable / no-recovery creation
   mode; identities created by it earlier keep `recoveryMode: 'none'`
   and remain refused a backup or a kit, but no new one can be made. The display name is also editable later in the
   Settings profile section, writing through the profile module's own

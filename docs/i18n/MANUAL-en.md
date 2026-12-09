@@ -27,16 +27,26 @@ Each file comes with a checksum (SHA256SUMS.txt). If you are concerned, you can 
 ### First setup
 
 1. Open the app.
-2. Press "Start with a random ID." That is all it takes to be ready. No registration, no phone number.
+2. The name field already holds a name generated for you. Just press "Get started" and you are ready. No registration, no phone number.
 
-- If you enter "Your name (display name)" in the field above the button, you start with that name. You can also press the button with the field left empty. You can change the display name later, in the profile section of the settings.
-- There is also a way to create an identity with a name and a Breeze ID you choose yourself. In that case, a recovery phrase is issued and shown on the screen. The recovery phrase is the words that let you bring that identity back on another device. Write it down on paper or somewhere safe.
-- If you want to bring back an identity you made before, open "Restore an existing account" and the recovery methods (restore from a backup file, recover with a recovery phrase, restore with account + passphrase) appear.
+- You can edit the name before pressing. If you clear it, you start as "Anonymous." You can change the display name later, in the profile section of the settings.
+- Your Breeze ID is created automatically. The @alias handle is not chosen at creation; set it later with the `/alias` command or in your profile.
+- There is also a way of creating an identity that issues a recovery phrase: "Create Identity — Free," found by opening "Restore an existing account." In that case, a recovery phrase is shown on the screen. The recovery phrase is the words that let you bring that identity back on another device. Write it down on paper or somewhere safe.
+- To bring back an identity you made before, open "Restore an existing account" and the recovery methods (restore from a backup file, recover with a recovery phrase, restore with account + passphrase) appear.
 - When creation finishes, a card appears guiding you to protect your key with a passphrase (it does not disappear after a time). For an important identity, follow the guidance and add the protection.
 
 At that moment, a "key" is created inside your device. That is your identity itself.
 **There is no list of accounts on the server.** Your identity exists only inside your device.
 This point becomes important in the backup chapter (9).
+
+### Connecting to a server
+
+When creation finishes, an "A server is required" screen may appear (it does not appear when you opened a Breeze hosted on your own server, because that server is used as is). Breeze has no official server, so choose one of the following.
+
+- **Start a server on this device**: An entrance for talking with people nearby. This device acts as the server while it is here and awake. No outside server is used.
+- **Add your server**: Just paste the one "connection string" you received from the server's operator. It is parsed and the connection is tested automatically, and the server is added only when it connects. You can also scan a QR code. When a copied connection string is on your clipboard, a button to add it directly also appears.
+
+How to host a server is in the separate "Self-Hosting Guide."
 
 ### About the former "disposable identity"
 
@@ -62,7 +72,7 @@ If the other person also has the app open, you connect directly and can talk.
 
 - Just type a message and send it. You can also send photos, stickers, and location information.
 - Open the "+" next to the input field and file attachments, voice messages, voice input, location information, stickers, the "no reply needed" setting, and more appear together.
-- **File sending**: Up to 50MB in one-to-one conversations. In groups it is smaller, about 50KB.
+- **File sending**: Up to 50MB in one-to-one conversations. In groups it is smaller, about 45KB.
 - Dangerous file formats, such as executable files, are blocked automatically.
 - When the other person does not have the app open, your message waits, still encrypted, in a "mailbox," and is delivered when they open the app. The server carrying the mailbox cannot read the contents. A letter that is never delivered is automatically deleted after **at most 7 days**.
 - Conversation history can be written out to a file and imported.
@@ -87,7 +97,7 @@ Some operations, such as settings and device linking, are done from commands.
 
 - A group can hold up to **1,000 people**.
 - To create one, just enter a group name under "Create a group" in "Add friend" (you can also create one with the `/newgroup` command). Invitations are done from the "group invitation link." People who receive the link can join by entering their name.
-- Files can be sent in groups too, but the limit is smaller, about 50KB. Voice messages cannot be sent in groups yet.
+- Files can be sent in groups too, but the limit is smaller, about 45KB. Voice messages cannot be sent in groups yet.
 - If a member is using an old version of the app, the safer new method (group v5) cannot be used in that group, and a warning appears on the screen. It becomes effective when everyone updates to the latest version.
 
 ---
@@ -110,7 +120,7 @@ Some operations, such as settings and device linking, are done from commands.
 - **How to create an account**: Press the "+" button next to the account tabs at the very top of the contact list. Enter a name and choose an icon emoji, and a new account is created and switched to automatically.
 - **Switching accounts**: The account tabs are always shown at the very top of the contact list. Press one to switch (on a computer you can also switch with Ctrl+1–9). Press and hold a tab to rename it, change its icon, or delete it.
 - Contacts and keys are separate for each account. Exchange contacts again for each account.
-- The language is selected automatically from 51 languages, including English, matched to your device's language.
+- The language is selected automatically from 108 languages, including English, matched to your device's language.
 
 ---
 
@@ -139,6 +149,16 @@ In the "Power mode" setting, you can choose how the battery is used.
 What drains the battery is not the amount of communication but the number of times the radio wakes up. So the sending side is not spaced out; only the listening side is. Sending still goes out right away, as always. When you start charging, it automatically moves back one step toward the lighter side.
 
 On devices that cannot read the battery level automatically (such as an iPhone browser), "Automatic" behaves as Normal, and a manual choice works as chosen.
+
+### Safety check-in
+
+From the "Safety check-in" button in the sidebar, you can send your current state to all your contacts at once. Use it in a disaster or similar situation.
+
+- You can send only two kinds: "I am safe" and "I need help." No location is attached.
+- The receiving side sees a prominent card and can reply "acknowledged" with one tap. A safety marker stays on the contact list for 24 hours.
+- To prevent over-sending, repeated sends are spaced out (5 minutes for the same kind, 60 seconds even when you change the kind).
+- If the other person's app does not support safety check-in, it arrives as an ordinary message.
+- In the emergency power mode, the "Safety check-in" button is highlighted in red.
 
 ---
 
@@ -227,7 +247,7 @@ If something fails during the update (for example, the file check does not match
 |---|---|
 | A message cannot be sent | Check that your device's clock is not off. If the clock is off, sending fails. |
 | It does not reach the other person | It waits in the mailbox until the other person opens the app (at most 7 days). |
-| A file cannot be sent | Check that you are not over the size limit (50MB one-to-one, about 50KB in groups) and that it is not blocked as a dangerous format. |
+| A file cannot be sent | Check that you are not over the size limit (50MB one-to-one, about 45KB in groups) and that it is not blocked as a dangerous format. |
 | The call verification codes do not match | End the call and call again. Do not continue while they do not match. |
 | You forgot the passphrase | Recovery is impossible. Create a new identity and tell your contacts again. |
 | You lost your device | If you have a backup, you can recover on a new device. If not, it will be a new identity. |
@@ -247,4 +267,4 @@ A detailed comparison with other messengers is written in the repository's "comp
 
 ---
 
-*This manual reflects the state of Breeze as of 2026-11-25.*
+*This manual reflects the state of Breeze as of 2026-12-09.*

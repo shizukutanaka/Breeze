@@ -28,9 +28,9 @@ For detailed usage, see the [Manual](MANUAL-en.md) (you can choose other languag
 
 ## How to use (3 steps)
 
-1. Open the Breeze you hosted on your own server (or the address you were told by the person who hosted it), and press "Start with a random ID" (you can enter a name if you like). That is all it takes to be ready (no registration, no phone number). At that moment, a "key" is created inside your device, and that key becomes your identity.
-2. Give your ID or QR code to the person you want to talk to.
-3. If the other person also has the app open, you connect directly and can talk. When they do not have it open, your message waits, still encrypted, in a "mailbox," and is delivered when they open the app. The server carrying the mailbox cannot read the contents. A letter that is never delivered is automatically deleted after at most 7 days.
+1. Open Breeze. The name field already holds a name generated for you — just press "Get started" and you are ready (you can edit the name first. No registration, no phone number). At that moment, a "key" is created inside your device, and that key becomes your identity. An ID is created automatically too (you can set an @alias handle later in your profile).
+2. Connect to a server. If you opened a Breeze hosted on your own server, that server is used as is. If an "A server is required" screen appears, choose "Add your server" and paste the connection string you received from the operator (or scan its QR code) — it is tested automatically and added only when it connects. To talk with people nearby, you can also choose "Start a server on this device."
+3. Give your ID or QR code to the person you want to talk to. If the other person also has the app open, you connect directly and can talk. When they do not have it open, your message waits, still encrypted, in a "mailbox," and is delivered when they open the app. The server carrying the mailbox cannot read the contents. A letter that is never delivered is automatically deleted after at most 7 days.
 
 ## Promises (what we will not do)
 
@@ -50,10 +50,11 @@ We also state the scope honestly. In order to deliver messages, the server holds
 - Use across multiple devices and multiple accounts (for example, work and personal. Both the number of devices and the number of accounts are free and unlimited)
 - Automatic backup (when something changes, an encrypted backup is saved automatically to your own server. On a new device, once you recover your identity, a backup is found automatically and offered to you. Settings also guide you through moving to a new device)
 - A name you choose for each contact (you can rename each contact, stored only on this device. You can also choose whether the name each contact set for themselves is shown)
-- 51 languages (English plus 50 language files), selected automatically to match your device's language
+- 108 languages (English plus 107 language files), selected automatically to match your device's language
 - Profiles with a photo, stickers, location sharing
 - Command operations such as `/help` (71 kinds)
 - Power modes matched to your battery (automatic / normal / power saving / emergency). As the battery runs down, delivery checks are spaced out so the battery lasts longer. A safeguard for disasters and other times when you cannot recharge
+- Safety check-in (safety broadcast): from "Safety check-in" in the sidebar, send "I am safe" or "I need help" to all your contacts at once. No location is attached. The receiving side can acknowledge with one tap, and a safety marker stays on the contact list for 24 hours
 - Bottom tabs on a phone (Chats / Calls / Contacts / Profile / Settings. Which tabs are shown can be chosen in the settings)
 - Readable screens (attention to colour contrast, text size, and operating with the keyboard alone)
 
