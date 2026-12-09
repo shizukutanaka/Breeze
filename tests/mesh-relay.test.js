@@ -343,4 +343,12 @@ describe('mesh relay deployed wiring', () => {
     expect(html).toContain('meshRelayEnabled');
     expect(html).toContain('meshRelayPersist');
   });
+
+  it('shows the live held count in the settings panel (§4.3, §8.3 #4)', () => {
+    expect(settingsPanel).toContain("t('meshRelayHeldNow', v.meshRelayHeld ?? 0)");
+    expect(settingsPanel).toContain('data-mesh-relay-held');
+    expect(settingsView).toContain('meshRelayHeld: typeof deps.meshRelayHeld === \'function\' ? deps.meshRelayHeld() : 0');
+    expect(html).toContain('meshRelayHeld: () => _meshRelay?.total() ?? 0');
+    expect(html).toContain('meshRelayHeldNow: "Messages held for offline peers: {0}"');
+  });
 });
