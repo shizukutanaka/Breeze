@@ -27,16 +27,26 @@ Zu jeder Datei gibt es einen Prüfwert (SHA256SUMS.txt). Wenn Sie besorgt sind, 
 ### Erste Einrichtung
 
 1. Öffnen Sie die App.
-2. Drücken Sie „Mit einer zufälligen ID starten“. Damit ist alles bereit. Keine Registrierung, keine Telefonnummer.
+2. Im Namensfeld steht bereits ein für Sie erzeugter Name. Drücken Sie einfach „Los geht’s“, und alles ist bereit. Keine Registrierung, keine Telefonnummer.
 
-- Wenn Sie „Ihr Name (Anzeigename)“ in das Feld über der Schaltfläche eingeben, starten Sie mit diesem Namen. Sie können die Schaltfläche auch bei leerem Feld drücken. Den Anzeigenamen können Sie später im Profilabschnitt der Einstellungen ändern.
-- Es gibt auch einen Weg, eine Identität mit einem Namen und einer Breeze-ID zu erstellen, die Sie selbst wählen. In diesem Fall wird eine Wiederherstellungsphrase ausgegeben und auf dem Bildschirm angezeigt. Die Wiederherstellungsphrase sind die Wörter, mit denen Sie diese Identität auf einem anderen Gerät zurückholen können. Notieren Sie sie auf Papier oder an einem sicheren Ort.
+- Sie können den Namen vor dem Drücken ändern. Wenn Sie ihn leeren, starten Sie als „Anonymous“. Den Anzeigenamen können Sie später im Profilabschnitt der Einstellungen ändern.
+- Ihre Breeze-ID wird automatisch erzeugt. Der @Alias-Name wird bei der Erstellung nicht gewählt; legen Sie ihn später mit dem Befehl `/alias` oder in Ihrem Profil fest.
+- Es gibt auch einen Weg, eine Identität zu erstellen, bei dem eine Wiederherstellungsphrase ausgegeben wird: „Identität erstellen — Kostenlos“, zu finden über „Vorhandenes Konto wiederherstellen“. In diesem Fall wird eine Wiederherstellungsphrase auf dem Bildschirm angezeigt. Die Wiederherstellungsphrase sind die Wörter, mit denen Sie diese Identität auf einem anderen Gerät zurückholen können. Notieren Sie sie auf Papier oder an einem sicheren Ort.
 - Wenn Sie eine früher erstellte Identität zurückholen möchten, öffnen Sie „Vorhandenes Konto wiederherstellen“, und die Wiederherstellungsmethoden (aus einer Sicherungsdatei wiederherstellen, mit Wiederherstellungsphrase wiederherstellen, mit Konto + Passphrase wiederherstellen) erscheinen.
 - Wenn die Erstellung abgeschlossen ist, erscheint eine Karte, die Sie anleitet, Ihren Schlüssel mit einer Passphrase zu schützen (sie verschwindet nicht nach einer Zeit). Folgen Sie für eine wichtige Identität der Anleitung und fügen Sie den Schutz hinzu.
 
 In diesem Moment wird in Ihrem Gerät ein „Schlüssel“ erzeugt. Das ist Ihre Identität selbst.
 **Auf dem Server gibt es keine Liste der Konten.** Ihre Identität existiert nur in Ihrem Gerät.
 Dieser Punkt wird im Kapitel zur Sicherung (9) wichtig.
+
+### Mit einem Server verbinden
+
+Wenn die Erstellung abgeschlossen ist, kann ein Bildschirm „Ein Server ist erforderlich“ erscheinen (er erscheint nicht, wenn Sie ein Breeze geöffnet haben, das auf Ihrem eigenen Server läuft, weil dieser Server so verwendet wird, wie er ist). Breeze hat keinen offiziellen Server, wählen Sie daher eines der folgenden.
+
+- **Server auf diesem Gerät starten**: Ein Eingang, um mit Menschen in der Nähe zu sprechen. Dieses Gerät wirkt als Server, solange es hier und wach ist. Es wird kein Server draußen verwendet.
+- **Deinen Server hinzufügen**: Fügen Sie einfach die eine „Verbindungszeichenfolge“ ein, die Sie von der den Server betreibenden Person erhalten haben. Sie wird automatisch zerlegt und die Verbindung getestet, und der Server wird nur hinzugefügt, wenn die Verbindung gelingt. Sie können auch einen QR-Code scannen. Wenn eine kopierte Verbindungszeichenfolge in Ihrer Zwischenablage liegt, erscheint auch eine Schaltfläche, mit der Sie sie direkt hinzufügen können.
+
+Wie man einen Server aufsetzt, steht in der separaten „Anleitung zur Installation auf dem eigenen Server“.
 
 ### Über die frühere „Wegwerf-Identität“
 
@@ -62,7 +72,7 @@ Wenn die andere Person die App ebenfalls geöffnet hat, verbinden Sie sich direk
 
 - Geben Sie einfach eine Nachricht ein und senden Sie sie. Auch Fotos, Sticker und Standortinformationen können gesendet werden.
 - Öffnen Sie das „+“ neben dem Eingabefeld, und Dateianhänge, Sprachnachrichten, Spracheingabe, Standortinformationen, Sticker, die Einstellung „keine Antwort nötig“ und mehr erscheinen zusammen.
-- **Dateiversand**: Im Einzelgespräch bis zu 50 MB. In Gruppen ist es kleiner, etwa 50 KB.
+- **Dateiversand**: Im Einzelgespräch bis zu 50 MB. In Gruppen ist es kleiner, etwa 45 KB.
 - Gefährliche Dateiformate wie ausführbare Dateien werden automatisch blockiert.
 - Wenn die andere Person die App nicht geöffnet hat, wartet die Nachricht verschlüsselt in einem „Briefkasten“ und wird zugestellt, sobald sie die App öffnet. Der Server, der den Briefkasten transportiert, kann den Inhalt nicht lesen. Ein Brief, der nie zugestellt wird, wird nach **spätestens 7 Tagen** automatisch gelöscht.
 - Der Unterhaltungsverlauf kann in eine Datei geschrieben und eingelesen werden.
@@ -87,7 +97,7 @@ Einige Vorgänge wie Einstellungen und Geräteverknüpfung erfolgen über Befehl
 
 - In eine Gruppe passen bis zu **1.000 Personen**.
 - Zum Erstellen geben Sie nur einen Gruppennamen unter „Gruppe erstellen“ in „Freund hinzufügen“ ein (Sie können auch mit dem Befehl `/newgroup` eine erstellen). Eingeladen wird über den „Gruppeneinladungslink“. Wer den Link erhält, kann durch Eingabe des Namens teilnehmen.
-- Auch in Gruppen können Dateien gesendet werden, aber die Obergrenze ist mit etwa 50 KB kleiner. Sprachnachrichten können in Gruppen noch nicht gesendet werden.
+- Auch in Gruppen können Dateien gesendet werden, aber die Obergrenze ist mit etwa 45 KB kleiner. Sprachnachrichten können in Gruppen noch nicht gesendet werden.
 - Wenn ein Mitglied eine alte Version der App benutzt, kann in dieser Gruppe das sicherere neue Verfahren (Gruppe v5) nicht verwendet werden, und auf dem Bildschirm erscheint ein Hinweis. Es wird wirksam, wenn alle auf die neueste Version aktualisieren.
 
 ---
@@ -110,7 +120,7 @@ Einige Vorgänge wie Einstellungen und Geräteverknüpfung erfolgen über Befehl
 - **So erstellen Sie ein Konto**: Drücken Sie die Schaltfläche „+“ neben den Konto-Tabs ganz oben in der Kontaktliste. Geben Sie einen Namen ein und wählen Sie ein Symbol-Emoji, und ein neues Konto wird erstellt und automatisch dorthin gewechselt.
 - **Konten wechseln**: Die Konto-Tabs werden immer ganz oben in der Kontaktliste angezeigt. Drücken Sie auf einen, um zu wechseln (auf einem Computer können Sie auch mit Strg+1–9 wechseln). Drücken und halten Sie einen Tab, um ihn umzubenennen, sein Symbol zu ändern oder ihn zu löschen.
 - Kontakte und Schlüssel sind für jedes Konto getrennt. Tauschen Sie die Kontakte für jedes Konto erneut aus.
-- Die Sprache wird automatisch aus 51 Sprachen, einschließlich Englisch, passend zur Sprache Ihres Geräts gewählt.
+- Die Sprache wird automatisch aus 108 Sprachen, einschließlich Englisch, passend zur Sprache Ihres Geräts gewählt.
 
 ---
 
@@ -139,6 +149,16 @@ In der Einstellung „Leistungsmodus“ können Sie wählen, wie der Akku verwen
 Was den Akku verbraucht, ist nicht die Menge der Kommunikation, sondern die Anzahl der Male, die das Funkteil aufwacht. Darum wird die sendende Seite nicht auseinandergezogen, nur die hörende. Das Senden geht wie immer sofort hinaus. Wenn Sie zu laden beginnen, geht es automatisch einen Schritt zur leichteren Seite zurück.
 
 Auf Geräten, die den Akkustand nicht automatisch lesen können (wie ein iPhone-Browser), verhält sich „Automatisch“ wie Normal, und eine manuelle Wahl wirkt wie gewählt.
+
+### Sicherheitsmeldung
+
+Über die Schaltfläche „Sicherheitsmeldung“ in der Seitenleiste können Sie Ihren aktuellen Zustand an alle Ihre Kontakte auf einmal senden. Verwenden Sie sie in einer Katastrophe oder einer ähnlichen Lage.
+
+- Sie können nur zwei Arten senden: „Mir geht es gut“ und „Ich brauche Hilfe“. Es wird kein Standort angehängt.
+- Die empfangende Seite sieht eine auffällige Karte und kann mit einem Fingertipp „Bestätigen“ zurücksenden. In der Kontaktliste bleibt 24 Stunden lang ein Sicherheitszeichen.
+- Um zu häufiges Senden zu verhindern, werden wiederholte Sendungen auseinandergezogen (5 Minuten für dieselbe Art, 60 Sekunden auch dann, wenn Sie die Art wechseln).
+- Wenn die App der anderen Person die Sicherheitsmeldung nicht unterstützt, kommt sie als gewöhnliche Nachricht an.
+- Im Notfall-Leistungsmodus wird die Schaltfläche „Sicherheitsmeldung“ rot hervorgehoben.
 
 ---
 
@@ -227,7 +247,7 @@ Wenn während der Aktualisierung etwas fehlschlägt (z. B. die Dateiprüfung sti
 |---|---|
 | Eine Nachricht kann nicht gesendet werden | Prüfen Sie, ob die Uhr Ihres Geräts nicht verstellt ist. Wenn die Uhr verstellt ist, schlägt das Senden fehl. |
 | Es erreicht das Gegenüber nicht | Es wartet im Briefkasten, bis das Gegenüber die App öffnet (höchstens 7 Tage). |
-| Eine Datei kann nicht gesendet werden | Prüfen Sie, ob Sie die Größenobergrenze (Einzel 50 MB, Gruppen etwa 50 KB) nicht überschreiten und ob sie nicht als gefährliches Format blockiert wird. |
+| Eine Datei kann nicht gesendet werden | Prüfen Sie, ob Sie die Größenobergrenze (Einzel 50 MB, Gruppen etwa 45 KB) nicht überschreiten und ob sie nicht als gefährliches Format blockiert wird. |
 | Die Prüfnummern des Anrufs stimmen nicht überein | Legen Sie auf und rufen Sie erneut an. Fahren Sie nicht fort, solange sie nicht übereinstimmen. |
 | Die Passphrase vergessen | Eine Wiederherstellung ist unmöglich. Erstellen Sie eine neue Identität und teilen Sie sie Ihren Gegenübern erneut mit. |
 | Das Gerät verloren | Wenn Sie eine Sicherung haben, können Sie auf einem neuen Gerät wiederherstellen. Wenn nicht, wird es eine neue Identität. |
@@ -247,4 +267,4 @@ Der ausführliche Vergleich mit anderen Messengern steht auf der „Vergleichsse
 
 ---
 
-*Diese Anleitung spiegelt den Stand von Breeze zum 25. November 2026 wider.*
+*Diese Anleitung spiegelt den Stand von Breeze zum 9. Dezember 2026 wider.*

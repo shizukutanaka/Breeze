@@ -27,16 +27,26 @@ Faịlụ ọ bụla nwere nọmba nkwado (SHA256SUMS.txt). Ọ bụrụ na ị 
 ### Nhazi mbụ
 
 1. Mepee ngwa ahụ.
-2. Pịa "Malite na ID enweghị usoro". Naanị ya, nkwadebe agwụla. Enweghị ndebanye aha, enweghị nọmba ekwentị.
+2. Aha e kereere gị adịlarị n’ọhịa aha. Naanị pịa «Malite» ma ị dịla njikere. Enweghị ndebanye aha, enweghị nọmba ekwentị.
 
-- Ọ bụrụ na itinye "Aha gị (aha ngosi)" n'ubi dị n'elu bọtịnụ ahụ, ị ga-amalite na aha ahụ. Ị nwekwara ike pịa bọtịnụ ahụ mgbe ubi ahụ tọgbọrọ chakoo. Ị nwere ike ịgbanwe aha ngosi ma emechaa, na ngalaba profaịlụ nke ntọala.
-- Enwekwara ụzọ isi mepụta njirimara na aha na Breeze ID ị họọrọ n'onwe gị. N'ọnọdụ ahụ, a na-enye nkebiokwu mgbake ma gosi ya na ihuenyo. Nkebiokwu mgbake bụ okwu ndị na-eme ka ị weghachi njirimara ahụ na ngwaọrụ ọzọ. Detuo ya na akwụkwọ ma ọ bụ ebe nchekwa.
+- Ị nwere ike dezie aha ahụ tupu ịpịa. Ọ bụrụ na ị kpochapụ ya, ị na-amalite dịka «Anonymous». Enwere ike ịgbanwe aha ngosi ma emechaa na ngalaba profaịlụ nke ntọala.
+- A na-emepụta ID Breeze gị na-akpaghị aka. A naghị ahọrọ aha @alias mgbe a na-emepụta; tọọ ya ma emechaa site n’iwu `/alias` ma ọ bụ na profaịlụ gị.
+- E nwekwara ụzọ e si emepụta njirimara nke na-enye nkebi okwu mgbake: «Mepụta Njirimara — N’efu», nke a na-achọta site n’imepe «Weghachie akaụntụ dị adị». N’ọnọdụ a, a na-egosi nkebi okwu mgbake na ihuenyo. Nkebi okwu mgbake bụ okwu ndị na-enye gị ohere iweghachi njirimara ahụ na ngwaọrụ ọzọ. Dee ya na akwụkwọ ma ọ bụ n’ebe nchekwa.
 - Ọ bụrụ na ịchọrọ iweghachi njirimara ị mepụtara na mbụ, mepee "Weghachite akaụntụ dị adị" ụzọ mgbake (weghachite site na faịlụ ndabere, weghachite na ahịrịokwu mgbake, weghachite na akaụntụ + ahịrị nzuzo) ga-apụta.
 - Mgbe mmepụta gwụchara, kaadị ga-apụta nke na-eduzi gị ichekwa igodo gị na nkebiokwu nzuzo (ọ naghị apụ mgbe oge gachara). Maka njirimara dị mkpa, soro nduzi ahụ ma tinye nchebe ahụ.
 
 N'oge a, a na-emepụta "igodo" n'ime ngwaọrụ gị. Ọ bụ njirimara gị n'onwe ya.
 **Enweghị ndepụta akaụntụ na sava.** Njirimara gị dị naanị n'ime ngwaọrụ gị.
 Isi a dị mkpa na isi nke nkwado (9).
+
+### Ijikọ na sava
+
+Mgbe emepụtachara, ihuenyo «Achọrọ sava» nwere ike ịpụta (ọ naghị apụta mgbe ị mepee Breeze a na-anabata na sava nke gị, n’ihi na a na-eji sava ahụ dịka ọ dị). Breeze enweghị sava gọọmentị, yabụ họrọ otu n’ime ihe ndị a.
+
+- **Malite sava na ngwaọrụ a**: ọnụ ụzọ iji kwurịta okwu n’etiti ndị nọ nso. Ngwaọrụ a na-arụ ọrụ dịka sava ma ọ bụrụhaala na ọ nọ ebe a ma na-amụ anya. A naghị eji sava ọ bụla dị n’èzí.
+- **Tinye sava gị**: naanị mado otu «eriri njikọ» ahụ ị nwetara n’aka onye ọrụ sava. A na-enyocha ya na-akpaghị aka ma a na-anwale njikọ ahụ, a na-etinyekwa sava ahụ naanị mgbe ọ jikọtara. Ị nwekwara ike inyochaa koodu QR. Mgbe eriri njikọ e depụtaghachiri dị na clipboard gị, bọtịnụ ịtinye ya ozugbo na-apụtakwa.
+
+Otu esi anabata sava edere ya na nduzi ntọala dị iche.
 
 ### Banyere "njirimara a na-atụfu" mbụ
 
@@ -62,7 +72,7 @@ A na-egosi ID nke gị n'ụdị ya zuru oke mgbe ị mepere profaịlụ nke g�
 
 - Naanị tinye ozi ma ziga ya. Ị nwere ike iziga foto, stika, na ọnọdụ kwa.
 - Mepee "+" dị n'akụkụ oghere ntinye, mgbakwunye faịlụ, ozi olu, ntinye olu, ozi ọnọdụ, stika, ntọala "achọghị azịza", na ndị ọzọ ga-apụta ọnụ.
-- **Iziga faịlụ**: Ruo 50MB na mkparịta ụka otu-na-otu. Na otu, ọ pere mpe, ruo ihe dịka 50KB.
+- **Iziga faịlụ**: Ruo 50MB na mkparịta ụka otu-na-otu. Na otu, ọ pere mpe, ruo ihe dịka 45KB.
 - A na-egbochi faịlụ ndị dị ize ndụ dịka faịlụ ndị a na-agba ọsọ na-akpaghị aka.
 - Ọ bụrụ na onye nke ọzọ emeghereghị ngwa ahụ, ozi ahụ na-anọ n'ime "igbe nchekwa" n'ezoro ezo, ọ ga-erukwa ya mgbe o meghere ya. Sava na-ebu igbe nchekwa ahụ enweghị ike ịgụ ihe dị n'ime ya. Akwụkwọ ozi ndị na-erughị na-ehichapụ onwe ha mgbe **ụbọchị 7** gachara na kacha.
 - Ị nwere ike ibupụ akụkọ mkparịta ụka na faịlụ, ma ọ bụ bubata ya.
@@ -87,7 +97,7 @@ A na-eme ụfọdụ ọrụ, dịka nhazi na ijikọ ngwaọrụ, site na iwu.
 
 - Otu nwere ike ịnabata ruo **mmadụ 1,000**.
 - Iji mepụta, naanị tinye aha otu n'okpuru "Mepụta otu" na "Tinye enyi" (ị nwekwara ike imepụta ya na iwu `/newgroup`). Òkpùkpọ na-aga site na "njikọ òkpùkpọ otu". Onye natara njikọ ahụ nwere ike isonye site na itinye aha.
-- Enwere ike iziga faịlụ na otu kwa, mana oke pere mpe, ihe dịka 50KB. Enweghị ike iziga ozi olu na otu ugbu a.
+- Enwere ike iziga faịlụ na otu kwa, mana oke pere mpe, ihe dịka 45KB. Enweghị ike iziga ozi olu na otu ugbu a.
 - Ọ bụrụ na onye otu na-eji ụdị ngwa ochie, otu ahụ enweghị ike iji ụzọ nchekwa ọhụrụ siri ike (otu v5), ịdọ aka ná ntị ga-apụtakwa na ihuenyo. Ọ ga-arụ ọrụ mgbe onye ọ bụla melitere na ụdị kachasị ọhụrụ.
 
 ---
@@ -110,7 +120,7 @@ A na-eme ụfọdụ ọrụ, dịka nhazi na ijikọ ngwaọrụ, site na iwu.
 - **Otu esi emepụta akaụntụ**: Pịa bọtịnụ "+" dị n'akụkụ taabụ akaụntụ n'elu ndepụta kọntaktị kpamkpam. Tinye aha ma họrọ emoji akara ngosi, a ga-emepụta akaụntụ ọhụrụ ma gbanwee gaa na ya na-akpaghị aka.
 - **Ịgbanwe akaụntụ**: A na-egosi taabụ akaụntụ mgbe niile n'elu ndepụta kọntaktị kpamkpam. Pịa otu ịgbanwe (na kọmputa ị nwekwara ike ịgbanwe na Ctrl+1–9). Pịa ma jide taabụ iji degharịa aha ya, gbanwee akara ngosi ya, ma ọ bụ hichapụ ya.
 - Kọntaktị na igodo dị iche maka akaụntụ ọ bụla. Gbanwee kọntaktị ọzọ maka akaụntụ ọ bụla.
-- A na-ahọrọ asụsụ na-akpaghị aka site na asụsụ 51, gụnyere Bekee, ka o kwekọọ n'asụsụ ngwaọrụ gị.
+- A na-ahọrọ asụsụ na-akpaghị aka site na asụsụ 108, gụnyere Bekee, ka o kwekọọ n'asụsụ ngwaọrụ gị.
 
 ---
 
@@ -139,6 +149,16 @@ Na ntọala "Ụdị ike", ị nwere ike ịhọrọ otu a si eji batrị.
 Ihe na-eri batrị abụghị ọnụọgụ nkwurịta okwu kama ọ bụ ọnụọgụ ugboro redio na-eteta. Yabụ akụkụ iziga anaghị agbatị; naanị akụkụ ige ntị. Iziga ka na-apụ ozugbo, dịka ọ dị na mbụ. Mgbe ị malitere ịchaji, ọ na-alaghachi na-akpaghị aka otu nzọụkwụ gaa n'akụkụ dị mfe.
 
 Na ngwaọrụ ndị na-enweghị ike ịgụ ọkwa batrị na-akpaghị aka (dịka ihe nchọgharị iPhone), "Na-akpaghị aka" na-arụ ọrụ dịka Nkịtị, nhọrọ aka na-arụkwa ọrụ dịka a họọrọ.
+
+### Ọkwa nchekwa
+
+Site na bọtịnụ «Ọkwa nchekwa» dị na sidebar ị nwere ike iziga ọnọdụ gị ugbu a nye ndị kọntaktị gị niile n’otu oge. Jiri ya mee ihe n’ọdachi ma ọ bụ ọnọdụ yiri ya.
+
+- Ị nwere ike iziga naanị ụdị abụọ: «Adị m mma» na «Achọrọ m enyemaka». Enweghị ebe a ga-ejikọ.
+- Onye nnata na-ahụ kaadị pụtara ìhè ma nwee ike ịza «Kwenye» site n’otu mmetụ. Akara nchekwa na-anọgide na ndepụta kọntaktị ruo awa 24.
+- Iji gbochie izipu gabasịsị, a na-ekewa izipu ugboro ugboro (nkeji 5 maka otu ụdị ahụ, sekọnd 60 ọbụlagodi mgbe ị gbanwere ụdị ahụ).
+- Ọ bụrụ na ngwa onye nke ọzọ anaghị akwado ọkwa nchekwa, ọ na-abịa dịka ozi nkịtị.
+- Na ọnọdụ ike mberede, a na-eme ka bọtịnụ «Ọkwa nchekwa» pụta ìhè na ọbara ọbara.
 
 ---
 
@@ -227,7 +247,7 @@ Oke ndekọ ndị na-anọ n'akụkụ sava (ha niile na-ehichapụ onwe ha, enw
 |---|---|
 | Enweghị ike iziga ozi | Lelee ma oge ngwaọrụ gị ahapụla. Ọ bụrụ na oge hapụrụ, iziga ga-ada. |
 | Ọ naghị eru onye nke ọzọ | Ọ na-eche n'ime igbe nchekwa ruo mgbe onye nke ọzọ meghere ngwa ahụ (ruo ụbọchị 7). |
-| Enweghị ike iziga faịlụ | Lelee ma ọ gabigaghị oke nha (50MB maka otu-na-otu, ihe dịka 50KB maka otu), na ma egbochighị ya dịka ụdị dị ize ndụ. |
+| Enweghị ike iziga faịlụ | Lelee ma ọ gabigaghị oke nha (50MB maka otu-na-otu, ihe dịka 45KB maka otu), na ma egbochighị ya dịka ụdị dị ize ndụ. |
 | Koodu nkwado oku adabaghị | Kwụsị oku ahụ, ma kpọgharịa. Agagharịla n'ihu mgbe ọ dabaghị. |
 | Ị chefuru okwuntughe | Enweghị ike iweghachi. Mepụta njirimara ọhụrụ, ma gwaghachi onye nke ọzọ. |
 | Ị tufuru ngwaọrụ gị | Ọ bụrụ na nkwado dị, ị nwere ike iweghachi na ngwaọrụ ọhụrụ. Ọ bụrụ na ọ dịghị, ọ ga-abụ njirimara ọhụrụ. |
@@ -247,4 +267,4 @@ Ntụnyere zuru oke na ndị ozi ndị ọzọ edere n'ime "ibe ntụnyere" nke 
 
 ---
 
-*Akwụkwọ ntuziaka a na-egosi ọnọdụ Breeze na 2026-11-25.*
+*Akwụkwọ ntuziaka a na-egosi ọnọdụ Breeze na 2026-12-09.*

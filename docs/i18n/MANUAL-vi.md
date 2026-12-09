@@ -27,16 +27,26 @@ Mỗi tệp đều kèm theo giá trị đối chiếu (SHA256SUMS.txt). Nếu l
 ### Thiết lập lần đầu
 
 1. Mở ứng dụng.
-2. Nhấn "Bắt đầu với ID ngẫu nhiên". Chỉ vậy là xong phần chuẩn bị. Không cần đăng ký, không cần số điện thoại.
+2. Đã có sẵn một cái tên được tạo cho bạn trong trường tên. Chỉ cần chạm "Bắt đầu" là xong. Không đăng ký, không số điện thoại.
 
-- Nếu bạn nhập "Tên của bạn (tên hiển thị)" vào ô phía trên nút, bạn sẽ bắt đầu với tên đó. Bạn cũng có thể nhấn nút khi để trống ô. Bạn có thể đổi tên hiển thị sau, trong phần hồ sơ của cài đặt.
-- Cũng có cách tạo danh tính với tên và Breeze ID do chính bạn chọn. Trong trường hợp đó, một cụm từ khôi phục được cấp và hiển thị trên màn hình. Cụm từ khôi phục là những từ cho phép bạn khôi phục danh tính đó trên thiết bị khác. Hãy ghi lại ra giấy hoặc ở nơi an toàn.
+- Bạn có thể sửa tên trước khi chạm. Nếu bạn xóa nó, bạn sẽ bắt đầu với tên "Anonymous". Tên hiển thị có thể thay đổi sau trong phần hồ sơ của cài đặt.
+- ID Breeze của bạn được tạo tự động. Tên @alias không được chọn khi tạo; hãy đặt nó sau bằng lệnh `/alias` hoặc trong hồ sơ của bạn.
+- Cũng có cách tạo danh tính cấp một cụm từ khôi phục: "Tạo danh tính — Miễn phí", tìm thấy bằng cách mở "Khôi phục tài khoản hiện có". Trong trường hợp này, cụm từ khôi phục được hiển thị trên màn hình. Cụm từ khôi phục là những từ cho phép bạn lấy lại danh tính đó trên một thiết bị khác. Hãy viết nó ra giấy hoặc ở nơi an toàn.
 - Nếu bạn muốn khôi phục lại một danh tính đã tạo trước đây, hãy mở "Khôi phục tài khoản hiện có" và các cách khôi phục (khôi phục từ tệp sao lưu, khôi phục bằng cụm từ khôi phục, khôi phục bằng tài khoản + mật khẩu) sẽ hiện ra.
 - Khi tạo xong, một thẻ xuất hiện hướng dẫn bạn bảo vệ khóa bằng cụm mật khẩu (thẻ không biến mất sau một thời gian). Với danh tính quan trọng, hãy làm theo hướng dẫn và thêm lớp bảo vệ.
 
 Lúc này, một "khóa" được tạo ra bên trong thiết bị. Đó chính là danh tính của bạn.
 **Danh sách tài khoản không tồn tại trên máy chủ.** Danh tính chỉ nằm bên trong thiết bị của bạn.
 Điều này trở nên quan trọng trong chương sao lưu (9).
+
+### Kết nối tới một máy chủ
+
+Khi việc tạo hoàn tất, màn hình "Cần có máy chủ" có thể xuất hiện (nó không xuất hiện khi bạn mở Breeze được lưu trữ trên máy chủ của riêng mình, vì máy chủ đó được dùng nguyên trạng). Breeze không có máy chủ chính thức, vì vậy hãy chọn một trong các mục sau.
+
+- **Khởi động máy chủ trên thiết bị này**: một lối vào để trò chuyện với những người ở gần. Thiết bị này đóng vai trò máy chủ chừng nào nó còn ở đây và đang thức. Không dùng máy chủ bên ngoài nào.
+- **Thêm máy chủ của bạn**: chỉ cần dán "chuỗi kết nối" duy nhất bạn nhận được từ nhà điều hành máy chủ. Nó được phân tích tự động và kết nối được kiểm tra, và máy chủ chỉ được thêm khi kết nối thành công. Bạn cũng có thể quét mã QR. Khi một chuỗi kết nối đã sao chép nằm trong bảng tạm của bạn, một nút để thêm nó trực tiếp cũng xuất hiện.
+
+Cách lưu trữ một máy chủ được viết trong hướng dẫn thiết lập riêng.
 
 ### Về "danh tính dùng một lần" trước đây
 
@@ -62,7 +72,7 @@ Nếu người kia cũng đang mở ứng dụng, hai bạn có thể kết nố
 
 - Chỉ cần nhập tin nhắn và gửi. Ảnh, nhãn dán và thông tin vị trí cũng gửi được.
 - Mở "+" bên cạnh ô nhập và tệp đính kèm, tin nhắn thoại, nhập bằng giọng nói, thông tin vị trí, nhãn dán, cài đặt "không cần trả lời" và nhiều thứ khác sẽ xuất hiện cùng nhau.
-- **Gửi tệp**: Trong trò chuyện 1 đối 1, tối đa 50MB. Trong nhóm thì nhỏ hơn, khoảng 50KB.
+- **Gửi tệp**: Trong trò chuyện 1 đối 1, tối đa 50MB. Trong nhóm thì nhỏ hơn, khoảng 45KB.
 - Các tệp có định dạng nguy hiểm như tệp thực thi sẽ tự động bị chặn.
 - Khi người kia chưa mở ứng dụng, tin nhắn được đặt ở trạng thái đã mã hóa trong "hộp lưu giữ", và sẽ được chuyển đến khi họ mở ứng dụng. Máy chủ vận chuyển hộp lưu giữ không thể đọc nội dung. Thư không đến được sẽ tự động bị xóa sau **tối đa 7 ngày**.
 - Lịch sử trò chuyện có thể xuất ra tệp hoặc nhập vào.
@@ -87,7 +97,7 @@ Một số thao tác như cài đặt và liên kết thiết bị được th�
 
 - Nhóm có thể chứa tối đa **1.000 người**.
 - Cách tạo chỉ là nhập tên nhóm tại "Tạo nhóm" trong "Thêm bạn" (bạn cũng có thể tạo bằng lệnh `/newgroup`). Việc mời được thực hiện từ "Liên kết mời nhóm". Người nhận được liên kết có thể tham gia bằng cách nhập tên.
-- Trong nhóm cũng gửi được tệp, nhưng giới hạn nhỏ, khoảng 50KB. Tin nhắn thoại chưa gửi được trong nhóm.
+- Trong nhóm cũng gửi được tệp, nhưng giới hạn nhỏ, khoảng 45KB. Tin nhắn thoại chưa gửi được trong nhóm.
 - Nếu có thành viên đang dùng ứng dụng phiên bản cũ, phương thức mới an toàn hơn (nhóm v5) sẽ không dùng được trong nhóm đó, và cảnh báo sẽ hiện trên màn hình. Nó sẽ có hiệu lực khi mọi người đều dùng phiên bản mới nhất.
 
 ---
@@ -110,7 +120,7 @@ Một số thao tác như cài đặt và liên kết thiết bị được th�
 - **Cách tạo tài khoản**: Nhấn nút "+" bên cạnh các tab tài khoản ở trên cùng của danh sách liên hệ. Nhập tên và chọn một emoji biểu tượng, tài khoản mới sẽ được tạo và tự động chuyển sang.
 - **Chuyển tài khoản**: Các tab tài khoản luôn hiển thị ở trên cùng của danh sách liên hệ. Nhấn một tab để chuyển (trên máy tính, bạn cũng có thể chuyển bằng Ctrl+1–9). Nhấn và giữ một tab để đổi tên, đổi biểu tượng hoặc xóa nó.
 - Liên hệ và khóa riêng biệt cho mỗi tài khoản. Hãy trao đổi liên hệ lại cho mỗi tài khoản.
-- Ngôn ngữ được tự động chọn từ 51 ngôn ngữ, bao gồm tiếng Anh, theo ngôn ngữ của thiết bị của bạn.
+- Ngôn ngữ được tự động chọn từ 108 ngôn ngữ, bao gồm tiếng Anh, theo ngôn ngữ của thiết bị của bạn.
 
 ---
 
@@ -139,6 +149,16 @@ Trong cài đặt "Chế độ nguồn", bạn có thể chọn cách sử dụn
 Điều làm hao pin không phải là lượng liên lạc mà là số lần bộ thu phát thức dậy. Vì vậy phía gửi không bị giãn cách; chỉ phía nghe bị giãn cách. Việc gửi vẫn diễn ra ngay lập tức như thường lệ. Khi bạn bắt đầu sạc, nó tự động lùi một bước về phía nhẹ hơn.
 
 Trên các thiết bị không thể tự động đọc mức pin (như trình duyệt trên iPhone), "Tự động" hoạt động như Bình thường, và lựa chọn thủ công hoạt động đúng như đã chọn.
+
+### Thông báo an toàn
+
+Bằng nút "Thông báo an toàn" ở thanh bên, bạn có thể gửi trạng thái hiện tại của mình tới tất cả liên hệ cùng lúc. Hãy dùng nó khi có thảm họa hoặc tình huống tương tự.
+
+- Bạn chỉ có thể gửi hai loại: "Tôi an toàn" và "Tôi cần trợ giúp". Không đính kèm vị trí.
+- Người nhận thấy một thẻ nổi bật và có thể trả lời "Xác nhận" bằng một lần chạm. Một dấu an toàn ở lại trong danh sách liên hệ trong 24 giờ.
+- Để tránh gửi quá nhiều, các lần gửi lặp lại được giãn cách (5 phút cho cùng một loại, 60 giây ngay cả khi đổi loại).
+- Nếu ứng dụng của người kia không hỗ trợ thông báo an toàn, nó sẽ đến như một tin nhắn thông thường.
+- Trong chế độ nguồn khẩn cấp, nút "Thông báo an toàn" được làm nổi bật bằng màu đỏ.
 
 ---
 
@@ -227,7 +247,7 @@ Nếu cập nhật thất bại giữa chừng (chẳng hạn giá trị đối 
 |---|---|
 | Không gửi được tin nhắn | Hãy kiểm tra xem giờ của thiết bị có bị lệch không. Nếu giờ lệch, việc gửi sẽ thất bại. |
 | Không đến được người kia | Nó đang chờ trong hộp lưu giữ cho đến khi người kia mở ứng dụng (tối đa 7 ngày). |
-| Không gửi được tệp | Hãy kiểm tra xem có vượt giới hạn kích thước (1 đối 1 là 50MB, nhóm khoảng 50KB) không, hoặc có bị chặn vì định dạng nguy hiểm không. |
+| Không gửi được tệp | Hãy kiểm tra xem có vượt giới hạn kích thước (1 đối 1 là 50MB, nhóm khoảng 45KB) không, hoặc có bị chặn vì định dạng nguy hiểm không. |
 | Mã xác nhận cuộc gọi không khớp | Hãy kết thúc cuộc gọi và gọi lại. Đừng tiếp tục trong trạng thái không khớp. |
 | Quên mật khẩu | Không thể khôi phục. Hãy tạo danh tính mới và cho người kia biết lại. |
 | Làm mất thiết bị | Nếu có bản sao lưu, bạn có thể khôi phục trên thiết bị mới. Nếu không có, sẽ thành danh tính mới. |
@@ -247,4 +267,4 @@ So sánh chi tiết với các ứng dụng nhắn tin khác được viết ở
 
 ---
 
-*Sách hướng dẫn này phản ánh nội dung tính đến ngày 2026-11-25.*
+*Sách hướng dẫn này phản ánh nội dung tính đến ngày 2026-12-09.*

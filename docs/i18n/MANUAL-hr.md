@@ -27,16 +27,26 @@ Svakoj je datoteci priložen broj za provjeru (SHA256SUMS.txt). Ako želite, mo�
 ### Prvo postavljanje
 
 1. Otvorite aplikaciju.
-2. Pritisnite «Započni s nasumičnim ID-jem». Time je priprema gotova. Ne treba ni registracija ni broj telefona.
+2. Polje za ime već sadrži ime stvoreno za vas. Samo pritisnite «Započni» i spremni ste. Bez registracije, bez broja telefona.
 
-- Ako u polje iznad gumba unesete «Vaše ime (ime za prikaz)», počinjete s tim imenom. Gumb možete pritisnuti i s praznim poljem. Ime za prikaz možete kasnije promijeniti u odjeljku profila u postavkama.
-- Postoji i način da se napravi identitet s imenom i Breeze ID-jem koji sami odaberete. U tom se slučaju izdaje fraza za oporavak i prikazuje na zaslonu. Fraza za oporavak riječi su koje vam omogućuju da taj identitet vratite na drugom uređaju. Zapišite je na papir ili na neko sigurno mjesto.
+- Ime možete urediti prije pritiska. Ako ga obrišete, počinjete kao «Anonymous». Prikazano ime možete kasnije promijeniti u odjeljku profila u postavkama.
+- Vaš Breeze ID stvara se automatski. Naziv @alias ne bira se pri stvaranju; postavite ga kasnije naredbom `/alias` ili u svom profilu.
+- Postoji i način stvaranja identiteta koji izdaje frazu za oporavak: «Izradi identitet — besplatno», koji se nalazi otvaranjem «Vrati postojeći račun». U tom se slučaju fraza za oporavak prikazuje na zaslonu. Fraza za oporavak riječi su kojima taj identitet možete vratiti na drugom uređaju. Zapišite je na papir ili na sigurno mjesto.
 - Ako želite vratiti identitet koji ste ranije napravili, otvorite «Vrati postojeći račun» i pojavit će se načini oporavka (vrati iz datoteke sigurnosne kopije, oporavi frazom za oporavak, vrati računom i zaporkom).
 - Kad se stvaranje završi, pojavljuje se kartica koja vas vodi da ključ zaštitite lozinkom (ne nestaje nakon nekog vremena). Za važan identitet slijedite uputu i dodajte zaštitu.
 
 Tada se u vašem uređaju stvara «ključ». On je sam vaš identitet.
 **Popis računa ne postoji na poslužitelju.** Identitet postoji samo u vašem uređaju.
 Ova točka postaje važna u poglavlju o sigurnosnoj kopiji (9).
+
+### Povezivanje s poslužiteljem
+
+Kada stvaranje završi, može se pojaviti zaslon «Potreban je poslužitelj» (ne pojavljuje se kada ste otvorili Breeze koji radi na vašem vlastitom poslužitelju, jer se taj poslužitelj koristi takav kakav jest). Breeze nema službeni poslužitelj, pa odaberite jedno od sljedećeg.
+
+- **Pokreni poslužitelj na ovom uređaju**: ulaz za razgovor s ljudima u blizini. Ovaj uređaj djeluje kao poslužitelj dok je ovdje i budan. Ne koristi se nikakav vanjski poslužitelj.
+- **Dodajte svoj poslužitelj**: samo zalijepite onaj jedan «povezujući niz» koji ste dobili od operatera poslužitelja. Automatski se raščlanjuje i veza se testira, a poslužitelj se dodaje samo kada se poveže. Možete skenirati i QR kod. Kada je kopirani povezujući niz u vašem međuspremniku, pojavljuje se i gumb za njegovo izravno dodavanje.
+
+Kako postaviti poslužitelj opisano je u zasebnim uputama za postavljanje.
 
 ### O nekadašnjem «jednokratnom identitetu»
 
@@ -62,7 +72,7 @@ Ako i druga strana otvori aplikaciju, možete se izravno povezati i razgovarati.
 
 - Samo unesite poruku i pošaljite je. Mogu se slati i fotografije, naljepnice i lokacija.
 - Otvorite «+» pored polja za unos i zajedno će se pojaviti prilozi datoteka, glasovne poruke, glasovni unos, podaci o lokaciji, naljepnice, postavka «odgovor nije potreban» i još toga.
-- **Slanje datoteka**: U razgovorima jedan na jedan najviše do 50MB. U grupama je manje, oko 50KB.
+- **Slanje datoteka**: U razgovorima jedan na jedan najviše do 50MB. U grupama je manje, oko 45KB.
 - Opasni formati, poput izvršnih datoteka, automatski se blokiraju.
 - Ako druga strana ne otvori aplikaciju, pismo se šifrirano stavlja u «spremnik za čuvanje» i dostavlja se kad je otvori. Poslužitelj koji prenosi spremnik ne može pročitati sadržaj. Pisma koja ne budu dostavljena automatski se brišu **najkasnije za 7 dana**.
 - Povijest razgovora može se izvesti u datoteku ili uvesti iz nje.
@@ -87,7 +97,7 @@ Neke operacije, poput postavki i povezivanja uređaja, izvode se iz naredbi.
 
 - U grupu može ući najviše **1.000 ljudi**.
 - Da biste je napravili, samo unesite naziv grupe pod «Napravi grupu» u «Dodaj prijatelja» (možete je napraviti i naredbom `/newgroup`). Pozivanje se vrši putem «poveznice za pozivanje u grupu». Osoba koja primi poveznicu može se pridružiti unosom imena.
-- I u grupama se mogu slati datoteke, ali je granica mala, oko 50KB. Glasovne poruke u grupama još se ne mogu slati.
+- I u grupama se mogu slati datoteke, ali je granica mala, oko 45KB. Glasovne poruke u grupama još se ne mogu slati.
 - Ako postoji član koji koristi staru verziju aplikacije, u toj se grupi ne može koristiti sigurniji novi način (grupa v5) i na zaslonu se pojavljuje upozorenje. Aktivira se kad svi prijeđu na najnoviju verziju.
 
 ---
@@ -110,7 +120,7 @@ Neke operacije, poput postavki i povezivanja uređaja, izvode se iz naredbi.
 - **Kako napraviti račun**: Pritisnite gumb «+» pored kartica računa na samom vrhu popisa kontakata. Unesite ime i odaberite emoji ikonu, i novi će račun biti napravljen i automatski prebačen na njega.
 - **Promjena računa**: Kartice računa uvijek se prikazuju na samom vrhu popisa kontakata. Pritisnite jednu da biste se prebacili (na računalu se možete prebaciti i s Ctrl+1–9). Pritisnite i držite karticu da biste joj promijenili ime, promijenili ikonu ili je obrisali.
 - Kontakti i ključevi odvojeni su za svaki račun. Za svaki račun ponovno razmijenite kontakte.
-- Jezik se automatski bira iz 51 jezika, uključujući engleski, prema jeziku vašeg uređaja.
+- Jezik se automatski bira iz 108 jezika, uključujući engleski, prema jeziku vašeg uređaja.
 
 ---
 
@@ -139,6 +149,16 @@ U postavci «Način napajanja» možete odabrati kako se baterija koristi.
 Bateriju ne troši količina komunikacije, već broj buđenja radija. Zato se strana koja šalje ne razrjeđuje; samo strana koja sluša. Slanje i dalje odlazi odmah, kao i uvijek. Kad počnete puniti, automatski se vraća jedan korak prema lakšoj strani.
 
 Na uređajima koji ne mogu automatski očitati razinu baterije (kao što je preglednik na iPhoneu), «Automatski» se ponaša kao Normalni, a ručni izbor radi kako je odabran.
+
+### Provjera sigurnosti
+
+Gumbom «Provjera sigurnosti» na bočnoj traci možete poslati svoje trenutno stanje svim svojim kontaktima odjednom. Upotrijebite ga u katastrofi ili sličnoj situaciji.
+
+- Možete poslati samo dvije vrste: «Siguran/na sam» i «Trebam pomoć». Ne prilaže se nikakva lokacija.
+- Strana koja primi vidi istaknutu karticu i može jednim dodirom odgovoriti «Potvrdi». Oznaka sigurnosti ostaje na popisu kontakata 24 sata.
+- Kako bi se spriječilo pretjerano slanje, ponovljena slanja raspoređena su u razmacima (5 minuta za istu vrstu, 60 sekundi i kada mijenjate vrstu).
+- Ako aplikacija druge osobe ne podržava provjeru sigurnosti, ona stiže kao obična poruka.
+- U hitnom načinu napajanja gumb «Provjera sigurnosti» istaknut je crveno.
 
 ---
 
@@ -227,7 +247,7 @@ Ako tijekom ažuriranja dođe do pogreške (npr. provjera datoteke se ne podudar
 |---|---|
 | Poruka se ne može poslati | Provjerite je li vrijeme na uređaju pomaknuto. Ako je vrijeme pomaknuto, slanje ne uspijeva. |
 | Ne stiže drugoj strani | Dok druga strana ne otvori aplikaciju, čeka u spremniku za čuvanje (najviše 7 dana). |
-| Datoteka se ne može poslati | Provjerite da niste prešli granicu veličine (jedan na jedan 50MB, grupe oko 50KB) i da nije blokirana kao opasan format. |
+| Datoteka se ne može poslati | Provjerite da niste prešli granicu veličine (jedan na jedan 50MB, grupe oko 45KB) i da nije blokirana kao opasan format. |
 | Kod za provjeru poziva se ne podudara | Prekinite poziv i nazovite ponovno. Ne nastavljajte dok se ne podudara. |
 | Zaboravili ste lozinku | Oporavak nije moguć. Napravite novi identitet i ponovno obavijestite drugu stranu. |
 | Izgubili ste uređaj | Ako imate sigurnosnu kopiju, možete oporaviti na novom uređaju. Ako je nemate, postaje novi identitet. |
@@ -247,4 +267,4 @@ Detaljna usporedba s drugim messengerima napisana je na «stranici za usporedbu�
 
 ---
 
-*Ovaj priručnik odražava stanje Breezea na dan 2026-11-25.*
+*Ovaj priručnik odražava stanje Breezea na dan 2026-12-09.*

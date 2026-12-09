@@ -27,16 +27,26 @@ Fáìlì kọ̀ọ̀kan ní nọ́mbà ìfìdímúlẹ̀ (SHA256SUMS.txt). Tí o
 ### Ìṣètò àkọ́kọ́
 
 1. Ṣí àpù náà.
-2. Tẹ "Bẹ̀rẹ̀ pẹ̀lú ID àìròtẹ́lẹ̀". Ìyẹn nìkan, ìmúrasílẹ̀ ti parí. Kò sí ìforúkọsílẹ̀, kò sí nọ́mbà fóònù.
+2. Orúkọ tí a ṣẹ̀dá fún ọ ti wà nínú pápá orúkọ náà. Kàn tẹ «Bẹrẹ» ìwọ yóò sì ti ṣetán. Kò sí ìforúkọsílẹ̀, kò sí nọ́mbà fóònù.
 
-- Tí o bá tẹ "Orúkọ rẹ (orúkọ ìfihàn)" sí pápá tí ó wà lókè bọ́tìnì náà, o ó bẹ̀rẹ̀ pẹ̀lú orúkọ yẹn. O tún lè tẹ bọ́tìnì náà nígbà tí pápá náà ṣófo. O lè yí orúkọ ìfihàn padà lẹ́yìn náà, nínú abala ìdánimọ̀ ti àwọn ìṣètò.
-- Ọ̀nà mìíràn tún wà láti ṣẹ̀dá ìdánimọ̀ pẹ̀lú orúkọ àti ID Breeze tí o yàn fúnra rẹ. Ní ipò yẹn, a ó fún ọ ní gbólóhùn ìgbàpadà, a ó sì fi í hàn lórí ìbòjú. Gbólóhùn ìgbàpadà ni àwọn ọ̀rọ̀ tí ó ń jẹ́ kí o mú ìdánimọ̀ yẹn padà lórí ẹ̀rọ mìíràn. Kọ ọ́ sílẹ̀ sórí ìwé tàbí sí ibì ààbò.
+- O lè ṣàtúnṣe orúkọ náà ṣáájú kí o tó tẹ̀ ẹ́. Bí o bá fọ ọ́ mọ́, ìwọ yóò bẹ̀rẹ̀ gẹ́gẹ́ bí «Anonymous». A lè yí orúkọ ìfihàn padà lẹ́yìn náà nínú apá profaili ti àwọn ètò.
+- A ṣẹ̀dá ID Breeze rẹ láìfọwọ́kan. A kì í yan orúkọ @alias nígbà ṣiṣẹ̀dá; ṣètò rẹ̀ lẹ́yìn náà pẹ̀lú àṣẹ `/alias` tàbí nínú profaili rẹ.
+- Ọ̀nà kan tún wà láti ṣẹ̀dá ìdánimọ̀ tí ó ń fúnni ní gbólóhùn ìmúpadà: «Ṣẹda Idanimọ — Ọfẹ», tí a rí nípa ṣíṣí «Mu akọọlẹ to wa tẹlẹ pada». Ní ipò yìí, a ó ṣàfihàn gbólóhùn ìmúpadà náà lórí iboju. Gbọ́lóhùn ìmúpadà ni àwọn ọ̀rọ̀ tí ó jẹ́ kí o mú ìdánimọ̀ náà padà wá sórí ẹ̀rọ mìíràn. Kọ ọ́ sórí bébà tàbí sí ibi ààbò.
 - Tí o bá fẹ́ mú ìdánimọ̀ tí o ti ṣẹ̀dá tẹ́lẹ̀ padà, ṣí "Mú àkọọ́lẹ̀ tó wà padà bọ̀" àwọn ọ̀nà ìgbàpadà (mú padà láti fáìlì àfẹ̀yìntì, gbà padà pẹ̀lú gbólóhùn ìgbàpadà, mú padà pẹ̀lú àkáǹtì + gbólóhùn ìkọ̀kọ̀) yóò sì jáde.
 - Nígbà tí ìṣẹ̀dá bá parí, káàdì kan yóò jáde tí ó ń tọ́ ọ sọ́nà láti dáàbò bo kọ́kọ́rọ́ rẹ pẹ̀lú gbólóhùn ìkọ̀kọ̀ (kò ní parẹ́ lẹ́yìn àkókò kan). Fún ìdánimọ̀ pàtàkì, tẹ̀lé ìtọ́nisọ́nà náà kí o sì fi ààbò náà kún un.
 
 Ní àkókò yìí, a ó ṣẹ̀dá "kọ́kọ́rọ́" nínú ẹ̀rọ rẹ. Òun ni ìdánimọ̀ rẹ fúnra rẹ̀.
 **Kò sí àkọsílẹ̀ àwọn àkáǹtì lórí sáfà.** Ìdánimọ̀ rẹ wà nínú ẹ̀rọ rẹ nìkan.
 Kókó yìí ṣe pàtàkì nínú orí ìpamọ́ àfikún (9).
+
+### Sisopọ̀ mọ́ olupin kan
+
+Nígbà tí ṣiṣẹ̀dá bá parí, iboju «A nilo olupin» lè jáde (kò jáde nígbà tí o bá ṣí Breeze tí a gbàlejò lórí olupin tirẹ, nítorí a ó lo olupin náà bí ó ṣe wà). Breeze kò ní olupin òfìsìàlì, nítorí náà yan ọ̀kan nínú àwọn wọ̀nyí.
+
+- **Bẹrẹ olupin lori ẹrọ yi**: ọ̀nà àbáwọlé láti bá àwọn ènìyàn tí wọ́n wà nítòsí sọ̀rọ̀. Ẹ̀rọ yìí ń ṣiṣẹ́ gẹ́gẹ́ bí olupin níwọ̀n ìgbà tí ó bá wà níbí tí ó sì jí. Kò sí olupin òde tí a ó lò.
+- **Ṣafikun olupin rẹ**: kàn lẹ̀mọ́ okùn ìsopọ̀ kan ṣoṣo náà tí o gbà lọ́wọ́ olùṣiṣẹ́ olupin náà. A ó yà á sọ́tọ̀ láìfọwọ́kan, a ó sì dán ìsopọ̀ náà wò, a ó sì ṣafikun olupin náà nìkan nígbà tí ó bá sopọ̀. O tún lè ṣe àyẹ̀wò koodu QR kan. Nígbà tí okùn ìsopọ̀ tí a ṣe àdàkọ bá wà nínú clipboard rẹ, bọ́tìnì kan láti ṣafikun rẹ̀ ní tààrà tún jáde.
+
+Bi a ṣe le gbalejo olupin ni a kọ sinu itọsọna iṣeto ọtọ.
 
 ### Nípa "ìdánimọ̀ tí a lè jù sílẹ̀" àtijọ́
 
@@ -62,7 +72,7 @@ Tí ẹ̀kejì náà bá tún ṣí àpù náà, ẹ ó sopọ̀ tààrà kí �
 
 - Kàn tẹ ìránṣẹ́ sí kí o sì ránṣẹ́ ẹ. O lè rán àwọn fọ́tò, sítíkà, àti ipò náà.
 - Ṣí "+" tí ó wà lẹ́gbẹ̀ẹ́ pápá ìtẹ̀sí, àwọn ìsopọ̀ fáìlì, ìránṣẹ́ ohùn, ìtẹ̀sí ohùn, ìwífún ipò, sítíkà, ìṣètò "kò nílò ìdáhùn", àti àwọn mìíràn yóò sì jáde papọ̀.
-- **Fífi fáìlì ránṣẹ́**: Títí di 50MB nínú ìjíròrò ẹnìkan-sí-ẹnìkan. Nínú ẹgbẹ́, ó kéré, títí di nǹkan bí 50KB.
+- **Fífi fáìlì ránṣẹ́**: Títí di 50MB nínú ìjíròrò ẹnìkan-sí-ẹnìkan. Nínú ẹgbẹ́, ó kéré, títí di nǹkan bí 45KB.
 - Àwọn fáìlì tí ó léwu bíi àwọn fáìlì tí a lè ṣiṣẹ́ ni a ó dí fúnra wọn.
 - Tí ẹ̀kejì kò bá ṣí àpù náà, ìránṣẹ́ náà yóò dúró nínú "àpótí ìpamọ́" ní ìpamọ́, yóò sì dé ọ̀dọ̀ rẹ̀ nígbà tí ó bá ṣí i. Sáfà tí ó ń gbé àpótí ìpamọ́ náà kò lè ka ohun tí ó wà nínú rẹ̀. Àwọn lẹ́tà tí kò dé yóò parẹ́ fúnra wọn lẹ́yìn **ọjọ́ 7** ní púpọ̀ jùlọ.
 - O lè kó ìtàn ìjíròrò jáde sí fáìlì, tàbí kó o wọlé.
@@ -87,7 +97,7 @@ Tí o bá tẹ `/` sí nínú pápá ìtẹ̀sí, àwọn ìmọ̀ràn àṣẹ 
 
 - Ẹgbẹ́ lè gba títí di **ènìyàn 1,000**.
 - Láti ṣẹ̀dá, kàn tẹ orúkọ ẹgbẹ́ sí lábẹ́ "Ṣẹ̀dá ẹgbẹ́" nínú "Fi ọ̀rẹ́ kún" (o tún lè ṣẹ̀dá pẹ̀lú àṣẹ `/newgroup`). Ìpè ń lọ nípasẹ̀ "ọ̀nà ìsopọ̀ ìpè ẹgbẹ́". Ẹni tí ó gbà ọ̀nà ìsopọ̀ náà lè wọlé nípa títẹ orúkọ sí.
-- A lè fi fáìlì ránṣẹ́ nínú ẹgbẹ́ náà, ṣùgbọ́n ààlà rẹ̀ kéré, nǹkan bí 50KB. A kò tíì lè fi ìránṣẹ́ ohùn ránṣẹ́ nínú ẹgbẹ́.
+- A lè fi fáìlì ránṣẹ́ nínú ẹgbẹ́ náà, ṣùgbọ́n ààlà rẹ̀ kéré, nǹkan bí 45KB. A kò tíì lè fi ìránṣẹ́ ohùn ránṣẹ́ nínú ẹgbẹ́.
 - Tí ọmọ ẹgbẹ́ kan bá ń lo ẹ̀dà àpù àtijọ́, ẹgbẹ́ yẹn kò ní lè lo ọ̀nà ààbò tuntun tí ó lágbára jùlọ (ẹgbẹ́ v5), ìkìlọ̀ yóò sì hàn lórí ìbòjú. Yóò ṣiṣẹ́ nígbà tí gbogbo ènìyàn bá ṣe ìmúdójúìwọ̀n sí ẹ̀dà tuntun jùlọ.
 
 ---
@@ -110,7 +120,7 @@ Tí o bá tẹ `/` sí nínú pápá ìtẹ̀sí, àwọn ìmọ̀ràn àṣẹ 
 - **Bí a ṣe ń ṣẹ̀dá àkáǹtì**: Tẹ bọ́tìnì "+" tí ó wà lẹ́gbẹ̀ẹ́ àwọn tab àkáǹtì ní òkè àkọsílẹ̀ àwọn olùbáṣepọ̀ jùlọ. Tẹ orúkọ sí kí o sì yan emoji àmì, àkáǹtì tuntun yóò sì ṣẹ̀dá, yóò sì yí padà sí i fúnra rẹ̀.
 - **Pípadà àkáǹtì**: Àwọn tab àkáǹtì ń hàn nígbà gbogbo ní òkè àkọsílẹ̀ àwọn olùbáṣepọ̀ jùlọ. Tẹ ọ̀kan láti yí padà (lórí kọ̀mpútà o tún lè yí padà pẹ̀lú Ctrl+1–9). Tẹ tab náà kí o sì dì í mú láti tún orúkọ rẹ̀ ṣe, yí àmì rẹ̀ padà, tàbí pa á rẹ́.
 - Àwọn olùbáṣepọ̀ àti àwọn kọ́kọ́rọ́ yàtọ̀ fún àkáǹtì kọ̀ọ̀kan. Tún ṣe pàṣípààrọ̀ àwọn olùbáṣepọ̀ fún àkáǹtì kọ̀ọ̀kan.
-- A ń yan èdè fúnra rẹ̀ láti inú èdè 51, Gẹ̀ẹ́sì náà wà nínú, gẹ́gẹ́ bí èdè ẹ̀rọ rẹ.
+- A ń yan èdè fúnra rẹ̀ láti inú èdè 108, Gẹ̀ẹ́sì náà wà nínú, gẹ́gẹ́ bí èdè ẹ̀rọ rẹ.
 
 ---
 
@@ -139,6 +149,16 @@ Nínú ìṣètò "Ọ̀nà agbára", o lè yan bí a ṣe ń lo bátìrì náà
 Ohun tí ó ń jẹ bátìrì kì í ṣe iye ìbánisọ̀rọ̀, bí kò ṣe iye ìgbà tí rédíò ń jí. Nítorí náà apá fífi ránṣẹ́ ni a kò fa síra; apá gbígbọ́ nìkan ni. Fífi ránṣẹ́ ṣì ń jáde lẹ́sẹ̀kẹsẹ̀, gẹ́gẹ́ bí ó ṣe wà tẹ́lẹ̀. Nígbà tí o bá bẹ̀rẹ̀ sí í gba agbára, ó ń padà sí ìgbésẹ̀ kan sí apá tí ó fẹ́ẹ́rẹ́ jùlọ fúnra rẹ̀.
 
 Lórí àwọn ẹ̀rọ tí kò lè ka ìpele bátìrì fúnra wọn (bíi aṣàwákiri iPhone), "Fúnra rẹ̀" ń ṣiṣẹ́ bíi Déédéé, àṣàyàn ọwọ́ sì ń ṣiṣẹ́ gẹ́gẹ́ bí a ṣe yàn án.
+
+### Ikilọ aabo
+
+Pẹ̀lú bọ́tìnì «Ikilọ aabo» nínú sidebar o lè fi ipò rẹ lọ́wọ́lọ́wọ́ ránṣẹ́ sí gbogbo àwọn olùbásọ̀rọ̀ rẹ ní àkókò kan náà. Lo ó nínú àjálù tàbí ipò tí ó jọ bẹ́ẹ̀.
+
+- Irú méjì nìkan ni o lè ránṣẹ́: «Mo wa lailewu» àti «Mo nilo iranlọwọ». Kò sí ipò tí a so mọ́ ọn.
+- Ẹni tí ó gbà á rí káàdì tí ó hàn kedere, ó sì lè dáhùn «Jẹrisi» pẹ̀lú ìfọwọ́kan kan. Àmì aabo dúró nínú àkójọ olùbásọ̀rọ̀ fún wákàtí 24.
+- Láti dènà ríránṣẹ́ jù, a ó fi àlàfo sí àwọn ríránṣẹ́ tí a ń ṣe lẹ́ẹ̀kọ̀ọ̀kan (ìṣẹ́jú 5 fún irú kan náà, ìṣẹ́jú-àáyá 60 kódà nígbà tí o bá yí irú náà padà).
+- Bí app ẹni kejì kò bá ṣe àtìlẹ́yìn fún ikilọ aabo, yóò dé gẹ́gẹ́ bí ìránṣẹ́ lásán.
+- Ní ipò agbára pajawiri, a ó fi àwọ̀ pupa ṣe àfihàn bọ́tìnì «Ikilọ aabo».
 
 ---
 
@@ -227,7 +247,7 @@ Tí ìkùnà bá ṣẹlẹ̀ láàrin ìmúdójúìwọ̀n (bíi nọ́mbà ìf
 |---|---|
 | A kò lè fi ìránṣẹ́ ránṣẹ́ | Ṣàyẹ̀wò pé àkókò ẹ̀rọ rẹ kò yà kúrò. Tí àkókò bá yà, fífi ránṣẹ́ yóò kùnà. |
 | Kò dé ọ̀dọ̀ ẹ̀kejì | Ó ń dúró nínú àpótí ìpamọ́ títí ẹ̀kejì yóò fi ṣí àpù náà (títí di ọjọ́ 7). |
-| A kò lè fi fáìlì ránṣẹ́ | Ṣàyẹ̀wò pé kò ju ààlà ìtóbi lọ (50MB fún ẹnìkan-sí-ẹnìkan, nǹkan bí 50KB fún ẹgbẹ́), àti pé a kò dínà á gẹ́gẹ́ bí ọ̀nà tí ó léwu. |
+| A kò lè fi fáìlì ránṣẹ́ | Ṣàyẹ̀wò pé kò ju ààlà ìtóbi lọ (50MB fún ẹnìkan-sí-ẹnìkan, nǹkan bí 45KB fún ẹgbẹ́), àti pé a kò dínà á gẹ́gẹ́ bí ọ̀nà tí ó léwu. |
 | Kódù ìfìdímúlẹ̀ ìpè kò bá a mu | Gé ìpè náà kúrò, kí o sì tún pè. Má ṣe tẹ̀síwájú nígbà tí kò bá a mu. |
 | O gbàgbé gbólóhùn ìkọ̀kọ̀ náà | A kò lè gbà á padà. Ṣẹ̀dá ìdánimọ̀ tuntun, kí o sì tún sọ fún ẹ̀kejì. |
 | O pàdánù ẹ̀rọ rẹ | Tí ìpamọ́ àfikún bá wà, o lè gbà á padà lórí ẹ̀rọ tuntun. Tí kò bá sí, yóò di ìdánimọ̀ tuntun. |
@@ -247,4 +267,4 @@ Tí ìkùnà bá ṣẹlẹ̀ láàrin ìmúdójúìwọ̀n (bíi nọ́mbà ìf
 
 ---
 
-*Ìwé ìtọ́ni yìí ń ṣàfihàn ipò Breeze ní 2026-11-25.*
+*Ìwé ìtọ́ni yìí ń ṣàfihàn ipò Breeze ní 2026-12-09.*

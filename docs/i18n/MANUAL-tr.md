@@ -27,16 +27,26 @@ Her dosyaya bir doğrulama değeri (SHA256SUMS.txt) eşlik eder. Endişe edenler
 ### İlk kurulum
 
 1. Uygulamayı açın.
-2. "Rastgele bir kimlikle başla" düğmesine basın. Hazırlık bununla tamamdır. Kayıt da telefon numarası da gerekmez.
+2. Ad alanında sizin için oluşturulmuş bir ad zaten var. Sadece "Başla"ya basmanız yeterli, hazırsınız. Kayıt da telefon numarası da gerekmez.
 
-- Düğmenin üstündeki alana "Adınız (görüntülenen ad)" yazarsanız, o adla başlarsınız. Düğmeye alan boşken de basabilirsiniz. Görüntülenen adı daha sonra ayarların profil bölümünde değiştirebilirsiniz.
-- Kendinizin seçtiği bir ad ve Breeze kimliğiyle bir kimlik oluşturma yolu da vardır. Bu durumda bir kurtarma ifadesi düzenlenir ve ekranda gösterilir. Kurtarma ifadesi, o kimliği başka bir cihazda geri getirmenizi sağlayan sözcüklerdir. Onu kâğıda veya güvenli bir yere not edin.
+- Adı basmadan önce düzenleyebilirsiniz. Temizlerseniz "Anonymous" olarak başlarsınız. Görünen adı daha sonra ayarların profil bölümünde değiştirebilirsiniz.
+- Breeze ID’niz otomatik olarak oluşturulur. @alias adı oluştururken seçilmez; daha sonra `/alias` komutuyla veya profilinizde ayarlayın.
+- Bir kurtarma ifadesi veren bir kimlik oluşturma yolu da vardır: "Var olan bir hesabı geri yükle" açılarak bulunan "Kimlik Oluştur — Ücretsiz". Bu durumda ekranda bir kurtarma ifadesi gösterilir. Kurtarma ifadesi, o kimliği başka bir cihazda geri getirmenizi sağlayan sözcüklerdir. Onu kâğıda veya güvenli bir yere yazın.
 - Daha önce yaptığınız bir kimliği geri getirmek isterseniz, "Var olan bir hesabı geri yükle"yi açın; geri getirme yolları (yedek dosyasından geri yükleme, kurtarma ifadesiyle kurtarma, hesap + parola ile geri yükleme) çıkar.
 - Oluşturma bittiğinde, anahtarınızı bir parolayla korumanıza yol gösteren bir kart çıkar (bir süre sonra kaybolmaz). Önemli bir kimlik için yol göstermeyi izleyin ve korumayı ekleyin.
 
 Bu sırada cihazın içinde bir "anahtar" oluşturulur. Kimliğinizin ta kendisi budur.
 **Hesapların listesi sunucuda yoktur.** Kimlik yalnızca cihazınızın içinde bulunur.
 Bu nokta, yedekleme bölümünde (9) önemli olacaktır.
+
+### Bir sunucuya bağlanma
+
+Oluşturma bittiğinde bir "Sunucu gerekli" ekranı görünebilir (kendi sunucunuzda barındırılan bir Breeze’i açtığınızda görünmez, çünkü o sunucu olduğu gibi kullanılır). Breeze’in resmi bir sunucusu yoktur, bu yüzden aşağıdakilerden birini seçin.
+
+- **Bu cihazda sunucu başlat**: yakındaki kişilerle konuşmak için bir giriştir. Bu cihaz, burada ve uyanık olduğu sürece sunucu görevi görür. Dışarıdan bir sunucu kullanılmaz.
+- **Sunucunuzu ekleyin**: sunucunun operatöründen aldığınız tek "bağlantı dizesini" yapıştırmanız yeterlidir. Otomatik olarak ayrıştırılır ve bağlantı test edilir, sunucu yalnızca bağlandığında eklenir. Bir QR kodu da tarayabilirsiniz. Kopyalanmış bir bağlantı dizesi panonuzda olduğunda, onu doğrudan eklemek için bir düğme de görünür.
+
+Bir sunucunun nasıl barındırılacağı ayrı kurulum kılavuzunda anlatılır.
 
 ### Eski "tek kullanımlık kimlik" hakkında
 
@@ -62,7 +72,7 @@ Karşı taraf da uygulamayı açmışsa, doğrudan bağlanıp konuşabilirsiniz.
 
 - Mesajı yazıp göndermeniz yeterlidir. Fotoğraf, çıkartma ve konum da gönderilebilir.
 - Girdi alanının yanındaki "+" işaretini açın; dosya ekleri, sesli mesajlar, sesli giriş, konum bilgileri, çıkartmalar, "yanıt gerekmez" ayarı ve daha fazlası birlikte çıkar.
-- **Dosya gönderme**: Bire bir konuşmada en çok 50 MB'a kadar. Grupta daha küçüktür, yaklaşık 50 KB'a kadar.
+- **Dosya gönderme**: Bire bir konuşmada en çok 50 MB'a kadar. Grupta daha küçüktür, yaklaşık 45 KB'a kadar.
 - Çalıştırılabilir dosyalar gibi tehlikeli biçimlerdeki dosyalar otomatik olarak engellenir.
 - Karşı taraf uygulamayı açmamışsa, mesaj şifreli olarak "emanet kutusunda" kalır ve açtığında teslim edilir. Emanet kutusunu taşıyan sunucu içeriği okuyamaz. Teslim edilemeyen mektuplar **en geç 7 gün** sonra otomatik olarak silinir.
 - Konuşma geçmişi bir dosyaya aktarılabilir veya dosyadan içe aktarılabilir.
@@ -87,7 +97,7 @@ Ayarlar ve cihaz bağlama gibi bazı işlemler komutlardan yapılır.
 
 - Bir gruba en çok **1.000 kişi** girebilir.
 - Oluşturma yolu, "Arkadaş ekle" içindeki "Grup oluştur" kısmına yalnızca bir grup adı girmektir (`/newgroup` komutuyla da oluşturabilirsiniz). Davet, "grup davet bağlantısı" üzerinden yapılır. Bağlantıyı alan kişi, adını girerek katılabilir.
-- Grupta da dosya gönderilebilir ancak sınır daha küçüktür, yaklaşık 50 KB. Sesli mesaj grupta henüz gönderilemez.
+- Grupta da dosya gönderilebilir ancak sınır daha küçüktür, yaklaşık 45 KB. Sesli mesaj grupta henüz gönderilemez.
 - Uygulamanın eski bir sürümünü kullanan üyeler varsa, o grupta daha güvenli yeni yöntem (grup v5) kullanılamaz ve ekranda bir uyarı çıkar. Herkes en yeni sürüme geçtiğinde etkinleşir.
 
 ---
@@ -110,7 +120,7 @@ Ayarlar ve cihaz bağlama gibi bazı işlemler komutlardan yapılır.
 - **Hesap oluşturma yolu**: Kişi listesinin en üstündeki hesap sekmelerinin yanındaki "+" düğmesine basın. Bir ad girin ve bir simge emojisi seçin; yeni bir hesap oluşturulur ve otomatik olarak ona geçilir.
 - **Hesap değiştirme**: Hesap sekmeleri her zaman kişi listesinin en üstünde gösterilir. Geçmek için birine basın (bilgisayarda Ctrl+1–9 ile de geçebilirsiniz). Bir sekmeyi yeniden adlandırmak, simgesini değiştirmek veya silmek için basılı tutun.
 - Kişiler ve anahtarlar her hesap için ayrıdır. Her hesap için kişileri yeniden değiş tokuş edin.
-- Dil, İngilizce de dâhil 51 dil arasından, cihazınızın diline uygun olarak otomatik seçilir.
+- Dil, İngilizce de dâhil 108 dil arasından, cihazınızın diline uygun olarak otomatik seçilir.
 
 ---
 
@@ -139,6 +149,16 @@ Ayarlar kendi ekranı olarak açılır. Telefonda, ekranın altındaki "Ayarlar"
 Pili tüketen şey iletişim miktarı değil, telsizin kaç kez uyandığıdır. Bu yüzden gönderme tarafı seyreltilmez; yalnızca dinleme tarafı seyreltilir. Gönderme yine de her zamanki gibi hemen gider. Şarj etmeye başladığınızda, otomatik olarak daha hafif tarafa doğru bir adım geri gider.
 
 Pil düzeyini otomatik okuyamayan cihazlarda (iPhone tarayıcısı gibi), "Otomatik" Normal gibi davranır ve el ile yapılan bir seçim seçildiği gibi çalışır.
+
+### Güvenlik bildirimi
+
+Kenar çubuğundaki "Güvenlik bildirimi" düğmesiyle mevcut durumunuzu tüm kişilerinize birden gönderebilirsiniz. Bir felakette veya benzer bir durumda kullanın.
+
+- Yalnızca iki tür gönderebilirsiniz: "İyiyim" ve "Yardıma ihtiyacım var". Konum eklenmez.
+- Alan taraf belirgin bir kart görür ve tek dokunuşla "Onayla" yanıtı verebilir. Bir güvenlik işareti kişi listesinde 24 saat kalır.
+- Aşırı gönderimi önlemek için tekrarlanan gönderimler aralıklı yapılır (aynı tür için 5 dakika, türü değiştirseniz bile 60 saniye).
+- Diğer kişinin uygulaması güvenlik bildirimini desteklemiyorsa, sıradan bir mesaj olarak ulaşır.
+- Acil güç modunda "Güvenlik bildirimi" düğmesi kırmızıyla vurgulanır.
 
 ---
 
@@ -227,7 +247,7 @@ Güncelleme sırasında bir hata olursa (dosya doğrulamasının uyuşmaması vb
 |---|---|
 | Mesaj gönderilemiyor | Cihazın saatinin kaymış olup olmadığını denetleyin. Saat kaymışsa gönderim başarısız olur. |
 | Karşı tarafa ulaşmıyor | Karşı taraf uygulamayı açana kadar emanet kutusunda bekler (en çok 7 gün). |
-| Dosya gönderilemiyor | Boyut sınırını (bire bir 50 MB, grup yaklaşık 50 KB) aşmadığınızı ve tehlikeli biçim olarak engellenmediğini denetleyin. |
+| Dosya gönderilemiyor | Boyut sınırını (bire bir 50 MB, grup yaklaşık 45 KB) aşmadığınızı ve tehlikeli biçim olarak engellenmediğini denetleyin. |
 | Aramanın doğrulama kodu uyuşmuyor | Aramayı kapatıp yeniden arayın. Uyuşmadan sürdürmeyin. |
 | Parolayı unuttunuz | Geri yükleme yapılamaz. Yeni bir kimlik oluşturup karşı tarafa yeniden bildirin. |
 | Cihazı kaybettiniz | Yedek varsa, yeni bir cihazda geri getirebilirsiniz. Yoksa, yeni bir kimlik olur. |
@@ -247,4 +267,4 @@ Diğer mesajlaşma uygulamalarıyla ayrıntılı karşılaştırma, deponun "kar
 
 ---
 
-*Bu kılavuz, Breeze'in 2026-11-25 tarihindeki durumunu yansıtır.*
+*Bu kılavuz, Breeze'in 2026-12-09 tarihindeki durumunu yansıtır.*

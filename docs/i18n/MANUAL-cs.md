@@ -27,16 +27,26 @@ Ke každému souboru je přiložen kontrolní součet (SHA256SUMS.txt). Pokud m�
 ### První nastavení
 
 1. Otevřete aplikaci.
-2. Stiskněte "Začít s náhodným ID". Tím jste připraveni. Není potřeba registrace ani telefonní číslo.
+2. V poli pro jméno už je jméno vytvořené pro vás. Stačí stisknout "Začít" a jste připraveni. Žádná registrace, žádné telefonní číslo.
 
-- Pokud do pole nad tlačítkem zadáte "Vaše jméno (zobrazované jméno)", začnete s tímto jménem. Tlačítko můžete stisknout i s prázdným polem. Zobrazované jméno můžete později změnit v části profilu v nastavení.
-- Existuje také způsob, jak vytvořit identitu se jménem a Breeze ID, které si sami zvolíte. V takovém případě se vydá obnovovací fráze a zobrazí se na obrazovce. Obnovovací fráze jsou slova, která vám umožní tuto identitu obnovit na jiném zařízení. Zapište si ji na papír nebo na jiné bezpečné místo.
+- Jméno můžete před stisknutím upravit. Pokud je vymažete, začínáte jako "Anonymous". Zobrazované jméno můžete později změnit v části profilu v nastavení.
+- Vaše Breeze ID se vytvoří automaticky. Přezdívka @alias se při vytváření nevolí; nastavte ji později příkazem `/alias` nebo ve svém profilu.
+- Existuje také způsob, jak vytvořit identitu, která vydá obnovovací frázi: "Vytvořit identitu — zdarma", kterou najdete otevřením "Obnovit existující účet". V tom případě se na obrazovce zobrazí obnovovací fráze. Obnovovací fráze jsou slova, která vám umožní přivést tuto identitu zpět na jiném zařízení. Zapište si je na papír nebo na bezpečné místo.
 - Pokud chcete obnovit identitu, kterou jste vytvořili dříve, otevřete "Obnovit existující účet" a zobrazí se způsoby obnovy (obnova ze záložního souboru, obnova pomocí obnovovací fráze, obnova pomocí účtu + přístupové fráze).
 - Po dokončení vytvoření se zobrazí karta, která vás navede k ochraně klíče přístupovou frází (po čase nezmizí). U důležité identity postupujte podle návodu a ochranu přidejte.
 
 V tu chvíli se uvnitř vašeho zařízení vytvoří "klíč". Ten je vaší samotnou identitou.
 **Na serveru neexistuje seznam účtů.** Vaše identita je pouze uvnitř vašeho zařízení.
 To bude důležité v kapitole o zálohování (9).
+
+### Připojení k serveru
+
+Po dokončení vytváření se může objevit obrazovka "Je vyžadován server" (neobjeví se, když jste otevřeli Breeze provozovaný na vašem vlastním serveru, protože ten server se použije tak, jak je). Breeze nemá žádný oficiální server, vyberte si tedy jednu z následujících možností.
+
+- **Spustit server na tomto zařízení**: vstup pro mluvení s lidmi v blízkosti. Toto zařízení působí jako server, dokud je zde a vzhůru. Nepoužívá se žádný vnější server.
+- **Přidat váš server**: stačí vložit ten jeden "připojovací řetězec", který jste dostali od provozovatele serveru. Automaticky se zpracuje a připojení se otestuje, a server se přidá jen tehdy, když se připojí. Můžete také naskenovat QR kód. Když je zkopírovaný připojovací řetězec ve vaší schránce, objeví se také tlačítko pro jeho přímé přidání.
+
+Jak provozovat server, je uvedeno v samostatném průvodci instalací.
 
 ### O bývalé "jednorázové identitě"
 
@@ -62,7 +72,7 @@ Pokud má i druhá osoba aplikaci otevřenou, můžete se připojit přímo a ml
 
 - Stačí napsat zprávu a odeslat ji. Můžete posílat i fotografie, samolepky a polohu.
 - Otevřete "+" vedle vstupního pole a společně se zobrazí přílohy souborů, hlasové zprávy, hlasové zadávání, informace o poloze, samolepky, nastavení "odpověď není nutná" a další.
-- **Posílání souborů**: V konverzacích jeden na jednoho až 50 MB. Ve skupinách je to menší, přibližně 50 KB.
+- **Posílání souborů**: V konverzacích jeden na jednoho až 50 MB. Ve skupinách je to menší, přibližně 45 KB.
 - Nebezpečné formáty souborů, například spustitelné soubory, se automaticky blokují.
 - Pokud druhá osoba nemá aplikaci otevřenou, zpráva se stále zašifrovaná uloží do "schránky" a doručí se, až aplikaci otevře. Server, který schránku přepravuje, nemůže obsah číst. Dopisy, které nejsou nikdy doručeny, se automaticky smažou po **nejvýše 7 dnech**.
 - Historii konverzací lze exportovat do souboru a importovat.
@@ -87,7 +97,7 @@ Některé operace, například nastavení a propojení zařízení, se provádě
 
 - Skupina může mít až **1 000 lidí**.
 - Vytvoříte ji pouhým zadáním názvu skupiny v části "Vytvořit skupinu" v "Přidat přítele" (můžete ji také vytvořit příkazem `/newgroup`). Pozvánky probíhají přes "Odkaz pro pozvání do skupiny". Osoba, která odkaz obdrží, se může připojit zadáním svého jména.
-- Soubory lze posílat i ve skupinách, ale limit je menší, přibližně 50 KB. Hlasové zprávy zatím ve skupinách posílat nelze.
+- Soubory lze posílat i ve skupinách, ale limit je menší, přibližně 45 KB. Hlasové zprávy zatím ve skupinách posílat nelze.
 - Pokud člen používá starou verzi aplikace, skupina nemůže používat novější, bezpečnější režim (skupina v5) a na obrazovce se zobrazí upozornění. Aktivuje se, až budou mít všichni nejnovější verzi.
 
 ---
@@ -110,7 +120,7 @@ Některé operace, například nastavení a propojení zařízení, se provádě
 - **Jak vytvořit účet**: Stiskněte tlačítko "+" vedle karet účtů úplně nahoře v seznamu kontaktů. Zadejte jméno a vyberte ikonu emoji a nový účet se vytvoří a automaticky se na něj přepne.
 - **Přepínání účtů**: Karty účtů se vždy zobrazují úplně nahoře v seznamu kontaktů. Stisknutím jedné přepnete (na počítači můžete přepínat i pomocí Ctrl+1–9). Stisknutím a podržením karty ji můžete přejmenovat, změnit její ikonu nebo ji smazat.
 - Kontakty a klíče jsou pro každý účet oddělené. Kontakty si vyměňte znovu pro každý účet.
-- Jazyk se automaticky vybírá z 51 jazyků včetně angličtiny podle jazyka vašeho zařízení.
+- Jazyk se automaticky vybírá z 108 jazyků včetně angličtiny podle jazyka vašeho zařízení.
 
 ---
 
@@ -139,6 +149,16 @@ V nastavení "Režim napájení" si můžete zvolit, jak se baterie používá.
 Baterii vybíjí ne množství komunikace, ale počet probuzení rádia. Proto se strana odesílání nerozkládá; pouze strana poslechu. Odesílání stále odchází okamžitě, jako vždy. Když začnete nabíjet, automaticky se posune o krok zpět směrem k lehčí straně.
 
 Na zařízeních, která nemohou úroveň baterie číst automaticky (například prohlížeč na iPhonu), se "Automatický" chová jako Normální a ruční volba funguje tak, jak byla zvolena.
+
+### Hlášení bezpečí
+
+Tlačítkem "Hlášení bezpečí" v postranním panelu můžete poslat svůj aktuální stav všem svým kontaktům najednou. Použijte je při katastrofě nebo podobné situaci.
+
+- Můžete poslat jen dva druhy: "Jsem v bezpečí" a "Potřebuji pomoc". Nepřikládá se žádná poloha.
+- Příjemce uvidí výraznou kartu a může jedním klepnutím odpovědět "Potvrdit". Značka bezpečí zůstane v seznamu kontaktů 24 hodin.
+- Aby se zabránilo nadměrnému posílání, opakovaná poslání se rozkládají (5 minut pro stejný druh, 60 sekund i při změně druhu).
+- Pokud aplikace druhé osoby hlášení bezpečí nepodporuje, dorazí jako obyčejná zpráva.
+- V nouzovém režimu napájení se tlačítko "Hlášení bezpečí" zvýrazní červeně.
 
 ---
 
@@ -227,7 +247,7 @@ Pokud během aktualizace dojde k chybě (například nesouhlasí kontrola soubor
 |---|---|
 | Nelze odesílat zprávy | Zkontrolujte, zda hodiny vašeho zařízení nejsou špatně. Pokud je čas špatně, odeslání selže. |
 | Nedosáhne druhé osoby | Čeká ve schránce, dokud druhá osoba aplikaci neotevře (nejvýše 7 dní). |
-| Nelze odesílat soubory | Zkontrolujte, zda nepřekračujete limit velikosti (jeden na jednoho 50 MB, skupiny přibližně 50 KB) a zda soubor není blokován jako nebezpečný formát. |
+| Nelze odesílat soubory | Zkontrolujte, zda nepřekračujete limit velikosti (jeden na jednoho 50 MB, skupiny přibližně 45 KB) a zda soubor není blokován jako nebezpečný formát. |
 | Potvrzovací kód hovoru se neshoduje | Zavěste a zavolejte znovu. Nepokračujte, dokud se neshoduje. |
 | Zapomenutá přístupová fráze | Obnova není možná. Vytvořte novou identitu a znovu informujte své kontakty. |
 | Ztracené zařízení | Pokud máte zálohu, můžete obnovit na novém zařízení. Pokud ne, bude to nová identita. |
@@ -247,4 +267,4 @@ Podrobné srovnání s jinými messengery je na "srovnávací stránce" v repozi
 
 ---
 
-*Tato příručka odráží stav Breeze k 25. 11. 2026.*
+*Tato příručka odráží stav Breeze k 9. 12. 2026.*

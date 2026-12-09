@@ -27,16 +27,26 @@ Varje fil levereras med en kontrollsumma (SHA256SUMS.txt). Om du är orolig kan 
 ### Första inställningarna
 
 1. Öppna appen.
-2. Tryck på "Börja med ett slumpmässigt ID". Det är allt – du är redo. Ingen registrering, inget telefonnummer behövs.
+2. I namnfältet finns redan ett namn som skapats för dig. Tryck bara på "Kom igång" så är du redo. Ingen registrering, inget telefonnummer.
 
-- Om du anger "Ditt namn (visningsnamn)" i fältet ovanför knappen börjar du med det namnet. Du kan också trycka på knappen med fältet tomt. Du kan ändra visningsnamnet senare, i profilavsnittet i inställningarna.
-- Det finns också ett sätt att skapa en identitet med ett namn och ett Breeze-ID som du väljer själv. I så fall utfärdas en återställningsfras och visas på skärmen. Återställningsfrasen är orden som låter dig ta tillbaka den identiteten på en annan enhet. Skriv ner den på papper eller någonstans säkert.
+- Du kan redigera namnet innan du trycker. Om du tömmer det börjar du som "Anonymous". Du kan ändra visningsnamnet senare, i profilavsnittet i inställningarna.
+- Ditt Breeze-ID skapas automatiskt. @aliaset väljs inte vid skapandet; ange det senare med kommandot `/alias` eller i din profil.
+- Det finns också ett sätt att skapa en identitet som utfärdar en återställningsfras: "Skapa identitet — Gratis", som finns genom att öppna "Återställ ett befintligt konto". I så fall visas en återställningsfras på skärmen. Återställningsfrasen är orden som låter dig ta tillbaka den identiteten på en annan enhet. Skriv ner den på papper eller någonstans säkert.
 - Om du vill ta tillbaka en identitet som du har skapat tidigare öppnar du "Återställ ett befintligt konto", så visas återställningsmetoderna (återställ från en säkerhetskopia, återställ med en återställningsfras, återställ med konto + lösenfras).
 - När skapandet är klart visas ett kort som vägleder dig att skydda din nyckel med en lösenfras (det försvinner inte efter en stund). Följ vägledningen och lägg till skyddet för en viktig identitet.
 
 Då skapas en "nyckel" inuti din enhet. Den är din identitet i sig.
 **Det finns ingen lista över konton på servern.** Din identitet finns bara inuti din enhet.
 Detta blir viktigt i kapitlet om säkerhetskopiering (9).
+
+### Ansluta till en server
+
+När skapandet är klart kan en skärm med "En server krävs" visas (den visas inte när du öppnade en Breeze som körs på din egen server, eftersom den servern används som den är). Breeze har ingen officiell server, så välj ett av följande.
+
+- **Starta en server på den här enheten**: en ingång för att prata med personer i närheten. Den här enheten fungerar som server medan den är här och vaken. Ingen server utifrån används.
+- **Lägg till din server**: klistra bara in den enda "anslutningssträng" du fått av serverns operatör. Den tolkas och anslutningen testas automatiskt, och servern läggs bara till när den ansluter. Du kan också skanna en QR-kod. När en kopierad anslutningssträng finns på ditt urklipp visas också en knapp för att lägga till den direkt.
+
+Hur man kör en egen server står i den separata "installationsguiden".
 
 ### Om den tidigare "engångsidentiteten"
 
@@ -62,7 +72,7 @@ Om den andra personen också har appen öppen kan ni ansluta direkt och prata.
 
 - Skriv bara ett meddelande och skicka det. Du kan också skicka foton, klistermärken och platsinformation.
 - Öppna "+" bredvid inmatningsfältet, så visas filbilagor, röstmeddelanden, röstinmatning, platsinformation, klistermärken, inställningen "inget svar behövs" och mer tillsammans.
-- **Skicka filer**: Upp till 50 MB i konversationer en mot en. I grupper är det mindre, ungefär 50 KB.
+- **Skicka filer**: Upp till 50 MB i konversationer en mot en. I grupper är det mindre, ungefär 45 KB.
 - Farliga filformat, som körbara filer, blockeras automatiskt.
 - Om den andra personen inte har appen öppen placeras meddelandet, fortfarande krypterat, i en "brevlåda" och levereras när de öppnar appen. Servern som transporterar brevlådan kan inte läsa innehållet. Brev som aldrig levereras raderas automatiskt efter **högst 7 dagar**.
 - Konversationshistorik kan exporteras till en fil och importeras.
@@ -87,7 +97,7 @@ Vissa åtgärder, som inställningar och enhetslänkning, görs via kommandon.
 
 - En grupp kan ha upp till **1 000 personer**.
 - Du skapar en grupp genom att bara ange ett gruppnamn under "Skapa en grupp" i "Lägg till vän" (du kan också skapa en med kommandot `/newgroup`). Inbjudningar sker via "Gruppinbjudningslänk". Den som får länken kan gå med genom att ange sitt namn.
-- Filer kan också skickas i grupper, men gränsen är mindre, ungefär 50 KB. Röstmeddelanden kan ännu inte skickas i grupper.
+- Filer kan också skickas i grupper, men gränsen är mindre, ungefär 45 KB. Röstmeddelanden kan ännu inte skickas i grupper.
 - Om en medlem använder en gammal version av appen kan gruppen inte använda det nyare, säkrare läget (grupp v5), och en varning visas på skärmen. Det aktiveras när alla har den senaste versionen.
 
 ---
@@ -110,7 +120,7 @@ Vissa åtgärder, som inställningar och enhetslänkning, görs via kommandon.
 - **Så här skapar du ett konto**: Tryck på knappen "+" bredvid kontoflikarna högst upp i kontaktlistan. Ange ett namn och välj en ikon-emoji, så skapas ett nytt konto och växlas till automatiskt.
 - **Byta konton**: Kontoflikarna visas alltid högst upp i kontaktlistan. Tryck på en för att byta (på en dator kan du också byta med Ctrl+1–9). Tryck och håll på en flik för att byta namn på den, ändra dess ikon eller ta bort den.
 - Kontakter och nycklar är separata för varje konto. Byt kontakter på nytt för varje konto.
-- Språket väljs automatiskt bland 51 språk, inklusive engelska, anpassat till enhetens språk.
+- Språket väljs automatiskt bland 108 språk, inklusive engelska, anpassat till enhetens språk.
 
 ---
 
@@ -139,6 +149,16 @@ I inställningen "Energiläge" kan du välja hur batteriet används.
 Det som drar batteri är inte mängden kommunikation utan antalet gånger radion vaknar. Därför sprids inte den sändande sidan ut; bara den lyssnande sidan. Sändning går fortfarande ut direkt, som alltid. När du börjar ladda flyttas det automatiskt ett steg tillbaka mot den lättare sidan.
 
 På enheter som inte kan läsa batterinivån automatiskt (som en iPhone-webbläsare) beter sig "Automatiskt" som Normalt, och ett manuellt val fungerar som valt.
+
+### Säkerhetsmeddelande
+
+Med knappen "Säkerhetsmeddelande" i sidofältet kan du skicka ditt aktuella läge till alla dina kontakter på en gång. Använd den vid en katastrof eller liknande situation.
+
+- Du kan bara skicka två slag: "Jag är i säkerhet" och "Jag behöver hjälp". Ingen plats bifogas.
+- Den som tar emot ser ett framträdande kort och kan svara "Bekräfta" med en tryckning. En säkerhetsmarkering finns kvar på kontaktlistan i 24 timmar.
+- För att förhindra översändning sprids upprepade sändningar ut (5 minuter för samma slag, 60 sekunder även när du byter slag).
+- Om den andra personens app inte stöder säkerhetsmeddelande kommer det fram som ett vanligt meddelande.
+- I nödlägets strömläge markeras knappen "Säkerhetsmeddelande" med rött.
 
 ---
 
@@ -227,7 +247,7 @@ Om något går fel under uppdateringen (till exempel att filkontrollen inte stä
 |---|---|
 | Kan inte skicka meddelanden | Kontrollera att enhetens klocka inte är fel. Om tiden är fel misslyckas sändningen. |
 | Når inte den andra personen | Det väntar i brevlådan tills den andra personen öppnar appen (högst 7 dagar). |
-| Kan inte skicka filer | Kontrollera att du inte överskrider storleksgränsen (50 MB en mot en, ungefär 50 KB i grupper) och att filen inte blockeras som ett farligt format. |
+| Kan inte skicka filer | Kontrollera att du inte överskrider storleksgränsen (50 MB en mot en, ungefär 45 KB i grupper) och att filen inte blockeras som ett farligt format. |
 | Samtalets bekräftelsekod stämmer inte | Lägg på och ring igen. Fortsätt inte medan den inte stämmer. |
 | Glömt lösenfrasen | Återställning är omöjlig. Skapa en ny identitet och meddela dina kontakter igen. |
 | Tappat enheten | Om du har en säkerhetskopia kan du återställa på en ny enhet. Annars blir det en ny identitet. |
@@ -247,4 +267,4 @@ En detaljerad jämförelse med andra meddelandeappar finns på "jämförelsesida
 
 ---
 
-*Den här manualen beskriver läget för Breeze per 2026-11-25.*
+*Den här manualen beskriver läget för Breeze per 2026-12-09.*

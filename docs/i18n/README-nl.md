@@ -23,9 +23,9 @@ Meer over het gebruik staat in de [handleiding](MANUAL-nl.md) (versies in andere
 
 ## Gebruik (3 stappen)
 
-1. Open de Breeze die op je eigen server staat (of op het adres dat degene die hem heeft neergezet je heeft verteld) en druk op “Start met een willekeurige ID” (je kunt een naam invoeren als je wilt). Daarmee is de voorbereiding klaar (geen registratie en geen telefoonnummer nodig). Op dat moment wordt er in je apparaat een “sleutel” gemaakt, en die is je identiteit.
-2. Geef je ID of QR-code aan de persoon met wie je wilt praten.
-3. Als de andere persoon de app ook open heeft, maak je rechtstreeks verbinding en kun je praten. Als die de app niet open heeft, wordt het bericht versleuteld in een “wachtbak” gelegd en bezorgd zodra die de app opent. De server die de wachtbak vervoert, kan de inhoud niet lezen. Brieven die niet worden bezorgd, worden na maximaal 7 dagen automatisch verwijderd.
+1. Open Breeze. In het naamveld staat al een voor je gemaakte naam — druk gewoon op “Aan de slag” en je bent klaar (je kunt de naam eerst bewerken. Geen registratie, geen telefoonnummer). Op dat moment wordt er in je apparaat een “sleutel” gemaakt, en die sleutel wordt je identiteit. Er wordt ook automatisch een ID gemaakt (een @alias kun je later in je profiel instellen).
+2. Maak verbinding met een server. Als je een Breeze hebt geopend die op je eigen server draait, wordt die server gebruikt zoals hij is. Verschijnt er een scherm “Er is een server vereist”, kies dan “Je server toevoegen” en plak de verbindingsreeks die je van de beheerder hebt gekregen (of scan de QR-code ervan) — hij wordt automatisch getest en alleen toegevoegd als de verbinding lukt. Om met mensen in de buurt te praten, kun je ook “Start een server op dit apparaat” kiezen.
+3. Geef je ID of QR-code aan de persoon met wie je wilt praten. Als de andere persoon de app ook open heeft, maak je rechtstreeks verbinding en kun je praten. Als die de app niet open heeft, wordt het bericht versleuteld in een “wachtbak” gelegd en bezorgd zodra die de app opent. De server die de wachtbak vervoert, kan de inhoud niet lezen. Brieven die niet worden bezorgd, worden na maximaal 7 dagen automatisch verwijderd.
 
 ## Beloften (wat we niet doen)
 
@@ -45,10 +45,11 @@ We schrijven de reikwijdte er eerlijk bij. Om te bezorgen bewaart de server ding
 - Meerdere apparaten en meerdere accounts (bijv. werk en privé. Zowel het aantal apparaten als het aantal accounts is gratis en onbeperkt)
 - Automatische back-up (als er iets verandert, wordt er automatisch een versleutelde back-up op je eigen server bewaard. Op een nieuw apparaat wordt er, zodra je je identiteit hebt hersteld, automatisch een back-up gevonden en aan je aangeboden. De instellingen begeleiden je ook bij het verhuizen naar een nieuw apparaat)
 - Een naam die je voor elk contact kiest (je kunt elk contact hernoemen, alleen bewaard op dit apparaat. Je kunt ook kiezen of de naam die elk contact zelf heeft ingesteld wordt weergegeven)
-- 51 talen (Engels plus 50 taalbestanden), automatisch gekozen op basis van de taal van je apparaat
+- 108 talen (Engels plus 107 taalbestanden), automatisch gekozen op basis van de taal van je apparaat
 - Profiel met foto, stickers, locatie delen
 - Commando's zoals `/help` (71 soorten)
 - Energiemodi afgestemd op je batterij (automatisch / normaal / energiebesparing / noodgeval). Naarmate de batterij leegraakt, worden bezorgcontroles uitgespreid zodat de batterij langer meegaat. Een beveiliging voor rampen en andere tijden waarin je niet kunt opladen
+- Veiligheidsmelding (veiligheidsuitzending): stuur vanuit “Veiligheidsmelding” in de zijbalk “Ik ben veilig” of “Ik heb hulp nodig” in één keer naar al je contacten. Er wordt geen locatie bijgevoegd. De ontvanger kan met één tik bevestigen, en er blijft 24 uur een veiligheidsmarkering op de contactenlijst staan
 - Onderste tabbladen op een telefoon (Chats / Oproepen / Contacten / Mijn kaart / Instellingen. Welke tabbladen worden weergegeven, kan in de instellingen worden gekozen)
 - Leesbare schermen (aandacht voor kleurcontrast, tekstgrootte en bediening met alleen het toetsenbord)
 

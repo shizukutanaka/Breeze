@@ -23,9 +23,9 @@ Breeze kò ní "sáfà ilé-iṣẹ́". **Láti lò ó, ìwọ fúnra rẹ ni y�
 
 ## Bí a ṣe ń lò ó (ìgbésẹ̀ 3)
 
-1. Ṣí Breeze tí o fi sí orí sáfà tìrẹ (tàbí àdírẹ́sì tí ẹni tí ó fi sílẹ̀ sọ fún ọ), kí o sì tẹ "Bẹ̀rẹ̀ pẹ̀lú ID àìròtẹ́lẹ̀" (o lè tẹ orúkọ sí bí o bá fẹ́). Ìyẹn nìkan, ìmúrasílẹ̀ ti parí (kò sí ìforúkọsílẹ̀, kò sí nọ́mbà fóònù). Ní àkókò yìí, a ó ṣẹ̀dá "kọ́kọ́rọ́" nínú ẹ̀rọ rẹ, òun sì ni ìdánimọ̀ rẹ.
-2. Fún ẹni tí o fẹ́ bá sọ̀rọ̀ ní ID rẹ tàbí kódù QR rẹ.
-3. Tí ẹ̀kejì náà bá tún ṣí àpù náà, ẹ ó so pọ̀ tààrà kí ẹ sì bá ara yín sọ̀rọ̀. Tí kò bá ṣí i, ìránṣẹ́ náà yóò dúró nínú "àpótí ìpamọ́" ní ìpamọ́, yóò sì dé ọ̀dọ̀ rẹ̀ nígbà tí ó bá ṣí i. Sáfà tí ó ń gbé àpótí ìpamọ́ náà kò lè ka ohun tí ó wà nínú rẹ̀. Àwọn lẹ́tà tí kò dé yóò parẹ́ fúnra wọn lẹ́yìn ọjọ́ 7 ní púpọ̀ jùlọ.
+1. Ṣí Breeze. Orúkọ tí a ṣẹ̀dá fún ọ ti wà nínú pápá orúkọ náà — kàn tẹ «Bẹrẹ» ìwọ yóò sì ti ṣetán (o lè ṣàtúnṣe orúkọ náà ṣáájú. Kò sí ìforúkọsílẹ̀, kò sí nọ́mbà fóònù). Ní àkókò náà, «kọ́kọ́rọ́» kan ni a ṣẹ̀dá nínú ẹ̀rọ rẹ, kọ́kọ́rọ́ náà sì di ìdánimọ̀ rẹ. A tún ṣẹ̀dá ID kan láìfọwọ́kan (a lè ṣètò orúkọ @alias lẹ́yìn náà nínú profaili rẹ).
+2. Sopọ̀ mọ́ olupin kan. Bí o bá ṣí Breeze tí a gbàlejò lórí olupin tirẹ, a ó lo olupin náà bí ó ṣe wà. Bí iboju «A nilo olupin» bá jáde, yan «Ṣafikun olupin rẹ» kí o sì lẹ̀mọ́ okùn ìsopọ̀ tí o gbà lọ́wọ́ olùṣiṣẹ́ náà (tàbí ṣe àyẹ̀wò koodu QR rẹ̀) — a ó dán an wò láìfọwọ́kan, a ó sì ṣafikun rẹ̀ nìkan nígbà tí ó bá sopọ̀. Láti bá àwọn ènìyàn tí wọ́n wà nítòsí sọ̀rọ̀, o tún lè yan «Bẹrẹ olupin lori ẹrọ yi».
+3. Fún ẹni tí o fẹ́ bá sọ̀rọ̀ ní ID rẹ tàbí kódù QR rẹ. Tí ẹ̀kejì náà bá tún ṣí àpù náà, ẹ ó so pọ̀ tààrà kí ẹ sì bá ara yín sọ̀rọ̀. Tí kò bá ṣí i, ìránṣẹ́ náà yóò dúró nínú "àpótí ìpamọ́" ní ìpamọ́, yóò sì dé ọ̀dọ̀ rẹ̀ nígbà tí ó bá ṣí i. Sáfà tí ó ń gbé àpótí ìpamọ́ náà kò lè ka ohun tí ó wà nínú rẹ̀. Àwọn lẹ́tà tí kò dé yóò parẹ́ fúnra wọn lẹ́yìn ọjọ́ 7 ní púpọ̀ jùlọ.
 
 ## Àwọn ìlérí (ohun tí a kò ní ṣe)
 
@@ -45,10 +45,11 @@ A ó tún kọ ààlà náà pẹ̀lú òtítọ́. Láti fi ránṣẹ́, sáf�
 - Lílo àwọn ẹ̀rọ púpọ̀ àti àwọn àkáǹtì púpọ̀ (bí ti iṣẹ́ àti ti ara ẹni. Iye àwọn ẹ̀rọ àti àkáǹtì ọ̀fẹ́ ni láìsí ààlà)
 - Ìpamọ́ àfikún fúnra rẹ̀ (nígbà tí ohun kan bá yípadà, a ó fi ìpamọ́ àfikún tí a fi ìpamọ́ ṣe pamọ́ sí orí sáfà tìrẹ fúnra rẹ̀. Lórí ẹ̀rọ tuntun, nígbà tí o bá mú ìdánimọ̀ rẹ padà, a ó rí ìpamọ́ àfikún kan fúnra rẹ̀, a ó sì fún ọ ní àǹfààní láti mú un padà. Àwọn ìṣètò náà tún ń tọ́ ọ sọ́nà láti kó lọ sí ẹ̀rọ tuntun)
 - Orúkọ tí o yàn fún olùbáṣepọ̀ kọ̀ọ̀kan (o lè tún olùbáṣepọ̀ kọ̀ọ̀kan sọ orúkọ, tí a pa mọ́ sí orí ẹ̀rọ yìí nìkan. O tún lè yan bóyá orúkọ tí olùbáṣepọ̀ kọ̀ọ̀kan ṣètò fún ara rẹ̀ yóò hàn)
-- Àwọn èdè 51 (Gẹ̀ẹ́sì pẹ̀lú àwọn fáìlì èdè 50), a ń yan án fúnra wọn gẹ́gẹ́ bí èdè ẹ̀rọ rẹ
+- Àwọn èdè 108 (Gẹ̀ẹ́sì pẹ̀lú àwọn fáìlì èdè 107), a ń yan án fúnra wọn gẹ́gẹ́ bí èdè ẹ̀rọ rẹ
 - Àwòrán ìdánimọ̀ pẹ̀lú fọ́tò, àwọn sítíkà, pípín ipò
 - Àwọn iṣẹ́ àṣẹ bíi `/help` (oríṣi 71)
 - Àwọn ọ̀nà agbára tí ó bá bátìrì rẹ mu (fúnra rẹ̀ / déédéé / ìfipamọ́ agbára / pajáwìrì). Bí bátìrì ṣe ń dín kù, a ń fa àwọn àyẹ̀wò ìfìránṣẹ́ síra kí bátìrì ó lè pẹ́. Ààbò fún àjálù àti àwọn àkókò mìíràn tí o kò lè gba agbára
+- Ikilọ aabo (ìgbóhùnsáfẹ́fẹ́ aabo): láti inú ohun «Ikilọ aabo» nínú sidebar, fi «Mo wa lailewu» tàbí «Mo nilo iranlọwọ» ránṣẹ́ sí gbogbo àwọn olùbásọ̀rọ̀ rẹ ní àkókò kan náà. Kò sí ipò tí a so mọ́ ọn. Ẹni tí ó gbà á lè jẹ́rìí pẹ̀lú ìfọwọ́kan kan, àmì aabo sì dúró nínú àkójọ olùbásọ̀rọ̀ fún wákàtí 24
 - Awọn taabu isalẹ lori foonu (Awọn iwiregbe / Awọn ipe / Awọn olubasọrọ / Kaadi mi / Eto. Awọn taabu wo ni a fihan ni a le yan ninu eto)
 - Àwọn ìbòjú tí ó rọrùn láti kà (àkíyèsí sí ìyàtọ̀ àwọ̀, ìtóbi ọ̀rọ̀, àti lílo kọ́bọ̀ọ̀dù nìkan)
 

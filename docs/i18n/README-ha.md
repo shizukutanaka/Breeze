@@ -23,9 +23,9 @@ Cikakken bayanin amfani yana cikin [littafin bayani](MANUAL-ha.md) (za ka iya za
 
 ## Yadda ake amfani (matakai 3)
 
-1. Buɗe Breeze da ka sa a sabarka (ko adireshin da wanda ya sa shi ya gaya maka), ka danna "Fara da ID na bazata" (za ka iya shigar da suna idan kana so). Shi ke nan, an gama shiri (ba rajista, ba lambar waya). A wannan lokacin, ana ƙirƙirar "maɓalli" a cikin na'urarka, kuma shi ne asalinka.
-2. Ba da ID naka ko lambar QR ga wanda kake son magana da shi.
-3. Idan ɗayan ma ya buɗe manhajar, za ku haɗu kai tsaye ku yi tattaunawa. Idan bai buɗe ba, saƙon yana zama a cikin "akwatin ajiya" a ɓoye, kuma yana isa gare shi idan ya buɗe. Sabar da ke ɗauke da akwatin ajiya ba za ta iya karanta abin da ke ciki ba. Wasikun da ba su isa ba suna gogewa ta atomatik bayan kwanaki 7 a mafi yawa.
+1. Bude Breeze. Akwai suna da aka ƙirƙira maka a filin suna — kawai danna «Fara» kuma ka shirya (za ka iya gyara sunan tukuna. Babu rajista, babu lambar waya). A wannan lokaci ne ake ƙirƙirar «maɓalli» a cikin na’urarka, kuma wannan maɓalli ya zama shaidarka. Ana kuma ƙirƙirar ID ta atomatik (ana iya saita sunan @alias daga baya a cikin bayananka).
+2. Haɗa zuwa sabar. Idan ka bude Breeze da ke karɓar baƙuncin sabar ka, wannan sabar ana amfani da ita yadda take. Idan allon «Ana buƙatar sabar» ya bayyana, zaɓi «Ƙara sabar ɗinka» kuma ka liƙa igiyar haɗi da ka karɓa daga ma’aikaci (ko duba lambar QR ɗinsa) — ana gwada ta ta atomatik kuma ana ƙara ta ne kawai lokacin da ta haɗu. Don yin magana da mutanen da ke kusa, za ka iya zaɓar «Fara sabar a kan wannan na’ura» kuma.
+3. Ba da ID naka ko lambar QR ga wanda kake son magana da shi. Idan ɗayan ma ya buɗe manhajar, za ku haɗu kai tsaye ku yi tattaunawa. Idan bai buɗe ba, saƙon yana zama a cikin "akwatin ajiya" a ɓoye, kuma yana isa gare shi idan ya buɗe. Sabar da ke ɗauke da akwatin ajiya ba za ta iya karanta abin da ke ciki ba. Wasikun da ba su isa ba suna gogewa ta atomatik bayan kwanaki 7 a mafi yawa.
 
 ## Alkawura (abubuwan da ba za mu yi ba)
 
@@ -45,10 +45,11 @@ Za mu kuma rubuta iyakar da gaskiya. Don isarwa, saba tana ajiye saƙonni na ɗa
 - Amfani da na'urori da yawa da asusu da yawa (misali na aiki da na sirri. Adadin na'urori da asusu kyauta ne ba tare da iyaka ba)
 - Ajiya ta atomatik (idan wani abu ya canza, ana ajiye ajiyar tanadi da aka ɓoye ta atomatik a sabarka. A sabuwar na'ura, idan ka dawo da asalinka, ana samun ajiyar ta atomatik a miƙa maka ita. Saituna ma suna jagorantar ka zuwa sabuwar na'ura)
 - Sunan da ka zaɓa ga kowace lambar sadarwa (za ka iya sake sunan kowace lambar sadarwa, ana ajiye shi a wannan na'ura kaɗai. Za ka iya zaɓar kuma ko za a nuna sunan da kowace lambar sadarwa ta sa wa kanta)
-- Harsuna 51 (Turanci da fayilolin harsuna 50), ana zaɓa ta atomatik bisa harshen na'urarka
+- Harsuna 108 (Turanci da fayilolin harsuna 107), ana zaɓa ta atomatik bisa harshen na'urarka
 - Bayanin martaba mai hoto, sitika, raba wuri
 - Ayyukan umarni kamar `/help` (nau'ika 71)
 - Hanyoyin wuta da suka dace da batirinka (ta atomatik / na yau da kullum / tanadin wuta / na gaggawa). Yayin da batir ya ragu, ana faɗaɗa lokutan duba isarwa don batir ya daɗe. Kariya ce ga bala'i da sauran lokutan da ba za ka iya caji ba
+- Sanarwar tsaro (watsa labaran tsaro): daga abin «Sanarwar tsaro» a gefen mashaya, aika «Ina lafiya» ko «Ina buƙatar taimako» zuwa ga duk lambobin sadarwarka a lokaci guda. Babu wurin da aka makala. Mai karɓa zai iya tabbatarwa da taɓawa ɗaya, kuma alamar tsaro ta kasance a cikin jerin lambobin sadarwa na tsawon sa’o’i 24
 - Shafukan ƙasa a waya (Taɗi / Kira / Lambobin sadarwa / Katina / Saituna. Waɗanne shafuka za a nuna za a iya zaɓa a cikin saituna)
 - Alluna masu sauƙin karantawa (kula da bambancin launi, girman rubutu, da aiki da madanni kaɗai)
 

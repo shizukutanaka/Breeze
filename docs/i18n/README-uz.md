@@ -23,9 +23,9 @@ Batafsil foydalanish [qo'llanmada](MANUAL-uz.md) (boshqa tillarni qo'llanma bosh
 
 ## Foydalanish (3 qadam)
 
-1. O'z serveringizga joylashtirgan Breeze'ni (yoki joylashtirgan odamdan bilgan manzilingizni) oching va «Tasodifiy ID bilan boshlash» tugmasini bosing (xohlasangiz ismingizni kiritishingiz mumkin). Tayyorgarlik shu bilan tugaydi (ro'yxatdan o'tish ham, telefon raqami ham kerak emas). Shu payt qurilmangiz ichida «kalit» yaratiladi va u sizning shaxsingiz bo'ladi.
-2. O'z ID'ingizni yoki QR kodingizni gaplashmoqchi bo'lgan odamingizga bering.
-3. Ikkinchi tomon ham ilovani ochgan bo'lsa, to'g'ridan-to'g'ri ulanib suhbatlasha olasiz. Ochmagan bo'lsa, xat shifrlangan holda «saqlash qutisiga» qo'yiladi va u ochganda yetkaziladi. Saqlash qutisini tashuvchi server mazmunni o'qiy olmaydi. Yetkazilmagan xatlar ko'pi bilan 7 kunda avtomatik o'chiriladi.
+1. Breeze-ni oching. Ism maydonida siz uchun yaratilgan ism allaqachon bor — shunchaki «Boshlash» tugmasini bossangiz bo‘ldi, tayyorsiz (ismni oldin tahrirlashingiz mumkin. Ro‘yxatdan o‘tish ham, telefon raqami ham kerak emas). Shu payt qurilmangiz ichida «kalit» yaratiladi va o‘sha kalit sizning shaxsingizga aylanadi. ID ham avtomatik yaratiladi (@alias nomini keyin profilingizda o‘rnatishingiz mumkin).
+2. Serverga ulaning. O‘z serveringizda joylashtirilgan Breeze-ni ochgan bo‘lsangiz, o‘sha server boricha ishlatiladi. «Server talab qilinadi» ekrani chiqsa, «Serveringizni qo‘shing» bandini tanlang va operatordan olgan ulanish satrini qo‘ying (yoki uning QR kodini skanerlang) — u avtomatik tekshiriladi va faqat ulangandagina qo‘shiladi. Yaqin atrofdagi odamlar bilan gaplashish uchun «Bu qurilmada serverni ishga tushirish» bandini ham tanlashingiz mumkin.
+3. O'z ID'ingizni yoki QR kodingizni gaplashmoqchi bo'lgan odamingizga bering. Ikkinchi tomon ham ilovani ochgan bo'lsa, to'g'ridan-to'g'ri ulanib suhbatlasha olasiz. Ochmagan bo'lsa, xat shifrlangan holda «saqlash qutisiga» qo'yiladi va u ochganda yetkaziladi. Saqlash qutisini tashuvchi server mazmunni o'qiy olmaydi. Yetkazilmagan xatlar ko'pi bilan 7 kunda avtomatik o'chiriladi.
 
 ## Va'dalar (qilmaydigan ishlarimiz)
 
@@ -45,10 +45,11 @@ Halollik uchun qamrovni ham yozamiz. Yetkazish uchun serverda qisqa muddatli saq
 - Bir nechta qurilma va bir nechta hisobdan foydalanish (masalan, ish va shaxsiy. Qurilmalar soni ham, hisoblar soni ham bepul va cheksiz)
 - Avtomatik zaxira nusxa (biror narsa o'zgarganda, shifrlangan zaxira nusxa o'z serveringizga avtomatik saqlanadi. Yangi qurilmada shaxsingizni tiklaganingizdan keyin zaxira nusxa avtomatik topiladi va sizga taklif qilinadi. Sozlamalar yangi qurilmaga ko'chirishda ham yo'l ko'rsatadi)
 - Har bir kontakt uchun o'zingiz tanlagan ism (har bir kontaktning ismini o'zgartirishingiz mumkin, u faqat shu qurilmada saqlanadi. Har bir kontakt o'zi qo'ygan ism ko'rsatilishini ham tanlashingiz mumkin)
-- 51 til (ingliz tili va 50 ta til fayli), qurilmangiz tiliga mos ravishda avtomatik tanlanadi
+- 108 til (ingliz tili va 107 ta til fayli), qurilmangiz tiliga mos ravishda avtomatik tanlanadi
 - Suratli profil, stikerlar, joylashuvni ulashish
 - `/help` kabi buyruq amallari (71 turi)
 - Batareyangizga mos quvvat rejimlari (avtomatik / normal / quvvat tejash / favqulodda). Batareya kamaygan sari, batareya uzoqroq yetishi uchun yetkazishni tekshirish oralig'i uzaytiriladi. Falokatlar va quvvatlay olmaydigan boshqa paytlar uchun ehtiyot
+- Xavfsizlik xabari (xavfsizlik tarqatmasi): yon paneldagi «Xavfsizlik xabari» bandi orqali barcha kontaktlaringizga birvarakayiga «Men yaxshiman» yoki «Menga yordam kerak» deb yuboring. Joylashuv ilova qilinmaydi. Qabul qiluvchi bir tegish bilan tasdiqlashi mumkin va xavfsizlik belgisi kontaktlar ro‘yxatida 24 soat qoladi
 - Telefondagi pastki yorliqlar (Chatlar / Qo'ng'iroqlar / Kontaktlar / Mening kartam / Sozlamalar. Qaysi yorliqlar ko'rsatilishini sozlamalarda tanlash mumkin)
 - O'qish oson ekranlar (rang kontrasti, matn o'lchami va faqat klaviatura bilan boshqarishga e'tibor)
 

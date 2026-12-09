@@ -27,16 +27,26 @@ Setiap fail disertakan dengan nilai semakan (SHA256SUMS.txt). Jika anda bimbang,
 ### Persediaan pertama
 
 1. Buka aplikasi.
-2. Tekan "Mulakan dengan ID rawak". Itu sahaja persediaannya. Tiada pendaftaran, tiada nombor telefon diperlukan.
+2. Nama yang dicipta untuk anda sudah ada dalam medan nama. Cuma ketik "Mula" dan anda sudah bersedia. Tiada pendaftaran, tiada nombor telefon.
 
-- Jika anda memasukkan "Nama anda (nama paparan)" dalam medan di atas butang, anda bermula dengan nama itu. Anda juga boleh menekan butang dengan medan dibiarkan kosong. Anda boleh menukar nama paparan kemudian, dalam bahagian profil tetapan.
-- Terdapat juga cara untuk membuat identiti dengan nama dan Breeze ID yang anda pilih sendiri. Dalam kes itu, frasa pemulihan dikeluarkan dan dipaparkan pada skrin. Frasa pemulihan ialah kata-kata yang membolehkan anda mengembalikan identiti itu pada peranti lain. Catatkannya di atas kertas atau di tempat yang selamat.
+- Anda boleh menyunting nama sebelum mengetik. Jika anda mengosongkannya, anda bermula sebagai "Anonymous". Nama paparan boleh diubah kemudian dalam bahagian profil pada tetapan.
+- ID Breeze anda dicipta secara automatik. Nama @alias tidak dipilih semasa penciptaan; tetapkannya kemudian dengan arahan `/alias` atau dalam profil anda.
+- Terdapat juga cara mencipta identiti yang mengeluarkan frasa pemulihan: "Cipta Identiti — Percuma", yang ditemui dengan membuka "Pulihkan akaun sedia ada". Dalam kes ini frasa pemulihan ditunjukkan pada skrin. Frasa pemulihan ialah perkataan yang membolehkan anda mendapatkan semula identiti itu pada peranti lain. Tuliskannya di atas kertas atau di tempat yang selamat.
 - Jika anda ingin mengembalikan identiti yang pernah anda buat sebelum ini, buka "Pulihkan akaun sedia ada" dan cara pemulihan (pulihkan daripada fail sandaran, pulihkan dengan frasa pemulihan, pulihkan dengan akaun + frasa laluan) akan muncul.
 - Apabila penciptaan selesai, sebuah kad muncul yang memandu anda untuk melindungi kunci anda dengan frasa laluan (ia tidak hilang selepas beberapa ketika). Untuk identiti yang penting, ikuti panduan tersebut dan tambahkan perlindungannya.
 
 Pada masa ini, sebuah "kunci" dicipta di dalam peranti. Itulah identiti anda sendiri.
 **Senarai akaun tidak wujud di pelayan.** Identiti hanya berada di dalam peranti anda.
 Perkara ini menjadi penting dalam bab sandaran (9).
+
+### Menyambung ke server
+
+Apabila penciptaan selesai, skrin "Server diperlukan" mungkin muncul (ia tidak muncul apabila anda membuka Breeze yang dihoskan pada server anda sendiri, kerana server itu digunakan sebagaimana adanya). Breeze tidak mempunyai server rasmi, jadi pilih salah satu daripada yang berikut.
+
+- **Mulakan server pada peranti ini**: satu pintu masuk untuk bercakap dengan orang berdekatan. Peranti ini bertindak sebagai server selagi ia di sini dan terjaga. Tiada server luaran digunakan.
+- **Tambah server anda**: cuma tampal satu-satunya "rentetan sambungan" yang anda terima daripada pengendali server. Ia dihuraikan secara automatik dan sambungan diuji, dan server ditambah hanya apabila berjaya disambung. Anda juga boleh mengimbas kod QR. Apabila rentetan sambungan yang disalin berada dalam papan keratan anda, butang untuk menambahnya secara langsung juga muncul.
+
+Cara mengehos server ditulis dalam panduan persediaan berasingan.
 
 ### Tentang "identiti pakai buang" yang dahulu
 
@@ -62,7 +72,7 @@ Jika pihak lain juga membuka aplikasi, anda boleh berhubung secara terus dan ber
 
 - Hanya masukkan mesej dan hantar. Gambar, pelekat dan maklumat lokasi juga boleh dihantar.
 - Buka "+" di sebelah medan input dan lampiran fail, mesej suara, input suara, maklumat lokasi, pelekat, tetapan "tiada balasan diperlukan", dan lain-lain akan muncul bersama.
-- **Penghantaran fail**: Dalam perbualan 1 lawan 1, sehingga maksimum 50MB. Dalam kumpulan, lebih kecil iaitu kira-kira 50KB.
+- **Penghantaran fail**: Dalam perbualan 1 lawan 1, sehingga maksimum 50MB. Dalam kumpulan, lebih kecil iaitu kira-kira 45KB.
 - Fail dalam format berbahaya seperti fail boleh laksana akan disekat secara automatik.
 - Apabila pihak lain tidak membuka aplikasi, mesej diletakkan dalam keadaan terenkripsi di dalam "peti simpanan", dan akan dihantar apabila mereka membukanya. Pelayan yang membawa peti simpanan tidak boleh membaca kandungannya. Surat yang tidak sampai akan dipadam secara automatik selepas **maksimum 7 hari**.
 - Sejarah perbualan boleh dieksport ke fail atau diimport.
@@ -87,7 +97,7 @@ Sebahagian operasi seperti tetapan dan pautan peranti dilakukan melalui arahan.
 
 - Kumpulan boleh memuatkan sehingga **1,000 orang**.
 - Cara membuatnya hanyalah memasukkan nama kumpulan pada "Buat kumpulan" dalam "Tambah rakan" (anda juga boleh membuatnya dengan arahan `/newgroup`). Jemputan dibuat dari "Pautan jemputan kumpulan". Orang yang menerima pautan boleh menyertai dengan memasukkan nama.
-- Fail juga boleh dihantar dalam kumpulan, tetapi hadnya kecil iaitu kira-kira 50KB. Mesej suara belum boleh dihantar dalam kumpulan.
+- Fail juga boleh dihantar dalam kumpulan, tetapi hadnya kecil iaitu kira-kira 45KB. Mesej suara belum boleh dihantar dalam kumpulan.
 - Jika terdapat ahli yang menggunakan aplikasi versi lama, kaedah baharu yang lebih selamat (kumpulan v5) tidak boleh digunakan dalam kumpulan itu, dan amaran akan dipaparkan pada skrin. Ia menjadi aktif apabila semua orang menggunakan versi terkini.
 
 ---
@@ -110,7 +120,7 @@ Sebahagian operasi seperti tetapan dan pautan peranti dilakukan melalui arahan.
 - **Cara membuat akaun**: Tekan butang "+" di sebelah tab akaun di bahagian paling atas senarai kenalan. Masukkan nama dan pilih emoji ikon, maka akaun baharu dibuat dan ditukar secara automatik kepadanya.
 - **Menukar akaun**: Tab akaun sentiasa dipaparkan di bahagian paling atas senarai kenalan. Tekan satu tab untuk menukar (pada komputer, anda juga boleh menukar dengan Ctrl+1–9). Tekan dan tahan tab untuk menamakan semula, menukar ikonnya, atau memadamnya.
 - Kenalan dan kunci adalah berasingan bagi setiap akaun. Bertukar kenalan semula bagi setiap akaun.
-- Bahasa dipilih secara automatik daripada 51 bahasa, termasuk Bahasa Inggeris, mengikut bahasa peranti anda.
+- Bahasa dipilih secara automatik daripada 108 bahasa, termasuk Bahasa Inggeris, mengikut bahasa peranti anda.
 
 ---
 
@@ -139,6 +149,16 @@ Dalam tetapan "Mod kuasa", anda boleh memilih cara bateri digunakan.
 Apa yang menghabiskan bateri bukanlah jumlah komunikasi tetapi kekerapan radio bangun. Jadi pihak yang menghantar tidak dijarakkan; hanya pihak yang mendengar. Penghantaran tetap keluar serta-merta, seperti biasa. Apabila anda mula mengecas, ia bergerak kembali satu langkah ke arah yang lebih ringan secara automatik.
 
 Pada peranti yang tidak dapat membaca paras bateri secara automatik (seperti pelayar iPhone), "Automatik" berkelakuan sebagai Biasa, dan pilihan manual berfungsi seperti yang dipilih.
+
+### Pemberitahuan keselamatan
+
+Dengan butang "Pemberitahuan keselamatan" di bar sisi anda boleh menghantar status semasa anda kepada semua kenalan anda sekaligus. Gunakannya semasa bencana atau situasi yang serupa.
+
+- Anda hanya boleh menghantar dua jenis: "Saya selamat" dan "Saya perlukan bantuan". Tiada lokasi dilampirkan.
+- Penerima melihat kad yang ketara dan boleh membalas "Sahkan" dengan satu ketikan. Tanda keselamatan kekal dalam senarai kenalan selama 24 jam.
+- Untuk mengelakkan penghantaran berlebihan, penghantaran berulang dijarakkan (5 minit untuk jenis yang sama, 60 saat walaupun menukar jenis).
+- Jika apl orang lain tidak menyokong pemberitahuan keselamatan, ia tiba sebagai mesej biasa.
+- Dalam mod kuasa kecemasan, butang "Pemberitahuan keselamatan" diserlahkan dengan warna merah.
 
 ---
 
@@ -227,7 +247,7 @@ Jika kemas kini gagal di tengah jalan (seperti nilai semakan fail tidak sepadan)
 |---|---|
 | Mesej tidak boleh dihantar | Semak sama ada masa peranti tidak lari. Jika masa lari, penghantaran akan gagal. |
 | Tidak sampai kepada pihak lain | Ia menunggu di peti simpanan sehingga pihak lain membuka aplikasi (maksimum 7 hari). |
-| Fail tidak boleh dihantar | Semak sama ada ia melebihi had saiz (1 lawan 1 ialah 50MB, kumpulan kira-kira 50KB), atau disekat sebagai format berbahaya. |
+| Fail tidak boleh dihantar | Semak sama ada ia melebihi had saiz (1 lawan 1 ialah 50MB, kumpulan kira-kira 45KB), atau disekat sebagai format berbahaya. |
 | Kod pengesahan panggilan tidak sepadan | Tamatkan panggilan dan buat panggilan semula. Jangan teruskan dalam keadaan tidak sepadan. |
 | Lupa frasa laluan | Pemulihan tidak boleh dilakukan. Buat identiti baharu dan beritahu semula kepada pihak lain. |
 | Kehilangan peranti | Jika ada sandaran, anda boleh memulihkan pada peranti baharu. Jika tiada, ia menjadi identiti baharu. |
@@ -247,4 +267,4 @@ Perbandingan terperinci dengan pengirim mesej lain ditulis di "halaman perbandin
 
 ---
 
-*Manual ini ialah kandungan pada 2026-11-25.*
+*Manual ini ialah kandungan pada 2026-12-09.*

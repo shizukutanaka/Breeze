@@ -27,16 +27,26 @@ Bawat file ay may kasamang mga numerong pangtapat (SHA256SUMS.txt). Kung nag-aal
 ### Unang pag-set up
 
 1. Buksan ang app.
-2. Pindutin ang "Magsimula gamit ang random na ID". Iyon lang, handa na. Walang rehistro, walang numero ng telepono.
+2. May pangalan nang ginawa para sa iyo sa field ng pangalan. I-tap lang ang "Magsimula" at handa ka na. Walang rehistrasyon, walang numero ng telepono.
 
-- Kung ilalagay mo ang "Ang iyong pangalan (display name)" sa field sa itaas ng button, magsisimula ka sa pangalang iyon. Maaari mo ring pindutin ang button na walang laman ang field. Maaari mong baguhin ang display name mamaya, sa seksyon ng profile ng mga setting.
-- Mayroon ding paraan para gumawa ng pagkakakilanlan gamit ang pangalan at Breeze ID na ikaw mismo ang pumili. Sa ganoong kaso, may ibibigay na recovery phrase at ipapakita ito sa screen. Ang recovery phrase ay ang mga salitang magbabalik ng pagkakakilanlang iyon sa ibang device. Isulat ito sa papel o sa ligtas na lugar.
+- Maaari mong i-edit ang pangalan bago mag-tap. Kung lilinisin mo ito, magsisimula ka bilang "Anonymous". Maaaring baguhin ang display name mamaya sa seksyon ng profile sa mga setting.
+- Awtomatik na nalilikha ang iyong Breeze ID. Hindi pinipili ang pangalang @alias sa paglikha; itakda ito mamaya gamit ang command na `/alias` o sa iyong profile.
+- May paraan ding lumikha ng pagkakakilanlan na naglalabas ng recovery phrase: "Gumawa ng Pagkakakilanlan — Libre", na makikita sa pagbubukas ng "Ibalik ang umiiral na account". Sa kasong ito, ipinapakita ang recovery phrase sa screen. Ang recovery phrase ay ang mga salitang nagbibigay-daan sa iyong mabawi ang pagkakakilanlang iyon sa ibang device. Isulat ito sa papel o sa ligtas na lugar.
 - Kung gusto mong ibalik ang pagkakakilanlang ginawa mo noon, buksan ang "I-restore ang umiiral na account" at lalabas ang mga paraan ng pagbawi (i-restore mula sa backup file, i-recover gamit ang recovery phrase, i-restore gamit ang account + passphrase).
 - Kapag natapos ang paggawa, may lalabas na card na gagabay sa iyo para protektahan ang iyong susi gamit ang passphrase (hindi ito nawawala pagkalipas ng ilang panahon). Para sa mahalagang pagkakakilanlan, sundin ang gabay at idagdag ang proteksyon.
 
 Sa oras na ito, isang "susi" ang ginagawa sa loob ng device. Iyon ang mismong pagkakakilanlan mo.
 **Walang listahan ng mga account sa server.** Ang pagkakakilanlan mo ay nasa loob lamang ng iyong device.
 Mahalaga ang puntong ito sa kabanata ng backup (9).
+
+### Pagkonekta sa isang server
+
+Kapag natapos ang paglikha, maaaring lumabas ang screen na "Kailangan ng server" (hindi ito lumalabas kapag binuksan mo ang Breeze na naka-host sa sarili mong server, dahil ang server na iyon ang ginagamit nang ganoon na lang). Walang opisyal na server ang Breeze, kaya pumili ng isa sa mga sumusunod.
+
+- **Mag-start ng server sa device na ito**: isang pasukan para makipag-usap sa mga taong malapit. Ang device na ito ang gumaganap bilang server habang nandito ito at gising. Walang panlabas na server ang ginagamit.
+- **Idagdag ang iyong server**: i-paste lang ang nag-iisang "connection string" na natanggap mo mula sa operator ng server. Awtomatiko itong napa-parse at sinusuri ang koneksyon, at idinaragdag ang server lamang kapag nakakonekta. Maaari ka ring mag-scan ng QR code. Kapag may kinopyang connection string sa iyong clipboard, lumalabas din ang isang button para idagdag ito nang direkta.
+
+Kung paano mag-host ng server ay nakasulat sa hiwalay na gabay sa pag-setup.
 
 ### Tungkol sa dating "pansamantalang pagkakakilanlan"
 
@@ -62,7 +72,7 @@ Kung bukas din ang app ng kausap, maaari kayong direktang kumonekta at mag-usap.
 
 - Mag-type lang ng mensahe at ipadala. Maaari ring magpadala ng mga larawan, sticker, at lokasyon.
 - Buksan ang "+" sa tabi ng input field at lalabas nang magkakasama ang mga attachment ng file, voice message, voice input, impormasyon ng lokasyon, mga sticker, ang setting na "hindi kailangan ng sagot", at iba pa.
-- **Pagpapadala ng file**: Sa usapang isa-sa-isa, hanggang 50MB. Sa grupo, mas maliit, mga 50KB.
+- **Pagpapadala ng file**: Sa usapang isa-sa-isa, hanggang 50MB. Sa grupo, mas maliit, mga 45KB.
 - Ang mga mapanganib na format ng file tulad ng mga executable ay awtomatikong hinaharangan.
 - Kung hindi bukas ang app ng kausap, mananatili itong naka-encrypt sa "kahon ng imbakan", at darating kapag binuksan niya ito. Hindi mababasa ng server na nagdadala ng kahon ang nilalaman nito. Ang mga liham na hindi dumating ay awtomatikong mawawala pagkalipas ng **pinakamaraming 7 araw**.
 - Ang kasaysayan ng usapan ay maaaring isulat sa file o ipasok mula sa file.
@@ -87,7 +97,7 @@ Ang ilang operasyon, tulad ng mga setting at pag-link ng device, ay ginagawa sa 
 
 - Ang isang grupo ay maaaring maglaman ng hanggang **1,000 tao**.
 - Para gumawa, ilagay lang ang pangalan ng grupo sa ilalim ng "Gumawa ng grupo" sa "Magdagdag ng kaibigan" (maaari ring gumawa gamit ang utos na `/newgroup`). Ang pag-imbita ay sa pamamagitan ng "link ng imbitasyon ng grupo". Ang taong makakatanggap ng link ay maaaring sumali sa paglalagay ng kanyang pangalan.
-- Maaari ring magpadala ng mga file sa grupo, ngunit ang limitasyon ay mga 50KB, mas maliit. Ang mga voice message ay hindi pa maipadala sa grupo.
+- Maaari ring magpadala ng mga file sa grupo, ngunit ang limitasyon ay mga 45KB, mas maliit. Ang mga voice message ay hindi pa maipadala sa grupo.
 - Kung may miyembrong gumagamit ng lumang bersyon ng app, hindi magagamit sa grupong iyon ang mas ligtas na bagong paraan (grupo v5), at may lalabas na babala sa screen. Magiging epektibo ito kapag lahat ay nasa pinakabagong bersyon na.
 
 ---
@@ -110,7 +120,7 @@ Ang ilang operasyon, tulad ng mga setting at pag-link ng device, ay ginagawa sa 
 - **Paano gumawa ng account**: Pindutin ang button na "+" sa tabi ng mga tab ng account sa pinakatuktok ng listahan ng mga contact. Maglagay ng pangalan at pumili ng emoji ng icon, at may bagong account na magagawa at awtomatikong lilipat dito.
 - **Pagpapalit ng account**: Ang mga tab ng account ay palaging ipinapakita sa pinakatuktok ng listahan ng mga contact. Pindutin ang isa para lumipat (sa computer, maaari ring lumipat gamit ang Ctrl+1–9). Pindutin nang matagal ang tab para palitan ang pangalan nito, baguhin ang icon nito, o burahin ito.
 - Hiwalay ang mga contact at susi para sa bawat account. Makipagpalitan ulit ng mga contact para sa bawat account.
-- Ang wika ay awtomatikong pinipili mula sa 51 wika, kasama ang Ingles, ayon sa wika ng iyong device.
+- Ang wika ay awtomatikong pinipili mula sa 108 wika, kasama ang Ingles, ayon sa wika ng iyong device.
 
 ---
 
@@ -139,6 +149,16 @@ Sa setting na "Power mode", maaari mong piliin kung paano gagamitin ang baterya.
 Ang umuubos sa baterya ay hindi ang dami ng komunikasyon kundi ang bilang ng beses na gumigising ang radyo. Kaya hindi pinapalayo ang panig ng nagpapadala; ang panig lang ng nakikinig. Agad pa ring lumalabas ang pagpapadala, tulad ng dati. Kapag nagsimula kang mag-charge, awtomatiko itong bumabalik ng isang hakbang patungo sa mas magaan na panig.
 
 Sa mga device na hindi awtomatikong makabasa ng antas ng baterya (tulad ng browser ng iPhone), ang "Awtomatiko" ay kumikilos tulad ng Normal, at ang manu-manong pagpili ay gumagana ayon sa pinili.
+
+### Abiso sa kaligtasan
+
+Gamit ang button na "Abiso sa kaligtasan" sa sidebar, maaari mong ipadala ang kasalukuyan mong kalagayan sa lahat ng iyong contact nang sabay-sabay. Gamitin ito sa sakuna o katulad na sitwasyon.
+
+- Dalawang uri lang ang maaari mong ipadala: "Ligtas ako" at "Kailangan ko ng tulong". Walang lokasyong kalakip.
+- Makikita ng tumanggap ang isang kapansin-pansing card at maaaring tumugon ng "Kumpirmahin" sa isang tap. Mananatili ang isang marka ng kaligtasan sa listahan ng contact sa loob ng 24 na oras.
+- Para maiwasan ang labis na pagpapadala, ang paulit-ulit na pagpapadala ay may pagitan (5 minuto para sa parehong uri, 60 segundo kahit magpalit ng uri).
+- Kung hindi sinusuportahan ng app ng kabilang tao ang abiso sa kaligtasan, darating ito bilang karaniwang mensahe.
+- Sa emergency power mode, ang button na "Abiso sa kaligtasan" ay naka-highlight nang pula.
 
 ---
 
@@ -227,7 +247,7 @@ Kung mabigo sa gitna ng pag-update (hindi tumugma ang pagtapat ng file, atbp.), 
 |---|---|
 | Hindi maipadala ang mensahe | Tiyaking hindi mali ang oras ng device. Kung mali ang oras, mabibigo ang pagpapadala. |
 | Hindi dumating sa kausap | Hanggang sa buksan ng kausap ang app, naghihintay ito sa kahon ng imbakan (pinakamaraming 7 araw). |
-| Hindi maipadala ang file | Tiyaking hindi ito lumampas sa limitasyon ng laki (isa-sa-isa: 50MB, grupo: mga 50KB), at hindi ito naharang bilang mapanganib na format. |
+| Hindi maipadala ang file | Tiyaking hindi ito lumampas sa limitasyon ng laki (isa-sa-isa: 50MB, grupo: mga 45KB), at hindi ito naharang bilang mapanganib na format. |
 | Hindi tumutugma ang code ng kumpirmasyon ng tawag | Ibaba ang tawag at tumawag ulit. Huwag magpatuloy habang hindi ito tumutugma. |
 | Nakalimutan ang passphrase | Hindi na maibabalik. Gumawa ng bagong pagkakakilanlan at sabihan ulit ang kausap. |
 | Nawala ang device | Kung may backup ka, maaari kang magbawi sa bagong device. Kung wala, magiging bagong pagkakakilanlan ka. |
@@ -247,4 +267,4 @@ Ang detalyadong paghahambing sa ibang mga messenger ay nakasulat sa "pahina ng p
 
 ---
 
-*Sinasalamin ng manwal na ito ang kalagayan ng Breeze noong 2026-11-25.*
+*Sinasalamin ng manwal na ito ang kalagayan ng Breeze noong 2026-12-09.*

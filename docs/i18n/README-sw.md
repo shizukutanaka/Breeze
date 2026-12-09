@@ -23,9 +23,9 @@ Maelezo ya kina ya matumizi yako katika [mwongozo](MANUAL-sw.md) (matoleo ya lug
 
 ## Jinsi ya kutumia (hatua 3)
 
-1. Fungua Breeze uliyoiweka kwenye seva yako mwenyewe (au anwani uliyoambiwa na aliyesakinisha), na ubonyeze "Anza na ID ya nasibu" (unaweza kuweka jina ukipenda). Hiyo tu, umekuwa tayari (hakuna usajili, hakuna namba ya simu). Wakati huu, "ufunguo" unatengenezwa ndani ya kifaa, na huo unakuwa utambulisho wako.
-2. Mpe mtu unayetaka kuzungumza naye ID yako au msimbo wa QR.
-3. Ikiwa mwenzako naye amefungua programu, mnaweza kuunganishwa moja kwa moja na kuzungumza. Ikiwa hajaifungua, hubaki imefungwa kwa usiri katika "sanduku la kuhifadhia", na humfikia atakapoifungua. Seva inayobeba sanduku haiwezi kusoma yaliyomo. Barua ambazo hazijafika hutoweka kiotomatiki baada ya siku 7 zaidi.
+1. Fungua Breeze. Jina lililoundwa kwa ajili yako tayari liko kwenye uwanja wa jina — gusa tu «Anza» na uko tayari (unaweza kuhariri jina kwanza. Hakuna usajili, hakuna nambari ya simu). Wakati huo huo, «ufunguo» huundwa ndani ya kifaa chako, na ufunguo huo huwa utambulisho wako. Kitambulisho pia huundwa kiotomatiki (jina la @alias linaweza kuwekwa baadaye kwenye wasifu wako).
+2. Unganisha kwenye seva. Ikiwa umefungua Breeze inayopangishwa kwenye seva yako mwenyewe, seva hiyo hutumika kama ilivyo. Ikiwa skrini ya «Seva inahitajika» itatokea, chagua «Ongeza seva yako» na ubandike mfuatano wa muunganisho uliopokea kutoka kwa mwendeshaji (au changanua msimbo wake wa QR) — hujaribiwa kiotomatiki na huongezwa tu inapounganishwa. Ili kuzungumza na watu walio karibu, unaweza pia kuchagua «Anzisha seva kwenye kifaa hiki».
+3. Mpe mtu unayetaka kuzungumza naye ID yako au msimbo wa QR. Ikiwa mwenzako naye amefungua programu, mnaweza kuunganishwa moja kwa moja na kuzungumza. Ikiwa hajaifungua, hubaki imefungwa kwa usiri katika "sanduku la kuhifadhia", na humfikia atakapoifungua. Seva inayobeba sanduku haiwezi kusoma yaliyomo. Barua ambazo hazijafika hutoweka kiotomatiki baada ya siku 7 zaidi.
 
 ## Ahadi (mambo tusiyofanya)
 
@@ -45,10 +45,11 @@ Tunaandika pia upeo kwa ukweli. Kwa ajili ya uwasilishaji, kuna uhifadhi wa muda
 - Kutumia vifaa vingi na akaunti nyingi kwa madhumuni tofauti (kwa kazi na kwa binafsi, kwa mfano. Idadi ya vifaa na akaunti haina kikomo na ni bure)
 - Akiba ya kiotomatiki (kitu kinapobadilika, akiba iliyofungwa kwa usiri huhifadhiwa kiotomatiki kwenye seva yako mwenyewe. Kwenye kifaa kipya, ukisharejesha utambulisho wako, akiba hupatikana kiotomatiki na kukupendekezwa. Mipangilio pia inakuongoza kuhamia kifaa kipya)
 - Jina unalochagua kwa kila mwasiliani (unaweza kubadilisha jina la kila mwasiliani, likihifadhiwa kwenye kifaa hiki tu. Unaweza pia kuchagua kama jina ambalo kila mwasiliani amejiwekea mwenyewe lionyeshwe)
-- Lugha 51 (Kiingereza pamoja na faili 50 za lugha), huchaguliwa kiotomatiki kulingana na lugha ya kifaa chako
+- Lugha 108 (Kiingereza pamoja na faili 107 za lugha), huchaguliwa kiotomatiki kulingana na lugha ya kifaa chako
 - Wasifu wenye picha, stika, kushiriki eneo
 - Amri kama `/help` (aina 71)
 - Hali za nishati zinazolingana na betri yako (kiotomatiki / kawaida / kuokoa nishati / dharura). Betri inapopungua, ukaguzi wa uwasilishaji huachwa kwa vipindi virefu zaidi ili betri idumu zaidi. Kinga kwa majanga na nyakati nyingine ambapo huwezi kuchaji tena
+- Arifa ya usalama (tangazo la usalama): kutoka kwenye kipengee cha «Arifa ya usalama» kwenye upau wa kando, tuma «Niko salama» au «Ninahitaji msaada» kwa anwani zako zote kwa wakati mmoja. Hakuna eneo lililoambatishwa. Mpokeaji anaweza kuthibitisha kwa mguso mmoja, na alama ya usalama hubaki kwenye orodha ya anwani kwa saa 24
 - Vichupo vya chini kwenye simu (Soga / Simu / Anwani / Kadi yangu / Mipangilio. Vichupo vipi vionyeshwe vinaweza kuchaguliwa katika mipangilio)
 - Skrini zinazosomeka kwa urahisi (uangalifu kwa utofauti wa rangi, ukubwa wa maandishi, na kuendesha kwa kibodi pekee)
 

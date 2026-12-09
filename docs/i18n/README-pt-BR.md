@@ -23,9 +23,9 @@ Para detalhes de uso, veja o [manual](MANUAL-pt-BR.md) (versões em outros idiom
 
 ## Como usar (3 passos)
 
-1. Abra o Breeze instalado no seu próprio servidor (ou no endereço que quem instalou informou) e toque em “Começar com um ID aleatório” (você pode digitar um nome, se quiser). Só isso e está pronto (sem cadastro e sem número de telefone). Nesse momento, uma “chave” é criada dentro do seu dispositivo, e ela é a sua identidade.
-2. Passe seu ID ou código QR para a pessoa com quem quer conversar.
-3. Se a outra pessoa também estiver com o aplicativo aberto, vocês se conectam diretamente e conversam. Se ela não estiver com o aplicativo aberto, a mensagem fica guardada, ainda criptografada, em uma “caixa de espera” e é entregue quando ela abrir o aplicativo. O servidor que transporta a caixa de espera não consegue ler o conteúdo. Cartas que não forem entregues são apagadas automaticamente em no máximo 7 dias.
+1. Abra o Breeze. O campo de nome já contém um nome gerado para você — basta tocar em “Começar” e está pronto (você pode editar o nome antes. Sem cadastro e sem número de telefone). Nesse momento, uma “chave” é criada dentro do seu dispositivo, e essa chave se torna a sua identidade. Um ID também é criado automaticamente (você pode definir um @alias depois, no seu perfil).
+2. Conecte-se a um servidor. Se você abriu um Breeze hospedado no seu próprio servidor, esse servidor é usado como está. Se aparecer uma tela “É necessário um servidor”, escolha “Adicionar seu servidor” e cole a sequência de conexão que você recebeu do operador (ou leia o código QR dela) — ela é testada automaticamente e só é adicionada quando conecta. Para falar com pessoas próximas, você também pode escolher “Iniciar um servidor neste dispositivo”.
+3. Passe seu ID ou código QR para a pessoa com quem quer conversar. Se a outra pessoa também estiver com o aplicativo aberto, vocês se conectam diretamente e conversam. Se ela não estiver com o aplicativo aberto, a mensagem fica guardada, ainda criptografada, em uma “caixa de espera” e é entregue quando ela abrir o aplicativo. O servidor que transporta a caixa de espera não consegue ler o conteúdo. Cartas que não forem entregues são apagadas automaticamente em no máximo 7 dias.
 
 ## Promessas (o que não fazemos)
 
@@ -45,10 +45,11 @@ Escrevemos também o alcance, com honestidade. Para fazer a entrega, o servidor 
 - Uso em vários dispositivos e com várias contas (por exemplo, trabalho e pessoal. Tanto o número de dispositivos quanto o de contas é gratuito e ilimitado)
 - Backup automático (quando algo muda, um backup criptografado é salvo automaticamente no seu próprio servidor. Em um novo dispositivo, depois que você recuperar sua identidade, um backup é encontrado automaticamente e oferecido a você. As configurações também orientam você na mudança para um novo dispositivo)
 - Um nome escolhido por você para cada contato (você pode renomear cada contato, guardado apenas neste dispositivo. Você também pode escolher se o nome que cada contato definiu para si será exibido)
-- 51 idiomas (inglês mais 50 arquivos de idioma), selecionados automaticamente de acordo com o idioma do seu dispositivo
+- 108 idiomas (inglês mais 107 arquivos de idioma), selecionados automaticamente de acordo com o idioma do seu dispositivo
 - Perfil com foto, figurinhas e compartilhamento de localização
 - Comandos como `/help` (71 tipos)
 - Modos de energia de acordo com a sua bateria (automático / normal / economia de energia / emergência). À medida que a bateria diminui, as verificações de entrega são espaçadas para a bateria durar mais. Uma proteção para desastres e outras situações em que você não pode recarregar
+- Aviso de segurança (transmissão de segurança): em “Aviso de segurança”, na barra lateral, envie “Estou bem” ou “Preciso de ajuda” para todos os seus contatos de uma vez. Nenhuma localização é anexada. Quem recebe pode confirmar com um toque, e um marcador de segurança permanece na lista de contatos por 24 horas
 - Abas inferiores em um telefone (Conversas / Chamadas / Contatos / Meu cartão / Configurações. Quais abas são exibidas pode ser escolhido nas configurações)
 - Telas fáceis de ler (atenção ao contraste das cores, ao tamanho do texto e à operação apenas com o teclado)
 

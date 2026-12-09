@@ -27,16 +27,26 @@ Chaque fichier est accompagné d'une valeur de contrôle (SHA256SUMS.txt). Si ce
 ### Première configuration
 
 1. Ouvrez l'application.
-2. Appuyez sur « Commencer avec un ID aléatoire ». C'est tout, vous êtes prêt. Ni inscription, ni numéro de téléphone.
+2. Le champ du nom contient déjà un nom généré pour vous. Appuyez simplement sur « Commencer » et vous êtes prêt. Ni inscription, ni numéro de téléphone.
 
-- Si vous saisissez « Votre nom (nom d'affichage) » dans le champ au-dessus du bouton, vous commencez avec ce nom. Vous pouvez aussi appuyer sur le bouton avec le champ vide. Vous pouvez changer le nom d'affichage plus tard, dans la section profil des réglages.
-- Il existe aussi un moyen de créer une identité avec un nom et un ID Breeze que vous choisissez vous-même. Dans ce cas, une phrase de récupération est émise et affichée à l'écran. La phrase de récupération, ce sont les mots qui vous permettent de retrouver cette identité sur un autre appareil. Notez-la sur papier ou dans un endroit sûr.
+- Vous pouvez modifier le nom avant d’appuyer. Si vous l’effacez, vous commencez sous le nom « Anonymous ». Vous pouvez changer le nom affiché plus tard, dans la section profil des réglages.
+- Votre ID Breeze est créé automatiquement. Le nom d’@alias n’est pas choisi à la création ; définissez-le plus tard avec la commande `/alias` ou dans votre profil.
+- Il existe aussi une façon de créer une identité qui délivre une phrase de récupération : « Créer une identité — Gratuit », que l’on trouve en ouvrant « Restaurer un compte existant ». Dans ce cas, une phrase de récupération s’affiche à l’écran. La phrase de récupération est l’ensemble de mots qui vous permet de ramener cette identité sur un autre appareil. Notez-la sur papier ou dans un endroit sûr.
 - Si vous voulez retrouver une identité que vous avez créée auparavant, ouvrez « Restaurer un compte existant » et les méthodes de récupération (restaurer depuis un fichier de sauvegarde, récupérer avec une phrase de récupération, restaurer avec compte + phrase secrète) apparaissent.
 - Quand la création se termine, une carte apparaît pour vous guider afin de protéger votre clé par une phrase secrète (elle ne disparaît pas au bout d'un moment). Pour une identité importante, suivez le guide et ajoutez la protection.
 
 À ce moment-là, une « clé » est créée dans votre appareil. C'est votre identité elle-même.
 **Il n'y a pas de liste de comptes sur le serveur.** Votre identité n'existe que dans votre appareil.
 Ce point devient important dans le chapitre sur la sauvegarde (9).
+
+### Se connecter à un serveur
+
+Quand la création est terminée, un écran « Un serveur est requis » peut apparaître (il n’apparaît pas quand vous avez ouvert un Breeze hébergé sur votre propre serveur, car ce serveur est utilisé tel quel). Breeze n’a pas de serveur officiel, choisissez donc l’une des options suivantes.
+
+- **Démarrer un serveur sur cet appareil** : une entrée pour parler avec des personnes proches. Cet appareil fait office de serveur tant qu’il est là et éveillé. Aucun serveur extérieur n’est utilisé.
+- **Ajouter votre serveur** : collez simplement l’unique « chaîne de connexion » reçue de l’opérateur du serveur. Elle est analysée et la connexion est testée automatiquement, et le serveur n’est ajouté que si la connexion réussit. Vous pouvez aussi scanner un code QR. Quand une chaîne de connexion copiée se trouve dans votre presse-papiers, un bouton pour l’ajouter directement apparaît aussi.
+
+La façon d’héberger un serveur se trouve dans le « guide d’auto-hébergement » séparé.
 
 ### À propos de l'ancienne « identité jetable »
 
@@ -62,7 +72,7 @@ Si l'autre personne a aussi l'application ouverte, vous vous connectez directeme
 
 - Il suffit de saisir un message et de l'envoyer. Vous pouvez aussi envoyer des photos, des stickers et des informations de position.
 - Ouvrez le « + » à côté du champ de saisie et les pièces jointes, les messages vocaux, la saisie vocale, les informations de position, les stickers, le réglage « pas de réponse nécessaire » et davantage apparaissent ensemble.
-- **Envoi de fichiers** : jusqu'à 50 Mo dans les conversations individuelles. Dans les groupes, c'est plus petit, environ 50 Ko.
+- **Envoi de fichiers** : jusqu'à 50 Mo dans les conversations individuelles. Dans les groupes, c'est plus petit, environ 45 Ko.
 - Les fichiers de formats dangereux, comme les fichiers exécutables, sont bloqués automatiquement.
 - Quand l'autre personne n'a pas l'application ouverte, le message attend, toujours chiffré, dans une « boîte de dépôt » et lui est remis lorsqu'elle ouvre l'application. Le serveur qui transporte la boîte de dépôt ne peut pas en lire le contenu. Une lettre qui n'est jamais remise est automatiquement supprimée au bout de **7 jours au maximum**.
 - L'historique des conversations peut être exporté dans un fichier et importé.
@@ -87,7 +97,7 @@ Certaines opérations, comme les réglages et la liaison d'appareils, se font de
 
 - Un groupe peut accueillir jusqu'à **1 000 personnes**.
 - Pour le créer, il suffit de saisir un nom de groupe sous « Créer un groupe » dans « Ajouter un ami » (vous pouvez aussi en créer un avec la commande `/newgroup`). Les invitations se font depuis le « lien d'invitation au groupe ». Les personnes qui reçoivent le lien peuvent participer en saisissant leur nom.
-- On peut aussi envoyer des fichiers dans les groupes, mais la limite est plus petite, environ 50 Ko. Les messages vocaux ne peuvent pas encore être envoyés dans les groupes.
+- On peut aussi envoyer des fichiers dans les groupes, mais la limite est plus petite, environ 45 Ko. Les messages vocaux ne peuvent pas encore être envoyés dans les groupes.
 - Si un membre utilise une ancienne version de l'application, la nouvelle méthode plus sûre (groupe v5) ne peut pas être utilisée dans ce groupe, et un avertissement s'affiche à l'écran. Elle devient active quand tout le monde passe à la dernière version.
 
 ---
@@ -110,7 +120,7 @@ Certaines opérations, comme les réglages et la liaison d'appareils, se font de
 - **Comment créer un compte** : appuyez sur le bouton « + » à côté des onglets de comptes, tout en haut de la liste des correspondants. Saisissez un nom et choisissez un emoji d'icône, et un nouveau compte est créé et sélectionné automatiquement.
 - **Changer de compte** : les onglets de comptes sont toujours affichés tout en haut de la liste des correspondants. Touchez-en un pour changer (sur un ordinateur, vous pouvez aussi changer avec Ctrl+1–9). Touchez un onglet longuement pour le renommer, changer son icône ou le supprimer.
 - Les contacts et les clés sont séparés pour chaque compte. Échangez à nouveau les contacts pour chaque compte.
-- La langue est choisie automatiquement parmi 51 langues, anglais compris, selon la langue de votre appareil.
+- La langue est choisie automatiquement parmi 108 langues, anglais compris, selon la langue de votre appareil.
 
 ---
 
@@ -139,6 +149,16 @@ Dans le réglage « Mode d'énergie », vous pouvez choisir la manière dont la 
 Ce qui use la batterie, ce n'est pas la quantité de communication, mais le nombre de fois où la radio se réveille. Le côté qui envoie n'est donc pas espacé ; seul le côté qui écoute l'est. L'envoi part toujours aussitôt, comme toujours. Quand vous commencez à charger, il revient automatiquement d'un pas vers le côté plus léger.
 
 Sur les appareils qui ne peuvent pas lire automatiquement le niveau de batterie (comme un navigateur sur iPhone), « Automatique » se comporte comme Normal, et un choix manuel fonctionne comme choisi.
+
+### Signal de sécurité
+
+Depuis le bouton « Signal de sécurité » dans la barre latérale, vous pouvez envoyer votre état actuel à tous vos contacts en une fois. Utilisez-le lors d’une catastrophe ou d’une situation semblable.
+
+- Vous ne pouvez envoyer que deux sortes de messages : « Je vais bien » et « J’ai besoin d’aide ». Aucune position n’est jointe.
+- Le côté qui reçoit voit une carte bien visible et peut répondre « Accuser réception » d’une seule touche. Un marqueur de sécurité reste sur la liste des contacts pendant 24 heures.
+- Pour éviter les envois excessifs, les envois répétés sont espacés (5 minutes pour la même sorte, 60 secondes même si vous changez de sorte).
+- Si l’application de l’autre personne ne prend pas en charge le signal de sécurité, il arrive comme un message ordinaire.
+- Dans le mode d’énergie d’urgence, le bouton « Signal de sécurité » est mis en évidence en rouge.
 
 ---
 
@@ -227,7 +247,7 @@ Si quelque chose échoue pendant la mise à jour (par exemple, la vérification 
 |---|---|
 | Un message ne peut pas être envoyé | Vérifiez que l'horloge de votre appareil n'est pas décalée. Si l'horloge est décalée, l'envoi échoue. |
 | Le message n'arrive pas chez l'autre personne | Il attend dans la boîte de dépôt jusqu'à ce que l'autre personne ouvre l'application (7 jours au maximum). |
-| Un fichier ne peut pas être envoyé | Vérifiez que vous ne dépassez pas la limite de taille (50 Mo en individuel, environ 50 Ko dans les groupes) et qu'il n'est pas bloqué comme format dangereux. |
+| Un fichier ne peut pas être envoyé | Vérifiez que vous ne dépassez pas la limite de taille (50 Mo en individuel, environ 45 Ko dans les groupes) et qu'il n'est pas bloqué comme format dangereux. |
 | Les codes de vérification de l'appel ne correspondent pas | Raccrochez et rappelez. Ne continuez pas tant qu'ils ne correspondent pas. |
 | Vous avez oublié la phrase secrète | La récupération est impossible. Créez une nouvelle identité et prévenez à nouveau vos correspondants. |
 | Vous avez perdu votre appareil | Si vous avez une sauvegarde, vous pouvez récupérer sur un nouvel appareil. Sinon, ce sera une nouvelle identité. |
@@ -247,4 +267,4 @@ La comparaison détaillée avec les autres messageries est écrite dans la « pa
 
 ---
 
-*Ce manuel reflète l'état de Breeze au 25 novembre 2026.*
+*Ce manuel reflète l'état de Breeze au 9 décembre 2026.*

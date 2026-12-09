@@ -23,9 +23,9 @@ Instrucțiunile detaliate de utilizare se află în [manual](MANUAL-ro.md) (vers
 
 ## Utilizare (3 pași)
 
-1. Deschideți Breeze instalat pe propriul server (sau adresa pe care v-a comunicat-o persoana care l-a instalat) și apăsați „Începe cu un ID aleatoriu” (dacă doriți, puteți introduce un nume). Cu asta, pregătirea este gata (nu este nevoie nici de înregistrare, nici de număr de telefon). În acel moment, în interiorul dispozitivului se creează o „cheie”, care devine identitatea dumneavoastră.
-2. Dați ID-ul dumneavoastră sau codul QR persoanei cu care doriți să vorbiți.
-3. Dacă și cealaltă persoană a deschis aplicația, vă puteți conecta direct și puteți conversa. Dacă cealaltă persoană nu a deschis-o, mesajul rămâne criptat în „căsuța de păstrare” și este livrat atunci când o deschide. Serverul care transportă căsuța de păstrare nu poate citi conținutul. Scrisorile nelivrate se șterg automat după cel mult 7 zile.
+1. Deschideți Breeze. Câmpul pentru nume conține deja un nume creat pentru dumneavoastră — apăsați pur și simplu „Începe” și sunteți gata (puteți edita numele înainte. Fără înregistrare, fără număr de telefon). În acel moment, în dispozitivul dumneavoastră se creează o „cheie”, iar acea cheie devine identitatea dumneavoastră. Se creează automat și un ID (puteți seta un @alias mai târziu în profilul dumneavoastră).
+2. Conectați-vă la un server. Dacă ați deschis un Breeze găzduit pe propriul dumneavoastră server, acel server este folosit ca atare. Dacă apare un ecran „Este necesar un server”, alegeți „Adaugă serverul tău” și lipiți șirul de conectare primit de la operator (sau scanați codul său QR) — este testat automat și adăugat numai atunci când se conectează. Pentru a vorbi cu persoane din apropiere, puteți alege și „Pornește un server pe acest dispozitiv”.
+3. Dați ID-ul dumneavoastră sau codul QR persoanei cu care doriți să vorbiți. Dacă și cealaltă persoană a deschis aplicația, vă puteți conecta direct și puteți conversa. Dacă cealaltă persoană nu a deschis-o, mesajul rămâne criptat în „căsuța de păstrare” și este livrat atunci când o deschide. Serverul care transportă căsuța de păstrare nu poate citi conținutul. Scrisorile nelivrate se șterg automat după cel mult 7 zile.
 
 ## Promisiuni (ceea ce nu facem)
 
@@ -45,10 +45,11 @@ Din onestitate, scriem și limitele. Pentru livrare, pe server există o păstra
 - Utilizarea separată a mai multor dispozitive și a mai multor conturi (de exemplu pentru serviciu și pentru uz personal; atât numărul de dispozitive, cât și numărul de conturi sunt gratuite și nelimitate)
 - Copie de rezervă automată (când ceva se schimbă, o copie de rezervă criptată este salvată automat pe propriul server. Pe un dispozitiv nou, după ce vă recuperați identitatea, o copie de rezervă este găsită automat și vă este oferită. Setările vă îndrumă și la trecerea la un dispozitiv nou)
 - Un nume ales de dumneavoastră pentru fiecare contact (puteți redenumi fiecare contact; se păstrează numai pe acest dispozitiv. Puteți alege și dacă este afișat numele pe care fiecare contact și l-a setat singur)
-- 51 de limbi (engleza plus 50 de fișiere de limbă), selectate automat pentru a se potrivi cu limba dispozitivului dumneavoastră
+- 108 de limbi (engleza plus 107 de fișiere de limbă), selectate automat pentru a se potrivi cu limba dispozitivului dumneavoastră
 - Profil cu fotografie, stickere, partajarea locației
 - Operare prin comenzi, precum `/help` (71 de tipuri)
 - Moduri de alimentare adaptate bateriei dumneavoastră (automat / normal / economisire a energiei / urgență). Pe măsură ce bateria scade, verificările de livrare sunt spațiate, pentru ca bateria să țină mai mult. O protecție pentru dezastre și alte momente în care nu puteți reîncărca
+- Anunț de siguranță (difuzare de siguranță): din „Anunț de siguranță” în bara laterală, trimiteți „Sunt bine” sau „Am nevoie de ajutor” tuturor contactelor dumneavoastră dintr-o dată. Nu se atașează nicio locație. Partea care primește poate confirma cu o atingere, iar un marcaj de siguranță rămâne pe lista de contacte timp de 24 de ore
 - File inferioare pe un telefon (Conversații / Apeluri / Contacte / Cardul meu / Setări. Ce file sunt afișate poate fi ales în setări)
 - Ecrane ușor de citit (atenție la contrastul culorilor, dimensiunea textului și operarea doar cu tastatura)
 

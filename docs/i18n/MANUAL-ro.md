@@ -27,16 +27,26 @@ Fiecare fișier are atașată o valoare numerică de verificare (SHA256SUMS.txt)
 ### Configurarea inițială
 
 1. Deschideți aplicația.
-2. Apăsați „Începe cu un ID aleatoriu”. Cu asta, pregătirea este gata. Nu este nevoie nici de înregistrare, nici de număr de telefon.
+2. Câmpul pentru nume conține deja un nume creat pentru dumneavoastră. Apăsați pur și simplu „Începe” și sunteți gata. Fără înregistrare, fără număr de telefon.
 
-- Dacă introduceți „Numele dumneavoastră (nume afișat)” în câmpul de deasupra butonului, începeți cu acel nume. Puteți apăsa butonul și cu câmpul gol. Numele afișat poate fi schimbat ulterior, în secțiunea de profil a setărilor.
-- Există și o modalitate de a crea o identitate cu un nume și un ID Breeze alese de dumneavoastră. În acest caz, este emisă o frază de recuperare, afișată pe ecran. Fraza de recuperare este formată din cuvintele care vă permit să readuceți acea identitate pe un alt dispozitiv. Notați-o pe hârtie sau într-un loc sigur.
+- Puteți edita numele înainte de a apăsa. Dacă îl ștergeți, începeți ca „Anonymous”. Puteți schimba numele afișat mai târziu, în secțiunea de profil a setărilor.
+- ID-ul dumneavoastră Breeze este creat automat. Numele @alias nu este ales la creare; setați-l mai târziu cu comanda `/alias` sau în profilul dumneavoastră.
+- Există și o modalitate de a crea o identitate care emite o frază de recuperare: „Creează identitate — gratuit”, care se găsește deschizând „Restaurează un cont existent”. În acest caz, o frază de recuperare este afișată pe ecran. Fraza de recuperare sunt cuvintele care vă permit să readuceți acea identitate pe un alt dispozitiv. Notați-o pe hârtie sau într-un loc sigur.
 - Dacă doriți să readuceți o identitate creată anterior, deschideți „Restaurează un cont existent” și apar metodele de recuperare (restaurare dintr-un fișier de rezervă, recuperare cu o frază de recuperare, restaurare cu cont + frază secretă).
 - Când crearea se termină, apare un card care vă îndrumă să vă protejați cheia cu o frază de acces (nu dispare după un timp). Pentru o identitate importantă, urmați îndrumarea și adăugați protecția.
 
 În acel moment, în interiorul dispozitivului se creează o „cheie”. Aceasta este însăși identitatea dumneavoastră.
 **Lista conturilor nu se află pe server.** Identitatea există numai în interiorul dispozitivului dumneavoastră.
 Acest punct devine important în capitolul despre copiile de rezervă (9).
+
+### Conectarea la un server
+
+Când crearea se termină, poate apărea un ecran „Este necesar un server” (nu apare când ați deschis un Breeze găzduit pe propriul dumneavoastră server, deoarece acel server este folosit ca atare). Breeze nu are un server oficial, așa că alegeți una dintre următoarele.
+
+- **Pornește un server pe acest dispozitiv**: o intrare pentru a vorbi cu persoane din apropiere. Acest dispozitiv acționează ca server cât timp este aici și treaz. Nu se folosește niciun server exterior.
+- **Adaugă serverul tău**: lipiți pur și simplu singurul „șir de conectare” primit de la operatorul serverului. Este analizat și conexiunea este testată automat, iar serverul este adăugat numai atunci când se conectează. Puteți scana și un cod QR. Când un șir de conectare copiat se află în clipboardul dumneavoastră, apare și un buton pentru a-l adăuga direct.
+
+Cum se găzduiește un server este descris în ghidul de instalare separat.
 
 ### Despre fosta „identitate de unică folosință”
 
@@ -62,7 +72,7 @@ Dacă și cealaltă persoană a deschis aplicația, vă puteți conecta direct �
 
 - Este suficient să introduceți mesajul și să îl trimiteți. Se pot trimite și fotografii, stickere și locația.
 - Deschideți „+” de lângă câmpul de introducere și apar împreună atașamentele de fișiere, mesajele vocale, introducerea vocală, informațiile despre locație, stickerele, setarea „nu este nevoie de răspuns” și altele.
-- **Trimiterea de fișiere**: În conversațiile individuale, până la 50 MB. În grup, este mai mică, până la aproximativ 50 KB.
+- **Trimiterea de fișiere**: În conversațiile individuale, până la 50 MB. În grup, este mai mică, până la aproximativ 45 KB.
 - Fișierele în formate periculoase, precum fișierele executabile, sunt blocate automat.
 - Dacă cealaltă persoană nu a deschis aplicația, mesajul rămâne criptat în „căsuța de păstrare” și este livrat atunci când o deschide. Serverul care transportă căsuța de păstrare nu poate citi conținutul. Scrisorile nelivrate se șterg automat după **cel mult 7 zile**.
 - Istoricul conversațiilor poate fi exportat într-un fișier sau importat.
@@ -87,7 +97,7 @@ Unele operațiuni, precum setările și legarea dispozitivelor, se fac prin come
 
 - Într-un grup pot intra până la **1.000 de persoane**.
 - Modul de creare este doar introducerea unui nume de grup la „Creează un grup” din „Adaugă prieten” (puteți crea unul și cu comanda `/newgroup`). Invitația se face din „linkul de invitație în grup”. Persoana care a primit linkul poate participa introducându-și numele.
-- Și în grup se pot trimite fișiere, dar limita este mai mică, aproximativ 50 KB. Mesajele vocale nu pot fi trimise încă în grup.
+- Și în grup se pot trimite fișiere, dar limita este mai mică, aproximativ 45 KB. Mesajele vocale nu pot fi trimise încă în grup.
 - Dacă există membri care folosesc o versiune veche a aplicației, în acel grup nu poate fi folosit noul mod, mai sigur (grup v5), iar pe ecran apare o atenționare. Devine activ atunci când toți trec la cea mai nouă versiune.
 
 ---
@@ -110,7 +120,7 @@ Unele operațiuni, precum setările și legarea dispozitivelor, se fac prin come
 - **Cum se creează un cont**: Apăsați butonul „+” de lângă filele de conturi din partea de sus a listei de contacte. Introduceți un nume și alegeți un emoji ca pictogramă, iar un cont nou este creat și se trece automat la el.
 - **Schimbarea conturilor**: Filele de conturi sunt afișate întotdeauna în partea de sus a listei de contacte. Apăsați una pentru a schimba (pe un computer puteți schimba și cu Ctrl+1–9). Apăsați lung o filă pentru a o redenumi, a-i schimba pictograma sau a o șterge.
 - Contactele și cheile sunt separate pentru fiecare cont. Faceți din nou schimb de contacte pentru fiecare cont.
-- Limba este selectată automat dintre 51 de limbi, inclusiv engleza, în funcție de limba dispozitivului dumneavoastră.
+- Limba este selectată automat dintre 108 de limbi, inclusiv engleza, în funcție de limba dispozitivului dumneavoastră.
 
 ---
 
@@ -139,6 +149,16 @@ Setările se deschid ca un ecran separat. Pe telefon, deschideți-le din fila �
 Ceea ce consumă bateria nu este cantitatea de comunicare, ci de câte ori se trezește radioul. De aceea partea de trimitere nu este spațiată; doar partea de ascultare este. Trimiterea pleacă totuși imediat, ca întotdeauna. Când începeți să încărcați, revine automat cu un pas spre partea mai ușoară.
 
 Pe dispozitivele care nu pot citi automat nivelul bateriei (cum ar fi un browser pe iPhone), „Automat” se comportă ca Normal, iar o alegere manuală funcționează așa cum a fost aleasă.
+
+### Anunț de siguranță
+
+Cu butonul „Anunț de siguranță” din bara laterală, puteți trimite starea dumneavoastră actuală tuturor contactelor dintr-o dată. Folosiți-l într-un dezastru sau o situație similară.
+
+- Puteți trimite doar două feluri: „Sunt bine” și „Am nevoie de ajutor”. Nu se atașează nicio locație.
+- Partea care primește vede un card proeminent și poate răspunde „Confirmă” cu o atingere. Un marcaj de siguranță rămâne pe lista de contacte timp de 24 de ore.
+- Pentru a preveni trimiterea excesivă, trimiterile repetate sunt spațiate (5 minute pentru același fel, 60 de secunde chiar și atunci când schimbați felul).
+- Dacă aplicația celeilalte persoane nu acceptă anunțul de siguranță, acesta sosește ca un mesaj obișnuit.
+- În modul de energie de urgență, butonul „Anunț de siguranță” este evidențiat cu roșu.
 
 ---
 
@@ -227,7 +247,7 @@ Dacă pe parcursul actualizării apare o eroare (de exemplu valoarea de verifica
 |---|---|
 | Mesajul nu poate fi trimis | Verificați dacă ora dispozitivului nu este decalată. Dacă ora este decalată, trimiterea eșuează. |
 | Nu ajunge la cealaltă persoană | Până când cealaltă persoană deschide aplicația, așteaptă în căsuța de păstrare (cel mult 7 zile). |
-| Fișierul nu poate fi trimis | Verificați dacă nu ați depășit limita de dimensiune (individual 50 MB, grup aproximativ 50 KB) și dacă nu a fost blocat ca format periculos. |
+| Fișierul nu poate fi trimis | Verificați dacă nu ați depășit limita de dimensiune (individual 50 MB, grup aproximativ 45 KB) și dacă nu a fost blocat ca format periculos. |
 | Codul de verificare a apelului nu coincide | Închideți apelul și apelați din nou. Nu continuați fără coincidență. |
 | Ați uitat fraza de acces | Restaurarea nu este posibilă. Creați o identitate nouă și anunțați din nou cealaltă persoană. |
 | Ați pierdut dispozitivul | Dacă există o copie de rezervă, puteți recupera pe un dispozitiv nou. Dacă nu, va fi o identitate nouă. |
@@ -247,4 +267,4 @@ Comparația detaliată cu alte servicii de mesagerie este scrisă pe „pagina d
 
 ---
 
-*Acest manual reflectă starea Breeze la 2026-11-25.*
+*Acest manual reflectă starea Breeze la 2026-12-09.*
