@@ -157,6 +157,15 @@ export function createSafetyCheckin(D) {
       to: contact.id, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(),
       payload: enc, ts, ...flags,
     }, contact.pubB64, undefined, false);
+    // Mesh stage 2: the same ciphertext is also offered to the peer mesh
+    // (the deposit above stays the guarantee). Structured sends carry
+    // their routing flag; the degraded text form rides as a plain
+    // envelope, exactly like a typed-in message. Best-effort by design:
+    // a mesh failure must never fail the broadcast.
+    if (D.offerMesh) {
+      try { await D.offerMesh(contact, enc, ts, flags); }
+      catch (e) { D.dbg(e, 'safety-mesh-offer'); }
+    }
     await D.fanOut(contact, wire, ts, flags, {
       ...flags, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name,
     });

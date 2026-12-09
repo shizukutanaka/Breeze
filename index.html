@@ -1531,8 +1531,8 @@ import { createScheduledSend } from './src/app/scheduled-send.js';
 window.__breezeScheduledSend = { createScheduledSend };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
 window.__breezeP2pStats = { createP2pStats, classifyCandidateType, extractPairSample };
-import { createMeshRelay } from './src/app/mesh-relay.js';
-window.__breezeMeshRelay = { createMeshRelay };
+import { createMeshRelay, sanitizeRelayFlags } from './src/app/mesh-relay.js';
+window.__breezeMeshRelay = { createMeshRelay, sanitizeRelayFlags };
 import { createRendezvous, attachManualPeer } from './src/app/rendezvous.js';
 window.__breezeRendezvous = { createRendezvous, attachManualPeer };
 import { createOfflinePairing } from './src/app/offline-pairing.js';
@@ -5899,6 +5899,7 @@ async function initMessenger(dbName) {
     caps.push(CAPS_STICKER); // stage 5 step 5: sticker distribution is always offered
     caps.push(CAPS_LOC); // stage 5 step 6: location sharing is always offered
     caps.push(CAPS_SAFETY); // safety check-in: broadcast statuses are always offered
+    caps.push(CAPS_MESH_TYPED); // mesh stage 2: typed envelopes may ride the peer mesh to/from this build
     // Stage-3 step 5 (plan D5): advertise 'pqxdh' only behind the flag AND only
     // when this bundle actually carries the signed PQ pair — never advertise a
     // capability the served bundle cannot fulfil (a mint failure above degrades
@@ -6166,6 +6167,7 @@ async function initMessenger(dbName) {
   const CAPS_STICKER = 'sticker-v1'; // must match src/app/stickers.js (CAPS_STICKER)
   const CAPS_LOC = 'loc-v1'; // must match src/app/location.js (CAPS_LOC)
   const CAPS_SAFETY = 'safety-v1'; // must match src/app/safety-checkin.js (CAPS_SAFETY)
+  const CAPS_MESH_TYPED = 'mesh-typed-v1'; // mesh stage 2: this build carries typed envelopes (safety/location/sticker) over the peer mesh and honours their routing flags on delivery
 
   function _parsePeerCaps(bundle) {
     if (!bundle) return [];
@@ -10958,6 +10960,7 @@ async function initMessenger(dbName) {
   const _groupLive = globalThis.__breezeGroupLive?.createGroupLive({ devicesFor: _devicesFor, myOtherDevices: _myOtherDevices, relaySend, encryptFor, getSenderKey: getGroupSenderKey, poolMap: _poolMap, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, myRootPub: () => _myAcctRoot || myPubB64, acctRoot: () => (_isSecondaryDevice && _myAcctRoot) ? _myAcctRoot : undefined, groupRatchetV5: () => CONFIG.GROUP_RATCHET_V5, skRedistEvery: () => CONFIG.SK_REDIST_EVERY, authorFields: (gid, ct) => _groupAuthor.sign(gid, ct), authorCapability: gid => _groupAuthor?.capability(gid) });
   _locUI = globalThis.__breezeLocationUI?.createLocationShare({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg,
+    offerMesh: (c, payload, ts, flags) => _offerPeerRelay(c, payload, ts, flags),
     fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
     sendGroupTransport: (c, wire, ts, mid, cb, expiry, canSend) => _sendGroupTransport(c, wire, ts, mid, cb, expiry, canSend),
     fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
@@ -10976,6 +10979,7 @@ async function initMessenger(dbName) {
   const _safetyUI = globalThis.__breezeSafety?.createSafetyCheckin({
     t, esc, dbg: _dbg,
     dbGet, dbPut, dbGetAll, encryptFor, relaySend, appendMsg,
+    offerMesh: (c, payload, ts, flags) => _offerPeerRelay(c, payload, ts, flags),
     fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
     fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
     shouldAlert: (c, text) => _shouldAlert(c, text),
@@ -11039,6 +11043,7 @@ async function initMessenger(dbName) {
 
   const _stickersUI = globalThis.__breezeStickersUI?.createStickersUI({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg, downloadBlob,
+    offerMesh: (c, payload, ts, flags) => _offerPeerRelay(c, payload, ts, flags),
     imgFromFile: (f) => _imgFromFile(f),
     signal: _ac.signal,
     fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
@@ -12473,7 +12478,11 @@ async function initMessenger(dbName) {
           if (msg.type === 'peer_relay_request') { handlePeerRelayRequest(contact, e.data); return; }
           // v3 Peer Relay: delivery of held message
           if (msg.type === 'peer_relay_deliver') {
-            try { await handleIncoming({ from: msg.from, fromPub: '', fromName: '', payload: msg.payload, ts: msg.ts, ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }); } catch(err) { _dbg(err); }
+            // Mesh stage 2: forward the typed-envelope routing flags (strictly
+            // sanitized — a holder can only ever name allowlisted flags) so a
+            // mesh-carried safety/location/sticker envelope routes exactly
+            // like its mailbox copy. Unflagged deliveries are unchanged.
+            try { await handleIncoming({ from: msg.from, fromPub: '', fromName: '', payload: msg.payload, ts: msg.ts, ...(globalThis.__breezeMeshRelay?.sanitizeRelayFlags(msg.flags) || {}), ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }); } catch(err) { _dbg(err); }
             return;
           }
           if (msg.type === 'msg') {
@@ -13380,6 +13389,42 @@ async function initMessenger(dbName) {
     if (held.held) _dbg(null, 'Peer relay: holding msg for ' + held.targetId);
   }
 
+  // Offer an already-encrypted envelope to the peer mesh for an offline
+  // contact: the first connected peer (other than the target) is asked to
+  // hold it until the target connects to them. The mailbox deposit remains
+  // the delivery guarantee; this is only an overlay. Stage 2: typed
+  // envelopes (flags non-empty) are offered ONLY when both the target and
+  // the candidate holder advertise mesh-typed-v1 — an older holder would
+  // drop the routing flags and an older target would route the delivered
+  // copy as plain text, shadowing the correctly flagged mailbox copy.
+  // Caps that cannot be fetched fail closed (no typed offer), matching the
+  // safety caps posture. Untyped envelopes keep the stage-1 behaviour.
+  async function _offerPeerRelay(contact, payload, ts, flags) {
+    if (!_meshRelay || !payload) return false;
+    const targetPeer = peers[contact.pubB64];
+    if (targetPeer?.connected && targetPeer.dc?.readyState === 'open') return false;
+    const cleanFlags = flags ? (globalThis.__breezeMeshRelay?.sanitizeRelayFlags(flags) || {}) : {};
+    const typed = Object.keys(cleanFlags).length > 0;
+    const candidates = Object.entries(peers).filter(([pubB64, p]) =>
+      p.connected && p.dc?.readyState === 'open' && pubB64 !== contact.pubB64);
+    if (!candidates.length) return false;
+    let caps = null;
+    if (typed) {
+      try { caps = await _fetchMemberCapsBatch([contact.id, ...candidates.map(([pubB64]) => pubB64.slice(0, 12))]); }
+      catch(e) { _dbg(e, 'mesh-typed-caps'); }
+      if (!(caps?.[contact.id] || []).includes(CAPS_MESH_TYPED)) return false;
+    }
+    for (const [pubB64, p] of candidates) {
+      if (typed && !(caps?.[pubB64.slice(0, 12)] || []).includes(CAPS_MESH_TYPED)) continue;
+      try {
+        p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: contact.id, payload, ts, ...(typed ? { flags: cleanFlags } : {}) }));
+        _dbg(null, 'Peer relay request sent via ' + pubB64.slice(0, 8));
+        return true;
+      } catch(e) { _dbg(e); }
+    }
+    return false;
+  }
+
   // Deliver held messages when target comes online
   function deliverPeerRelayQueue(targetId) {
     if (!_meshRelay) return;
@@ -13389,7 +13434,7 @@ async function initMessenger(dbName) {
     if (!queue || queue.length === 0) return;
     for (const msg of queue) {
       try {
-        peer.dc.send(JSON.stringify({ type: 'peer_relay_deliver', payload: msg.payload, from: msg.from, ts: msg.ts, ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }));
+        peer.dc.send(JSON.stringify({ type: 'peer_relay_deliver', payload: msg.payload, from: msg.from, ts: msg.ts, ...(msg.flags ? { flags: msg.flags } : {}), ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }));
       } catch(e) { _dbg(e); }
     }
     _dbg(null, 'Peer relay: delivered ' + queue.length + ' msgs to ' + targetId);
