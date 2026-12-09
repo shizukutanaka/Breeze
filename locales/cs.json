@@ -1088,7 +1088,7 @@
   "cmdSectionNetwork": "Zabezpečení sítě",
   "cmdSectionLock": "Zamykací obrazovka",
   "cmdSectionCSP": "Zabezpečení obsahu",
-  "cmdCryptoPqHybrid": "Hybridní plán: X25519 + ML-KEM-768 (až bude k dispozici)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, ve výchozím nastavení zapnuto)",
   "cmdCryptoFwdSec": "✓ Každá zpráva používá jedinečný klíč",
   "cmdCryptoCompression": "✗ záměrně vypnuto (předchází CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Soubory: {0} | 🔖 Záložky: {1}",

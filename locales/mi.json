@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "Haumarutanga Whatunga",
   "cmdSectionLock": "Mata maukati",
   "cmdSectionCSP": "Haumarutanga Ihirangi",
-  "cmdCryptoPqHybrid": "Mahere ranu: X25519 + ML-KEM-768 (ina watea)",
+  "cmdCryptoPqHybrid": "Ranu: X25519 + ML-KEM-768 (PQXDH, kua whakakāhia ā-taunoa)",
   "cmdCryptoFwdSec": "✓ Ka whakamahia e ia karere te kī ahurei",
   "cmdCryptoCompression": "✗ ma te hoahoa (ka karo i te KAUPAPA/TAHI)",
   "cmdInfoFilesBookmarks": "📎 Kōnae: {0} | 🔖 Tohuwāhi: {1}",

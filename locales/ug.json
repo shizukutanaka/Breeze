@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "تور بىخەتەرلىكى",
   "cmdSectionLock": "قۇلۇپ ئېكرانى",
   "cmdSectionCSP": "مەزمۇن بىخەتەرلىكى",
-  "cmdCryptoPqHybrid": "ئارىلاش ماتورلۇق پىلان: X25519 + ML-KEM-768 (بار ۋاقىتتا)",
+  "cmdCryptoPqHybrid": "ئارىلاش: X25519 + ML-KEM-768 (PQXDH، كۆڭۈلدىكى ھالەتتە ئوچۇق)",
   "cmdCryptoFwdSec": "✓ ھەر بىر ئۇچۇردا ئۆزگىچە ئاچقۇچ ئىشلىتىلىدۇ",
   "cmdCryptoCompression": "لايىھىلەش ئارقىلىق ✗ (CRIME / BREACH دىن ساقلىنىدۇ)",
   "cmdInfoFilesBookmarks": "📎 ھۆججەتلىرى: {0} | 🔖 خەتكۈچلىرى: {1}",

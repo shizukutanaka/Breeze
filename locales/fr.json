@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Sécurité réseau",
   "cmdSectionLock": "Écran de verrouillage",
   "cmdSectionCSP": "Sécurité du contenu",
-  "cmdCryptoPqHybrid": "Plan hybride : X25519 + ML-KEM-768 (quand disponible)",
+  "cmdCryptoPqHybrid": "Hybride : X25519 + ML-KEM-768 (PQXDH, activé par défaut)",
   "cmdCryptoFwdSec": "✓ Chaque message utilise une clé unique",
   "cmdCryptoCompression": "✗ désactivé par conception (évite CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Fichiers : {0} | 🔖 Signets : {1}",

@@ -1139,7 +1139,7 @@
   "cmdSectionNetwork": "Keamanan Jaringan",
   "cmdSectionLock": "Layar Kunci",
   "cmdSectionCSP": "Keamanan Konten",
-  "cmdCryptoPqHybrid": "Rencana hibrida: X25519 + ML-KEM-768 (yen kasedhiya)",
+  "cmdCryptoPqHybrid": "Hibrida: X25519 + ML-KEM-768 (PQXDH, urip minangka gawan)",
   "cmdCryptoFwdSec": "✓ Saben pesen nggunakake tombol unik",
   "cmdCryptoCompression": "✗ kanthi desain (nyegah KRIME/PELANGGARAN)",
   "cmdInfoFilesBookmarks": "📎 File: {0} | 🔖 Tetenger: {1}",

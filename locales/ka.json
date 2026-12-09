@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "ქსელის უსაფრთხოება",
   "cmdSectionLock": "დაბლოკვის ეკრანი",
   "cmdSectionCSP": "შინაარსის უსაფრთხოება",
-  "cmdCryptoPqHybrid": "ჰიბრიდული გეგმა: X25519 + ML-KEM-768 (როცა ხელმისაწვდომია)",
+  "cmdCryptoPqHybrid": "ჰიბრიდული: X25519 + ML-KEM-768 (PQXDH, ნაგულისხმევად ჩართულია)",
   "cmdCryptoFwdSec": "✓ თითოეული შეტყობინება იყენებს უნიკალურ გასაღებს",
   "cmdCryptoCompression": "✗ გამორთულია დიზაინით (თავს არიდებს CRIME/BREACH-ს)",
   "cmdInfoFilesBookmarks": "📎 ფაილები: {0} | 🔖 სანიშნეები: {1}",

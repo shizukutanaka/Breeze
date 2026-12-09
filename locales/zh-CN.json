@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "网络安全",
   "cmdSectionLock": "锁屏",
   "cmdSectionCSP": "内容安全",
-  "cmdCryptoPqHybrid": "混合方案：X25519 + ML-KEM-768（可用时）",
+  "cmdCryptoPqHybrid": "混合：X25519 + ML-KEM-768（PQXDH，默认启用）",
   "cmdCryptoFwdSec": "✓ 每条消息使用唯一密钥",
   "cmdCryptoCompression": "✗ 按设计关闭（避免 CRIME/BREACH）",
   "cmdInfoFilesBookmarks": "📎 文件：{0} | 🔖 书签：{1}",

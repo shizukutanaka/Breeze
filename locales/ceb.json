@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "Seguridad sa Network",
   "cmdSectionLock": "Lock Screen",
   "cmdSectionCSP": "Kasegurohan sa sulod",
-  "cmdCryptoPqHybrid": "Hybrid nga plano: X25519 + ML-KEM-768 (kon anaa)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, naka-on isip default)",
   "cmdCryptoFwdSec": "✓ Ang matag mensahe naggamit ug talagsaong yawe",
   "cmdCryptoCompression": "✗ pinaagi sa disenyo (likayan ang KRIMEN/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Mga File: {0} | 🔖 Mga Bookmark: {1}",

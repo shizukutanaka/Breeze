@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Желі қауіпсіздігі",
   "cmdSectionLock": "Құлыптау экраны",
   "cmdSectionCSP": "Мазмұн қауіпсіздігі",
-  "cmdCryptoPqHybrid": "Гибридті жоспар: X25519 + ML-KEM-768 (қолжетімді болғанда)",
+  "cmdCryptoPqHybrid": "Гибридті: X25519 + ML-KEM-768 (PQXDH, әдепкі бойынша қосулы)",
   "cmdCryptoFwdSec": "✓ Әр хабар бірегей кілтті пайдаланады",
   "cmdCryptoCompression": "✗ жобалау бойынша өшірілген (CRIME/BREACH болдырмайды)",
   "cmdInfoFilesBookmarks": "📎 Файлдар: {0} | 🔖 Бетбелгілер: {1}",

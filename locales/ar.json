@@ -1102,7 +1102,7 @@
   "cmdSectionNetwork": "أمان الشبكة",
   "cmdSectionLock": "شاشة القفل",
   "cmdSectionCSP": "أمان المحتوى",
-  "cmdCryptoPqHybrid": "خطة هجينة: X25519 + ML-KEM-768 (عند التوفر)",
+  "cmdCryptoPqHybrid": "هجين: X25519 + ML-KEM-768 (PQXDH، مفعّل افتراضيًا)",
   "cmdCryptoFwdSec": "✓ كل رسالة تستخدم مفتاحًا فريدًا",
   "cmdCryptoCompression": "✗ معطّل بالتصميم (يتجنب CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 الملفات: {0} | 🔖 الإشارات المرجعية: {1}",

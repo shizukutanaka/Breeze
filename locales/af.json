@@ -1012,7 +1012,7 @@
   "cmdSectionNetwork": "Netwerkveiligheid",
   "cmdSectionLock": "Sluit skerm",
   "cmdSectionCSP": "Inhoud",
-  "cmdCryptoPqHybrid": "Hibride plan: X25519 + ML-KEM-768 (wanneer beskikbaar)",
+  "cmdCryptoPqHybrid": "Hibried: X25519 + ML-KEM-768 (PQXDH, by verstek aan)",
   "cmdCryptoFwdSec": "▶ Elke boodskap gebruik unieke sleutel",
   "cmdCryptoCompression": "(Vermy CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "▶ Lêers: {0} ▶ ▶ Boekmerke: {1}",

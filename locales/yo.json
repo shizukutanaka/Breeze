@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "Ààbò Nẹ́tíwọ́ọ̀kì",
   "cmdSectionLock": "Ibojú Ìdènà",
   "cmdSectionCSP": "Ààbò Àkóónú",
-  "cmdCryptoPqHybrid": "Ètò àdàpọ̀: X25519 + ML-KEM-768 (nígbà tí ó bá wà)",
+  "cmdCryptoPqHybrid": "Àdàpọ̀: X25519 + ML-KEM-768 (PQXDH, ó wà ní ṣíṣe nípa àiyipada)",
   "cmdCryptoFwdSec": "✓ Ìránṣẹ́ kọ̀ọ̀kan lo kọ́kọ́rọ́ àrà ọ̀tọ̀",
   "cmdCryptoCompression": "✗ pa ní mọ̀ọ́mọ̀ (yẹra fún CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Àwọn fáìlì: {0} | 🔖 Àwọn àmì ìwé: {1}",

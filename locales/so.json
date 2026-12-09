@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Amniga Shabakadda",
   "cmdSectionLock": "Shaashadda Qufulka",
   "cmdSectionCSP": "Amniga Mawduuca",
-  "cmdCryptoPqHybrid": "Qorshaha isku dhafan: X25519 + ML-KEM-768 (marka la heli karo)",
+  "cmdCryptoPqHybrid": "Isku dhafan: X25519 + ML-KEM-768 (PQXDH, asal ahaan shidan)",
   "cmdCryptoFwdSec": "✓ Fariin kasta waxay isticmaashaa furaha gaarka ah",
   "cmdCryptoCompression": "✗ Dami sida loogu talagalay (ka hortagta DAMBIYADA/JABINTA)",
   "cmdInfoFilesBookmarks": "📎 Faylasha: {0} | 🔖 Calaamadaha: {1}",

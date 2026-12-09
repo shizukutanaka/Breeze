@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "Keamanan Jaringan",
   "cmdSectionLock": "Layar Kunci",
   "cmdSectionCSP": "Keamanan Konten",
-  "cmdCryptoPqHybrid": "Rencana hibrida: X25519 + ML-KEM-768 (saat tersedia)",
+  "cmdCryptoPqHybrid": "Hibrida: X25519 + ML-KEM-768 (PQXDH, aktif secara bawaan)",
   "cmdCryptoFwdSec": "✓ Setiap pesan memakai kunci unik",
   "cmdCryptoCompression": "✗ nonaktif secara desain (menghindari CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Berkas: {0} | 🔖 Penanda: {1}",

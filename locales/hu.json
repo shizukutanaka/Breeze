@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Hálózati biztonság",
   "cmdSectionLock": "Zárolási képernyő",
   "cmdSectionCSP": "Tartalombiztonság",
-  "cmdCryptoPqHybrid": "Hibrid terv: X25519 + ML-KEM-768 (ha elérhető)",
+  "cmdCryptoPqHybrid": "Hibrid: X25519 + ML-KEM-768 (PQXDH, alapértelmezés szerint bekapcsolva)",
   "cmdCryptoFwdSec": "✓ Minden üzenet egyedi kulcsot használ",
   "cmdCryptoCompression": "✗ szándékosan ki (elkerüli a CRIME/BREACH támadást)",
   "cmdInfoFilesBookmarks": "📎 Fájlok: {0} | 🔖 Könyvjelzők: {1}",

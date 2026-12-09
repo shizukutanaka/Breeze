@@ -1088,7 +1088,7 @@
   "cmdSectionNetwork": "Сетевая безопасность",
   "cmdSectionLock": "Экран блокировки",
   "cmdSectionCSP": "Безопасность контента",
-  "cmdCryptoPqHybrid": "Гибридный план: X25519 + ML-KEM-768 (когда доступно)",
+  "cmdCryptoPqHybrid": "Гибрид: X25519 + ML-KEM-768 (PQXDH, включён по умолчанию)",
   "cmdCryptoFwdSec": "✓ Каждое сообщение использует уникальный ключ",
   "cmdCryptoCompression": "✗ отключено по замыслу (избегает CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Файлы: {0} | 🔖 Закладки: {1}",

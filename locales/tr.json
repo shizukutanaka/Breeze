@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Ağ Güvenliği",
   "cmdSectionLock": "Kilit Ekranı",
   "cmdSectionCSP": "İçerik Güvenliği",
-  "cmdCryptoPqHybrid": "Hibrit plan: X25519 + ML-KEM-768 (mevcut olduğunda)",
+  "cmdCryptoPqHybrid": "Hibrit: X25519 + ML-KEM-768 (PQXDH, varsayılan olarak açık)",
   "cmdCryptoFwdSec": "✓ Her mesaj benzersiz anahtar kullanır",
   "cmdCryptoCompression": "✗ tasarımla kapalı (CRIME/BREACH’i önler)",
   "cmdInfoFilesBookmarks": "📎 Dosyalar: {0} | 🔖 Yer işaretleri: {1}",

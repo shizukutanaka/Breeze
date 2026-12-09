@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "ကွန်ရက် လုံခြုံရေး",
   "cmdSectionLock": "လော့ခ် မျက်နှာပြင်",
   "cmdSectionCSP": "အကြောင်းအရာ လုံခြုံရေး",
-  "cmdCryptoPqHybrid": "Hybrid အစီအစဉ်: X25519 + ML-KEM-768 (ရနိုင်သောအခါ)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, မူရင်းအတိုင်း ဖွင့်ထားသည်)",
   "cmdCryptoFwdSec": "✓ မက်ဆေ့ချ်တိုင်းသည် သီးသန့်သော့ သုံးပါသည်",
   "cmdCryptoCompression": "✗ ဒီဇိုင်းအရ ပိတ်ထားသည် (CRIME/BREACH ကို ရှောင်ရှားသည်)",
   "cmdInfoFilesBookmarks": "📎 ဖိုင်များ: {0} | 🔖 မှတ်သားချက်များ: {1}",

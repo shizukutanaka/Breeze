@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "نيٽ ورڪ سيڪيورٽي",
   "cmdSectionLock": "لاڪ اسڪرين",
   "cmdSectionCSP": "مواد جي سيڪيورٽي",
-  "cmdCryptoPqHybrid": "هائبرڊ پلان: X25519 + ML-KEM-768 (جڏهن موجود هجي)",
+  "cmdCryptoPqHybrid": "هائبرڊ: X25519 + ML-KEM-768 (PQXDH، ڊفالٽ طور فعال)",
   "cmdCryptoFwdSec": "✓ هر پيغام منفرد چاٻي استعمال ڪري ٿو",
   "cmdCryptoCompression": "✗ ڊيزائن موجب بند (جرم/ڀڃڪڙي کان بچاءُ لاءِ)",
   "cmdInfoFilesBookmarks": "📎 فائلون: {0} | 🔖 بڪ مارڪس: {1}",

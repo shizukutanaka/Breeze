@@ -1081,7 +1081,7 @@
   "cmdSectionNetwork": "Securitatea rețelei",
   "cmdSectionLock": "Ecran de blocare",
   "cmdSectionCSP": "Securitatea conținutului",
-  "cmdCryptoPqHybrid": "Plan hibrid: X25519 + ML-KEM-768 (când este disponibil)",
+  "cmdCryptoPqHybrid": "Hibrid: X25519 + ML-KEM-768 (PQXDH, activat implicit)",
   "cmdCryptoFwdSec": "✓ Fiecare mesaj folosește o cheie unică",
   "cmdCryptoCompression": "✗ dezactivată prin design (evită CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Fișiere: {0} | 🔖 Marcaje: {1}",

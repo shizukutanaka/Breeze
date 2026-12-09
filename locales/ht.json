@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Sekirite Rezo",
   "cmdSectionLock": "Ekran Fèmen",
   "cmdSectionCSP": "Sekirite Kontni",
-  "cmdCryptoPqHybrid": "Plan ibrid: X25519 + ML-KEM-768 (lè li disponib)",
+  "cmdCryptoPqHybrid": "Ibrid: X25519 + ML-KEM-768 (PQXDH, aktive pa defo)",
   "cmdCryptoFwdSec": "✓ Chak mesaj itilize kle inik",
   "cmdCryptoCompression": "✗ etenn pa konsepsyon (evite KRIM/VYOLASYON)",
   "cmdInfoFilesBookmarks": "📎 Dosye: {0} | 🔖 Makè: {1}",

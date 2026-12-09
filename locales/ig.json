@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "Nchekwa Netwọk",
   "cmdSectionLock": "Ihuenyo Mkpọchi",
   "cmdSectionCSP": "Nchekwa Ọdịnaya",
-  "cmdCryptoPqHybrid": "Atụmatụ ngwakọta: X25519 + ML-KEM-768 (mgbe ọ dị)",
+  "cmdCryptoPqHybrid": "Ngwakọta: X25519 + ML-KEM-768 (PQXDH, agbanyere na ndabara)",
   "cmdCryptoFwdSec": "✓ Ozi ọ bụla na-eji igodo pụrụ iche",
   "cmdCryptoCompression": "✗ gbanyụọ site na nhazi (na-ezere CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Faịlụ: {0} | 🔖 Bookmarks: {1}",

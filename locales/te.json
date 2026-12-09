@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "నెట్‌వర్క్ భద్రత",
   "cmdSectionLock": "లాక్ స్క్రీన్",
   "cmdSectionCSP": "కంటెంట్ భద్రత",
-  "cmdCryptoPqHybrid": "హైబ్రిడ్ ప్రణాళిక: X25519 + ML-KEM-768 (అందుబాటులో ఉన్నప్పుడు)",
+  "cmdCryptoPqHybrid": "హైబ్రిడ్: X25519 + ML-KEM-768 (PQXDH, డిఫాల్ట్‌గా ఆన్)",
   "cmdCryptoFwdSec": "✓ ప్రతి సందేశం ప్రత్యేక కీని ఉపయోగిస్తుంది",
   "cmdCryptoCompression": "✗ రూపకల్పన ప్రకారం ఆఫ్ (CRIME/BREACH ను నివారిస్తుంది)",
   "cmdInfoFilesBookmarks": "📎 ఫైల్‌లు: {0} | 🔖 బుక్‌మార్క్‌లు: {1}",

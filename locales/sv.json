@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Nätverkssäkerhet",
   "cmdSectionLock": "Låsskärm",
   "cmdSectionCSP": "Innehållssäkerhet",
-  "cmdCryptoPqHybrid": "Hybridplan: X25519 + ML-KEM-768 (när tillgänglig)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, på som standard)",
   "cmdCryptoFwdSec": "✓ Varje meddelande använder unik nyckel",
   "cmdCryptoCompression": "✗ av som standard (undviker CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Filer: {0} | 🔖 Bokmärken: {1}",

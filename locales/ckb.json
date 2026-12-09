@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "ئاسایشی تۆڕ",
   "cmdSectionLock": "شاشەی قوفڵ",
   "cmdSectionCSP": "ئاسایشی ناوەڕۆک",
-  "cmdCryptoPqHybrid": "پلانی تێکەڵە: X25519 + ML-KEM-768 (کاتێک بەردەست بێت)",
+  "cmdCryptoPqHybrid": "تێکەڵە: X25519 + ML-KEM-768 (PQXDH، بە شێوەی بنەڕەتی چالاکە)",
   "cmdCryptoFwdSec": "✓ هەر نامەیەک کلیلی بێ هاوتا بەکاردێنێت",
   "cmdCryptoCompression": "✗ کوژاندنەوە بە دیزاین (دوورکەوتنەوە لە تاوان/پێشێلکاری)",
   "cmdInfoFilesBookmarks": "📎 فایلەکان: {0} | 🔖 نیشانەکان: {1}",

@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Netwerkbeveiliging",
   "cmdSectionLock": "Vergrendelscherm",
   "cmdSectionCSP": "Content Security",
-  "cmdCryptoPqHybrid": "Hybride plan: X25519 + ML-KEM-768 (indien beschikbaar)",
+  "cmdCryptoPqHybrid": "Hybride: X25519 + ML-KEM-768 (PQXDH, standaard ingeschakeld)",
   "cmdCryptoFwdSec": "✓ Elk bericht gebruikt unieke sleutel",
   "cmdCryptoCompression": "✗ uit volgens ontwerp (voorkomt CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Bestanden: {0} | 🔖 Bladwijzers: {1}",

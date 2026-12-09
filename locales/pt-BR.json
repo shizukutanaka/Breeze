@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Segurança de Rede",
   "cmdSectionLock": "Tela de Bloqueio",
   "cmdSectionCSP": "Segurança de Conteúdo",
-  "cmdCryptoPqHybrid": "Plano híbrido: X25519 + ML-KEM-768 (quando disponível)",
+  "cmdCryptoPqHybrid": "Híbrido: X25519 + ML-KEM-768 (PQXDH, ativado por padrão)",
   "cmdCryptoFwdSec": "✓ Cada mensagem usa uma chave única",
   "cmdCryptoCompression": "✗ desativada por design (evita CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Arquivos: {0} | 🔖 Favoritos: {1}",

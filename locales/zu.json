@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Ukuphepha komphambo",
   "cmdSectionLock": "Khiya Isihenqo",
   "cmdSectionCSP": "Ukuphepha kokuqukethwe",
-  "cmdCryptoPqHybrid": "Uhlelo lwe-Hybrid: X25519 + ML-KEM-768 (uma itholakala)",
+  "cmdCryptoPqHybrid": "I-Hybrid: X25519 + ML-KEM-768 (PQXDH, ivuliwe ngokuzenzakalelayo)",
   "cmdCryptoFwdSec": "✓ Umlayezo ngamunye usebenzisa ukhiye oyingqayizivele",
   "cmdCryptoCompression": "✗ off by design (avoids CRIME / BREACH)",
   "cmdInfoFilesBookmarks": "📎 Amafayela: {0} | 🔖 Amabhukhimakhi: {1}",

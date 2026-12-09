@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Ցանցային անվտանգություն",
   "cmdSectionLock": "Կողպման էկրան",
   "cmdSectionCSP": "Բովանդակության անվտանգություն",
-  "cmdCryptoPqHybrid": "Հիբրիդ պլան՝ X25519 + ML-KEM-768 (երբ հասանելի է)",
+  "cmdCryptoPqHybrid": "Հիբրիդ՝ X25519 + ML-KEM-768 (PQXDH, լռելյայն միացված է)",
   "cmdCryptoFwdSec": "✓ Յուրաքանչյուր հաղորդագրություն օգտագործում է յուրահատուկ բանալի",
   "cmdCryptoCompression": "✗ անջատվում է ըստ նախագծի (խուսափում է հանցագործությունից/խախտումից)",
   "cmdInfoFilesBookmarks": "📎 Ֆայլեր՝ {0} | 🔖 Նշումներ՝ {1}",

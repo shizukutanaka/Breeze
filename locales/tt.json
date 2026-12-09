@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "Челтәр куркынычсызлыгы",
   "cmdSectionLock": "Экранны бикләү",
   "cmdSectionCSP": "Эчтәлек куркынычсызлыгы",
-  "cmdCryptoPqHybrid": "Гибрид планы: X25519 + ML-KEM-768 (булганда)",
+  "cmdCryptoPqHybrid": "Гибрид: X25519 + ML-KEM-768 (PQXDH, килешү буенча кабызылган)",
   "cmdCryptoFwdSec": "✓ messageәрбер хәбәр уникаль ачкыч куллана",
   "cmdCryptoCompression": "✗ дизайн буенча сүндерелгән (CRIME / BREACH)",
   "cmdInfoFilesBookmarks": "📎 Файллар: {0} | 🔖 Кыстармалар: {1}",

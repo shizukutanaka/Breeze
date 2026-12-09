@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "नेटवर्क सुरक्षा",
   "cmdSectionLock": "लॉक स्क्रीन",
   "cmdSectionCSP": "सामग्री सुरक्षा",
-  "cmdCryptoPqHybrid": "हाइब्रिड योजना: X25519 + ML-KEM-768 (जब उपलब्ध हो)",
+  "cmdCryptoPqHybrid": "हाइब्रिड: X25519 + ML-KEM-768 (PQXDH, डिफ़ॉल्ट रूप से चालू)",
   "cmdCryptoFwdSec": "✓ हर संदेश अद्वितीय कुंजी उपयोग करता है",
   "cmdCryptoCompression": "✗ डिज़ाइन से बंद (CRIME/BREACH से बचता है)",
   "cmdInfoFilesBookmarks": "📎 फ़ाइलें: {0} | 🔖 बुकमार्क: {1}",

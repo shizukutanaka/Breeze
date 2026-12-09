@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "നെറ്റ്‌വർക്ക് സുരക്ഷ",
   "cmdSectionLock": "ലോക്ക് സ്ക്രീൻ",
   "cmdSectionCSP": "ഉള്ളടക്ക സുരക്ഷ",
-  "cmdCryptoPqHybrid": "ഹൈബ്രിഡ് പദ്ധതി: X25519 + ML-KEM-768 (ലഭ്യമാകുമ്പോൾ)",
+  "cmdCryptoPqHybrid": "ഹൈബ്രിഡ്: X25519 + ML-KEM-768 (PQXDH, സ്ഥിരസ്ഥിതിയായി ഓൺ)",
   "cmdCryptoFwdSec": "✓ ഓരോ സന്ദേശവും അദ്വിതീയ കീ ഉപയോഗിക്കുന്നു",
   "cmdCryptoCompression": "✗ രൂപകൽപ്പന പ്രകാരം ഓഫ് (CRIME/BREACH ഒഴിവാക്കുന്നു)",
   "cmdInfoFilesBookmarks": "📎 ഫയലുകൾ: {0} | 🔖 ബുക്ക്മാർക്കുകൾ: {1}",

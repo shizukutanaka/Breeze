@@ -1002,7 +1002,7 @@
   "cmdSectionNetwork": "ネットワークセキュリティ",
   "cmdSectionLock": "ロック画面",
   "cmdSectionCSP": "コンテンツセキュリティ",
-  "cmdCryptoPqHybrid": "ハイブリッド予定: X25519 + ML-KEM-768（利用可能になり次第）",
+  "cmdCryptoPqHybrid": "ハイブリッド: X25519 + ML-KEM-768（PQXDH、既定で有効）",
   "cmdCryptoFwdSec": "✓ メッセージごとに固有の鍵を使用",
   "cmdCryptoCompression": "✗ 無効（CRIME/BREACH対策）",
   "cmdInfoFilesBookmarks": "📎 ファイル: {0} | 🔖 ブックマーク: {1}",

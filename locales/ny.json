@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Chitetezo cha Network",
   "cmdSectionLock": "Shut Screen",
   "cmdSectionCSP": "Chitetezo cha Zamkatimu",
-  "cmdCryptoPqHybrid": "Dongosolo la hybrid: X25519 + ML-KEM-768 (ikapezeka)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, yatsegulidwa kale)",
   "cmdCryptoFwdSec": "✓ Uthenga uliwonse umagwiritsa ntchito kiyi wapadera",
   "cmdCryptoCompression": "✗ kuchoka mwa kapangidwe (kupewa UPANDU / Kuphwanya)",
   "cmdInfoFilesBookmarks": "📎 Mafayilo: {0} | 🔖 Zizindikiro: {1}",
