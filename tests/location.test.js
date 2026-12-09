@@ -240,6 +240,21 @@ describe('location engine runs (send, receive, render)', () => {
     expect(card2).not.toMatch(/onerror|<script|<img/i);
   });
 
+  it('offers a one-shot share to the mesh with the location flag (mesh stage 2)', async () => {
+    stubGeo();
+    const bob = { id: 'bob', name: 'Bob', pubB64: 'pub-bob' };
+    const mesh = [];
+    const a = host({ me: 'alice', contacts: [bob], active: bob, caps: { bob: [CAPS_LOC] },
+      overrides: { offerMesh: async (contact, payload, ts, flags) => { mesh.push({ id: contact.id, payload, ts, flags }); } } });
+    await a.ui.showPanel();
+    a.buttons['.loc-once'].onclick();
+    await settle();
+    expect(a.errors).toEqual([]);
+    expect(mesh).toHaveLength(1);
+    expect(mesh[0]).toMatchObject({ id: 'bob', ts: 1700000000000, flags: { isLocation: true } });
+    expect(mesh[0].payload).toBe(a.sent[0].payload);
+  });
+
   it('sends a one-shot share and the receiver stores it', async () => {
     stubGeo();
     const bob = { id: 'bob', name: 'Bob', pubB64: 'pub-bob' };

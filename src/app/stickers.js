@@ -189,6 +189,12 @@ export function createStickersUI(D) {
       if (!valid()) return cancelled();
       D.appendMsg(label, true, ts, null, null, { msgId, sticker: clean });
       await D.relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: enc, ts, isSticker: true }, contact.pubB64, contact, false, valid);
+      // Mesh stage 2: the same ciphertext is also offered to the peer
+      // mesh (the deposit above stays the guarantee). Best-effort.
+      if (D.offerMesh) {
+        try { await D.offerMesh(contact, enc, ts, { isSticker: true }); }
+        catch (e) { D.dbg(e, 'sticker-mesh-offer'); }
+      }
       if (!valid()) return cancelled();
       D.fanOut(contact, wire, ts, { isSticker: true }, { isSticker: true, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name }, valid);
     }

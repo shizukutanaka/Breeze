@@ -1,5 +1,7 @@
 // ============================================================================
-// MESH PEER RELAY — ANTENNA_PLAN stage 1 (consent + optional persistence).
+// MESH PEER RELAY — ANTENNA_PLAN stage 1 (consent + optional persistence),
+// stage 2 (typed payloads: safety / location / sticker envelopes ride the
+// mesh with their routing flags — see RELAY_FLAG_KEYS below).
 //
 // The relay is only an overlay: mailbox deposit + the sender's outbox remain
 // the delivery guarantee. This factory owns the small store-and-forward queue
@@ -27,6 +29,29 @@
 const DEFAULT_MAX_PER_TARGET = 20;
 const DEFAULT_MAX_PAYLOAD_CHARS = 65536;
 
+// Stage 2: typed payloads (safety / location / sticker) ride the mesh too.
+// The only part of a typed envelope that travels OUTSIDE the ciphertext is
+// its routing flag set — the same flags the mailbox deposit already exposes
+// to the relay server — so the holder learns the envelope's KIND, never its
+// content. The list is a strict allowlist: an unknown or malformed flag is
+// stripped, never forwarded, so a holder (or a buggy sender) cannot reroute
+// an envelope into a receive branch the sender never chose.
+export const RELAY_FLAG_KEYS = ['isSafety', 'isLocation', 'isSticker'];
+
+export function sanitizeRelayFlags(f) {
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return {};
+  const out = {};
+  for (const k of RELAY_FLAG_KEYS) if (f[k] === true) out[k] = true;
+  return out;
+}
+
+function validFlags(f) {
+  if (f === undefined) return true;
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
+  const keys = Object.keys(f);
+  return keys.length > 0 && keys.every(k => RELAY_FLAG_KEYS.includes(k) && f[k] === true);
+}
+
 function validTargetId(targetId) {
   return typeof targetId === 'string' && targetId.length > 0 && targetId.length <= 64
     && targetId !== '__proto__' && targetId !== 'constructor' && targetId !== 'prototype';
@@ -40,7 +65,8 @@ function validStoredEntry(e, maxPayloadChars) {
   return e && typeof e === 'object'
     && typeof e.payload === 'string' && e.payload.length > 0 && e.payload.length <= maxPayloadChars
     && validTs(e.ts)
-    && typeof e.from === 'string' && e.from.length > 0 && e.from.length <= 64;
+    && typeof e.from === 'string' && e.from.length > 0 && e.from.length <= 64
+    && validFlags(e.flags);
 }
 
 export function createMeshRelay(D = {}) {
@@ -68,6 +94,8 @@ export function createMeshRelay(D = {}) {
   function serializeEntry(e) {
     if (!e || e.groupId) return null; // group auth metadata is memory-only in v1
     const out = { payload: e.payload, ts: e.ts, from: e.from };
+    const flags = sanitizeRelayFlags(e.flags);
+    if (Object.keys(flags).length) out.flags = flags;
     return validStoredEntry(out, maxPayloadChars) ? out : null;
   }
 
@@ -110,7 +138,8 @@ export function createMeshRelay(D = {}) {
     if (!validTs(ts)) return { held: false, reason: 'ts' };
     const from = req.groupId ? req.from : contact?.id;
     if (typeof from !== 'string' || !from || from.length > 64) return { held: false, reason: 'from' };
-    const entry = { payload: req.payload, ts, from, ...groupFields(req) };
+    const flags = sanitizeRelayFlags(req.flags);
+    const entry = { payload: req.payload, ts, from, ...groupFields(req), ...(Object.keys(flags).length ? { flags } : {}) };
     const held = remember(targetId, [...(queues.get(targetId) || []), entry]);
     schedulePersist();
     return { held: held.includes(entry), reason: held.includes(entry) ? 'held' : 'expired', targetId, count: held.length };

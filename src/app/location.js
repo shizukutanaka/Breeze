@@ -126,6 +126,14 @@ export function createLocationShare(D) {
       const enc = wire && await D.encryptFor(wire, contact.pubB64);
       if (!enc || canSend && !canSend()) return false;
       await D.relaySend(contact.id, { to: contact.id, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: enc, ts, isLocation: true }, contact.pubB64, undefined, false, canSend);
+      // Mesh stage 2: one-shot shares also ride the peer mesh (same
+      // ciphertext, deposit stays the guarantee). Live ticks are NOT
+      // offered — they supersede each other and would churn the holder's
+      // bounded queue; a live session presumes both sides are around.
+      if (!payload.live && D.offerMesh) {
+        try { await D.offerMesh(contact, enc, ts, { isLocation: true }); }
+        catch (e) { D.dbg(e, 'loc-mesh-offer'); }
+      }
       if (canSend && !canSend()) return false;
       D.fanOut(contact, wire, ts, { isLocation: true }, { isLocation: true, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name }, canSend);
       return true;

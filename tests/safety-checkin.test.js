@@ -127,9 +127,9 @@ describe('cooldown fences', () => {
 });
 
 // --- Engine with fake deps -------------------------------------------------
-function makeEngine({ contacts = [], caps = {}, rateOk = true, persisted = null } = {}) {
+function makeEngine({ contacts = [], caps = {}, rateOk = true, persisted = null, offerMesh = null } = {}) {
   const stores = { messages: new Map(), contacts: new Map(contacts.map((c) => [c.id, { ...c }])) };
-  const calls = { relay: [], fanout: [], appends: [], notifs: 0, cooldownSaved: undefined };
+  const calls = { relay: [], fanout: [], appends: [], notifs: 0, cooldownSaved: undefined, mesh: [] };
   let tsCounter = 1_700_000_000_000;
   const D = {
     t: (k) => k, esc: (s) => String(s), dbg: () => {},
@@ -138,6 +138,7 @@ function makeEngine({ contacts = [], caps = {}, rateOk = true, persisted = null 
     dbGetAll: async (store) => [...stores[store].values()],
     encryptFor: async (wire, pub) => 'enc[' + pub + ']' + wire,
     relaySend: async (to, payload) => { calls.relay.push({ to, payload }); },
+    offerMesh: offerMesh || (async (contact, payload, ts, flags) => { calls.mesh.push({ id: contact.id, payload, ts, flags }); }),
     fanOut: async (contact, wire, ts, extra, sfExtra) => { calls.fanout.push({ id: contact.id, wire, extra, sfExtra }); },
     fetchMemberCapsBatch: async () => caps,
     shouldAlert: () => true, playNotif: () => { calls.notifs++; },
@@ -179,6 +180,32 @@ describe('engine broadcast', () => {
     // The cooldown was recorded and persisted (stamped after the sends,
     // which advanced the fake clock by one tick per recipient).
     expect(calls.cooldownSaved).toEqual({ kind: 'safe', ts: 1_700_000_000_002 });
+  });
+
+  it('offers every send to the mesh: structured with its flag, degraded as plain', async () => {
+    const { engine, calls } = makeEngine({
+      contacts: [CAPABLE, LEGACY],
+      caps: { cap: [CAPS_SAFETY], leg: [] },
+    });
+    const res = await engine.broadcast('safe');
+    expect(res.ok).toBe(true);
+    expect(calls.mesh).toHaveLength(2);
+    const capMesh = calls.mesh.find((m) => m.id === 'cap');
+    expect(capMesh.flags).toEqual({ isSafety: true });
+    expect(capMesh.payload).toBe(calls.relay.find((r) => r.to === 'cap').payload.payload);
+    const legMesh = calls.mesh.find((m) => m.id === 'leg');
+    expect(legMesh.flags).toEqual({});
+    expect(legMesh.payload).toBe(calls.relay.find((r) => r.to === 'leg').payload.payload);
+  });
+
+  it('a failing mesh offer never fails the broadcast', async () => {
+    const { engine } = makeEngine({
+      contacts: [CAPABLE],
+      caps: { cap: [CAPS_SAFETY] },
+      offerMesh: async () => { throw new Error('mesh down'); },
+    });
+    const res = await engine.broadcast('safe');
+    expect(res).toEqual({ ok: true, sent: 1, fellBack: 0, total: 1 });
   });
 
   it('a second broadcast inside the fence sends nothing', async () => {

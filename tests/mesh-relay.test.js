@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createMeshRelay } from '../src/app/mesh-relay.js';
+import { createMeshRelay, sanitizeRelayFlags } from '../src/app/mesh-relay.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -167,10 +167,84 @@ describe('mesh relay factory (src/app/mesh-relay.js)', () => {
   });
 });
 
+describe('mesh relay stage 2: typed envelopes', () => {
+  it('sanitizeRelayFlags keeps only allowlisted true flags', () => {
+    expect(sanitizeRelayFlags({ isSafety: true })).toEqual({ isSafety: true });
+    expect(sanitizeRelayFlags({ isLocation: true, isSticker: true })).toEqual({ isLocation: true, isSticker: true });
+    expect(sanitizeRelayFlags({ isSafety: false, isVoice: true, isFile: true })).toEqual({});
+    expect(sanitizeRelayFlags({ isSafety: 'true' })).toEqual({});
+    expect(sanitizeRelayFlags(null)).toEqual({});
+    expect(sanitizeRelayFlags('isSafety')).toEqual({});
+    expect(sanitizeRelayFlags(['isSafety'])).toEqual({});
+  });
+
+  it('holds a typed envelope with its flags and drains them intact', () => {
+    const { relay } = harness();
+    expect(relay.accept(sender, request('typed-ct', { flags: { isSafety: true } })).held).toBe(true);
+    const drained = relay.drain(target);
+    expect(drained).toHaveLength(1);
+    expect(drained[0].flags).toEqual({ isSafety: true });
+  });
+
+  it('strips unknown or malformed flags but still holds the envelope untyped', () => {
+    const { relay } = harness();
+    expect(relay.accept(sender, request('a', { flags: { isVoice: true } })).held).toBe(true);
+    expect(relay.accept(sender, request('b', { flags: 'isSafety' })).held).toBe(true);
+    expect(relay.accept(sender, request('c', { flags: { isLocation: 1 } })).held).toBe(true);
+    const drained = relay.drain(target);
+    expect(drained).toHaveLength(3);
+    for (const e of drained) expect(e.flags).toBeUndefined();
+  });
+
+  it('persists typed envelopes with their flags and reloads them intact', async () => {
+    const { relay, store } = harness({ persist: true });
+    expect(relay.accept(sender, request('typed-ct', { flags: { isLocation: true } })).held).toBe(true);
+    await relay.flush();
+    const entry = store.state.value.targets[target][0];
+    expect(Object.keys(entry).sort()).toEqual(['flags', 'from', 'payload', 'ts']);
+    expect(entry.flags).toEqual({ isLocation: true });
+
+    const restarted = createMeshRelay({
+      now: () => 1000000, ttlMs: 3600000,
+      enabled: () => true, persistEnabled: () => true,
+      load: store.load, save: store.save, clear: store.clear,
+    });
+    expect(await restarted.load()).toBe(1);
+    expect(restarted.drain(target)[0].flags).toEqual({ isLocation: true });
+  });
+
+  it('drops a stored entry whose flags field is malformed', async () => {
+    const store = backing();
+    store.state.value = { v: 1, targets: { [target]: [
+      { payload: 'bad-flags', ts: 999000, from: sender.id, flags: { isSafety: 'yes' } },
+      { payload: 'good', ts: 999000, from: sender.id, flags: { isSticker: true } },
+    ] } };
+    const relay = createMeshRelay({
+      now: () => 1000000, ttlMs: 3600000,
+      enabled: () => true, persistEnabled: () => true,
+      load: store.load, save: store.save, clear: store.clear,
+    });
+    expect(await relay.load()).toBe(1);
+    const drained = relay.drain(target);
+    expect(drained).toHaveLength(1);
+    expect(drained[0].payload).toBe('good');
+    expect(drained[0].flags).toEqual({ isSticker: true });
+  });
+
+  it('wires the typed offer, the caps gate and flag forwarding through index.html', () => {
+    expect(html).toContain("const CAPS_MESH_TYPED = 'mesh-typed-v1';");
+    expect(html).toContain('caps.push(CAPS_MESH_TYPED);');
+    expect(html).toContain('async function _offerPeerRelay(contact, payload, ts, flags)');
+    expect(html).toContain('...(msg.flags ? { flags: msg.flags } : {})');
+    expect(html).toContain('sanitizeRelayFlags(msg.flags)');
+    expect(html).toContain('offerMesh: (c, payload, ts, flags) => _offerPeerRelay(c, payload, ts, flags),');
+  });
+});
+
 describe('mesh relay deployed wiring', () => {
   it('is an offline-precached deployed ESM bridge', () => {
-    expect(html).toContain("import { createMeshRelay } from './src/app/mesh-relay.js';");
-    expect(html).toContain('window.__breezeMeshRelay = { createMeshRelay };');
+    expect(html).toContain("import { createMeshRelay, sanitizeRelayFlags } from './src/app/mesh-relay.js';");
+    expect(html).toContain('window.__breezeMeshRelay = { createMeshRelay, sanitizeRelayFlags };');
     expect(sw).toContain("'/src/app/mesh-relay.js'");
   });
 

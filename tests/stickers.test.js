@@ -168,6 +168,17 @@ describe('createStickersUI', () => {
     expect(h.getLastTs()).toBe(2000);
   });
 
+  it('offers the sticker ciphertext to the mesh with the sticker flag (mesh stage 2)', async () => {
+    const mesh = [];
+    const h = makeDeps({ offerMesh: async (contact, payload, ts, flags) => { mesh.push({ id: contact.id, payload, ts, flags }); } });
+    const ui = createStickersUI(h.deps);
+    const ok = await ui.send({ pack: 'mine', id: 'wave', img: PNG });
+    expect(ok).toBe(true);
+    expect(mesh).toHaveLength(1);
+    expect(mesh[0]).toMatchObject({ id: 'bob123', ts: 2000, flags: { isSticker: true } });
+    expect(mesh[0].payload).toBe(h.sent[0].env.payload);
+  });
+
   it('falls back to text for emoji stickers and refuses image stickers when 1:1 peer lacks sticker-v1', async () => {
     const h1 = makeDeps({ fetchMemberCapsBatch: async () => ({ bob123: [] }) });
     expect(await createStickersUI(h1.deps).send({ pack: 'builtin', id: 'e0', emoji: '😂' })).toBe(true);
