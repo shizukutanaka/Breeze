@@ -222,7 +222,7 @@ describe('surfacing wiring (index.html / sw.js / locales)', () => {
     const at = contactListSrc.indexOf('if (contacts.length === 0) actions = [');
     expect(at).toBeGreaterThan(-1);
     const block = contactListSrc.slice(at, contactListSrc.indexOf('];', at));
-    expect(block).toContain("label: t('btnInviteFriend'), primary: true");
+    expect(block).toContain("label: t('shareMyContact'), primary: true");
     expect(block).toContain('onClick: () => shareInvite()');
     expect(block).not.toContain('btnMigrateApps');
     expect(block).not.toContain('showMigratePanel');

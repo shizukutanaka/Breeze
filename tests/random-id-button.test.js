@@ -1,15 +1,18 @@
-// Random-ID start (2026-11-25) — the first screen's primary action.
+// One-tap start (2026-11-25 random-ID start; 2026-12-09 friction pass)
+// — the first screen's primary action.
 //
 // What is pinned here:
-//   1. The setup screen leads with ONE primary CTA, "Start with a random
-//      ID", with an optional display-name field in front of it (labelled
-//      yourDisplayName). The named phrase-mode creation is secondary;
-//      the disposable entry is gone (see recovery-disposable.test.js).
+//   1. The setup screen leads with ONE primary CTA, "Get started", with
+//      a display-name field in front of it (labelled yourDisplayName)
+//      that boot prefills with a generated name. There is NO alias
+//      field on the first screen (the handle is set later via /alias);
+//      the phrase-mode creation lives inside the restore expander; the
+//      disposable entry is gone (see recovery-disposable.test.js).
 //   2. The button is wired to _runSetupCreate('random'), which reads
-//      ONLY the random flow's name field (empty → the existing
-//      'Anonymous' default), claims no alias, and creates through
-//      createIdentity's existing random generation path (executed for
-//      real in recovery-disposable.test.js).
+//      the one name field (empty → the existing 'Anonymous' default),
+//      claims no alias in any mode, and creates through createIdentity's
+//      existing random generation path (executed for real in
+//      recovery-disposable.test.js).
 //   3. The setup copy is plain language: no "Identity = crypto key", no
 //      "ECDH + AES-256" — in EN, JA, and every shipped locale.
 //   4. The display name can also be changed from the settings view, and
@@ -42,19 +45,23 @@ function sliceBetween(startMarker, endMarker) {
 const setup = sliceBetween('<div id="msg-setup"', '<!-- Main UI -->');
 
 // ── (1) the setup screen ────────────────────────────────────────────
-describe('setup screen — the random-ID start is the primary action', () => {
-  it('the random button is the one big CTA, with its name field in front of it', () => {
+describe('setup screen — the one-tap start is the primary action', () => {
+  it('the start button is the one big CTA, with its name field in front of it', () => {
     expect(setup).toContain('id="msg-name-random"');
     expect(setup).toContain('data-i18n-ph="yourDisplayName"');
     expect(setup).toContain('class="btn btn-g setup-cta" id="b-msg-setup-random"');
-    expect(setup).toContain('data-i18n="setupRandom"');
-    // The name field belongs to the random flow: it precedes the button,
-    // and the button precedes the named (phrase-mode) creation form.
+    expect(setup).toContain('data-i18n="setupStart"');
+    // The name field precedes the button; the phrase-mode creation is
+    // folded into the restore expander, after the primary action.
     expect(setup.indexOf('id="msg-name-random"')).toBeLessThan(setup.indexOf('id="b-msg-setup-random"'));
-    expect(setup.indexOf('id="b-msg-setup-random"')).toBeLessThan(setup.indexOf('id="msg-name"'));
+    expect(setup.indexOf('id="b-msg-setup-random"')).toBeLessThan(setup.indexOf('id="setup-restore-more"'));
+    expect(setup.indexOf('id="setup-restore-more"')).toBeLessThan(setup.indexOf('id="b-msg-setup"'));
     // Exactly one primary CTA on the screen.
     expect(setup.split('setup-cta')).toHaveLength(2);
     expect(setup).toContain('class="btn btn-o setup-restore" id="b-msg-setup"');
+    // No alias field and no second name field on the first screen.
+    expect(setup).not.toContain('id="msg-alias"');
+    expect(setup).not.toContain('id="msg-name" class');
   });
 
   it('the disposable creation entry is not offered', () => {
@@ -68,16 +75,17 @@ describe('random start — wiring', () => {
   it('the button runs the shared create flow in random mode', () => {
     expect(html).toContain("_DOM.get('b-msg-setup-random')?.addEventListener('click', () => { _runSetupCreate('random'); }, { signal: _ac.signal });");
     // Enter in the name field starts too (enterkeyhint="done").
-    const key = sliceBetween("_DOM.get('msg-name-random')?.addEventListener('keydown'", "_DOM.get('msg-name')?.addEventListener('keydown'");
+    const key = sliceBetween("_DOM.get('msg-name-random')?.addEventListener('keydown'", '// ===== Contacts =====');
     expect(key).toContain("_DOM.get('b-msg-setup-random')?.click()");
   });
 
-  it('random mode reads only its own name field, defaults like the form, and claims no alias', () => {
+  it('every mode reads the one name field, defaults like the form, and claims no alias', () => {
     const fn = sliceBetween('async function _runSetupCreate(disposable', 'if (!await createIdentity(name, alias, disposable)) return;');
-    expect(fn).toContain("disposable === 'random' ? _DOM.get('msg-name-random')?.value.trim().slice(0, 64) || 'Anonymous'");
-    expect(fn).toContain("disposable === 'random' ? '' :");
+    expect(fn).toContain("_DOM.get('msg-name-random')?.value.trim().slice(0, 64) || 'Anonymous'");
+    expect(fn).toContain("const alias = '';");
+    expect(fn).not.toContain('msg-alias');
     // (The slice ends AT the shared `await createIdentity(name, alias,
-    // disposable)` call — every mode, random included, funnels into it.)
+    // disposable)` call — every mode funnels into it.)
   });
 });
 
@@ -86,14 +94,14 @@ describe('setup copy — plain language, no key jargon', () => {
   it('EN says the app makes the ID; the jargon strings are gone', () => {
     expect(html).toContain("featNoRegSub: 'The app creates your ID automatically'");
     expect(html).toContain("featEncryptSub: 'No one else can read your messages'");
-    expect(html).toContain("setupRandom: 'Start with a random ID'");
+    expect(html).toContain("setupStart: 'Get started'");
     expect(html).toContain("yourDisplayName: 'Your name (display name)'");
     expect(html).not.toContain('Identity = crypto key');
     expect(html).not.toContain('ECDH + AES-256');
   });
 
   it('JA carries the real plain-language translations', () => {
-    expect(ja.setupRandom).toBe('ランダムIDで始める');
+    expect(ja.setupStart).toBe('はじめる');
     expect(ja.yourDisplayName).toBe('あなたの名前（表示名）');
     expect(ja.featNoRegSub).toBe('アプリが自動でIDを作ります');
     expect(ja.featEncryptSub).toBe('ほかの誰にも読まれません');
@@ -107,7 +115,7 @@ describe('setup copy — plain language, no key jargon', () => {
     expect(LOCALES.length).toBe(107);
     for (const f of LOCALES) {
       const loc = locale(f);
-      expect(typeof loc.setupRandom, `${f} setupRandom`).toBe('string');
+      expect(typeof loc.setupStart, `${f} setupStart`).toBe('string');
       expect(typeof loc.yourDisplayName, `${f} yourDisplayName`).toBe('string');
       expect(loc.featNoRegSub, `${f} featNoRegSub`).not.toContain('= ');
       expect(loc.featEncryptSub, `${f} featEncryptSub`).not.toContain('ECDH');

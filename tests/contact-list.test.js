@@ -59,7 +59,7 @@ describe('contact-list extraction contract', () => {
     const start = source.indexOf('  async function renderContacts() {');
     const end = source.indexOf('  return { renderContacts };', start);
     const body = source.slice(start, end).replace(/\bD\./g, '');
-    expect(createHash('sha256').update(body).digest('hex')).toBe('aea8f4967fb41ca9af60c999ed1a70b7037b32287183afa4293e8122f87cfaa6');
+    expect(createHash('sha256').update(body).digest('hex')).toBe('165519a76ab94ad83677c8ccce055a241fe2a8509d49d09e1041dacf7931fa18');
   });
 
   it('creates the factory without eagerly reading closure bindings, and wires an inert absent bridge', () => {

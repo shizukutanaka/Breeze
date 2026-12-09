@@ -80,7 +80,7 @@ test('the app boots under the real production CSP with no unsafe-inline', async 
 
   // The strongest signal that the inline bundle actually executed: the app rendered its setup UI.
   // If the hash were stale the script would be blocked and this would never appear.
-  await expect(page.locator('#msg-name')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('#msg-name-random')).toBeVisible({ timeout: 15_000 });
 
   const violations = await page.evaluate(() => window.__cspViolations || []);
   expect(violations, `CSP violations: ${JSON.stringify(violations)}`).toEqual([]);
@@ -110,6 +110,6 @@ test('a stale script hash is actually fatal (proves the boot test has teeth)', a
   const page = await ctx.newPage();
   await page.goto('/');
   // The inline bundle must be blocked, so the app never initialises its setup input.
-  await expect(page.locator('#msg-name')).toBeHidden({ timeout: 5_000 });
+  await expect(page.locator('#msg-name-random')).toBeHidden({ timeout: 5_000 });
   await ctx.close();
 });

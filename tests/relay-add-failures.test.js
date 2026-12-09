@@ -181,13 +181,16 @@ describe('relay add failure reasons (A2)', () => {
 
 describe('relay add failure surfacing (source + i18n)', () => {
   it('_addRelayFlow and _setContactHomeFlow reference the two new failure keys', () => {
+    // Since the 2026-12-09 one-field dialog, _addRelayFlow routes every
+    // error through the shared _relayAddErrorKey mapping instead of an
+    // inline copy — the mapping itself is what must carry the keys.
     const addFlow = extractFunction('_addRelayFlow');
-    expect(addFlow).toContain("timeout: 'relayAddTimeout'");
-    expect(addFlow).toContain("'not-breeze': 'relayAddNotBreeze'");
+    expect(addFlow).toContain('_relayAddErrorKey');
     const mapping = extractPlainFunction('_relayAddErrorKey');
     expect(mapping).toContain("timeout: 'relayAddTimeout'");
     expect(mapping).toContain("'not-breeze': 'relayAddNotBreeze'");
     expect(mapping).toContain("insecure: 'relayAddInsecure'");
+    expect(mapping).toContain("'pin-mismatch': 'relayPinMismatch'");
     const homeFlow = extractFunction('_setContactHomeFlow');
     expect(homeFlow).toContain('relayAddTimeout');
     expect(homeFlow).toContain('relayAddNotBreeze');

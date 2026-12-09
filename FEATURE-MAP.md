@@ -4,7 +4,7 @@
 記載はすべて現行コード（`index.html` / `_worker.js` / `src/app/` / `src/crypto/`）の実測に基づく。コードに存在しない機能は載せていない。
 
 **現行の約束（地図の前提）**
-- サーバー必須。初回起動時はサーバーゲート（`#msg-server-gate` / `#msg-server-gate-panel`）が出て、入口は「自分のサーバーを追加」（`.server-gate-add`）かローカルルーム（`.server-gate-local`）だけ。公式サーバーは存在しない。
+- サーバー必須。初回起動時はサーバーゲート（`#msg-server-gate` / `#msg-server-gate-panel`）が出て、入口はローカルルーム（`.server-gate-local`、主ボタン）か「自分のサーバーを追加」（`.server-gate-add`、副ボタン）だけ。クリップボードに接続文字列がある時だけ `.server-gate-clipboard` も出る。公式サーバーは存在しない。
 - BYOK（鍵は端末内生成、サーバーは暗号化済みの中継しかしない）。
 - 招待は身元（公開鍵）・連絡先の交換だけ。
 - メッシュ中継（オフライン配送のメッシュ中継）は現行 main に存在しない。ここにも載せない。
@@ -22,8 +22,8 @@
 
 | 画面 | 到達方法 | 識別子 |
 |---|---|---|
-| セットアップ画面（初回） | アカウント未作成で起動 | `#msg-setup`、名前入力 `#msg-name`、エイリアス `#msg-alias`、作成 `#b-msg-setup`、ランダム名 `#b-msg-setup-random`、復元トグル `#b-msg-setup-restore-toggle`（展開で `#setup-restore-more`: 復元 `#b-msg-setup-restore` / フレーズ `#b-msg-setup-phrase` / シンプル復元 `#b-msg-setup-simple-restore`） |
-| サーバーゲート（全画面オーバーレイ） | サーバー未設定のままメイン画面へ入った時 | `#msg-server-gate`、ボタン `.server-gate-add` / `.server-gate-local` / `.server-gate-join` |
+| セットアップ画面（初回） | アカウント未作成で起動 | `#msg-setup`、名前入力 `#msg-name-random`（生成名を prefill）、開始 `#b-msg-setup-random`（唯一の主ボタン）、復元トグル `#b-msg-setup-restore-toggle`（展開で `#setup-restore-more`: フレーズ作成 `#b-msg-setup` / 復元 `#b-msg-setup-restore` / フレーズ `#b-msg-setup-phrase` / シンプル復元 `#b-msg-setup-simple-restore`）。エイリアス入力は初回画面に無く、後から `/alias` で設定 |
+| サーバーゲート（全画面オーバーレイ） | サーバー未設定のままメイン画面へ入った時 | `#msg-server-gate`、ボタン `.server-gate-local`（主） / `.server-gate-add` / `.server-gate-clipboard`（条件付き） / `.server-gate-join` |
 | メイン画面 | セットアップ完了後 | `#msg-main`。サイドバー `#msg-sidebar` + チャット領域 `.chat-area` |
 | 会話画面 | サイドバーの連絡先をクリック（`openConversation`） | ヘッダ `#msg-conv-header`、メッセージ一覧 `#msg-messages`、入力バー `#msg-input-bar` |
 | 設定画面（専用スクリーン） | 設定タブ／サイドバー歯車 `#b-msg-settings`／`/settings` コマンド | `#settings-view`（開くのは `openSettingsView()`、戻る `#b-settings-back`、本体 `#settings-body`、マークアップ生成は `src/app/settings-panel.js` `settingsPanelHtml`） |
@@ -230,7 +230,7 @@
 
 | 機能 | UI での到達方法 | 識別子 | 備考 |
 |---|---|---|---|
-| サーバー（リレー）追加 | サーバーゲート `.server-gate-add`／設定「サーバー」→ add-relay | `data-action="add-relay"`、追加時に fingerprint 確認 `relayAddConfirm` | 公式サーバーなし。自分で立てるか既知のリレーを追加 |
+| サーバー（リレー）追加 | サーバーゲート `.server-gate-add`／設定「サーバー」→ add-relay | `data-action="add-relay"`、接続文字列ダイアログ `src/app/setup-flow.js`（貼り付け／QR→自動テスト→成功時のみ追加可。fingerprint は情報表示のみでピンは従来どおり attestation 由来） | 公式サーバーなし。自分で立てるか既知のリレーを追加 |
 | リレー削除 | 設定「サーバー」各行の remove-relay | `data-action="remove-relay"` | origin リレーは削除不可 |
 | リレー状態/ fingerprint | 設定「サーバー」各行に自動表示 | `data-relay-status` / `data-relay-fp` | |
 | マルチリレー fanout | 設定 `fanout`（1〜3） | `data-setting="fanout"` | |
@@ -384,7 +384,7 @@
 |---|---|---|
 | ローカルルーム行 | `data-action="stop-local-room"` | ルーム参加/ホスト中のみ表示 |
 | リレー一覧行 | `data-action="remove-relay"`、`data-relay-status`、`data-relay-fp` | リレーごとに生成 |
-| リレー追加 | `data-action="add-relay"` | fingerprint 確認あり |
+| リレー追加 | `data-action="add-relay"` | 接続文字列の自動テスト成功時のみ追加可（fingerprint は結果表示） |
 | fanout | `data-setting="fanout"`（`_settings.fanout`、1–3） | select |
 | 電力モード | `data-setting="power-mode"`（`_settings.powerMode`、auto/normal/saver/emergency） | |
 | リレーオンリー | `data-setting="relay-only"`（`_settings.relayOnly`） | |

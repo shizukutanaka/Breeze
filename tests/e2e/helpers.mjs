@@ -27,20 +27,16 @@ export function seedConsent(page) {
   });
 }
 
-// Submits the setup form's default create button. Since recovery-plan step 3 that path
-// first shows the one-time recovery-phrase dialog (OK stays disabled until "I have saved
-// my recovery phrase" is ticked) whenever the browser has X25519 + Ed25519 WebCrypto;
-// browsers without them skip straight to the messenger. Handle both, with the passphrase
-// left empty (optional by design).
+// Submits the setup form through its one primary action: the name field
+// (#msg-name-random, prefilled with a generated name) plus "Get started"
+// (#b-msg-setup-random), which creates a modeless identity with no
+// recovery-phrase dialog. The phrase-mode create button still exists
+// inside the restore expander; specs that need a recovery phrase use the
+// in-app kit flow instead.
 export async function submitSetup(page) {
   await page.context().grantPermissions(['notifications']);
-  await page.locator('#b-msg-setup').click();
-  const saved = page.locator('dialog[open] .rp-saved');
-  await page.locator('dialog[open] .rp-saved, #msg-main:not(.hidden)').first().waitFor();
-  if (await saved.isVisible()) {
-    await saved.check();
-    await page.locator('dialog[open] button[value="ok"]').click();
-  }
+  await page.locator('#b-msg-setup-random').click();
+  await page.locator('#msg-main:not(.hidden)').first().waitFor();
 }
 
 export function readMyPub(page) {
@@ -68,22 +64,25 @@ export async function createRandomIdentity(page, name, { navigate = true } = {})
 }
 
 // Drives the distribution-mode server gate's "Add your server" flow against a
-// real attesting relay URL: prompt -> Ed25519 attestation -> fingerprint confirm
+// real attesting relay URL: connection-string dialog -> automatic Ed25519
+// attestation check (the ready line shows URL + fingerprint) -> Add relay
 // -> post-add invite prompt -> gate cleared.
 export async function addServerViaGate(page, relayUrl, { expectedFingerprint, acceptInvitePrompt = false } = {}) {
   const gate = page.locator('#msg-server-gate-panel');
   await expect(gate).toBeVisible();
   await gate.locator('.server-gate-add').click();
 
-  const urlPrompt = page.locator('dialog[open]').filter({ has: page.locator('.modal-input') });
-  await expect(urlPrompt).toBeVisible();
-  await urlPrompt.locator('.modal-input').fill(relayUrl);
-  await urlPrompt.locator('button[value="ok"]').click();
+  const connectDialog = page.locator('.qr-modal').filter({ has: page.locator('textarea') });
+  await expect(connectDialog).toBeVisible();
+  await connectDialog.locator('textarea').fill(relayUrl);
 
-  const fpDialog = page.locator('dialog[open]').filter({ hasText: expectedFingerprint || relayUrl });
-  await expect(fpDialog).toBeVisible({ timeout: 15_000 });
-  if (expectedFingerprint) await expect(fpDialog).toContainText(expectedFingerprint);
-  await fpDialog.locator('button[value="ok"]').click();
+  const ready = connectDialog.locator('.cmd-title');
+  await expect(ready).toContainText(relayUrl.replace(/\/$/, ''), { timeout: 15_000 });
+  if (expectedFingerprint) await expect(ready).toContainText(expectedFingerprint);
+  const addBtn = connectDialog.locator('button').filter({ hasText: 'Add relay' });
+  await expect(addBtn).toBeEnabled();
+  await addBtn.click();
+  await expect(connectDialog).toBeHidden();
 
   const invitePrompt = page.locator('dialog[open]').filter({ hasText: 'Server added' });
   await expect(invitePrompt).toBeVisible({ timeout: 15_000 });
@@ -104,14 +103,20 @@ export async function addServerViaGate(page, relayUrl, { expectedFingerprint, ac
 export async function createIdentity(page, name, { navigate = true, alias = '' } = {}) {
   await seedConsent(page);
   if (navigate) await page.goto('/');
-  await page.locator('#msg-name').fill(name);
-  // Optional @alias typed into the setup form: identity creation claims it
-  // through the real client path (bundle upload first, then the signed +
-  // PoW alias claim — recovery-plan step 5), so specs get a genuinely
-  // registered handle without touching the Worker API directly.
-  if (alias) await page.locator('#msg-alias').fill(alias);
+  await page.locator('#msg-name-random').fill(name);
   await submitSetup(page);
-  await expect(page.locator('#msg-main')).toBeVisible(alias ? { timeout: 60_000 } : {});
+  await expect(page.locator('#msg-main')).toBeVisible();
+  // Optional @alias: the setup form no longer carries an alias field (the
+  // friction pass removed it from the first screen), so claim it through
+  // the real client path instead — the `/alias` command (bundle upload
+  // first, then the signed + PoW alias claim — recovery-plan step 5) —
+  // so specs get a genuinely registered handle without touching the
+  // Worker API directly.
+  if (alias) {
+    await page.locator('#msg-input').fill(`/alias ${alias}`);
+    await page.locator('#msg-input').press('Enter');
+    await expect(page.locator('.toast-container')).toContainText(alias, { timeout: 90_000 });
+  }
   return readMyPub(page);
 }
 

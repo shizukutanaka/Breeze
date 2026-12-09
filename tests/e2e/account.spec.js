@@ -38,7 +38,7 @@ test('a second account is reachable, isolated, and switching back restores the f
   await avatarPrompt.locator('[value="ok"]').click(); // accept the preset avatar
 
   await expect(page.locator('#msg-setup')).toBeVisible();
-  await page.locator('#msg-name').fill('Personal');
+  await page.locator('#msg-name-random').fill('Personal');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
   // The second account starts clean: its own database, so account 1's contact is absent.
@@ -114,7 +114,7 @@ test('switching away from a freshly-created account does not leak its event list
   test.setTimeout(90_000);
   await page.addInitScript(() => { try { localStorage.setItem('brz-consent', String(Date.now())); } catch {} });
   await page.goto('/');
-  await page.locator('#msg-name').fill('Leak Check');
+  await page.locator('#msg-name-random').fill('Leak Check');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 
@@ -139,7 +139,7 @@ test('switching away from a freshly-created account does not leak its event list
   await avatarPrompt.locator('[value="ok"]').click();
   await expect(page.locator('.acc-add')).toBeVisible();
   if (await page.locator('#msg-setup').isVisible().catch(() => false)) {
-    await page.locator('#msg-name').fill('Acc2');
+    await page.locator('#msg-name-random').fill('Acc2');
     await submitSetup(page);
     await expect(page.locator('#msg-main')).toBeVisible();
   }
@@ -179,7 +179,7 @@ test('switching away from a freshly-created account does not leak its event list
 test('a freshly-created identity gets its short-ID display and a "Session started" audit entry on its first session', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('brz-consent', String(Date.now())); } catch {} });
   await page.goto('/');
-  await page.locator('#msg-name').fill('Fresh Session Check');
+  await page.locator('#msg-name-random').fill('Fresh Session Check');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 
@@ -226,7 +226,7 @@ test('turning off /focus, switching accounts, does not leave the old account\'s 
     window.clearTimeout = function(id) { window.__focusTimers.delete(id); return origClear(id); };
   });
   await page.goto('/');
-  await page.locator('#msg-name').fill('Focus A');
+  await page.locator('#msg-name-random').fill('Focus A');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 
@@ -243,7 +243,7 @@ test('turning off /focus, switching accounts, does not leave the old account\'s 
   const avatarPrompt = page.locator('dialog[aria-labelledby]');
   await avatarPrompt.locator('[value="ok"]').click();
   if (await page.locator('#msg-setup').isVisible().catch(() => false)) {
-    await page.locator('#msg-name').fill('Focus B');
+    await page.locator('#msg-name-random').fill('Focus B');
     await submitSetup(page);
     await expect(page.locator('#msg-main')).toBeVisible();
   }

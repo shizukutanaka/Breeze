@@ -264,8 +264,9 @@ describe('index.html — seed-derived creation and phrase restore (the drill)', 
     idStore.clear(); db._stores.contacts.clear();
 
     const restore = buildRestoreFns(db, {
-      promptResult: { phrase: create.shown.phrase, passphrase: PASS, kitFile: null },
-      domValues: { 'msg-name': 'Drill', 'msg-alias': '' },
+      // Name/alias ride the restore dialog's own fields since the
+      // 2026-12-09 friction pass removed them from the setup screen.
+      promptResult: { phrase: create.shown.phrase, passphrase: PASS, kitFile: null, name: 'Drill', alias: '' },
     });
     await restore.restoreFromPhrase();
     const keys2 = idStore.get('keys');
@@ -313,8 +314,7 @@ describe('index.html — seed-derived creation and phrase restore (the drill)', 
       return { ok: false };
     };
     const restore = buildRestoreFns(db, {
-      promptResult: { phrase: create.shown.phrase, passphrase: 'WRONG-pass', kitFile: null },
-      domValues: { 'msg-name': 'Drill', 'msg-alias': 'drill' },
+      promptResult: { phrase: create.shown.phrase, passphrase: 'WRONG-pass', kitFile: null, name: 'Drill', alias: 'drill' },
       api: 'https://relay.invalid', postAPIRaw,
     });
     await restore.restoreFromPhrase();
@@ -336,8 +336,7 @@ describe('index.html — seed-derived creation and phrase restore (the drill)', 
       return { ok: false };
     };
     const restore = buildRestoreFns(db, {
-      promptResult: { phrase: create.shown.phrase, passphrase: PASS, kitFile: null },
-      domValues: { 'msg-name': 'Drill', 'msg-alias': 'drill' },
+      promptResult: { phrase: create.shown.phrase, passphrase: PASS, kitFile: null, name: 'Drill', alias: 'drill' },
       api: 'https://relay.invalid', postAPIRaw,
     });
     await restore.restoreFromPhrase();
