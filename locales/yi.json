@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "נעץ זיכערהייַט",
   "cmdSectionLock": "לאַק סקרין",
   "cmdSectionCSP": "אינהאַלט זיכערהייַט",
-  "cmdCryptoPqHybrid": "היבריד פּלאַן: X25519 + ML-KEM-768 (ווען בנימצא)",
+  "cmdCryptoPqHybrid": "היבריד: X25519 + ML-KEM-768 (PQXDH, אָנגעצונדן ווי אַ סטאַנדאַרט)",
   "cmdCryptoFwdSec": "✓ יעדער אָנזאָג ניצט יינציק שליסל",
   "cmdCryptoCompression": "✗ אַוועק דורך פּלאַן (אַוווידז פאַרברעכן / בריטש)",
   "cmdInfoFilesBookmarks": "📎 טעקעס: {0} | 🔖 בוקמאַרקס: {1}",

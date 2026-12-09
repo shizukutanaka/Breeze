@@ -1012,7 +1012,7 @@
   "cmdSectionNetwork": "Netwurkfeiligens",
   "cmdSectionLock": "Byldskerm op slot dwaan",
   "cmdSectionCSP": "Ynhâld befeiliging",
-  "cmdCryptoPqHybrid": "Hybrid pland: X25519 + ML-kes- 768 (as beskikber)",
+  "cmdCryptoPqHybrid": "Hybride: X25519 + ML-KEM-768 (PQXDH, standert oan)",
   "cmdCryptoFwdSec": "▶ Eltse berjocht hat in unike kaai brûktName",
   "cmdCryptoCompression": "▶ útskeakele troch ûntwerpen (werhelje as CRIME/ BREACH)",
   "cmdInfoFilesBookmarks": "Triemmen: {0} ▶ ▶ Blêdwizers: {1}",

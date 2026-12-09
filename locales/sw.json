@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Usalama wa Mtandao",
   "cmdSectionLock": "Skrini ya Kufunga",
   "cmdSectionCSP": "Usalama wa Maudhui",
-  "cmdCryptoPqHybrid": "Mpango wa mseto: X25519 + ML-KEM-768 (wakati unapatikana)",
+  "cmdCryptoPqHybrid": "Mseto: X25519 + ML-KEM-768 (PQXDH, imewashwa kwa chaguo-msingi)",
   "cmdCryptoFwdSec": "✓ Kila ujumbe unatumia ufunguo wa kipekee",
   "cmdCryptoCompression": "✗ imezimwa kwa kubuni (inaepuka CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Faili: {0} | 🔖 Alamisho: {1}",

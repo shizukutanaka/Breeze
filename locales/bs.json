@@ -1019,7 +1019,7 @@
   "cmdSectionNetwork": "Mrežne sigurnosti",
   "cmdSectionLock": "Zaključaj ekran",
   "cmdSectionCSP": "Sigurnost sadržaja",
-  "cmdCryptoPqHybrid": "Hibridni plan: X25519 + ML-KEM-768, kada je dostupan",
+  "cmdCryptoPqHybrid": "Hibrid: X25519 + ML-KEM-768 (PQXDH, podrazumijevano uključeno)",
   "cmdCryptoFwdSec": "Svaka poruka koristi jedinstveni ključ",
   "cmdCryptoCompression": "‹ isključeno po dizajnu (izbjegava KRIM/BREACH)",
   "cmdInfoFilesBookmarks": "(4) datoteke: {0} NTX zabilješke: {1}",

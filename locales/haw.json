@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "Palekana Pūnaewele",
   "cmdSectionLock": "Laka pale",
   "cmdSectionCSP": "Palekana maʻiʻo",
-  "cmdCryptoPqHybrid": "Hoʻolālā Hybrid: X25519 + ML-KEM-768 (inā loaʻa)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, hoʻā ʻia ma ke ʻano paʻamau)",
   "cmdCryptoFwdSec": "✓ Ke hoʻohana nei kēlā me kēia memo i ke kī kūikawā",
   "cmdCryptoCompression": "✗ ma ka hoʻolālā ʻana (ʻalo i ka CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Kōnae: {0} | 🔖 Nā kaha puke: {1}",

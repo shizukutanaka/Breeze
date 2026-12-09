@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "Network Security",
   "cmdSectionLock": "Lock Screen",
   "cmdSectionCSP": "Content Security",
-  "cmdCryptoPqHybrid": "Hybrid plan: X25519 + ML-KEM-768 (when available)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, on by default)",
   "cmdCryptoFwdSec": "✓ Each message uses unique key",
   "cmdCryptoCompression": "✗ off by design (avoids CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Files: {0} | 🔖 Bookmarks: {1}",

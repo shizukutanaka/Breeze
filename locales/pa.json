@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "ਨੈੱਟਵਰਕ ਸੁਰੱਖਿਆ",
   "cmdSectionLock": "ਲੌਕ ਸਕ੍ਰੀਨ",
   "cmdSectionCSP": "ਸਮੱਗਰੀ ਸੁਰੱਖਿਆ",
-  "cmdCryptoPqHybrid": "ਹਾਈਬ੍ਰਿਡ ਯੋਜਨਾ: X25519 + ML-KEM-768 (ਜਦੋਂ ਉਪਲਬਧ ਹੋਵੇ)",
+  "cmdCryptoPqHybrid": "ਹਾਈਬ੍ਰਿਡ: X25519 + ML-KEM-768 (PQXDH, ਮੂਲ ਰੂਪ ਵਿੱਚ ਚਾਲੂ)",
   "cmdCryptoFwdSec": "✓ ਹਰ ਸੁਨੇਹਾ ਵਿਲੱਖਣ ਕੁੰਜੀ ਵਰਤਦਾ ਹੈ",
   "cmdCryptoCompression": "✗ ਡਿਜ਼ਾਈਨ ਅਨੁਸਾਰ ਬੰਦ (CRIME/BREACH ਤੋਂ ਬਚਦਾ ਹੈ)",
   "cmdInfoFilesBookmarks": "📎 ਫ਼ਾਈਲਾਂ: {0} | 🔖 ਬੁੱਕਮਾਰਕ: {1}",

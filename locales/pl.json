@@ -1088,7 +1088,7 @@
   "cmdSectionNetwork": "Bezpieczeństwo sieci",
   "cmdSectionLock": "Ekran blokady",
   "cmdSectionCSP": "Bezpieczeństwo treści",
-  "cmdCryptoPqHybrid": "Plan hybrydowy: X25519 + ML-KEM-768 (gdy dostępne)",
+  "cmdCryptoPqHybrid": "Hybryda: X25519 + ML-KEM-768 (PQXDH, domyślnie włączone)",
   "cmdCryptoFwdSec": "✓ Każda wiadomość używa unikalnego klucza",
   "cmdCryptoCompression": "✗ wyłączone z założenia (unika CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Pliki: {0} | 🔖 Zakładki: {1}",

@@ -1026,7 +1026,7 @@
   "cmdSectionNetwork": "Настаўленні сеткіName",
   "cmdSectionLock": "Блакаваць экран",
   "cmdSectionCSP": "Бяспека зместу",
-  "cmdCryptoPqHybrid": "Кірунак гібриды: X25519 + ML- KEM- 768 (калі ёсць)",
+  "cmdCryptoPqHybrid": "Гібрыд: X25519 + ML-KEM-768 (PQXDH, уключана па змаўчанні)",
   "cmdCryptoFwdSec": "? Кожнае паведамленне выкарыстае унікальны ключ",
   "cmdCryptoCompression": ". . адключаецца па дызайне (ухіляецца прыміна/ БРЕАК)",
   "cmdInfoFilesBookmarks": "📎 Files: {0} | 🔖 Bookmarks: {1}",

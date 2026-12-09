@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "ނެޓްވޯކް ސެކިއުރިޓީ",
   "cmdSectionLock": "ލޮކް ސްކްރީން",
   "cmdSectionCSP": "ކޮންޓެންޓް ސެކިއުރިޓީ",
-  "cmdCryptoPqHybrid": "ހައިބްރިޑް ޕްލޭން: X25519 + ML-KEM-768 (ލިބެން ހުރިނަމަ)",
+  "cmdCryptoPqHybrid": "ހައިބްރިޑް: X25519 + ML-KEM-768 (PQXDH, ޑިފޯލްޓްގެ ގޮތުން އޮން)",
   "cmdCryptoFwdSec": "✓ ކޮންމެ މެސެޖެއްގައި ވެސް ބޭނުންކުރަނީ ޔުނިކް ކީއެއް",
   "cmdCryptoCompression": "✗ ޑިޒައިން އިން އޮފް(ކްރައިމް/ބްރީޗް އިން ސަލާމަތްވާ)",
   "cmdInfoFilesBookmarks": "📎 ފައިލްތައް: {0} | 🔖 ބުކްމާކްސް: {1}",

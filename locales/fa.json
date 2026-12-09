@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "امنیت شبکه",
   "cmdSectionLock": "صفحه قفل",
   "cmdSectionCSP": "امنیت محتوا",
-  "cmdCryptoPqHybrid": "برنامه ترکیبی: X25519 + ML-KEM-768 (وقتی در دسترس باشد)",
+  "cmdCryptoPqHybrid": "ترکیبی: X25519 + ML-KEM-768 (PQXDH، به‌صورت پیش‌فرض فعال)",
   "cmdCryptoFwdSec": "✓ هر پیام از کلید یکتا استفاده می‌کند",
   "cmdCryptoCompression": "✗ طبق طراحی خاموش (از CRIME/BREACH جلوگیری می‌کند)",
   "cmdInfoFilesBookmarks": "📎 فایل‌ها: {0} | 🔖 نشانک‌ها: {1}",

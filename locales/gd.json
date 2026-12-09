@@ -1026,7 +1026,7 @@
   "cmdSectionNetwork": "Toirmeasg an lìonraidh",
   "cmdSectionLock": "Glas an sgrìn",
   "cmdSectionCSP": "Sgrùdadh an t-susbaint",
-  "cmdCryptoPqHybrid": "Plan hibrideach: X25519 + ML-KEM-768 (nuair a tha ri làimh)",
+  "cmdCryptoPqHybrid": "Hibrideach: X25519 + ML-KEM-768 (PQXDH, bunaiteach)",
   "cmdCryptoFwdSec": "Cleachdaidh gach teachdaireachd iuchair làidir",
   "cmdCryptoCompression": "Às dèidh a' dhealachadh (seachdaidh CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "Faidhlichean: {0} † † Comharraichean-leabhair: {1}",

@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "Амнияти шабака",
   "cmdSectionLock": "Экрани қулф",
   "cmdSectionCSP": "Амнияти мундариҷа",
-  "cmdCryptoPqHybrid": "Нақшаи гибридӣ: X25519 + ML-KEM-768 (вақте ки дастрас аст)",
+  "cmdCryptoPqHybrid": "Гибридӣ: X25519 + ML-KEM-768 (PQXDH, бо нобаёнӣ фаъол аст)",
   "cmdCryptoFwdSec": "✓ Ҳар як паём калиди беназирро истифода мебарад",
   "cmdCryptoCompression": "✗ аз рӯи тарҳ хомӯш карда мешавад (ҷинояткорӣ/вайронкуниро пешгирӣ мекунад)",
   "cmdInfoFilesBookmarks": "📎 Файлҳо: {0} | 🔖 Хатчӯбҳо: {1}",

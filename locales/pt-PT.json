@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Segurança de Rede",
   "cmdSectionLock": "Ecrã de bloqueio",
   "cmdSectionCSP": "Segurança de Conteúdo",
-  "cmdCryptoPqHybrid": "Plano híbrido: X25519 + ML-KEM-768 (quando disponível)",
+  "cmdCryptoPqHybrid": "Híbrido: X25519 + ML-KEM-768 (PQXDH, ativado por predefinição)",
   "cmdCryptoFwdSec": "✓ Cada mensagem utiliza uma chave única",
   "cmdCryptoCompression": "✗ desligado por design (evita CRIME/VIOLAÇÃO)",
   "cmdInfoFilesBookmarks": "📎 Ficheiros: {0} | 🔖 Marcadores: {1}",

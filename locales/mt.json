@@ -1033,7 +1033,7 @@
   "cmdSectionNetwork": "Sigurtà tan-Netwerk",
   "cmdSectionLock": "Lock screen",
   "cmdSectionCSP": "Sigurtà tal-Kontenut",
-  "cmdCryptoPqHybrid": "Pjan ibridu: X25519 + ML-KEM-768 (meta disponibbli)",
+  "cmdCryptoPqHybrid": "Ibridu: X25519 + ML-KEM-768 (PQXDH, mixgħul b'mod predefinit)",
   "cmdCryptoFwdSec": "Kull messaġġ juża ċ-ċavetta unika",
   "cmdCryptoCompression": "ን off mid-disinn (mhux CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Files: {0} | 🔖 Bookmarks: {1}",

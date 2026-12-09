@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "網路安全",
   "cmdSectionLock": "鎖定畫面",
   "cmdSectionCSP": "內容安全",
-  "cmdCryptoPqHybrid": "混合計畫：X25519 + ML-KEM-768（可用時）",
+  "cmdCryptoPqHybrid": "混合：X25519 + ML-KEM-768（PQXDH，預設啟用）",
   "cmdCryptoFwdSec": "✓ 每則訊息使用專屬金鑰",
   "cmdCryptoCompression": "✗ 依設計關閉（避免 CRIME/BREACH）",
   "cmdInfoFilesBookmarks": "📎 檔案：{0} | 🔖 書籤：{1}",

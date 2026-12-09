@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "Keselamatan Rangkaian",
   "cmdSectionLock": "Skrin Kunci",
   "cmdSectionCSP": "Keselamatan Kandungan",
-  "cmdCryptoPqHybrid": "Pelan hibrid: X25519 + ML-KEM-768 (apabila tersedia)",
+  "cmdCryptoPqHybrid": "Hibrid: X25519 + ML-KEM-768 (PQXDH, dihidupkan secara lalai)",
   "cmdCryptoFwdSec": "✓ Setiap mesej menggunakan kunci unik",
   "cmdCryptoCompression": "✗ mati mengikut reka bentuk (mengelak CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Fail: {0} | 🔖 Penanda buku: {1}",

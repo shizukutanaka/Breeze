@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Tsaron Cibiyar Sadarwa",
   "cmdSectionLock": "Fuskar Kullewa",
   "cmdSectionCSP": "Tsaron Abun ciki",
-  "cmdCryptoPqHybrid": "Tsarin haɗi: X25519 + ML-KEM-768 (idan yana samuwa)",
+  "cmdCryptoPqHybrid": "Haɗi: X25519 + ML-KEM-768 (PQXDH, a kunne bisa tsoho)",
   "cmdCryptoFwdSec": "✓ Kowane saƙo yana amfani da maɓalli na musamman",
   "cmdCryptoCompression": "✗ kashe ta ƙira (yana guje wa CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Fayiloli: {0} | 🔖 Alamun shafi: {1}",

@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Network Security",
   "cmdSectionLock": "Lock Screen",
   "cmdSectionCSP": "Zvemukati Chengetedzo",
-  "cmdCryptoPqHybrid": "Hybrid chirongwa: X25519 + ML-KEM-768 (kana iripo)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, yakabatidzwa pakutanga)",
   "cmdCryptoFwdSec": "✓ Meseji yega yega inoshandisa yakasarudzika kiyi",
   "cmdCryptoCompression": "✗ Kudzima neDhizaini (Inodzivirira Mhosva / Kuputsa)",
   "cmdInfoFilesBookmarks": "📎 Mafaera: {0} | 🔖 Bookmarks: {1}",

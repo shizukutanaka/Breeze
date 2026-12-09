@@ -1139,7 +1139,7 @@
   "cmdSectionNetwork": "Kaamanan jaringan",
   "cmdSectionLock": "Layar konci",
   "cmdSectionCSP": "Kaamanan eusi",
-  "cmdCryptoPqHybrid": "Rencana hibrid: X25519 + ML-KEM-768 (upami sayogi)",
+  "cmdCryptoPqHybrid": "Hibrid: X25519 + ML-KEM-768 (PQXDH, aktip sacara standar)",
   "cmdCryptoFwdSec": "✓ Unggal pesen ngagunakeun konci unik",
   "cmdCryptoCompression": "✗ kaluar ku rarancang (ngahindarkeun KRIME/PELANGGARAN)",
   "cmdInfoFilesBookmarks": "📎 Payil: {0} | 🔖 Tetengger: {1}",

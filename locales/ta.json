@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "நெட்வொர்க் பாதுகாப்பு",
   "cmdSectionLock": "பூட்டுத் திரை",
   "cmdSectionCSP": "உள்ளடக்கப் பாதுகாப்பு",
-  "cmdCryptoPqHybrid": "ஹைப்ரிட் திட்டம்: X25519 + ML-KEM-768 (கிடைக்கும்போது)",
+  "cmdCryptoPqHybrid": "ஹைப்ரிட்: X25519 + ML-KEM-768 (PQXDH, இயல்பாகவே இயக்கத்தில்)",
   "cmdCryptoFwdSec": "✓ ஒவ்வொரு செய்தியும் தனித்துவமான விசையைப் பயன்படுத்துகிறது",
   "cmdCryptoCompression": "✗ வடிவமைப்பின்படி ஆஃப் (CRIME/BREACH ஐத் தவிர்க்கிறது)",
   "cmdInfoFilesBookmarks": "📎 கோப்புகள்: {0} | 🔖 புக்மார்க்குகள்: {1}",

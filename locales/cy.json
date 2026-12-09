@@ -1040,7 +1040,7 @@
   "cmdSectionNetwork": "Diogelwch Rhwydwaith",
   "cmdSectionLock": "Cloi'r Sgrin",
   "cmdSectionCSP": "Diogelwch Cynnwys",
-  "cmdCryptoPqHybrid": "Cynllun croesryw: X25519 + ML-KEM-768 (pan fydd ar gael)",
+  "cmdCryptoPqHybrid": "Croesryw: X25519 + ML-KEM-768 (PQXDH, ymlaen yn ddiofyn)",
   "cmdCryptoFwdSec": "Mae pob neges yn defnyddio allwedd unigryw",
   "cmdCryptoCompression": "Diffoddwyd yr enw CRIME/BREACH drwy ddyluniad (osgoi CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "Ffeiliau: {0} † Nodau Tudalen: {1}",

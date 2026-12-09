@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Ts'ireletso ea marang-rang",
   "cmdSectionLock": "Lock Screen",
   "cmdSectionCSP": "Ts'ireletso ea litaba",
-  "cmdCryptoPqHybrid": "Moralo oa lebasetere: X25519 + ML-KEM-768 (ha e fumaneha)",
+  "cmdCryptoPqHybrid": "Lebasetere: X25519 + ML-KEM-768 (PQXDH, e butsoe ka tloaelo)",
   "cmdCryptoFwdSec": "✓ Molaetsa o mong le o mong o sebelisa senotlolo se ikhethileng",
   "cmdCryptoCompression": "✗ Tlosa ka moralo (qoba TLŌLO ea Molao / Tlolo ea Molao)",
   "cmdInfoFilesBookmarks": "📎 Lifaele: {0} | 🔖 Li-bookmarks: {1}",

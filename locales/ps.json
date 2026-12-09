@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "د شبکې امنیت",
   "cmdSectionLock": "لاک سکرین",
   "cmdSectionCSP": "د منځپانګې امنیت",
-  "cmdCryptoPqHybrid": "هایبرډ پلان: X25519 + ML-KEM-768 (کله چې شتون ولري)",
+  "cmdCryptoPqHybrid": "هایبرډ: X25519 + ML-KEM-768 (PQXDH، په ډیفالټ ډول فعال)",
   "cmdCryptoFwdSec": "✓ هر پیغام ځانګړی کیلي کاروي",
   "cmdCryptoCompression": "✗ د ډیزاین له مخې بند دی (د جرم / سرغړونې مخه نیسي)",
   "cmdInfoFilesBookmarks": "📎 دوتنې: {0} | 🔖 بک مارکونه: {1}",

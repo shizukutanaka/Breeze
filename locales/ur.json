@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "نیٹ ورک سیکیورٹی",
   "cmdSectionLock": "لاک اسکرین",
   "cmdSectionCSP": "مواد سیکیورٹی",
-  "cmdCryptoPqHybrid": "ہائبرڈ منصوبہ: X25519 + ML-KEM-768 (جب دستیاب ہو)",
+  "cmdCryptoPqHybrid": "ہائبرڈ: X25519 + ML-KEM-768 (PQXDH، بطور ڈیفالٹ فعال)",
   "cmdCryptoFwdSec": "✓ ہر پیغام منفرد کنجی استعمال کرتا ہے",
   "cmdCryptoCompression": "✗ ڈیزائن کے مطابق آف (CRIME/BREACH سے بچتا ہے)",
   "cmdInfoFilesBookmarks": "📎 فائلیں: {0} | 🔖 بک مارکس: {1}",

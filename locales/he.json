@@ -1081,7 +1081,7 @@
   "cmdSectionNetwork": "אבטחת רשת",
   "cmdSectionLock": "מסך נעילה",
   "cmdSectionCSP": "אבטחת תוכן",
-  "cmdCryptoPqHybrid": "תוכנית היברידית: X25519 + ML-KEM-768 (כשזמין)",
+  "cmdCryptoPqHybrid": "היברידי: X25519 + ML-KEM-768 (PQXDH, מופעל כברירת מחדל)",
   "cmdCryptoFwdSec": "✓ כל הודעה משתמשת במפתח ייחודי",
   "cmdCryptoCompression": "✗ כבוי מתכנון (מונע CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 קבצים: {0} | 🔖 סימניות: {1}",

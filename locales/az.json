@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Şəbəkə Təhlükəsizliyi",
   "cmdSectionLock": "Kilid Ekranı",
   "cmdSectionCSP": "Məzmun Təhlükəsizliyi",
-  "cmdCryptoPqHybrid": "Hibrid plan: X25519 + ML-KEM-768 (mövcud olduqda)",
+  "cmdCryptoPqHybrid": "Hibrid: X25519 + ML-KEM-768 (PQXDH, standart olaraq aktiv)",
   "cmdCryptoFwdSec": "✓ Hər mesaj unikal açar istifadə edir",
   "cmdCryptoCompression": "✗ dizaynla söndürülüb (CRIME/BREACH-dən qaçınır)",
   "cmdInfoFilesBookmarks": "📎 Fayllar: {0} | 🔖 Əlfəcinlər: {1}",

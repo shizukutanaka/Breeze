@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Verkon turvallisuus",
   "cmdSectionLock": "Lukitusnäyttö",
   "cmdSectionCSP": "Sisällön turvallisuus",
-  "cmdCryptoPqHybrid": "Hybridisuunnitelma: X25519 + ML-KEM-768 (kun saatavilla)",
+  "cmdCryptoPqHybrid": "Hybridi: X25519 + ML-KEM-768 (PQXDH, oletuksena käytössä)",
   "cmdCryptoFwdSec": "✓ Jokainen viesti käyttää yksilöllistä avainta",
   "cmdCryptoCompression": "✗ pois suunnitellusti (välttää CRIME/BREACH-hyökkäykset)",
   "cmdInfoFilesBookmarks": "📎 Tiedostot: {0} | 🔖 Kirjanmerkit: {1}",

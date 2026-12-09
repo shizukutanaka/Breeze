@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "네트워크 보안",
   "cmdSectionLock": "잠금 화면",
   "cmdSectionCSP": "콘텐츠 보안",
-  "cmdCryptoPqHybrid": "하이브리드 계획: X25519 + ML-KEM-768 (사용 가능해지면)",
+  "cmdCryptoPqHybrid": "하이브리드: X25519 + ML-KEM-768 (PQXDH, 기본으로 켜짐)",
   "cmdCryptoFwdSec": "✓ 각 메시지가 고유한 키를 사용",
   "cmdCryptoCompression": "✗ 설계상 꺼짐 (CRIME/BREACH 방지)",
   "cmdInfoFilesBookmarks": "📎 파일: {0} | 🔖 북마크: {1}",

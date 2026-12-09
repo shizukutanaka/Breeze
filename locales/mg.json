@@ -1146,7 +1146,7 @@
   "cmdSectionNetwork": "Network Security",
   "cmdSectionLock": "Lock Screen",
   "cmdSectionCSP": "Fiarovana votoaty",
-  "cmdCryptoPqHybrid": "Drafitra hybrid: X25519 + ML-KEM-768 (rehefa misy)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, toerana mahazatra)",
   "cmdCryptoFwdSec": "✓ Ny hafatra tsirairay dia mampiasa fanalahidy tokana",
   "cmdCryptoCompression": "✗ esorina amin'ny endrika (miala amin'ny CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Files: {0} | 🔖 Bookmarks: {1}",

@@ -1067,7 +1067,7 @@
   "cmdSectionNetwork": "សុវត្ថិភាពបណ្តាញ",
   "cmdSectionLock": "អេក្រង់ចាក់សោ",
   "cmdSectionCSP": "សុវត្ថិភាពខ្លឹមសារ",
-  "cmdCryptoPqHybrid": "ផែនការចម្រុះ៖ X25519 + ML-KEM-768 (នៅពេលមាន)",
+  "cmdCryptoPqHybrid": "ចម្រុះ៖ X25519 + ML-KEM-768 (PQXDH, បើកតាមលំនាំដើម)",
   "cmdCryptoFwdSec": "✓ សារនីមួយៗប្រើកូនសោតែមួយគត់",
   "cmdCryptoCompression": "✗ បិទតាមការរចនា (ជៀសវាង CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 ឯកសារ៖ {0} | 🔖 ចំណាំ៖ {1}",

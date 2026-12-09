@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Ασφάλεια δικτύου",
   "cmdSectionLock": "Οθόνη κλειδώματος",
   "cmdSectionCSP": "Ασφάλεια περιεχομένου",
-  "cmdCryptoPqHybrid": "Υβριδικό σχέδιο: X25519 + ML-KEM-768 (όταν είναι διαθέσιμο)",
+  "cmdCryptoPqHybrid": "Υβριδικό: X25519 + ML-KEM-768 (PQXDH, ενεργό από προεπιλογή)",
   "cmdCryptoFwdSec": "✓ Κάθε μήνυμα χρησιμοποιεί μοναδικό κλειδί",
   "cmdCryptoCompression": "✗ ανενεργή εκ σχεδιασμού (αποφεύγει CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Αρχεία: {0} | 🔖 Σελιδοδείκτες: {1}",

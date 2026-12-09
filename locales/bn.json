@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "নেটওয়ার্ক নিরাপত্তা",
   "cmdSectionLock": "লক স্ক্রিন",
   "cmdSectionCSP": "বিষয়বস্তু নিরাপত্তা",
-  "cmdCryptoPqHybrid": "হাইব্রিড পরিকল্পনা: X25519 + ML-KEM-768 (পাওয়া গেলে)",
+  "cmdCryptoPqHybrid": "হাইব্রিড: X25519 + ML-KEM-768 (PQXDH, ডিফল্টভাবে চালু)",
   "cmdCryptoFwdSec": "✓ প্রতিটি বার্তায় অনন্য কি ব্যবহৃত হয়",
   "cmdCryptoCompression": "✗ নকশা অনুযায়ী বন্ধ (CRIME/BREACH এড়ায়)",
   "cmdInfoFilesBookmarks": "📎 ফাইল: {0} | 🔖 বুকমার্ক: {1}",

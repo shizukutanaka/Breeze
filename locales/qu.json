@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Llika Waqaychasqa",
   "cmdSectionLock": "Pantalla de bloqueo",
   "cmdSectionCSP": "Contenido Seguridad nisqa",
-  "cmdCryptoPqHybrid": "Plan híbrido: X25519 + ML-KEM-768 (kaptin)",
+  "cmdCryptoPqHybrid": "Híbrido: X25519 + ML-KEM-768 (PQXDH, kikinmanta k'uchanchasqa)",
   "cmdCryptoFwdSec": "✓ Sapa willakuymi sapallan llaveta servichikun",
   "cmdCryptoCompression": "✗ apagasqa diseñoman hina (delincuencia/incumplimiento nisqamanta karunchakun)",
   "cmdInfoFilesBookmarks": "📎 Archivokuna: {0} | 🔖 Marcadores: {1}",

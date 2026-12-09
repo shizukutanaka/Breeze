@@ -1012,7 +1012,7 @@
   "cmdSectionNetwork": "Netzwierksécherheet",
   "cmdSectionLock": "Bildschierm spären",
   "cmdSectionCSP": "Sëcherheet",
-  "cmdCryptoPqHybrid": "Hybrid-Plan: X25519 + ML-kes- 768 (wenn verfügbar)",
+  "cmdCryptoPqHybrid": "Hybrid: X25519 + ML-KEM-768 (PQXDH, standardméisseg aktiv)",
   "cmdCryptoFwdSec": "▶ All Noriicht benotzt eendäideg Schlëssel",
   "cmdCryptoCompression": "Ausgeschloss (CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "▶ Dateien: {0} ▶ ▶ Lieszeechen: {1}",

@@ -1012,7 +1012,7 @@
   "cmdSectionNetwork": "Reta Sekureco",
   "cmdSectionLock": "Ŝlosi ekranon",
   "cmdSectionCSP": "Enhavo Sekureco",
-  "cmdCryptoPqHybrid": "Hybrid planplano: X255 +ML-E-768 (kiu ajn disponebla)",
+  "cmdCryptoPqHybrid": "Hibrida: X25519 + ML-KEM-768 (PQXDH, defaŭlte ŝaltita)",
   "cmdCryptoFwdSec": "Name",
   "cmdCryptoCompression": "NRUND (aempvj KR/RUN)",
   "cmdInfoFilesBookmarks": "📎 Files: {0} | 🔖 Bookmarks: {1}",

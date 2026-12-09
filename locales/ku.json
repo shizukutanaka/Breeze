@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Ewlehiya Torê",
   "cmdSectionLock": "Ekrana Kilîtkirinê",
   "cmdSectionCSP": "Ewlehiya Naverokê",
-  "cmdCryptoPqHybrid": "Plana hîbrîd: X25519 + ML-KEM-768 (dema ku hebe)",
+  "cmdCryptoPqHybrid": "Hîbrîd: X25519 + ML-KEM-768 (PQXDH, bi standardî vekirî ye)",
   "cmdCryptoFwdSec": "✓ Her peyamek mifteya bêhempa bikar tîne",
   "cmdCryptoCompression": "✗ ji hêla sêwiranê ve vemirandin (ji sûc / binpêkirinê dûr dikeve)",
   "cmdInfoFilesBookmarks": "📎 Dosya: {0} | 🔖 Nîşan: {1}",

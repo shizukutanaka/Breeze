@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "የአውታረ መረብ ደህንነት",
   "cmdSectionLock": "የቆልፍ ማያ ገጽ",
   "cmdSectionCSP": "የይዘት ደህንነት",
-  "cmdCryptoPqHybrid": "ድብልቅ እቅድ፤ X25519 + ML-KEM-768 (ሲገኝ)",
+  "cmdCryptoPqHybrid": "ድብልቅ: X25519 + ML-KEM-768 (PQXDH, በነባሪነት)",
   "cmdCryptoFwdSec": "✓ እያንዳንዱ መልእክት ልዩ ቁልፍ ይጠቀማል",
   "cmdCryptoCompression": "✗ በንድፍ ጠፍቷል (CRIME/BREACHን ያስወግዳል)",
   "cmdInfoFilesBookmarks": "📎 ፋይሎች፤ {0} | 🔖 ዕልባቶች፤ {1}",

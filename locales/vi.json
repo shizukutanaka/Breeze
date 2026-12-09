@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Bảo mật mạng",
   "cmdSectionLock": "Màn hình khóa",
   "cmdSectionCSP": "Bảo mật nội dung",
-  "cmdCryptoPqHybrid": "Kế hoạch lai: X25519 + ML-KEM-768 (khi khả dụng)",
+  "cmdCryptoPqHybrid": "Lai: X25519 + ML-KEM-768 (PQXDH, bật theo mặc định)",
   "cmdCryptoFwdSec": "✓ Mỗi tin nhắn dùng khóa duy nhất",
   "cmdCryptoCompression": "✗ tắt theo thiết kế (tránh CRIME/BREACH)",
   "cmdInfoFilesBookmarks": "📎 Tệp: {0} | 🔖 Đánh dấu: {1}",

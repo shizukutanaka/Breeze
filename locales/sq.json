@@ -1009,7 +1009,7 @@
   "cmdSectionNetwork": "Siguria e Rrjetit",
   "cmdSectionLock": "Ekrani i kyçjes",
   "cmdSectionCSP": "Siguria e përmbajtjes",
-  "cmdCryptoPqHybrid": "Plani hibrid: X25519 + ML-KEM-768 (kur është i disponueshëm)",
+  "cmdCryptoPqHybrid": "Hibrid: X25519 + ML-KEM-768 (PQXDH, i aktivizuar si parazgjedhje)",
   "cmdCryptoFwdSec": "✓ Çdo mesazh përdor çelës unik",
   "cmdCryptoCompression": "✗ të dizajnuara (shmang KRIMIN/SHKELJEN)",
   "cmdInfoFilesBookmarks": "📎 Dosjet: {0} | 🔖 Shënimet: {1}",

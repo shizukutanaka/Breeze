@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **The /security profile no longer calls PQXDH a future plan.** The static
+  `cmdCryptoPqHybrid` line still read "Hybrid plan: X25519 + ML-KEM-768 (when
+  available)" — pre-stage-3 wording that contradicted both the shipped reality
+  (PQXDH is implemented and on by default) and the dynamic status lines printed
+  directly beneath it ("ML-KEM-768 (software, PQXDH)" / "PQXDH: in use (this
+  session)"). The line now reads "Hybrid: X25519 + ML-KEM-768 (PQXDH, on by
+  default)", updated in the English source and all 107 locale files. No other
+  post-quantum wording changed: a full audit of the public docs and in-app text
+  against the implementation found the remaining claims correctly scoped
+  (PQXDH protects session establishment only; authentication stays classical
+  Ed25519; the Double Ratchet has no PQ re-keying — SECURITY.md, CRYPTO-SPEC
+  §2a and COMPARISON.md already say exactly this).
+
 ### Reliability
 
 - Offline direct-message outbox entries survive encryption and transport failures. Retries

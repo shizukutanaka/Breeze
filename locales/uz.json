@@ -1074,7 +1074,7 @@
   "cmdSectionNetwork": "Tarmoq xavfsizligi",
   "cmdSectionLock": "Qulflash ekrani",
   "cmdSectionCSP": "Kontent xavfsizligi",
-  "cmdCryptoPqHybrid": "Gibrid reja: X25519 + ML-KEM-768 (mavjud bo'lganda)",
+  "cmdCryptoPqHybrid": "Gibrid: X25519 + ML-KEM-768 (PQXDH, sukut bo'yicha yoqilgan)",
   "cmdCryptoFwdSec": "✓ Har bir xabar noyob kalitdan foydalanadi",
   "cmdCryptoCompression": "✗ dizayn bo'yicha o'chirilgan (CRIME/BREACH dan qochadi)",
   "cmdInfoFilesBookmarks": "📎 Fayllar: {0} | 🔖 Xatcho'plar: {1}",
