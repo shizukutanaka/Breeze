@@ -247,6 +247,7 @@
   "meshRelayEnabled": "Hold messages for offline peers",
   "helpSetMeshRelayEnabled": "Lets this device temporarily hold end-to-end encrypted messages that a contact asks it to keep for an offline peer. Turn it off to stop accepting or handing off held messages; anything already held is kept but inactive. The normal mailbox and sender outbox still provide the delivery guarantee.",
   "meshRelayPersist": "Keep held messages on this device",
+  "meshRelayHeldNow": "Messages held for offline peers: {0}",
   "helpSetMeshRelayPersist": "Opt-in persistence for peer-held messages. When on, only ciphertext and the delivery-binding IDs and time are stored in IndexedDB, limited to 20 messages per destination for up to one hour, so they can be handed off after a restart. Turning this off deletes the saved relay copy.",
   "helpSetRelayOnly": "संपर्कांपासून तुमचा IP पत्ता लपवून, थेट कनेक्शनऐवजी रिले सर्व्हरद्वारे पीअर-टू-पीअर रहदारीचे मार्ग. वापरण्यायोग्य रिले उपलब्ध नसताना ते कॉल आणि फाइल ट्रान्सफर धीमे करू शकते किंवा अयशस्वी होऊ शकते आणि रिले ऑपरेटर तरीही कनेक्शन मेटाडेटा पाहू शकतो.",
   "settingsPrivacy": "गोपनीयता",

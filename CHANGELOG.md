@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Mesh peer relay: total holding cap and a visible held count
+  (ANTENNA_PLAN stage 3, §8.3 settlements).** The per-destination cap
+  (20 envelopes) left the total a device holds unbounded for users with
+  many contacts; held envelopes now also stop at 200 in total across
+  all destinations, dropping the globally oldest first (the mailbox
+  deposit and the sender's outbox remain the delivery guarantee, so a
+  dropped held copy only loses the speed overlay). The Settings relays
+  section now shows how many messages this device currently holds for
+  offline peers, so the consent toggles have a visible state. The same
+  pass settled all eight open questions in ANTENNA_PLAN §8.3: limits
+  stay fixed (not user-adjustable), the persisted-hold TTL stays at
+  one hour, the ACK-linkage design is fixed (destination-signed
+  confirmation required, riding the same hold/TTL) with implementation
+  gated on a two-device delivery measurement, deposit-skip is scoped
+  to outbox retransmission and deposit poll/ack, multi-hop relay is
+  not implemented (one hop is the fixed maximum; widening the trust
+  ring is a separate decision), and public antennas (stage C) are not
+  implemented.
+
 ### Fixed
 
 - **The /security profile no longer calls PQXDH a future plan.** The static

@@ -51,6 +51,7 @@ export function createSettingsView(deps) {
       notifPerm: typeof Notification !== 'undefined' && Notification.permission === 'granted', notificationPrivacy: notificationMode(), autoBackup: settings.autoBackup !== false,
       fanout: deps._fanoutCount(), powerMode: ['auto', 'normal', 'saver', 'emergency'].includes(settings.powerMode) ? settings.powerMode : 'auto',
       meshRelay: settings.peerRelayEnabled !== false, meshRelayPersist: settings.peerRelayPersist === true,
+      meshRelayHeld: typeof deps.meshRelayHeld === 'function' ? deps.meshRelayHeld() : 0,
       relays: deps.homeRelays().map(r => ({ label: r.label || r.url, url: r.url, origin: deps.isOriginRelay(r), blocked: deps._relayBlockedUrls.has(r.url), status: typeof deps._relayStatusText === 'function' ? deps._relayStatusText(r) : '' })),
       localRoom: typeof deps.localRoom === 'function' ? deps.localRoom() : null,
       tabCalls: settings.tabCalls !== false, tabContacts: settings.tabContacts !== false,

@@ -273,6 +273,7 @@
   "meshRelayEnabled": "Hold messages for offline peers",
   "helpSetMeshRelayEnabled": "Lets this device temporarily hold end-to-end encrypted messages that a contact asks it to keep for an offline peer. Turn it off to stop accepting or handing off held messages; anything already held is kept but inactive. The normal mailbox and sender outbox still provide the delivery guarantee.",
   "meshRelayPersist": "Keep held messages on this device",
+  "meshRelayHeldNow": "Messages held for offline peers: {0}",
   "helpSetMeshRelayPersist": "Opt-in persistence for peer-held messages. When on, only ciphertext and the delivery-binding IDs and time are stored in IndexedDB, limited to 20 messages per destination for up to one hour, so they can be handed off after a restart. Turning this off deletes the saved relay copy.",
   "settingsPrivacy": "Privacy",
   "settingsSound": "Lûd",
