@@ -4347,7 +4347,12 @@ async function initMessenger(dbName) {
   // Still locked from before this page load (reload, reopened tab): lock before anything renders.
   try { if (localStorage.getItem('brz-locked')) showLockScreen(); } catch(e) { _dbg(e, 'lock-restore'); }
   try { await _appModulesReady; if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast(t('toastModulesFailed'), 'error', MS.MIN); } catch(e) { _dbg(e, 'app-modules-ready'); } // either bridge unset ⇒ its module block aborted: /security, calls, backup or the dialog foundation would otherwise do nothing, silently
-  if (!globalThis.__breezeVault) throw new Error(t('vaultFailed')); if (!globalThis.__breezeContactVerify) throw new Error(t('toastModulesFailed'));
+  // The vault bridge is set by a deferred module script: on a slow or failed module
+  // load it can still be missing here even though the vault itself is fine. Wait
+  // briefly for it, and if it never arrives report the accurate modules error —
+  // never the passphrase/storage one.
+  for (let _vaultWait = 0; _vaultWait < 50 && !globalThis.__breezeVault; _vaultWait++) await new Promise(r => setTimeout(r, MS.SEC / 10));
+  if (!globalThis.__breezeVault) throw new Error(t('toastModulesFailed')); if (!globalThis.__breezeContactVerify) throw new Error(t('toastModulesFailed'));
   let _contactVerify = null, _groupProtection = null;
   const _vault = globalThis.__breezeVault.getVault({ t, dbg: _dbg, accounts: getAccounts, restoreAccounts: saveAccounts, reload: () => location.reload(),
     prompt: text => showPrompt(text, '', { type: 'password', autocomplete: 'current-password' }), confirm: text => showConfirm(text), toast: text => showToast(text, 'error'),
