@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Estándar",
   "fontSizeLarge": "Grande",
   "fontSizeXLarge": "Muy grande",
-  "helpSetFontSize": "Cambia el tamaño del texto en toda la aplicación. Grande y Muy grande facilitan la lectura de mensajes y etiquetas. Solo crece el texto: los botones, el espaciado y el diseño mantienen su tamaño."
+  "helpSetFontSize": "Cambia el tamaño del texto en toda la aplicación. Grande y Muy grande facilitan la lectura de mensajes y etiquetas. Solo crece el texto: los botones, el espaciado y el diseño mantienen su tamaño.",
+  "relayShareBtn": "Compartir este servidor",
+  "relayShareTitle": "Comparte tu servidor",
+  "relayShareNote": "Entrega esta cadena de conexión (o el código QR) a alguien a quien estás ayudando. Cuando la añada como su servidor, podrá comunicarse contigo a través de él. Contiene solo la dirección del servidor y su clave pública: ni contraseña ni pase de facturación.",
+  "helpSetShareRelay": "Muestra la cadena de conexión de este servidor y el código QR para que puedas entregarlos a alguien a quien ayudas; lo añade como su propio servidor en su dispositivo. La cadena contiene solo la dirección y la clave pública, y nunca se coloca dentro de los enlaces de invitación."
 }

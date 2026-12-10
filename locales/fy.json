@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standert",
   "fontSizeLarge": "Grut",
   "fontSizeXLarge": "Hiel grut",
-  "helpSetFontSize": "Feroaret de tekstgrutte oeral yn de app. Grut en Hiel grut meitsje berjochten en labels makliker te lêzen. Allinnich de tekst wurdt grutter — knoppen, spaasjes en yndieling behâlde har grutte."
+  "helpSetFontSize": "Feroaret de tekstgrutte oeral yn de app. Grut en Hiel grut meitsje berjochten en labels makliker te lêzen. Allinnich de tekst wurdt grutter — knoppen, spaasjes en yndieling behâlde har grutte.",
+  "relayShareBtn": "Diel dizze server",
+  "relayShareTitle": "Diel dyn server",
+  "relayShareNote": "Jou dizze ferbiningsstring (of de QR-koade) oan ien dy'tsto helpst. As se it as har server tafoegje, kinne se dy der troch berikke. It befettet allinnich it serveradres en de iepenbiere kaai — gjin wachtwurd en gjin faktuerpas.",
+  "helpSetShareRelay": "Lit de ferbiningsstring fan dizze server en de QR-koade sjen, sadatsto se jaan kinst oan ien dy'tsto helpst; se foegje it as har eigen server op har apparaat ta. De string befettet allinnich it adres en de iepenbiere kaai en wurdt nea yn útnoegingslinks pleatst."
 }

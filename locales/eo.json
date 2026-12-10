@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Norma",
   "fontSizeLarge": "Granda",
   "fontSizeXLarge": "Tre granda",
-  "helpSetFontSize": "Ŝanĝas la tekstograndecon ĉie en la aplikaĵo. Granda kaj Tre granda faciligas legi mesaĝojn kaj etikedojn. Nur la teksto kreskas — butonoj, interspacoj kaj aranĝo konservas sian grandecon."
+  "helpSetFontSize": "Ŝanĝas la tekstograndecon ĉie en la aplikaĵo. Granda kaj Tre granda faciligas legi mesaĝojn kaj etikedojn. Nur la teksto kreskas — butonoj, interspacoj kaj aranĝo konservas sian grandecon.",
+  "relayShareBtn": "Kunhavigi ĉi tiun servilon",
+  "relayShareTitle": "Kunhavigu vian servilon",
+  "relayShareNote": "Donu ĉi tiun konektan ĉenon (aŭ la QR-kodon) al iu, kiun vi helpas. Kiam ili aldonos ĝin kiel sian servilon, ili povos atingi vin tra ĝi. Ĝi enhavas nur la servilan adreson kaj ĝian publikan ŝlosilon — neniun pasvorton kaj neniun fakturan pason.",
+  "helpSetShareRelay": "Montras la konektan ĉenon de ĉi tiu servilo kaj la QR-kodon, por ke vi transdonu ilin al iu, kiun vi helpas; ili aldonas ĝin kiel sian propran servilon sur sia aparato. La ĉeno portas nur la adreson kaj la publikan ŝlosilon kaj neniam estas metata en invitajn ligilojn."
 }

@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standard",
   "fontSizeLarge": "Stor",
   "fontSizeXLarge": "Ekstra stor",
-  "helpSetFontSize": "Endrer tekststørrelsen overalt i appen. Stor og Ekstra stor gjør meldinger og etiketter lettere å lese. Bare teksten vokser — knapper, avstand og layout beholder størrelsen."
+  "helpSetFontSize": "Endrer tekststørrelsen overalt i appen. Stor og Ekstra stor gjør meldinger og etiketter lettere å lese. Bare teksten vokser — knapper, avstand og layout beholder størrelsen.",
+  "relayShareBtn": "Del denne serveren",
+  "relayShareTitle": "Del serveren din",
+  "relayShareNote": "Gi denne tilkoblingsstrengen (eller QR-koden) til noen du hjelper. Når de legger den til som sin server, kan de nå deg gjennom den. Den inneholder bare serveradressen og den offentlige nøkkelen — ingen passord og ingen betalingspass.",
+  "helpSetShareRelay": "Viser denne serverens tilkoblingsstreng og QR-kode slik at du kan gi dem til noen du hjelper; de legger den til som sin egen server på enheten sin. Strengen inneholder bare adressen og den offentlige nøkkelen og plasseres aldri i invitasjonslenker."
 }

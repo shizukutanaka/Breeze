@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Wastani",
   "fontSizeLarge": "Kubwa",
   "fontSizeXLarge": "Kubwa sana",
-  "helpSetFontSize": "Hubadilisha ukubwa wa maandishi kila mahali kwenye programu. Kubwa na Kubwa sana hufanya ujumbe na lebo kuwa rahisi kusoma. Maandishi tu ndiyo yanayokua — vitufe, nafasi na mpangilio huhifadhi ukubwa wazo."
+  "helpSetFontSize": "Hubadilisha ukubwa wa maandishi kila mahali kwenye programu. Kubwa na Kubwa sana hufanya ujumbe na lebo kuwa rahisi kusoma. Maandishi tu ndiyo yanayokua — vitufe, nafasi na mpangilio huhifadhi ukubwa wazo.",
+  "relayShareBtn": "Shiriki seva hii",
+  "relayShareTitle": "Shiriki seva yako",
+  "relayShareNote": "Mpe mtu unayemsaidia mfuatano huu wa muunganisho (au msimbo wa QR). Atakapoiweka kama seva yake, ataweza kukufikia kupitia hiyo. Ina anwani ya seva na ufunguo wake wa umma tu — hakuna nenosiri na hakuna pasi ya bili.",
+  "helpSetShareRelay": "Huonyesha mfuatano wa muunganisho wa seva hii na msimbo wa QR ili umpe mtu unayemsaidia; anaiweka kama seva yake mwenyewe kwenye kifaa chake. Mfuatano huo una anwani na ufunguo wa umma tu, na hauwekwi kamwe ndani ya viungo vya mialiko."
 }

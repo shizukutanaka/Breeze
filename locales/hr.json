@@ -1290,5 +1290,9 @@
   "fontSizeStandard": "Standardna",
   "fontSizeLarge": "Velika",
   "fontSizeXLarge": "Vrlo velika",
-  "helpSetFontSize": "Mijenja veličinu teksta svuda u aplikaciji. Velika i Vrlo velika olakšavaju čitanje poruka i oznaka. Raste samo tekst — gumbi, razmaci i raspored zadržavaju svoju veličinu."
+  "helpSetFontSize": "Mijenja veličinu teksta svuda u aplikaciji. Velika i Vrlo velika olakšavaju čitanje poruka i oznaka. Raste samo tekst — gumbi, razmaci i raspored zadržavaju svoju veličinu.",
+  "relayShareBtn": "Podijeli ovaj poslužitelj",
+  "relayShareTitle": "Podijelite svoj poslužitelj",
+  "relayShareNote": "Dajte ovaj niz za povezivanje (ili QR kod) nekome kome pomažete. Kada ga doda kao svoj poslužitelj, moći će vas kontaktirati preko njega. Sadrži samo adresu poslužitelja i njegov javni ključ — bez lozinke i bez propusnice za naplatu.",
+  "helpSetShareRelay": "Prikazuje niz za povezivanje ovog poslužitelja i QR kod da ih predate nekome kome pomažete; on ga dodaje kao svoj poslužitelj na svom uređaju. Niz sadrži samo adresu i javni ključ i nikada se ne stavlja u pozivne poveznice."
 }

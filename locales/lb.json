@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standard",
   "fontSizeLarge": "Grouss",
   "fontSizeXLarge": "Ganz grouss",
-  "helpSetFontSize": "Ännert d'Textgréisst iwwerall an der App. Grouss a Ganz grouss maachen Noriichten a Beschrëftungen méi einfach ze liesen. Nëmmen den Text gëtt méi grouss — Knäppercher, Ofstänn a Layout behalen hir Gréisst."
+  "helpSetFontSize": "Ännert d'Textgréisst iwwerall an der App. Grouss a Ganz grouss maachen Noriichten a Beschrëftungen méi einfach ze liesen. Nëmmen den Text gëtt méi grouss — Knäppercher, Ofstänn a Layout behalen hir Gréisst.",
+  "relayShareBtn": "Dësen Server deelen",
+  "relayShareTitle": "Deelt Äre Server",
+  "relayShareNote": "Gitt dësen Verbindungsstring (oder den QR-Code) un eng Persoun, där Dir hëlleft. Wann se en als hire Server bäifüügt, kann se Iech doduerch erreechen. E enthält nëmmen d'Serveradress a säin ëffentleche Schlëssel — kee Passwuert a kee Facturatiounspass.",
+  "helpSetShareRelay": "Weist den Verbindungsstring vun dësem Server an den QR-Code, fir datt Dir se un eng Persoun, där Dir hëlleft, iwwerginn kënnt; se füügt en als hire eegene Server op hirem Apparat bäi. De String enthält nëmmen d'Adress an den ëffentleche Schlëssel a gëtt ni an Invitatiounslinken gesat."
 }

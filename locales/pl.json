@@ -1297,5 +1297,9 @@
   "fontSizeStandard": "Standardowy",
   "fontSizeLarge": "Duży",
   "fontSizeXLarge": "Bardzo duży",
-  "helpSetFontSize": "Zmienia rozmiar tekstu w całej aplikacji. Duży i Bardzo duży ułatwiają czytanie wiadomości i etykiet. Rośnie tylko tekst — przyciski, odstępy i układ zachowują swój rozmiar."
+  "helpSetFontSize": "Zmienia rozmiar tekstu w całej aplikacji. Duży i Bardzo duży ułatwiają czytanie wiadomości i etykiet. Rośnie tylko tekst — przyciski, odstępy i układ zachowują swój rozmiar.",
+  "relayShareBtn": "Udostępnij ten serwer",
+  "relayShareTitle": "Udostępnij swój serwer",
+  "relayShareNote": "Przekaż ten ciąg połączenia (lub kod QR) osobie, której pomagasz. Gdy doda go jako swój serwer, będzie mogła kontaktować się z tobą za jego pośrednictwem. Zawiera tylko adres serwera i jego klucz publiczny — bez hasła i bez przepustki rozliczeniowej.",
+  "helpSetShareRelay": "Pokazuje ciąg połączenia tego serwera i kod QR, abyś mógł przekazać je osobie, której pomagasz; dodaje go ona jako własny serwer na swoim urządzeniu. Ciąg zawiera tylko adres i klucz publiczny i nigdy nie jest umieszczany w linkach zaproszeń."
 }

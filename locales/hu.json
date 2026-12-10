@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Normál",
   "fontSizeLarge": "Nagy",
   "fontSizeXLarge": "Nagyon nagy",
-  "helpSetFontSize": "Módosítja a szövegméretet az alkalmazás egészében. A Nagy és a Nagyon nagy megkönnyíti az üzenetek és címkék olvasását. Csak a szöveg nő — a gombok, a térközök és az elrendezés megtartja méretét."
+  "helpSetFontSize": "Módosítja a szövegméretet az alkalmazás egészében. A Nagy és a Nagyon nagy megkönnyíti az üzenetek és címkék olvasását. Csak a szöveg nő — a gombok, a térközök és az elrendezés megtartja méretét.",
+  "relayShareBtn": "Szerver megosztása",
+  "relayShareTitle": "Ossza meg a szerverét",
+  "relayShareNote": "Adja át ezt a kapcsolati karakterláncot (vagy a QR-kódot) valakinek, akinek segít. Amikor hozzáadja a saját szervereként, azon keresztül elérheti Önt. Csak a szerver címét és nyilvános kulcsát tartalmazza — sem jelszót, sem számlázási belépőt.",
+  "helpSetShareRelay": "Megjeleníti ennek a szervernek a kapcsolati karakterláncát és QR-kódját, hogy átadhassa valakinek, akinek segít; ő hozzáadja saját szervereként az eszközén. A karakterlánc csak a címet és a nyilvános kulcsot tartalmazza, és soha nem kerül meghívólinkekbe."
 }

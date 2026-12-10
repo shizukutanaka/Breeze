@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Venjuleg",
   "fontSizeLarge": "Stór",
   "fontSizeXLarge": "Mjög stór",
-  "helpSetFontSize": "Breytir stærð texta alls staðar í forritinu. Stór og Mjög stór auðvelda lestur skilaboða og merkja. Aðeins textinn stækkar — hnappar, bil og uppsetning halda stærð sinni."
+  "helpSetFontSize": "Breytir stærð texta alls staðar í forritinu. Stór og Mjög stór auðvelda lestur skilaboða og merkja. Aðeins textinn stækkar — hnappar, bil og uppsetning halda stærð sinni.",
+  "relayShareBtn": "Deila þessum netþjóni",
+  "relayShareTitle": "Deildu netþjóninum þínum",
+  "relayShareNote": "Gefðu þennan tengingarstreng (eða QR-kóðann) einhverjum sem þú ert að hjálpa. Þegar viðkomandi bætir honum við sem sínum netþjóni getur hann náð í þig í gegnum hann. Hann inniheldur aðeins vistfang netþjónsins og opinbera lykilinn hans — ekkert lykilorð og ekkert greiðslupassa.",
+  "helpSetShareRelay": "Sýnir tengingarstreng þessa netþjóns og QR-kóða svo þú getir afhent þau einhverjum sem þú ert að hjálpa; viðkomandi bætir honum við sem sínum netþjóni á tækinu sínu. Strengurinn inniheldur aðeins vistfangið og opinbera lykilinn og er aldrei settur inn í boðstengla."
 }

@@ -1297,5 +1297,9 @@
   "fontSizeStandard": "Àbhaisteach",
   "fontSizeLarge": "Mòr",
   "fontSizeXLarge": "Glè mhòr",
-  "helpSetFontSize": "Atharraichidh seo meud an teacsa air feadh na h-apa. Tha Mòr agus Glè mhòr a' dèanamh teachdaireachdan is bileagan nas fhasa a leughadh. Chan fhàs ach an teacsa — cumaidh putanan, beàrnan is cruth am meud."
+  "helpSetFontSize": "Atharraichidh seo meud an teacsa air feadh na h-apa. Tha Mòr agus Glè mhòr a' dèanamh teachdaireachdan is bileagan nas fhasa a leughadh. Chan fhàs ach an teacsa — cumaidh putanan, beàrnan is cruth am meud.",
+  "relayShareBtn": "Co-roinn am frithealaiche seo",
+  "relayShareTitle": "Co-roinn am frithealaiche agad",
+  "relayShareNote": "Thoir an sreang-ceangail seo (no an còd QR) do chuideigin a tha thu a' cuideachadh. Nuair a chuireas iad mar am frithealaiche aca fhèin e, ruigidh iad thu troimhe. Chan eil ann ach seòladh an fhrithealaiche agus an iuchair phoblach aige — gun fhacal-faire agus gun phas bileigidh.",
+  "helpSetShareRelay": "Seallaidh seo sreang-ceangail an fhrithealaiche seo agus an còd QR gus an toir thu do chuideigin a tha thu a' cuideachadh iad; cuiridh iad mar am frithealaiche aca fhèin air an uidheam aca e. Chan eil anns an t-sreang ach an seòladh agus an iuchair phoblach, agus cha chuirear a-steach do cheanglaichean cuiridh e gu bràth."
 }

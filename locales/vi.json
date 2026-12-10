@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Tiêu chuẩn",
   "fontSizeLarge": "Lớn",
   "fontSizeXLarge": "Rất lớn",
-  "helpSetFontSize": "Thay đổi cỡ chữ ở mọi nơi trong ứng dụng. Lớn và Rất lớn giúp đọc tin nhắn và nhãn dễ hơn. Chỉ chữ lớn lên — các nút, khoảng cách và bố cục giữ nguyên kích thước."
+  "helpSetFontSize": "Thay đổi cỡ chữ ở mọi nơi trong ứng dụng. Lớn và Rất lớn giúp đọc tin nhắn và nhãn dễ hơn. Chỉ chữ lớn lên — các nút, khoảng cách và bố cục giữ nguyên kích thước.",
+  "relayShareBtn": "Chia sẻ máy chủ này",
+  "relayShareTitle": "Chia sẻ máy chủ của bạn",
+  "relayShareNote": "Hãy đưa chuỗi kết nối này (hoặc mã QR) cho người bạn đang giúp. Khi họ thêm nó làm máy chủ của họ, họ có thể liên lạc với bạn qua nó. Nó chỉ chứa địa chỉ máy chủ và khóa công khai của nó — không có mật khẩu và không có thẻ thanh toán.",
+  "helpSetShareRelay": "Hiển thị chuỗi kết nối của máy chủ này và mã QR để bạn trao cho người bạn đang giúp; họ thêm nó làm máy chủ của riêng họ trên thiết bị của họ. Chuỗi chỉ chứa địa chỉ và khóa công khai, và không bao giờ được đặt bên trong các liên kết mời."
 }

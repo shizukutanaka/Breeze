@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standard",
   "fontSizeLarge": "Grand",
   "fontSizeXLarge": "Très grand",
-  "helpSetFontSize": "Modifie la taille du texte dans toute l'application. Grand et Très grand facilitent la lecture des messages et des libellés. Seul le texte grandit : les boutons, les espacements et la mise en page gardent leur taille."
+  "helpSetFontSize": "Modifie la taille du texte dans toute l'application. Grand et Très grand facilitent la lecture des messages et des libellés. Seul le texte grandit : les boutons, les espacements et la mise en page gardent leur taille.",
+  "relayShareBtn": "Partager ce serveur",
+  "relayShareTitle": "Partagez votre serveur",
+  "relayShareNote": "Donnez cette chaîne de connexion (ou le code QR) à une personne que vous aidez. Quand elle l'ajoutera comme son serveur, elle pourra vous joindre par son intermédiaire. Elle ne contient que l'adresse du serveur et sa clé publique : ni mot de passe, ni passe de facturation.",
+  "helpSetShareRelay": "Affiche la chaîne de connexion de ce serveur et le code QR pour que vous puissiez les remettre à une personne que vous aidez ; elle l'ajoute comme son propre serveur sur son appareil. La chaîne ne contient que l'adresse et la clé publique, et elle n'est jamais placée dans les liens d'invitation."
 }

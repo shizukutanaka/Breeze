@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Paerewa",
   "fontSizeLarge": "Nui",
   "fontSizeXLarge": "Tino nui",
-  "helpSetFontSize": "Ka huri i te rahi kuputuhi puta noa i te taupānga. Mā te Nui me te Tino nui e māmā ake ai te pānui karere me ngā tapanga. Ko te kuputuhi anake ka tipu — ka mau tonu te rahi o ngā pātene, te mokowā me te tahora."
+  "helpSetFontSize": "Ka huri i te rahi kuputuhi puta noa i te taupānga. Mā te Nui me te Tino nui e māmā ake ai te pānui karere me ngā tapanga. Ko te kuputuhi anake ka tipu — ka mau tonu te rahi o ngā pātene, te mokowā me te tahora.",
+  "relayShareBtn": "Tiri i tēnei tūmau",
+  "relayShareTitle": "Tiri i tō tūmau",
+  "relayShareNote": "Hoatu tēnei aho hono (te waehere QR rānei) ki tētahi e āwhina ana koe. Ina tāpiri rātou i a ia hei tūmau mā rātou, ka taea e rātou te toro atu ki a koe mā reira. Kei roto anake te wāhitau o te tūmau me tōna kī tūmatanui — kāore he kupuhipa, kāore he pāhi nama.",
+  "helpSetShareRelay": "Ka whakaatu i te aho hono o tēnei tūmau me te waehere QR kia hoatu e koe ki tētahi e āwhina ana koe; ka tāpiri rātou i a ia hei tūmau mā rātou i runga i tō rātou pūrere. Kei roto anake i te aho te wāhitau me te kī tūmatanui, ā, kāore rawa e whakaurua ki roto i ngā hononga pōhiri."
 }

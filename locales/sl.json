@@ -1297,5 +1297,9 @@
   "fontSizeStandard": "Običajna",
   "fontSizeLarge": "Velika",
   "fontSizeXLarge": "Zelo velika",
-  "helpSetFontSize": "Spremeni velikost besedila povsod v aplikaciji. Velika in Zelo velika olajšata branje sporočil in oznak. Raste samo besedilo — gumbi, razmiki in postavitev ohranijo svojo velikost."
+  "helpSetFontSize": "Spremeni velikost besedila povsod v aplikaciji. Velika in Zelo velika olajšata branje sporočil in oznak. Raste samo besedilo — gumbi, razmiki in postavitev ohranijo svojo velikost.",
+  "relayShareBtn": "Deli ta strežnik",
+  "relayShareTitle": "Delite svoj strežnik",
+  "relayShareNote": "Dajte ta povezovalni niz (ali kodo QR) nekomu, ki mu pomagate. Ko ga bo dodal kot svoj strežnik, vas bo lahko dosegel prek njega. Vsebuje samo naslov strežnika in njegov javni ključ — brez gesla in brez prepustnice za obračun.",
+  "helpSetShareRelay": "Prikaže povezovalni niz tega strežnika in kodo QR, da ju lahko izročite nekomu, ki mu pomagate; doda ga kot svoj strežnik v svoji napravi. Niz vsebuje samo naslov in javni ključ in se nikoli ne vstavi v povabila."
 }

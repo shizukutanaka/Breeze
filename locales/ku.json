@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standard",
   "fontSizeLarge": "Mezin",
   "fontSizeXLarge": "Pir mezin",
-  "helpSetFontSize": "Mezinahiya nivîsê li her derê sepanê diguherîne. Mezin û Pir mezin xwendina peyam û nîşanan hêsantir dikin. Tenê nivîs mezin dibe — bişkok, valahî û şêwaz mezinahiya xwe diparêzin."
+  "helpSetFontSize": "Mezinahiya nivîsê li her derê sepanê diguherîne. Mezin û Pir mezin xwendina peyam û nîşanan hêsantir dikin. Tenê nivîs mezin dibe — bişkok, valahî û şêwaz mezinahiya xwe diparêzin.",
+  "relayShareBtn": "Vê serverê parve bike",
+  "relayShareTitle": "Servera xwe parve bike",
+  "relayShareNote": "Vê rêza girêdanê (an koda QR) bide kesekî ku tu alîkariya wî dikî. Dema ew wê wek servera xwe zêde bike, dikare bi rêya wê bigihîje te. Tenê navnîşana serverê û kilîta wê ya giştî tê de heye — ne şîfre û ne jî pasa fatûreyê.",
+  "helpSetShareRelay": "Rêza girêdanê ya vê serverê û koda QR nîşan dide da ku tu bidî kesekî ku tu alîkariya wî dikî; ew wê wek servera xwe li ser cîhaza xwe zêde dike. Rêz tenê navnîşan û kilîta giştî hildigire, û qet nayê danîn nav lînkên vexwendinê."
 }

@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Estanda",
   "fontSizeLarge": "Gwo",
   "fontSizeXLarge": "Trè gwo",
-  "helpSetFontSize": "Li chanje gwosè tèks toupatou nan aplikasyon an. Gwo ak Trè gwo fè mesaj ak etikèt pi fasil pou li. Se sèlman tèks la ki grandi — bouton, espas ak layout kenbe gwosè yo."
+  "helpSetFontSize": "Li chanje gwosè tèks toupatou nan aplikasyon an. Gwo ak Trè gwo fè mesaj ak etikèt pi fasil pou li. Se sèlman tèks la ki grandi — bouton, espas ak layout kenbe gwosè yo.",
+  "relayShareBtn": "Pataje sèvè sa a",
+  "relayShareTitle": "Pataje sèvè ou a",
+  "relayShareNote": "Bay yon moun w ap ede chèn koneksyon sa a (oswa kòd QR a). Lè yo ajoute l kòm sèvè pa yo, yo ka kontakte w atravè li. Li gen sèlman adrès sèvè a ak kle piblik li — pa gen modpas epi pa gen pas faktirasyon.",
+  "helpSetShareRelay": "Li montre chèn koneksyon sèvè sa a ak kòd QR a pou w ka remèt yo bay yon moun w ap ede; yo ajoute l kòm pwòp sèvè pa yo sou aparèy yo. Chèn nan gen sèlman adrès la ak kle piblik la, epi yo pa janm mete l anndan lyen envitasyon."
 }

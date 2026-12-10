@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Normaali",
   "fontSizeLarge": "Suuri",
   "fontSizeXLarge": "Erittäin suuri",
-  "helpSetFontSize": "Muuttaa tekstin kokoa kaikkialla sovelluksessa. Suuri ja Erittäin suuri helpottavat viestien ja otsikoiden lukemista. Vain teksti kasvaa — painikkeet, välit ja asettelu säilyttävät kokonsa."
+  "helpSetFontSize": "Muuttaa tekstin kokoa kaikkialla sovelluksessa. Suuri ja Erittäin suuri helpottavat viestien ja otsikoiden lukemista. Vain teksti kasvaa — painikkeet, välit ja asettelu säilyttävät kokonsa.",
+  "relayShareBtn": "Jaa tämä palvelin",
+  "relayShareTitle": "Jaa palvelimesi",
+  "relayShareNote": "Anna tämä yhteysmerkkijono (tai QR-koodi) henkilölle, jota autat. Kun hän lisää sen omaksi palvelimekseen, hän tavoittaa sinut sen kautta. Se sisältää vain palvelimen osoitteen ja sen julkisen avaimen — ei salasanaa eikä laskutuspassia.",
+  "helpSetShareRelay": "Näyttää tämän palvelimen yhteysmerkkijonon ja QR-koodin, jotta voit antaa ne henkilölle, jota autat; hän lisää sen omaksi palvelimekseen laitteellaan. Merkkijono sisältää vain osoitteen ja julkisen avaimen, eikä sitä koskaan sijoiteta kutsulinkkien sisään."
 }

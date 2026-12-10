@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Okuqhelekileyo",
   "fontSizeLarge": "Omkhulu",
   "fontSizeXLarge": "Omkhulu kakhulu",
-  "helpSetFontSize": "Itshintsha ubungakanani bombhalo kuyo yonke indawo kwi-app. Omkhulu kunye noMkhulu kakhulu benza imiyalezo neelebhile zifundeke lula. Ngumbhalo kuphela okhulayo — amaqhosha, izithuba kunye noyilo zigcina ubungakanani bazo."
+  "helpSetFontSize": "Itshintsha ubungakanani bombhalo kuyo yonke indawo kwi-app. Omkhulu kunye noMkhulu kakhulu benza imiyalezo neelebhile zifundeke lula. Ngumbhalo kuphela okhulayo — amaqhosha, izithuba kunye noyilo zigcina ubungakanani bazo.",
+  "relayShareBtn": "Yabelana ngale seva",
+  "relayShareTitle": "Yabelana ngeseva yakho",
+  "relayShareNote": "Nika lo mtya woqhagamshelwano (okanye ikhowudi yeQR) kumntu omncedayo. Xa beyongeza njengeseva yabo, banokufikelela kuwe ngayo. Iqulathe kuphela idilesi yeseva kunye nesitshixo sayo sikawonke-wonke — akukho password kwaye akukho pasisi yokuhlawula.",
+  "helpSetShareRelay": "Ibonisa umtya woqhagamshelwano wale seva kunye nekhowudi yeQR ukuze uzinike umntu omncedayo; bazongeza njengeseva yabo kwisixhobo sabo. Umtya uphethe kuphela idilesi kunye nesitshixo sikawonke-wonke, kwaye awusoze ubekwe ngaphakathi kwekhonkco zesimemo."
 }

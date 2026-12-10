@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standart",
   "fontSizeLarge": "Böyük",
   "fontSizeXLarge": "Çox böyük",
-  "helpSetFontSize": "Tətbiqin hər yerində mətn ölçüsünü dəyişir. Böyük və Çox böyük ölçülər mesajları və etiketləri oxumağı asanlaşdırır. Yalnız mətn böyüyür — düymələr, boşluqlar və düzülüş eyni ölçüdə qalır."
+  "helpSetFontSize": "Tətbiqin hər yerində mətn ölçüsünü dəyişir. Böyük və Çox böyük ölçülər mesajları və etiketləri oxumağı asanlaşdırır. Yalnız mətn böyüyür — düymələr, boşluqlar və düzülüş eyni ölçüdə qalır.",
+  "relayShareBtn": "Bu serveri paylaş",
+  "relayShareTitle": "Serverinizi paylaşın",
+  "relayShareNote": "Bu qoşulma sətrini (və ya QR kodu) kömək etdiyiniz şəxsə verin. Onu öz serveri kimi əlavə etdikdə, onun vasitəsilə sizə çata biləcək. O, yalnız server ünvanını və onun açıq açarını ehtiva edir — nə parol, nə də ödəniş keçidi var.",
+  "helpSetShareRelay": "Kömək etdiyiniz şəxsə vermək üçün bu serverin qoşulma sətrini və QR kodunu göstərir; o, onu öz cihazında öz serveri kimi əlavə edir. Sətir yalnız ünvanı və açıq açarı daşıyır və heç vaxt dəvət bağlantılarının içinə qoyulmur."
 }

@@ -1276,5 +1276,9 @@
   "fontSizeStandard": "Standar",
   "fontSizeLarge": "Gedhe",
   "fontSizeXLarge": "Gedhe banget",
-  "helpSetFontSize": "Ngganti ukuran teks ing sakabehe aplikasi. Gedhe lan Gedhe banget nggampangake maca pesen lan label. Mung teks sing gedhe — tombol, jarak lan tata letak tetep ukurane."
+  "helpSetFontSize": "Ngganti ukuran teks ing sakabehe aplikasi. Gedhe lan Gedhe banget nggampangake maca pesen lan label. Mung teks sing gedhe — tombol, jarak lan tata letak tetep ukurane.",
+  "relayShareBtn": "Dum server iki",
+  "relayShareTitle": "Dum server panjenengan",
+  "relayShareNote": "Wenehna string sambungan iki (utawa kode QR) marang wong sing lagi panjenengan tulungi. Nalika ditambahake minangka servere, dheweke bisa ngubungi panjenengan lumantar iku. Isine mung alamat server lan kunci publike — ora ana sandhi lan ora ana pas tagihan.",
+  "helpSetShareRelay": "Nuduhake string sambungan server iki lan kode QR supaya bisa diwenehake marang wong sing lagi panjenengan tulungi; dheweke nambahake minangka servere dhewe ing piranti. String kasebut mung ngemot alamat lan kunci publik, lan ora nate dilebokake ing njero tautan undangan."
 }

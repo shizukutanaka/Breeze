@@ -1290,5 +1290,9 @@
   "fontSizeStandard": "Standard",
   "fontSizeLarge": "Mare",
   "fontSizeXLarge": "Foarte mare",
-  "helpSetFontSize": "Modifică dimensiunea textului peste tot în aplicație. Mare și Foarte mare fac mesajele și etichetele mai ușor de citit. Crește doar textul — butoanele, spațierea și aspectul își păstrează dimensiunea."
+  "helpSetFontSize": "Modifică dimensiunea textului peste tot în aplicație. Mare și Foarte mare fac mesajele și etichetele mai ușor de citit. Crește doar textul — butoanele, spațierea și aspectul își păstrează dimensiunea.",
+  "relayShareBtn": "Partajează acest server",
+  "relayShareTitle": "Partajați serverul dvs.",
+  "relayShareNote": "Dați acest șir de conectare (sau codul QR) unei persoane pe care o ajutați. Când îl va adăuga ca server al său, vă va putea contacta prin intermediul lui. Conține doar adresa serverului și cheia sa publică — fără parolă și fără permis de facturare.",
+  "helpSetShareRelay": "Afișează șirul de conectare al acestui server și codul QR pentru a le putea înmâna unei persoane pe care o ajutați; aceasta îl adaugă ca server propriu pe dispozitivul său. Șirul conține doar adresa și cheia publică și nu este plasat niciodată în linkurile de invitație."
 }

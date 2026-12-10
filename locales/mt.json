@@ -1304,5 +1304,9 @@
   "fontSizeStandard": "Standard",
   "fontSizeLarge": "Kbir",
   "fontSizeXLarge": "Kbir ħafna",
-  "helpSetFontSize": "Tibdel id-daqs tat-test kullimkien fl-app. Kbir u Kbir ħafna jagħmlu l-messaġġi u t-tikketti eħfef biex jinqraw. It-test biss jikber — il-buttuni, l-ispazjar u t-tqassim iżommu d-daqs tagħhom."
+  "helpSetFontSize": "Tibdel id-daqs tat-test kullimkien fl-app. Kbir u Kbir ħafna jagħmlu l-messaġġi u t-tikketti eħfef biex jinqraw. It-test biss jikber — il-buttuni, l-ispazjar u t-tqassim iżommu d-daqs tagħhom.",
+  "relayShareBtn": "Aqsam dan is-server",
+  "relayShareTitle": "Aqsam is-server tiegħek",
+  "relayShareNote": "Agħti din is-sekwenza tal-konnessjoni (jew il-kodiċi QR) lil xi ħadd li qed tgħin. Meta jżidha bħala s-server tiegħu, ikun jista' jilħqek permezz tagħha. Fiha biss l-indirizz tas-server u ċ-ċavetta pubblika tiegħu — la password u lanqas pass tal-kontijiet.",
+  "helpSetShareRelay": "Juri s-sekwenza tal-konnessjoni ta' dan is-server u l-kodiċi QR sabiex tkun tista' tagħtihom lil xi ħadd li qed tgħin; iżidha bħala s-server tiegħu stess fuq l-apparat tiegħu. Is-sekwenza ġġorr biss l-indirizz u ċ-ċavetta pubblika, u qatt ma titqiegħed ġewwa links ta' stedina."
 }

@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Caadi",
   "fontSizeLarge": "Weyn",
   "fontSizeXLarge": "Aad u weyn",
-  "helpSetFontSize": "Waxay beddeshaa cabbirka qoraalka meel kasta oo app-ka ah. Weyn iyo Aad u weyn waxay fududeeyaan akhrinta fariimaha iyo calaamadaha. Qoraalka oo keliya ayaa weynaada — badhamada, kala fogaanshaha iyo qaabku waxay hayaan cabbirkooda."
+  "helpSetFontSize": "Waxay beddeshaa cabbirka qoraalka meel kasta oo app-ka ah. Weyn iyo Aad u weyn waxay fududeeyaan akhrinta fariimaha iyo calaamadaha. Qoraalka oo keliya ayaa weynaada — badhamada, kala fogaanshaha iyo qaabku waxay hayaan cabbirkooda.",
+  "relayShareBtn": "La wadaag server-kan",
+  "relayShareTitle": "La wadaag server-kaaga",
+  "relayShareNote": "Sii xadhigga isku xirka (ama koodhka QR) qof aad caawinayso. Marka uu ku daro server-kiisa ahaan, wuu kula soo xiriiri karaa isaga. Waxa ku jira oo keliya cinwaanka server-ka iyo furihiisa dadweynaha — ma laha eray sir ah iyo baas biil toona.",
+  "helpSetShareRelay": "Waxay muujisaa xadhigga isku xirka server-kan iyo koodhka QR si aad u siiso qof aad caawinayso; wuxuu ku daraa server-kiisa ahaan qalabkiisa. Xadhiggu wuxuu sidaa oo keliya cinwaanka iyo furaha dadweynaha, mana lagu dhex geliyo xiriiriyeyaasha martiqaadka."
 }

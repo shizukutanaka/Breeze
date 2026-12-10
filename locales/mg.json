@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Mahazatra",
   "fontSizeLarge": "Lehibe",
   "fontSizeXLarge": "Lehibe dia lehibe",
-  "helpSetFontSize": "Manova ny haben'ny soratra manerana ny fampiharana. Ny Lehibe sy Lehibe dia lehibe dia manamora ny famakiana hafatra sy marika. Ny soratra ihany no mitombo — ny bokotra, ny elanelana ary ny endrika dia mitazona ny habeny."
+  "helpSetFontSize": "Manova ny haben'ny soratra manerana ny fampiharana. Ny Lehibe sy Lehibe dia lehibe dia manamora ny famakiana hafatra sy marika. Ny soratra ihany no mitombo — ny bokotra, ny elanelana ary ny endrika dia mitazona ny habeny.",
+  "relayShareBtn": "Zarao ity servera ity",
+  "relayShareTitle": "Zarao ny serveranao",
+  "relayShareNote": "Omeo ity tady fifandraisana ity (na ny kaody QR) ho an'olona ampianao. Rehefa ampiany ho serverany izany dia afaka manatona anao amin'ny alalany izy. Ny adiresin'ny servera sy ny lakileny ho an'ny daholobe ihany no ao — tsy misy tenimiafina ary tsy misy pasy faktiora.",
+  "helpSetShareRelay": "Mampiseho ny tady fifandraisana amin'ity servera ity sy ny kaody QR mba hahafahanao manolotra azy ireo amin'olona ampianao; ampiany ho serverany manokana amin'ny fitaovany izany. Ny adiresy sy ny lakile ho an'ny daholobe ihany no entin'ny tady, ary tsy apetraka ao anatin'ny rohy fanasana mihitsy izany."
 }

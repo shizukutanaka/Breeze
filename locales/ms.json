@@ -1276,5 +1276,9 @@
   "fontSizeStandard": "Standard",
   "fontSizeLarge": "Besar",
   "fontSizeXLarge": "Sangat besar",
-  "helpSetFontSize": "Mengubah saiz teks di seluruh aplikasi. Besar dan Sangat besar menjadikan mesej dan label lebih mudah dibaca. Hanya teks yang membesar — butang, jarak dan susun atur kekal pada saiznya."
+  "helpSetFontSize": "Mengubah saiz teks di seluruh aplikasi. Besar dan Sangat besar menjadikan mesej dan label lebih mudah dibaca. Hanya teks yang membesar — butang, jarak dan susun atur kekal pada saiznya.",
+  "relayShareBtn": "Kongsi server ini",
+  "relayShareTitle": "Kongsi server anda",
+  "relayShareNote": "Berikan rentetan sambungan ini (atau kod QR) kepada seseorang yang anda bantu. Apabila mereka menambahnya sebagai server mereka, mereka boleh menghubungi anda melaluinya. Ia hanya mengandungi alamat server dan kunci awamnya — tiada kata laluan dan tiada pas pengebilan.",
+  "helpSetShareRelay": "Memaparkan rentetan sambungan server ini dan kod QR supaya anda boleh memberikannya kepada seseorang yang anda bantu; mereka menambahnya sebagai server mereka sendiri pada peranti mereka. Rentetan itu hanya membawa alamat dan kunci awam, dan tidak pernah diletakkan di dalam pautan jemputan."
 }

@@ -1297,5 +1297,9 @@
   "fontSizeStandard": "Įprastas",
   "fontSizeLarge": "Didelis",
   "fontSizeXLarge": "Labai didelis",
-  "helpSetFontSize": "Keičia teksto dydį visoje programėlėje. Didelis ir Labai didelis palengvina pranešimų ir žymų skaitymą. Didėja tik tekstas — mygtukai, tarpai ir išdėstymas išlaiko savo dydį."
+  "helpSetFontSize": "Keičia teksto dydį visoje programėlėje. Didelis ir Labai didelis palengvina pranešimų ir žymų skaitymą. Didėja tik tekstas — mygtukai, tarpai ir išdėstymas išlaiko savo dydį.",
+  "relayShareBtn": "Bendrinti šį serverį",
+  "relayShareTitle": "Bendrinkite savo serverį",
+  "relayShareNote": "Duokite šią prisijungimo eilutę (arba QR kodą) asmeniui, kuriam padedate. Kai jis pridės ją kaip savo serverį, galės jus pasiekti per jį. Joje yra tik serverio adresas ir jo viešasis raktas — jokio slaptažodžio ir jokio atsiskaitymo leidimo.",
+  "helpSetShareRelay": "Rodo šio serverio prisijungimo eilutę ir QR kodą, kad galėtumėte juos perduoti asmeniui, kuriam padedate; jis prideda jį kaip savo serverį savo įrenginyje. Eilutėje yra tik adresas ir viešasis raktas, ir ji niekada nededama į kvietimų nuorodas."
 }

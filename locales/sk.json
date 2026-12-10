@@ -1297,5 +1297,9 @@
   "fontSizeStandard": "Štandardná",
   "fontSizeLarge": "Veľká",
   "fontSizeXLarge": "Veľmi veľká",
-  "helpSetFontSize": "Mení veľkosť textu v celej aplikácii. Veľká a Veľmi veľká uľahčujú čítanie správ a popisov. Rastie iba text — tlačidlá, medzery a rozloženie si zachovávajú svoju veľkosť."
+  "helpSetFontSize": "Mení veľkosť textu v celej aplikácii. Veľká a Veľmi veľká uľahčujú čítanie správ a popisov. Rastie iba text — tlačidlá, medzery a rozloženie si zachovávajú svoju veľkosť.",
+  "relayShareBtn": "Zdieľať tento server",
+  "relayShareTitle": "Zdieľajte svoj server",
+  "relayShareNote": "Dajte tento pripájací reťazec (alebo QR kód) niekomu, komu pomáhate. Keď si ho pridá ako svoj server, bude sa k vám cez neho môcť dostať. Obsahuje iba adresu servera a jeho verejný kľúč — žiadne heslo ani fakturačnú priepustku.",
+  "helpSetShareRelay": "Zobrazí pripájací reťazec tohto servera a QR kód, aby ste ich mohli odovzdať niekomu, komu pomáhate; pridá si ho ako svoj server na svojom zariadení. Reťazec nesie iba adresu a verejný kľúč a nikdy sa nevkladá do pozývacích odkazov."
 }

@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Ojwayelekile",
   "fontSizeLarge": "Omkhulu",
   "fontSizeXLarge": "Omkhulu kakhulu",
-  "helpSetFontSize": "Ishintsha usayizi wombhalo kuyo yonke indawo ku-app. Omkhulu kanye noMkhulu kakhulu benza imiyalezo namalebula kufundeke kalula. Umbhalo kuphela okhulayo — izinkinobho, isikhala nokuhleleka kugcina usayizi wako."
+  "helpSetFontSize": "Ishintsha usayizi wombhalo kuyo yonke indawo ku-app. Omkhulu kanye noMkhulu kakhulu benza imiyalezo namalebula kufundeke kalula. Umbhalo kuphela okhulayo — izinkinobho, isikhala nokuhleleka kugcina usayizi wako.",
+  "relayShareBtn": "Yabelana ngale seva",
+  "relayShareTitle": "Yabelana ngeseva yakho",
+  "relayShareNote": "Nikeza lolu chungechunge lokuxhuma (noma ikhodi ye-QR) kumuntu omsizayo. Lapho beyifaka njengeseva yabo, bazokwazi ukufinyelela kuwe ngayo. Iqukethe ikheli leseva kuphela nokhiye wayo womphakathi — ayikho iphasiwedi futhi ayikho ipasi lokukhokha.",
+  "helpSetShareRelay": "Ibonisa uchungechunge lokuxhuma lwale seva nekhodi ye-QR ukuze uzinikeze umuntu omsizayo; bazoyifaka njengeseva yabo kudivayisi yabo. Uchungechunge luphethe ikheli kuphela nokhiye womphakathi, futhi alubekwa ngaphakathi kwezixhumanisi zesimemo."
 }

@@ -1304,5 +1304,9 @@
   "fontSizeStandard": "Caighdeánach",
   "fontSizeLarge": "Mór",
   "fontSizeXLarge": "An-mhór",
-  "helpSetFontSize": "Athraíonn sé méid an téacs ar fud an aip. Déanann Mór agus An-mhór teachtaireachtaí agus lipéid níos éasca a léamh. Ní fhásann ach an téacs — coinníonn cnaipí, spásáil agus leagan amach a méid."
+  "helpSetFontSize": "Athraíonn sé méid an téacs ar fud an aip. Déanann Mór agus An-mhór teachtaireachtaí agus lipéid níos éasca a léamh. Ní fhásann ach an téacs — coinníonn cnaipí, spásáil agus leagan amach a méid.",
+  "relayShareBtn": "Comhroinn an freastalaí seo",
+  "relayShareTitle": "Comhroinn do fhreastalaí",
+  "relayShareNote": "Tabhair an teaghrán ceangail seo (nó an cód QR) do dhuine a bhfuil tú ag cuidiú leis. Nuair a chuireann siad mar a bhfreastalaí féin é, is féidir leo teagmháil a dhéanamh leat tríd. Níl ann ach seoladh an fhreastalaí agus a eochair phoiblí — gan pasfhocal agus gan pas billeála.",
+  "helpSetShareRelay": "Taispeánann sé teaghrán ceangail an fhreastalaí seo agus an cód QR ionas gur féidir leat iad a thabhairt do dhuine a bhfuil tú ag cuidiú leis; cuireann siad mar a bhfreastalaí féin ar a ngléas é. Níl sa teaghrán ach an seoladh agus an eochair phoiblí, agus ní chuirtear isteach i naisc chuireadh é riamh."
 }

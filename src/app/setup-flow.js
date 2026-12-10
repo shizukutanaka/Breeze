@@ -225,3 +225,95 @@ export function createRelayConnectFlow(deps) {
   }
   return { open };
 }
+
+// The share side of the connection-string contract: a supporter who
+// runs a relay hands its connection string to the person they help
+// (the official hand-over path, usage-gap item 3). The builder is the
+// exact inverse of parseRelayConnectString for the JSON form, and it
+// has NO pass field at all: only the relay address and its public key
+// (the pin expectation) are ever emitted, so a billing pass cannot
+// leak through this path even if the caller's relay object carries
+// one. The string is handed over directly (copy / QR) — it is never
+// placed inside an invite link (2026-11-27 decision: invites carry
+// identity/contact exchange only).
+export function buildRelayConnectString(relay) {
+  const url = bounded(relay?.url || '', 2048);
+  if (!url) return null;
+  const pin = bounded(relay?.pin || '', MAX_FIELD_LEN);
+  if (pin === null) return null;
+  const obj = { url };
+  if (pin) obj.pin = pin;
+  return JSON.stringify(obj);
+}
+
+// The share dialog (browser-only, built like the connect dialog:
+// plain createElement, no innerHTML for user text). deps.relays()
+// returns the supporter's home relays [{ url, pin, label }]; with
+// more than one, a select switches which one is shown. The displayed
+// string, the copied string and the QR payload are one and the same
+// value, regenerated on every switch.
+export function createRelayShareFlow(deps) {
+  const { t, showToast, dbg, relays, generateQR } = deps;
+  let closeCurrent = null;
+  function open() {
+    closeCurrent?.();
+    const list = (typeof relays === 'function' ? relays() : []).filter(r => r && typeof r.url === 'string' && r.url);
+    const modal = document.createElement('div'), card = document.createElement('div');
+    modal.className = 'upgrade-overlay'; card.className = 'qr-modal';
+    const title = document.createElement('div'); title.className = 'cmd-title'; title.textContent = t('relayShareTitle');
+    const note = document.createElement('p'); note.className = 'settings-note'; note.textContent = t('relayShareNote');
+    const field = document.createElement('textarea');
+    field.className = 'field i-w100'; field.rows = 3; field.readOnly = true;
+    field.setAttribute('aria-label', t('relayShareTitle'));
+    field.autocomplete = 'off'; field.spellcheck = false;
+    const qrHolder = document.createElement('div');
+    const copyBtn = document.createElement('button'); copyBtn.className = 'btn btn-g i-w100 i-mb8'; copyBtn.textContent = t('uiCopyLink');
+    const closeBtn = document.createElement('button'); closeBtn.className = 'btn btn-o i-w100'; closeBtn.textContent = t('uiClose');
+    const close = () => { modal.remove(); document.removeEventListener('keydown', key); if (closeCurrent === close) closeCurrent = null; };
+    closeCurrent = close;
+    const key = e => { if (e.key === 'Escape') close(); };
+    closeBtn.onclick = close;
+    modal.onclick = e => { if (e.target === modal) close(); };
+    let current = '';
+    const render = (relay) => {
+      current = buildRelayConnectString(relay) || '';
+      field.value = current;
+      copyBtn.textContent = t('uiCopyLink');
+      qrHolder.replaceChildren();
+      if (current && typeof generateQR === 'function') {
+        try {
+          const qr = generateQR(current);
+          if (!qr) throw new Error('qr-unavailable');
+          qr.className = 'qr-code';
+          qrHolder.appendChild(qr);
+        } catch (e) {
+          dbg(e, 'relay-share-qr');
+          const p = document.createElement('p'); p.textContent = t('rvQRTooLarge'); qrHolder.appendChild(p);
+        }
+      }
+    };
+    copyBtn.onclick = async () => {
+      if (!current) return;
+      try { await navigator.clipboard.writeText(current); copyBtn.textContent = t('uiCopied'); }
+      catch (e) { dbg(e, 'relay-share-copy'); showToast(t('rvCopyFallback'), 'info'); }
+    };
+    card.append(title, note);
+    if (list.length > 1) {
+      const sel = document.createElement('select');
+      sel.className = 'field i-w100 i-mb8'; sel.setAttribute('aria-label', t('relayShareTitle'));
+      for (const r of list) {
+        const o = document.createElement('option');
+        o.value = r.url; o.textContent = r.label || r.url;
+        sel.appendChild(o);
+      }
+      sel.addEventListener('change', () => { const r = list.find(x => x.url === sel.value); if (r) render(r); });
+      card.appendChild(sel);
+    }
+    card.append(field, qrHolder, copyBtn, closeBtn);
+    modal.appendChild(card);
+    document.body.appendChild(modal);
+    document.addEventListener('keydown', key);
+    if (list.length) render(list[0]);
+  }
+  return { open };
+}

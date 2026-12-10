@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Maʻamau",
   "fontSizeLarge": "Nui",
   "fontSizeXLarge": "Nui loa",
-  "helpSetFontSize": "Hoʻololi i ka nui o ka kikokikona ma nā wahi a pau o ka polokalamu. ʻO ka Nui a me ka Nui loa e maʻalahi ai ka heluhelu ʻana i nā memo a me nā lepili. ʻO ka kikokikona wale nō ka ulu — mālama nā pihi, ke ākea a me ka hoʻolālā i ko lākou nui."
+  "helpSetFontSize": "Hoʻololi i ka nui o ka kikokikona ma nā wahi a pau o ka polokalamu. ʻO ka Nui a me ka Nui loa e maʻalahi ai ka heluhelu ʻana i nā memo a me nā lepili. ʻO ka kikokikona wale nō ka ulu — mālama nā pihi, ke ākea a me ka hoʻolālā i ko lākou nui.",
+  "relayShareBtn": "Kaʻana like i kēia kikowaena",
+  "relayShareTitle": "Kaʻana like i kāu kikowaena",
+  "relayShareNote": "Hāʻawi i kēia kaula hoʻohui (a i ʻole ke code QR) i kekahi āu e kōkua nei. Ke hoʻohui lākou iā ia ma ke ʻano he kikowaena na lākou, hiki iā lākou ke kipa iā ʻoe ma o ia. Aia wale nō ka helu wahi o ke kikowaena a me kona kī lehulehu — ʻaʻohe ʻōlelo huna a ʻaʻohe pass bila.",
+  "helpSetShareRelay": "Hōʻike i ke kaula hoʻohui o kēia kikowaena a me ke code QR i hiki iā ʻoe ke hāʻawi iā lāua i kekahi āu e kōkua nei; hoʻohui lākou iā ia ma ke ʻano he kikowaena na lākou ma kā lākou hāmeʻa. Aia wale nō ka helu wahi a me ke kī lehulehu i loko o ke kaula, a ʻaʻole loa e hoʻokomo ʻia i loko o nā loulou kono."
 }

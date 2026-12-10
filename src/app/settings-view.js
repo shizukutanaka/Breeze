@@ -146,6 +146,8 @@ export function createSettingsView(deps) {
     // bookkeeping — the relay keeps whatever it already holds, it
     // simply stops being called home.
     d.addEventListener('click', async (ev) => {
+      const shareBtn = ev.target.closest('[data-action="share-relay"]');
+      if (shareBtn) { deps.haptic.tap(); deps.shareRelay?.(); return; }
       const addBtn = ev.target.closest('[data-action="add-relay"]');
       if (addBtn) { deps.haptic.tap(); await deps._addRelayFlow(); return; }
       const stopRoomBtn = ev.target.closest('[data-action="stop-local-room"]');

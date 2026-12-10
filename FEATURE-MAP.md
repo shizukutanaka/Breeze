@@ -402,6 +402,7 @@
 | ローカルルーム行 | `data-action="stop-local-room"` | ルーム参加/ホスト中のみ表示 |
 | リレー一覧行 | `data-action="remove-relay"`、`data-relay-status`、`data-relay-fp` | リレーごとに生成 |
 | リレー追加 | `data-action="add-relay"` | 接続文字列の自動テスト成功時のみ追加可（fingerprint は結果表示） |
+| 置き場所の手渡し | `data-action="share-relay"` | 支援者が自分のリレーの接続文字列と QR を相手に渡す画面（`setup-flow.js` の `createRelayShareFlow`／`buildRelayConnectString`）。文字列はアドレスと公開鍵（pin）のみで課金パスを含まない。招待リンクには入れない |
 | fanout | `data-setting="fanout"`（`_settings.fanout`、1–3） | select |
 | 電力モード | `data-setting="power-mode"`（`_settings.powerMode`、auto/normal/saver/emergency） | |
 | リレーオンリー | `data-setting="relay-only"`（`_settings.relayOnly`） | |

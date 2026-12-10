@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Tavaline",
   "fontSizeLarge": "Suur",
   "fontSizeXLarge": "Väga suur",
-  "helpSetFontSize": "Muudab teksti suurust kogu rakenduses. Suur ja Väga suur muudavad sõnumid ja sildid loetavamaks. Kasvab ainult tekst — nupud, vahed ja paigutus säilitavad oma suuruse."
+  "helpSetFontSize": "Muudab teksti suurust kogu rakenduses. Suur ja Väga suur muudavad sõnumid ja sildid loetavamaks. Kasvab ainult tekst — nupud, vahed ja paigutus säilitavad oma suuruse.",
+  "relayShareBtn": "Jaga seda serverit",
+  "relayShareTitle": "Jagage oma serverit",
+  "relayShareNote": "Andke see ühendusstring (või QR-kood) inimesele, keda aitate. Kui ta lisab selle oma serverina, saab ta teiega selle kaudu ühendust. See sisaldab ainult serveri aadressi ja selle avalikku võtit — ei parooli ega arvelduspääsu.",
+  "helpSetShareRelay": "Kuvab selle serveri ühendusstringi ja QR-koodi, et saaksite need anda inimesele, keda aitate; ta lisab selle oma seadmes oma serverina. String sisaldab ainult aadressi ja avalikku võtit ning seda ei panda kunagi kutsete linkide sisse."
 }

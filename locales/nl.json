@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standaard",
   "fontSizeLarge": "Groot",
   "fontSizeXLarge": "Extra groot",
-  "helpSetFontSize": "Wijzigt de tekstgrootte in de hele app. Groot en Extra groot maken berichten en labels gemakkelijker te lezen. Alleen de tekst wordt groter — knoppen, afstand en indeling behouden hun grootte."
+  "helpSetFontSize": "Wijzigt de tekstgrootte in de hele app. Groot en Extra groot maken berichten en labels gemakkelijker te lezen. Alleen de tekst wordt groter — knoppen, afstand en indeling behouden hun grootte.",
+  "relayShareBtn": "Deel deze server",
+  "relayShareTitle": "Deel je server",
+  "relayShareNote": "Geef deze verbindingsreeks (of de QR-code) aan iemand die je helpt. Wanneer diegene hem als zijn server toevoegt, kan hij je erdoor bereiken. De reeks bevat alleen het serveradres en de openbare sleutel — geen wachtwoord en geen factureringspas.",
+  "helpSetShareRelay": "Toont de verbindingsreeks van deze server en de QR-code, zodat je ze kunt geven aan iemand die je helpt; diegene voegt hem op zijn apparaat toe als zijn eigen server. De reeks bevat alleen het adres en de openbare sleutel en wordt nooit in uitnodigingslinks geplaatst."
 }

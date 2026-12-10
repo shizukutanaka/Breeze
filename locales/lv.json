@@ -1290,5 +1290,9 @@
   "fontSizeStandard": "Standarta",
   "fontSizeLarge": "Liels",
   "fontSizeXLarge": "Ļoti liels",
-  "helpSetFontSize": "Maina teksta lielumu visā lietotnē. Liels un Ļoti liels atvieglo ziņojumu un uzrakstu lasīšanu. Palielinās tikai teksts — pogas, atstarpes un izkārtojums saglabā savu lielumu."
+  "helpSetFontSize": "Maina teksta lielumu visā lietotnē. Liels un Ļoti liels atvieglo ziņojumu un uzrakstu lasīšanu. Palielinās tikai teksts — pogas, atstarpes un izkārtojums saglabā savu lielumu.",
+  "relayShareBtn": "Kopīgot šo serveri",
+  "relayShareTitle": "Kopīgojiet savu serveri",
+  "relayShareNote": "Iedodiet šo savienojuma virkni (vai QR kodu) personai, kurai palīdzat. Kad tā pievienos to kā savu serveri, tā varēs ar jums sazināties caur to. Tajā ir tikai servera adrese un tā publiskā atslēga — bez paroles un bez norēķinu caurlaides.",
+  "helpSetShareRelay": "Rāda šī servera savienojuma virkni un QR kodu, lai jūs varētu tos nodot personai, kurai palīdzat; tā pievieno to kā savu serveri savā ierīcē. Virknē ir tikai adrese un publiskā atslēga, un tā nekad netiek ievietota ielūgumu saitēs."
 }

@@ -88,6 +88,7 @@ export function settingsPanelHtml(v) {
       + action('migrate-device', 'arrow-up', t('migrateDeviceBtn')))
     + section(t('settingsRelays'), roomRow + relayRows
       + action('add-relay', 'plus', t('relayAddBtn'))
+      + action('share-relay', 'users', t('relayShareBtn'))
       + selectRow('fanout', 'users', t('relayFanoutLabel'), fanoutOpts)
       + selectRow('power-mode', 'sun', t('powerModeLabel'), options(POWER_MODES, v.powerMode))
       + check('relay-only', 'lock', t('relayOnly'), v.relayOnly)

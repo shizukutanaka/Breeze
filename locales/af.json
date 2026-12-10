@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standaard",
   "fontSizeLarge": "Groot",
   "fontSizeXLarge": "Ekstra groot",
-  "helpSetFontSize": "Verander die tekstoorgrootte oral in die app. Groot en Ekstra groot maak boodskappe en byskrifte makliker om te lees. Net die teks word groter — knoppies, spasiëring en uitleg bly dieselfde grootte."
+  "helpSetFontSize": "Verander die tekstoorgrootte oral in die app. Groot en Ekstra groot maak boodskappe en byskrifte makliker om te lees. Net die teks word groter — knoppies, spasiëring en uitleg bly dieselfde grootte.",
+  "relayShareBtn": "Deel hierdie bediener",
+  "relayShareTitle": "Deel jou bediener",
+  "relayShareNote": "Gee hierdie verbindingstring (of die QR-kode) aan iemand wat jy help. Wanneer hulle dit as hul bediener byvoeg, kan hulle jou daardeur bereik. Dit bevat slegs die bedieneradres en sy publieke sleutel — geen wagwoord en geen faktuurpas nie.",
+  "helpSetShareRelay": "Wys hierdie bediener se verbindingstring en QR-kode sodat jy dit kan gee aan iemand wat jy help; hulle voeg dit as hul eie bediener op hul toestel by. Die string dra slegs die adres en publieke sleutel, en dit word nooit in uitnodigingskakels geplaas nie."
 }

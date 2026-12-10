@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Karaniwan",
   "fontSizeLarge": "Malaki",
   "fontSizeXLarge": "Napakalaki",
-  "helpSetFontSize": "Binabago ang laki ng teksto sa buong app. Ang Malaki at Napakalaki ay nagpapadali sa pagbasa ng mga mensahe at label. Ang teksto lang ang lumalaki — nananatili ang laki ng mga button, espasyo at layout."
+  "helpSetFontSize": "Binabago ang laki ng teksto sa buong app. Ang Malaki at Napakalaki ay nagpapadali sa pagbasa ng mga mensahe at label. Ang teksto lang ang lumalaki — nananatili ang laki ng mga button, espasyo at layout.",
+  "relayShareBtn": "Ibahagi ang server na ito",
+  "relayShareTitle": "Ibahagi ang iyong server",
+  "relayShareNote": "Ibigay ang connection string na ito (o ang QR code) sa taong tinutulungan mo. Kapag idinagdag nila ito bilang kanilang server, makakaugnay ka nila sa pamamagitan nito. Naglalaman lamang ito ng address ng server at ng public key nito — walang password at walang billing pass.",
+  "helpSetShareRelay": "Ipinapakita ang connection string ng server na ito at ang QR code para maibigay mo sa taong tinutulungan mo; idinaragdag nila ito bilang kanilang sariling server sa kanilang device. Ang string ay naglalaman lamang ng address at public key, at hindi ito inilalagay sa loob ng mga invite link."
 }

@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Kikin",
   "fontSizeLarge": "Hatun",
   "fontSizeXLarge": "Anchata hatun",
-  "helpSetFontSize": "Tukuy aplikasyunpi qillqap sayayninta hukniran. Hatunwan Anchata hatunwan willakuykunata, unanchakunata ñawiyta facilta ruwan. Qillqalla hatunyamun — butunkuna, karunchay, churaynin sayayninta waqaychan."
+  "helpSetFontSize": "Tukuy aplikasyunpi qillqap sayayninta hukniran. Hatunwan Anchata hatunwan willakuykunata, unanchakunata ñawiyta facilta ruwan. Qillqalla hatunyamun — butunkuna, karunchay, churaynin sayayninta waqaychan.",
+  "relayShareBtn": "Kay servidorta quykuy",
+  "relayShareTitle": "Servidorniyki quykuy",
+  "relayShareNote": "Kay tinkiy seqeta (utaq QR codigota) yanapashasqayki runaman quy. Payqa servidornin hina yapaptinqa, chayrayku qanman chayayta atinqa. Servidorpa direccionninwan llaves publicallan kan — contraseña mana kanchu, facturación pasepas mana kanchu.",
+  "helpSetShareRelay": "Kay servidorpa tinkiy seqenta QR codigontawan rikuchin, yanapashasqayki runaman qunaykipaq; payqa aparatunpi servidornin hina yapan. Seqepi direccionwan llaves publicalla kan, manataq haykapipas invitación enlacekunaman churakunchu."
 }

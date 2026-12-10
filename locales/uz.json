@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Standart",
   "fontSizeLarge": "Katta",
   "fontSizeXLarge": "Juda katta",
-  "helpSetFontSize": "Ilovaning hamma joyida matn hajmini oʻzgartiradi. Katta va Juda katta xabarlar va yorliqlarni oʻqishni osonlashtiradi. Faqat matn kattalashadi — tugmalar, oraliq va joylashuv oʻz hajmini saqlaydi."
+  "helpSetFontSize": "Ilovaning hamma joyida matn hajmini oʻzgartiradi. Katta va Juda katta xabarlar va yorliqlarni oʻqishni osonlashtiradi. Faqat matn kattalashadi — tugmalar, oraliq va joylashuv oʻz hajmini saqlaydi.",
+  "relayShareBtn": "Ushbu serverni ulashing",
+  "relayShareTitle": "Serveringizni ulashing",
+  "relayShareNote": "Ushbu ulanish qatorini (yoki QR kodni) yordam berayotgan odamingizga bering. U uni oʻz serveri sifatida qoʻshganda, u orqali siz bilan bogʻlana oladi. Unda faqat server manzili va uning ochiq kaliti bor — parol ham, toʻlov passi ham yoʻq.",
+  "helpSetShareRelay": "Yordam berayotgan odamingizga berishingiz uchun ushbu serverning ulanish qatori va QR kodini koʻrsatadi; u uni oʻz qurilmasida oʻz serveri sifatida qoʻshadi. Qatorda faqat manzil va ochiq kalit boʻladi va u hech qachon taklif havolalari ichiga qoʻyilmaydi."
 }

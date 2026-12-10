@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Estándar",
   "fontSizeLarge": "Grande",
   "fontSizeXLarge": "Moi grande",
-  "helpSetFontSize": "Cambia o tamaño do texto en toda a aplicación. Grande e Moi grande facilitan a lectura de mensaxes e etiquetas. Só medra o texto: os botóns, o espazado e o deseño manteñen o seu tamaño."
+  "helpSetFontSize": "Cambia o tamaño do texto en toda a aplicación. Grande e Moi grande facilitan a lectura de mensaxes e etiquetas. Só medra o texto: os botóns, o espazado e o deseño manteñen o seu tamaño.",
+  "relayShareBtn": "Compartir este servidor",
+  "relayShareTitle": "Comparte o teu servidor",
+  "relayShareNote": "Entrégalle esta cadea de conexión (ou o código QR) a alguén a quen estás a axudar. Cando a engada como o seu servidor, poderá chegar a ti a través del. Contén só o enderezo do servidor e a súa chave pública: nin contrasinal nin pase de facturación.",
+  "helpSetShareRelay": "Mostra a cadea de conexión deste servidor e o código QR para que llos poidas entregar a alguén a quen axudas; engádeo como o seu propio servidor no seu dispositivo. A cadea contén só o enderezo e a chave pública, e nunca se coloca dentro das ligazóns de invitación."
 }

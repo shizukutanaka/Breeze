@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Tlwaelehileng",
   "fontSizeLarge": "Moholo",
   "fontSizeXLarge": "Moholo haholo",
-  "helpSetFontSize": "E fetola boholo ba mongolo hohle ka hara app. Moholo le Moholo haholo di etsa hore melaetsa le dileibole di balehe habonolo. Ke mongolo feela o holang — dikonopo, sebaka le sebopeho di boloka boholo ba tsona."
+  "helpSetFontSize": "E fetola boholo ba mongolo hohle ka hara app. Moholo le Moholo haholo di etsa hore melaetsa le dileibole di balehe habonolo. Ke mongolo feela o holang — dikonopo, sebaka le sebopeho di boloka boholo ba tsona.",
+  "relayShareBtn": "Arolelana seva ena",
+  "relayShareTitle": "Arolelana seva sa hao",
+  "relayShareNote": "Nea motho eo o mo thusang thapo ena ya kgokahano (kapa khoutu ya QR). Ha a e eketsa e le seva sa hae, a ka o fihlella ka yona. E na le aterese ya seva le senotlolo sa yona sa setjhaba feela — ha ho password mme ha ho pase ya tefiso.",
+  "helpSetShareRelay": "E bontsha thapo ya kgokahano ya seva ena le khoutu ya QR hore o e nee motho eo o mo thusang; o e eketsa e le seva sa hae sesebedisweng sa hae. Thapo e na le aterese le senotlolo sa setjhaba feela, mme ha e kenngwe ka hare ho dikgokelo tsa memo."
 }

@@ -1276,5 +1276,9 @@
   "fontSizeStandard": "Ọkọlọtọ",
   "fontSizeLarge": "Nnukwu",
   "fontSizeXLarge": "Nnukwu nke ukwuu",
-  "helpSetFontSize": "Na-agbanwe nha ederede n'ebe niile na ngwa ahụ. Nnukwu na Nnukwu nke ukwuu na-eme ka ozi na akara dị mfe ịgụ. Naanị ederede na-eto — bọtịnụ, oghere na nhazi na-edobe nha ha."
+  "helpSetFontSize": "Na-agbanwe nha ederede n'ebe niile na ngwa ahụ. Nnukwu na Nnukwu nke ukwuu na-eme ka ozi na akara dị mfe ịgụ. Naanị ederede na-eto — bọtịnụ, oghere na nhazi na-edobe nha ha.",
+  "relayShareBtn": "Kesaa sava a",
+  "relayShareTitle": "Kesaa sava gị",
+  "relayShareNote": "Nye eriri njikọ a (ma ọ bụ koodu QR) onye ị na-enyere aka. Mgbe ha gbakwunyere ya dị ka sava ha, ha nwere ike iru gị site na ya. Ọ nwere naanị adreesị sava na igodo ọha ya — enweghị paswọọdụ na enweghị pas ịgba ụgwọ.",
+  "helpSetShareRelay": "Na-egosi eriri njikọ sava a na koodu QR ka ị nye ha onye ị na-enyere aka; ha na-agbakwunye ya dị ka sava nke ha na ngwaọrụ ha. Eriri ahụ na-ebu naanị adreesị na igodo ọha, a naghị etinye ya n'ime njikọ ọkpụkpọ."
 }

@@ -1311,5 +1311,9 @@
   "fontSizeStandard": "Safonol",
   "fontSizeLarge": "Mawr",
   "fontSizeXLarge": "Mawr iawn",
-  "helpSetFontSize": "Yn newid maint y testun ym mhobman yn yr ap. Mae Mawr a Mawr iawn yn gwneud negeseuon a labeli yn haws i'w darllen. Dim ond y testun sy'n tyfu — mae botymau, bylchau a'r cynllun yn cadw'u maint."
+  "helpSetFontSize": "Yn newid maint y testun ym mhobman yn yr ap. Mae Mawr a Mawr iawn yn gwneud negeseuon a labeli yn haws i'w darllen. Dim ond y testun sy'n tyfu — mae botymau, bylchau a'r cynllun yn cadw'u maint.",
+  "relayShareBtn": "Rhannu'r gweinydd hwn",
+  "relayShareTitle": "Rhannwch eich gweinydd",
+  "relayShareNote": "Rhowch y llinyn cysylltu hwn (neu'r cod QR) i rywun rydych yn ei helpu. Pan fyddant yn ei ychwanegu fel eu gweinydd, gallant gyrraedd chi drwyddo. Mae'n cynnwys cyfeiriad y gweinydd a'i allwedd gyhoeddus yn unig — dim cyfrinair a dim tocyn bilio.",
+  "helpSetShareRelay": "Yn dangos llinyn cysylltu'r gweinydd hwn a'r cod QR fel y gallwch eu trosglwyddo i rywun rydych yn ei helpu; maent yn ei ychwanegu fel eu gweinydd eu hunain ar eu dyfais. Dim ond y cyfeiriad a'r allwedd gyhoeddus sydd yn y llinyn, ac ni chaiff ei roi y tu mewn i ddolenni gwahoddiad byth."
 }

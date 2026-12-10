@@ -1283,5 +1283,9 @@
   "fontSizeStandard": "Yakajairwa",
   "fontSizeLarge": "Huru",
   "fontSizeXLarge": "Huru kwazvo",
-  "helpSetFontSize": "Inochinja saizi yemavara kwese kwese muapp. Huru ne Huru kwazvo zvinoita kuti meseji nemalabel zvive nyore kuverenga. Mavara chete ndiwo anokura — mabhatani, nzvimbo nekurongeka zvinochengeta saizi yavo."
+  "helpSetFontSize": "Inochinja saizi yemavara kwese kwese muapp. Huru ne Huru kwazvo zvinoita kuti meseji nemalabel zvive nyore kuverenga. Mavara chete ndiwo anokura — mabhatani, nzvimbo nekurongeka zvinochengeta saizi yavo.",
+  "relayShareBtn": "Govera sevha iyi",
+  "relayShareTitle": "Govera sevha yako",
+  "relayShareNote": "Ipa tambo yekubatanidza iyi (kana QR code) kune mumwe munhu wauri kubatsira. Kana akaiwedzera sevha yake, anogona kukusvika kuburikidza nayo. Ine kero yesevha nekii yayo yeruzhinji chete — hapana password uye hapana pase yekubhadhara.",
+  "helpSetShareRelay": "Inoratidza tambo yekubatanidza yesevha iyi neQR code kuti ugone kuipa kune mumwe munhu wauri kubatsira; anoiwedzera sevha yake pachigadzirwa chake. Tambo yacho ine kero nekii yeruzhinji chete, uye haimboiswi mukati memalink ekukoka."
 }
