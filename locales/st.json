@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ke tsamaisa seva ena ke le mong",
   "pushOffRoomBtn": "Kenya seva ya hao",
   "pushGuideTitle": "Bula ditsebiso ho seva ya hao",
-  "pushGuideText": "Ditsebiso di hloka dipara tsa dinotlolo tsa VAPID ho seva. Theha dipara tsa dinotlolo, beha VAPID_PUBLIC_KEY le VAPID_PRIVATE_KEY e le diphiri ho seva ya hao, mme o e qale hape (bukana ya ho ipha seva e na le mehato e nepahetseng). Ho fihlela ka nako eo seva ena e ke ke ya romela ditsebiso, mme ha ho setulo sesebedisweng sena se ka fetolang seo."
+  "pushGuideText": "Ditsebiso di hloka dipara tsa dinotlolo tsa VAPID ho seva. Theha dipara tsa dinotlolo, beha VAPID_PUBLIC_KEY le VAPID_PRIVATE_KEY e le diphiri ho seva ya hao, mme o e qale hape (bukana ya ho ipha seva e na le mehato e nepahetseng). Ho fihlela ka nako eo seva ena e ke ke ya romela ditsebiso, mme ha ho setulo sesebedisweng sena se ka fetolang seo.",
+  "settingsDisplay": "Pontsho",
+  "fontSizeLabel": "Boholo ba mongolo",
+  "fontSizeStandard": "Tlwaelehileng",
+  "fontSizeLarge": "Moholo",
+  "fontSizeXLarge": "Moholo haholo",
+  "helpSetFontSize": "E fetola boholo ba mongolo hohle ka hara app. Moholo le Moholo haholo di etsa hore melaetsa le dileibole di balehe habonolo. Ke mongolo feela o holang — dikonopo, sebaka le sebopeho di boloka boholo ba tsona."
 }

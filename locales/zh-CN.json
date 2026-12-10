@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "这个服务器是我自己运营的",
   "pushOffRoomBtn": "添加你自己的服务器",
   "pushGuideTitle": "在你的服务器上启用通知",
-  "pushGuideText": "通知需要服务器上有一对 VAPID 密钥。生成一对密钥，将 VAPID_PUBLIC_KEY 和 VAPID_PRIVATE_KEY 设置为服务器上的机密，并重启服务器（自托管指南中有确切步骤）。在此之前，此服务器无法发送通知，此设备上的任何设置都无法改变这一点。"
+  "pushGuideText": "通知需要服务器上有一对 VAPID 密钥。生成一对密钥，将 VAPID_PUBLIC_KEY 和 VAPID_PRIVATE_KEY 设置为服务器上的机密，并重启服务器（自托管指南中有确切步骤）。在此之前，此服务器无法发送通知，此设备上的任何设置都无法改变这一点。",
+  "settingsDisplay": "显示",
+  "fontSizeLabel": "字体大小",
+  "fontSizeStandard": "标准",
+  "fontSizeLarge": "大",
+  "fontSizeXLarge": "特大",
+  "helpSetFontSize": "更改应用中各处的文字大小。“大”和“特大”让消息和标签更易读。只有文字变大，按钮、间距和布局保持原有大小。"
 }

@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "Mụ onwe m na-arụ ọrụ sava a",
   "pushOffRoomBtn": "Tinye sava nke gị",
   "pushGuideTitle": "Mee ka ọkwa rụọ ọrụ na sava gị",
-  "pushGuideText": "Ọkwa chọrọ igodo VAPID abụọ na sava. Mepụta igodo abụọ, debe VAPID_PUBLIC_KEY na VAPID_PRIVATE_KEY dị ka ihe nzuzo na sava gị, wee malitegharịa ya (nduzi nnabata onwe onye nwere usoro ziri ezi). Ruo mgbe ahụ sava a enweghị ike izipu ọkwa, ọ dịghịkwa ntọala ọ bụla na ngwaọrụ a nwere ike ịgbanwe nke ahụ."
+  "pushGuideText": "Ọkwa chọrọ igodo VAPID abụọ na sava. Mepụta igodo abụọ, debe VAPID_PUBLIC_KEY na VAPID_PRIVATE_KEY dị ka ihe nzuzo na sava gị, wee malitegharịa ya (nduzi nnabata onwe onye nwere usoro ziri ezi). Ruo mgbe ahụ sava a enweghị ike izipu ọkwa, ọ dịghịkwa ntọala ọ bụla na ngwaọrụ a nwere ike ịgbanwe nke ahụ.",
+  "settingsDisplay": "Ngosipụta",
+  "fontSizeLabel": "Nha ederede",
+  "fontSizeStandard": "Ọkọlọtọ",
+  "fontSizeLarge": "Nnukwu",
+  "fontSizeXLarge": "Nnukwu nke ukwuu",
+  "helpSetFontSize": "Na-agbanwe nha ederede n'ebe niile na ngwa ahụ. Nnukwu na Nnukwu nke ukwuu na-eme ka ozi na akara dị mfe ịgụ. Naanị ederede na-eto — bọtịnụ, oghere na nhazi na-edobe nha ha."
 }

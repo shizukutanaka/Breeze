@@ -1291,5 +1291,11 @@
   "pushGuideBtn": "Sam prowadzę ten serwer",
   "pushOffRoomBtn": "Dodaj własny serwer",
   "pushGuideTitle": "Włącz powiadomienia na swoim serwerze",
-  "pushGuideText": "Powiadomienia wymagają pary kluczy VAPID na serwerze. Wygeneruj parę kluczy, ustaw VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY jako sekrety na swoim serwerze i uruchom go ponownie (poradnik samodzielnego hostingu zawiera dokładne kroki). Do tego czasu ten serwer nie może wysyłać powiadomień, a żadne ustawienie na tym urządzeniu nie może tego zmienić."
+  "pushGuideText": "Powiadomienia wymagają pary kluczy VAPID na serwerze. Wygeneruj parę kluczy, ustaw VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY jako sekrety na swoim serwerze i uruchom go ponownie (poradnik samodzielnego hostingu zawiera dokładne kroki). Do tego czasu ten serwer nie może wysyłać powiadomień, a żadne ustawienie na tym urządzeniu nie może tego zmienić.",
+  "settingsDisplay": "Wyświetlanie",
+  "fontSizeLabel": "Rozmiar tekstu",
+  "fontSizeStandard": "Standardowy",
+  "fontSizeLarge": "Duży",
+  "fontSizeXLarge": "Bardzo duży",
+  "helpSetFontSize": "Zmienia rozmiar tekstu w całej aplikacji. Duży i Bardzo duży ułatwiają czytanie wiadomości i etykiet. Rośnie tylko tekst — przyciski, odstępy i układ zachowują swój rozmiar."
 }

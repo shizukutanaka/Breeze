@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Haldan seda serverit ise",
   "pushOffRoomBtn": "Lisa oma server",
   "pushGuideTitle": "Luba teavitused oma serveris",
-  "pushGuideText": "Teavitused vajavad serveris VAPID-võtmepaari. Looge võtmepaar, määrake VAPID_PUBLIC_KEY ja VAPID_PRIVATE_KEY oma serveris saladustena ning taaskäivitage see (isemajutamise juhendis on täpsed sammud). Seni ei saa see server teavitusi saata ja ükski selle seadme säte seda muuta ei saa."
+  "pushGuideText": "Teavitused vajavad serveris VAPID-võtmepaari. Looge võtmepaar, määrake VAPID_PUBLIC_KEY ja VAPID_PRIVATE_KEY oma serveris saladustena ning taaskäivitage see (isemajutamise juhendis on täpsed sammud). Seni ei saa see server teavitusi saata ja ükski selle seadme säte seda muuta ei saa.",
+  "settingsDisplay": "Kuva",
+  "fontSizeLabel": "Teksti suurus",
+  "fontSizeStandard": "Tavaline",
+  "fontSizeLarge": "Suur",
+  "fontSizeXLarge": "Väga suur",
+  "helpSetFontSize": "Muudab teksti suurust kogu rakenduses. Suur ja Väga suur muudavad sõnumid ja sildid loetavamaks. Kasvab ainult tekst — nupud, vahed ja paigutus säilitavad oma suuruse."
 }

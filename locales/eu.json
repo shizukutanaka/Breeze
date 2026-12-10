@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Nik neuk kudeatzen dut zerbitzari hau",
   "pushOffRoomBtn": "Gehitu zure zerbitzaria",
   "pushGuideTitle": "Gaitu jakinarazpenak zure zerbitzarian",
-  "pushGuideText": "Jakinarazpenek VAPID gako-pare bat behar dute zerbitzarian. Sortu gako-pare bat, ezarri VAPID_PUBLIC_KEY eta VAPID_PRIVATE_KEY sekretu gisa zure zerbitzarian, eta berrabiarazi (auto-ostatatze gidak urrats zehatzak ditu). Ordura arte zerbitzari honek ezin ditu jakinarazpenak bidali, eta gailu honetako ezarpen bakar batek ere ezin du hori aldatu."
+  "pushGuideText": "Jakinarazpenek VAPID gako-pare bat behar dute zerbitzarian. Sortu gako-pare bat, ezarri VAPID_PUBLIC_KEY eta VAPID_PRIVATE_KEY sekretu gisa zure zerbitzarian, eta berrabiarazi (auto-ostatatze gidak urrats zehatzak ditu). Ordura arte zerbitzari honek ezin ditu jakinarazpenak bidali, eta gailu honetako ezarpen bakar batek ere ezin du hori aldatu.",
+  "settingsDisplay": "Bistaratu",
+  "fontSizeLabel": "Testuaren tamaina",
+  "fontSizeStandard": "Estandarra",
+  "fontSizeLarge": "Handia",
+  "fontSizeXLarge": "Oso handia",
+  "helpSetFontSize": "Aplikazio osoan testuaren tamaina aldatzen du. Handiak eta Oso handiak mezuak eta etiketak irakurtzea errazten dute. Testua bakarrik hazten da — botoiek, tarteek eta diseinuak beren tamaina mantentzen dute."
 }

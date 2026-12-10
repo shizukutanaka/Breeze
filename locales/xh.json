@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Mna ndim ndiyiqhuba le seva",
   "pushOffRoomBtn": "Yongeza iseva yakho",
   "pushGuideTitle": "Yenza izaziso zisebenze kwiseva yakho",
-  "pushGuideText": "Izaziso zifuna isibini sezitshixo zeVAPID kwiseva. Yenza isibini sezitshixo, usete iVAPID_PUBLIC_KEY kunye neVAPID_PRIVATE_KEY njengeemfihlo kwiseva yakho, uze uyiqalise ngokutsha (isikhokelo sokuzibamba ngokwakho sinamanyathelo achanekileyo). Kude kube lelo xesha le seva ayinakuthumela izaziso, kwaye akukho setingi kwesi sixhobo inokuyitshintsha loo nto."
+  "pushGuideText": "Izaziso zifuna isibini sezitshixo zeVAPID kwiseva. Yenza isibini sezitshixo, usete iVAPID_PUBLIC_KEY kunye neVAPID_PRIVATE_KEY njengeemfihlo kwiseva yakho, uze uyiqalise ngokutsha (isikhokelo sokuzibamba ngokwakho sinamanyathelo achanekileyo). Kude kube lelo xesha le seva ayinakuthumela izaziso, kwaye akukho setingi kwesi sixhobo inokuyitshintsha loo nto.",
+  "settingsDisplay": "Umboniso",
+  "fontSizeLabel": "Ubungakanani bombhalo",
+  "fontSizeStandard": "Okuqhelekileyo",
+  "fontSizeLarge": "Omkhulu",
+  "fontSizeXLarge": "Omkhulu kakhulu",
+  "helpSetFontSize": "Itshintsha ubungakanani bombhalo kuyo yonke indawo kwi-app. Omkhulu kunye noMkhulu kakhulu benza imiyalezo neelebhile zifundeke lula. Ngumbhalo kuphela okhulayo — amaqhosha, izithuba kunye noyilo zigcina ubungakanani bazo."
 }

@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Naʻu ponoʻī e hoʻokele i kēia kikowaena",
   "pushOffRoomBtn": "E hoʻohui i kāu kikowaena ponoʻī",
   "pushGuideTitle": "E hoʻā i nā hoʻolaha ma kāu kikowaena",
-  "pushGuideText": "Pono nā hoʻolaha i kekahi pālua kī VAPID ma ke kikowaena. E hana i kekahi pālua kī, e hoʻonoho iā VAPID_PUBLIC_KEY a me VAPID_PRIVATE_KEY ma ke ʻano he mau mea huna ma kāu kikowaena, a e hoʻomaka hou iā ia (aia nā ʻanuʻu pololei ma ke alakaʻi hoʻokipa ponoʻī). A hiki i ia manawa, ʻaʻole hiki i kēia kikowaena ke hoʻouna i nā hoʻolaha, a ʻaʻole hiki i kekahi hoʻonohonoho ma kēia mea hana ke hoʻololi i ia mea."
+  "pushGuideText": "Pono nā hoʻolaha i kekahi pālua kī VAPID ma ke kikowaena. E hana i kekahi pālua kī, e hoʻonoho iā VAPID_PUBLIC_KEY a me VAPID_PRIVATE_KEY ma ke ʻano he mau mea huna ma kāu kikowaena, a e hoʻomaka hou iā ia (aia nā ʻanuʻu pololei ma ke alakaʻi hoʻokipa ponoʻī). A hiki i ia manawa, ʻaʻole hiki i kēia kikowaena ke hoʻouna i nā hoʻolaha, a ʻaʻole hiki i kekahi hoʻonohonoho ma kēia mea hana ke hoʻololi i ia mea.",
+  "settingsDisplay": "Hōʻike",
+  "fontSizeLabel": "Nui o ka kikokikona",
+  "fontSizeStandard": "Maʻamau",
+  "fontSizeLarge": "Nui",
+  "fontSizeXLarge": "Nui loa",
+  "helpSetFontSize": "Hoʻololi i ka nui o ka kikokikona ma nā wahi a pau o ka polokalamu. ʻO ka Nui a me ka Nui loa e maʻalahi ai ka heluhelu ʻana i nā memo a me nā lepili. ʻO ka kikokikona wale nō ka ulu — mālama nā pihi, ke ākea a me ka hoʻolālā i ko lākou nui."
 }

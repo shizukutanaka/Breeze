@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Gestione jo mateix aquest servidor",
   "pushOffRoomBtn": "Afegiu el vostre servidor",
   "pushGuideTitle": "Activeu les notificacions al vostre servidor",
-  "pushGuideText": "Les notificacions necessiten un parell de claus VAPID al servidor. Genereu un parell de claus, definiu VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY com a secrets al vostre servidor i reinicieu-lo (la guia d’autoallotjament té els passos exactes). Fins aleshores, aquest servidor no pot enviar notificacions, i cap ajust d’aquest dispositiu ho pot canviar."
+  "pushGuideText": "Les notificacions necessiten un parell de claus VAPID al servidor. Genereu un parell de claus, definiu VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY com a secrets al vostre servidor i reinicieu-lo (la guia d’autoallotjament té els passos exactes). Fins aleshores, aquest servidor no pot enviar notificacions, i cap ajust d’aquest dispositiu ho pot canviar.",
+  "settingsDisplay": "Visualització",
+  "fontSizeLabel": "Mida del text",
+  "fontSizeStandard": "Estàndard",
+  "fontSizeLarge": "Gran",
+  "fontSizeXLarge": "Molt gran",
+  "helpSetFontSize": "Canvia la mida del text a tota l'aplicació. Gran i Molt gran faciliten la lectura de missatges i etiquetes. Només creix el text: els botons, l'espaiat i la disposició mantenen la seva mida."
 }

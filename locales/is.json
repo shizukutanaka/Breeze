@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ég rek þennan netþjón sjálfur",
   "pushOffRoomBtn": "Bættu við þínum eigin netþjóni",
   "pushGuideTitle": "Virkja tilkynningar á netþjóninum þínum",
-  "pushGuideText": "Tilkynningar þurfa VAPID-lyklapar á netþjóninum. Búðu til lyklapar, stilltu VAPID_PUBLIC_KEY og VAPID_PRIVATE_KEY sem leyndarmál á netþjóninum þínum og endurræstu hann (leiðbeiningarnar um eigin hýsingu hafa nákvæm skref). Þangað til getur þessi netþjónn ekki sent tilkynningar, og engin stilling á þessu tæki getur breytt því."
+  "pushGuideText": "Tilkynningar þurfa VAPID-lyklapar á netþjóninum. Búðu til lyklapar, stilltu VAPID_PUBLIC_KEY og VAPID_PRIVATE_KEY sem leyndarmál á netþjóninum þínum og endurræstu hann (leiðbeiningarnar um eigin hýsingu hafa nákvæm skref). Þangað til getur þessi netþjónn ekki sent tilkynningar, og engin stilling á þessu tæki getur breytt því.",
+  "settingsDisplay": "Skjár",
+  "fontSizeLabel": "Stærð texta",
+  "fontSizeStandard": "Venjuleg",
+  "fontSizeLarge": "Stór",
+  "fontSizeXLarge": "Mjög stór",
+  "helpSetFontSize": "Breytir stærð texta alls staðar í forritinu. Stór og Mjög stór auðvelda lestur skilaboða og merkja. Aðeins textinn stækkar — hnappar, bil og uppsetning halda stærð sinni."
 }

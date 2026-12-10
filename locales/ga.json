@@ -1298,5 +1298,11 @@
   "pushGuideBtn": "Is mise a ritheann an freastalaí seo",
   "pushOffRoomBtn": "Cuir do fhreastalaí féin leis",
   "pushGuideTitle": "Cumasaigh fógraí ar do fhreastalaí",
-  "pushGuideText": "Teastaíonn péire eochracha VAPID ar an bhfreastalaí le haghaidh fógraí. Gin péire eochracha, socraigh VAPID_PUBLIC_KEY agus VAPID_PRIVATE_KEY mar rúin ar do fhreastalaí, agus atosaigh é (tá na céimeanna cruinne sa treoir féinóstála). Go dtí sin ní féidir leis an bhfreastalaí seo fógraí a sheoladh, agus ní féidir le socrú ar bith ar an ngléas seo é sin a athrú."
+  "pushGuideText": "Teastaíonn péire eochracha VAPID ar an bhfreastalaí le haghaidh fógraí. Gin péire eochracha, socraigh VAPID_PUBLIC_KEY agus VAPID_PRIVATE_KEY mar rúin ar do fhreastalaí, agus atosaigh é (tá na céimeanna cruinne sa treoir féinóstála). Go dtí sin ní féidir leis an bhfreastalaí seo fógraí a sheoladh, agus ní féidir le socrú ar bith ar an ngléas seo é sin a athrú.",
+  "settingsDisplay": "Taispeáint",
+  "fontSizeLabel": "Méid an téacs",
+  "fontSizeStandard": "Caighdeánach",
+  "fontSizeLarge": "Mór",
+  "fontSizeXLarge": "An-mhór",
+  "helpSetFontSize": "Athraíonn sé méid an téacs ar fud an aip. Déanann Mór agus An-mhór teachtaireachtaí agus lipéid níos éasca a léamh. Ní fhásann ach an téacs — coinníonn cnaipí, spásáil agus leagan amach a méid."
 }

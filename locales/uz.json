@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Bu serverni o‘zim boshqaraman",
   "pushOffRoomBtn": "O‘z serveringizni qo‘shing",
   "pushGuideTitle": "Serveringizda bildirishnomalarni yoqing",
-  "pushGuideText": "Bildirishnomalar uchun serverda VAPID kalitlar juftligi kerak. Kalitlar juftligini yarating, VAPID_PUBLIC_KEY va VAPID_PRIVATE_KEY ni serveringizda sir sifatida o‘rnating va uni qayta ishga tushiring (o‘z-o‘zini joylashtirish qo‘llanmasida aniq qadamlar bor). O‘sha vaqtgacha bu server bildirishnomalar yubora olmaydi va bu qurilmadagi hech bir sozlama buni o‘zgartira olmaydi."
+  "pushGuideText": "Bildirishnomalar uchun serverda VAPID kalitlar juftligi kerak. Kalitlar juftligini yarating, VAPID_PUBLIC_KEY va VAPID_PRIVATE_KEY ni serveringizda sir sifatida o‘rnating va uni qayta ishga tushiring (o‘z-o‘zini joylashtirish qo‘llanmasida aniq qadamlar bor). O‘sha vaqtgacha bu server bildirishnomalar yubora olmaydi va bu qurilmadagi hech bir sozlama buni o‘zgartira olmaydi.",
+  "settingsDisplay": "Koʻrinish",
+  "fontSizeLabel": "Matn hajmi",
+  "fontSizeStandard": "Standart",
+  "fontSizeLarge": "Katta",
+  "fontSizeXLarge": "Juda katta",
+  "helpSetFontSize": "Ilovaning hamma joyida matn hajmini oʻzgartiradi. Katta va Juda katta xabarlar va yorliqlarni oʻqishni osonlashtiradi. Faqat matn kattalashadi — tugmalar, oraliq va joylashuv oʻz hajmini saqlaydi."
 }

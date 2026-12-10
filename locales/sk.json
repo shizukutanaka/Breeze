@@ -1291,5 +1291,11 @@
   "pushGuideBtn": "Tento server prevádzkujem sám",
   "pushOffRoomBtn": "Pridať vlastný server",
   "pushGuideTitle": "Zapnúť oznámenia na vašom serveri",
-  "pushGuideText": "Oznámenia potrebujú na serveri pár kľúčov VAPID. Vygenerujte pár kľúčov, nastavte VAPID_PUBLIC_KEY a VAPID_PRIVATE_KEY ako tajné údaje na svojom serveri a reštartujte ho (presné kroky nájdete v sprievodcovi vlastným hostingom). Dovtedy tento server nemôže oznámenia odosielať a žiadne nastavenie na tomto zariadení to nezmení."
+  "pushGuideText": "Oznámenia potrebujú na serveri pár kľúčov VAPID. Vygenerujte pár kľúčov, nastavte VAPID_PUBLIC_KEY a VAPID_PRIVATE_KEY ako tajné údaje na svojom serveri a reštartujte ho (presné kroky nájdete v sprievodcovi vlastným hostingom). Dovtedy tento server nemôže oznámenia odosielať a žiadne nastavenie na tomto zariadení to nezmení.",
+  "settingsDisplay": "Zobrazenie",
+  "fontSizeLabel": "Veľkosť textu",
+  "fontSizeStandard": "Štandardná",
+  "fontSizeLarge": "Veľká",
+  "fontSizeXLarge": "Veľmi veľká",
+  "helpSetFontSize": "Mení veľkosť textu v celej aplikácii. Veľká a Veľmi veľká uľahčujú čítanie správ a popisov. Rastie iba text — tlačidlá, medzery a rozloženie si zachovávajú svoju veľkosť."
 }

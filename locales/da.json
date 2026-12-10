@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Jeg driver selv denne server",
   "pushOffRoomBtn": "Tilføj din egen server",
   "pushGuideTitle": "Aktivér notifikationer på din server",
-  "pushGuideText": "Notifikationer kræver et VAPID-nøglepar på serveren. Generér et nøglepar, angiv VAPID_PUBLIC_KEY og VAPID_PRIVATE_KEY som hemmeligheder på din server, og genstart den (vejledningen til selvhosting har de nøjagtige trin). Indtil da kan denne server ikke sende notifikationer, og ingen indstilling på denne enhed kan ændre det."
+  "pushGuideText": "Notifikationer kræver et VAPID-nøglepar på serveren. Generér et nøglepar, angiv VAPID_PUBLIC_KEY og VAPID_PRIVATE_KEY som hemmeligheder på din server, og genstart den (vejledningen til selvhosting har de nøjagtige trin). Indtil da kan denne server ikke sende notifikationer, og ingen indstilling på denne enhed kan ændre det.",
+  "settingsDisplay": "Visning",
+  "fontSizeLabel": "Tekststørrelse",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Stor",
+  "fontSizeXLarge": "Ekstra stor",
+  "helpSetFontSize": "Ændrer tekststørrelsen overalt i appen. Stor og Ekstra stor gør beskeder og etiketter lettere at læse. Kun teksten vokser — knapper, afstand og layout beholder deres størrelse."
 }

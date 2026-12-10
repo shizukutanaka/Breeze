@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Se mwen menm ki jere sèvè sa a",
   "pushOffRoomBtn": "Ajoute pwòp sèvè ou",
   "pushGuideTitle": "Aktive notifikasyon sou sèvè ou a",
-  "pushGuideText": "Notifikasyon yo bezwen yon pè kle VAPID sou sèvè a. Jenere yon pè kle, mete VAPID_PUBLIC_KEY ak VAPID_PRIVATE_KEY kòm sekrè sou sèvè ou a, epi redemare l (gid otònom lan gen etap egzak yo). Jouk lè sa a sèvè sa a pa ka voye notifikasyon, epi okenn regleman sou aparèy sa a pa ka chanje sa."
+  "pushGuideText": "Notifikasyon yo bezwen yon pè kle VAPID sou sèvè a. Jenere yon pè kle, mete VAPID_PUBLIC_KEY ak VAPID_PRIVATE_KEY kòm sekrè sou sèvè ou a, epi redemare l (gid otònom lan gen etap egzak yo). Jouk lè sa a sèvè sa a pa ka voye notifikasyon, epi okenn regleman sou aparèy sa a pa ka chanje sa.",
+  "settingsDisplay": "Afichaj",
+  "fontSizeLabel": "Gwosè tèks",
+  "fontSizeStandard": "Estanda",
+  "fontSizeLarge": "Gwo",
+  "fontSizeXLarge": "Trè gwo",
+  "helpSetFontSize": "Li chanje gwosè tèks toupatou nan aplikasyon an. Gwo ak Trè gwo fè mesaj ak etikèt pi fasil pou li. Se sèlman tèks la ki grandi — bouton, espas ak layout kenbe gwosè yo."
 }

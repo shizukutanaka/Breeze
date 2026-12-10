@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "C’est moi qui administre ce serveur",
   "pushOffRoomBtn": "Ajoutez votre propre serveur",
   "pushGuideTitle": "Activer les notifications sur votre serveur",
-  "pushGuideText": "Les notifications nécessitent une paire de clés VAPID sur le serveur. Générez une paire de clés, définissez VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY comme secrets sur votre serveur, puis redémarrez-le (le guide d’auto-hébergement donne les étapes exactes). Jusque-là, ce serveur ne peut pas envoyer de notifications, et aucun réglage de cet appareil ne peut y changer quoi que ce soit."
+  "pushGuideText": "Les notifications nécessitent une paire de clés VAPID sur le serveur. Générez une paire de clés, définissez VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY comme secrets sur votre serveur, puis redémarrez-le (le guide d’auto-hébergement donne les étapes exactes). Jusque-là, ce serveur ne peut pas envoyer de notifications, et aucun réglage de cet appareil ne peut y changer quoi que ce soit.",
+  "settingsDisplay": "Affichage",
+  "fontSizeLabel": "Taille du texte",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Grand",
+  "fontSizeXLarge": "Très grand",
+  "helpSetFontSize": "Modifie la taille du texte dans toute l'application. Grand et Très grand facilitent la lecture des messages et des libellés. Seul le texte grandit : les boutons, les espacements et la mise en page gardent leur taille."
 }

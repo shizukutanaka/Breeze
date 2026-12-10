@@ -1291,5 +1291,11 @@
   "pushGuideBtn": "Tha mi fhìn a’ ruith an fhrithealaiche seo",
   "pushOffRoomBtn": "Cuir an frithealaiche agad fhèin ris",
   "pushGuideTitle": "Comasaich brathan air an fhrithealaiche agad",
-  "pushGuideText": "Feumaidh brathan paidhir iuchraichean VAPID air an fhrithealaiche. Gin paidhir iuchraichean, suidhich VAPID_PUBLIC_KEY agus VAPID_PRIVATE_KEY mar dhìomhaireachdan air an fhrithealaiche agad, agus ath-thòisich e (tha na ceumannan ceart anns an stiùireadh fèin-aoigheachd). Gu ruige sin chan urrainn don fhrithealaiche seo brathan a chur, agus chan urrainn do shuidheachadh sam bith air an inneal seo sin atharrachadh."
+  "pushGuideText": "Feumaidh brathan paidhir iuchraichean VAPID air an fhrithealaiche. Gin paidhir iuchraichean, suidhich VAPID_PUBLIC_KEY agus VAPID_PRIVATE_KEY mar dhìomhaireachdan air an fhrithealaiche agad, agus ath-thòisich e (tha na ceumannan ceart anns an stiùireadh fèin-aoigheachd). Gu ruige sin chan urrainn don fhrithealaiche seo brathan a chur, agus chan urrainn do shuidheachadh sam bith air an inneal seo sin atharrachadh.",
+  "settingsDisplay": "Taisbeanadh",
+  "fontSizeLabel": "Meud an teacsa",
+  "fontSizeStandard": "Àbhaisteach",
+  "fontSizeLarge": "Mòr",
+  "fontSizeXLarge": "Glè mhòr",
+  "helpSetFontSize": "Atharraichidh seo meud an teacsa air feadh na h-apa. Tha Mòr agus Glè mhòr a' dèanamh teachdaireachdan is bileagan nas fhasa a leughadh. Chan fhàs ach an teacsa — cumaidh putanan, beàrnan is cruth am meud."
 }

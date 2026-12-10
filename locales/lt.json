@@ -1291,5 +1291,11 @@
   "pushGuideBtn": "Šį serverį administruoju pats",
   "pushOffRoomBtn": "Pridėkite savo serverį",
   "pushGuideTitle": "Įjungti pranešimus savo serveryje",
-  "pushGuideText": "Pranešimams serveryje reikalinga VAPID raktų pora. Sugeneruokite raktų porą, nustatykite VAPID_PUBLIC_KEY ir VAPID_PRIVATE_KEY kaip paslaptis savo serveryje ir paleiskite jį iš naujo (savarankiško talpinimo vadove yra tikslūs veiksmai). Iki tol šis serveris negali siųsti pranešimų, ir joks šio įrenginio nustatymas to pakeisti negali."
+  "pushGuideText": "Pranešimams serveryje reikalinga VAPID raktų pora. Sugeneruokite raktų porą, nustatykite VAPID_PUBLIC_KEY ir VAPID_PRIVATE_KEY kaip paslaptis savo serveryje ir paleiskite jį iš naujo (savarankiško talpinimo vadove yra tikslūs veiksmai). Iki tol šis serveris negali siųsti pranešimų, ir joks šio įrenginio nustatymas to pakeisti negali.",
+  "settingsDisplay": "Rodymas",
+  "fontSizeLabel": "Teksto dydis",
+  "fontSizeStandard": "Įprastas",
+  "fontSizeLarge": "Didelis",
+  "fontSizeXLarge": "Labai didelis",
+  "helpSetFontSize": "Keičia teksto dydį visoje programėlėje. Didelis ir Labai didelis palengvina pranešimų ir žymų skaitymą. Didėja tik tekstas — mygtukai, tarpai ir išdėstymas išlaiko savo dydį."
 }

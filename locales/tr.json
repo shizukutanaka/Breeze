@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Bu sunucuyu ben işletiyorum",
   "pushOffRoomBtn": "Kendi sunucunuzu ekleyin",
   "pushGuideTitle": "Sunucunuzda bildirimleri etkinleştirin",
-  "pushGuideText": "Bildirimler için sunucuda bir VAPID anahtar çifti gerekir. Bir anahtar çifti oluşturun, VAPID_PUBLIC_KEY ve VAPID_PRIVATE_KEY değerlerini sunucunuzda gizli değer olarak ayarlayın ve sunucuyu yeniden başlatın (kendi kendine barındırma kılavuzunda tam adımlar var). O zamana kadar bu sunucu bildirim gönderemez ve bu cihazdaki hiçbir ayar bunu değiştiremez."
+  "pushGuideText": "Bildirimler için sunucuda bir VAPID anahtar çifti gerekir. Bir anahtar çifti oluşturun, VAPID_PUBLIC_KEY ve VAPID_PRIVATE_KEY değerlerini sunucunuzda gizli değer olarak ayarlayın ve sunucuyu yeniden başlatın (kendi kendine barındırma kılavuzunda tam adımlar var). O zamana kadar bu sunucu bildirim gönderemez ve bu cihazdaki hiçbir ayar bunu değiştiremez.",
+  "settingsDisplay": "Görünüm",
+  "fontSizeLabel": "Metin boyutu",
+  "fontSizeStandard": "Standart",
+  "fontSizeLarge": "Büyük",
+  "fontSizeXLarge": "Çok büyük",
+  "helpSetFontSize": "Uygulamanın her yerinde metin boyutunu değiştirir. Büyük ve Çok büyük, mesajların ve etiketlerin okunmasını kolaylaştırır. Yalnızca metin büyür — düğmeler, boşluklar ve düzen boyutunu korur."
 }

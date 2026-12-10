@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Bu serveri özüm idarə edirəm",
   "pushOffRoomBtn": "Öz serverinizi əlavə edin",
   "pushGuideTitle": "Serverinizdə bildirişləri aktiv edin",
-  "pushGuideText": "Bildirişlər üçün serverdə VAPID açar cütü lazımdır. Açar cütü yaradın, VAPID_PUBLIC_KEY və VAPID_PRIVATE_KEY-i serverinizdə sirr kimi təyin edin və onu yenidən başladın (özünə-hostinq bələdçisində dəqiq addımlar var). O vaxta qədər bu server bildiriş göndərə bilməz və bu cihazdakı heç bir parametr bunu dəyişə bilməz."
+  "pushGuideText": "Bildirişlər üçün serverdə VAPID açar cütü lazımdır. Açar cütü yaradın, VAPID_PUBLIC_KEY və VAPID_PRIVATE_KEY-i serverinizdə sirr kimi təyin edin və onu yenidən başladın (özünə-hostinq bələdçisində dəqiq addımlar var). O vaxta qədər bu server bildiriş göndərə bilməz və bu cihazdakı heç bir parametr bunu dəyişə bilməz.",
+  "settingsDisplay": "Ekran",
+  "fontSizeLabel": "Mətn ölçüsü",
+  "fontSizeStandard": "Standart",
+  "fontSizeLarge": "Böyük",
+  "fontSizeXLarge": "Çox böyük",
+  "helpSetFontSize": "Tətbiqin hər yerində mətn ölçüsünü dəyişir. Böyük və Çox böyük ölçülər mesajları və etiketləri oxumağı asanlaşdırır. Yalnız mətn böyüyür — düymələr, boşluqlar və düzülüş eyni ölçüdə qalır."
 }

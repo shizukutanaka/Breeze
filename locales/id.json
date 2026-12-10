@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "Saya sendiri yang menjalankan server ini",
   "pushOffRoomBtn": "Tambahkan server Anda sendiri",
   "pushGuideTitle": "Aktifkan notifikasi di server Anda",
-  "pushGuideText": "Notifikasi memerlukan pasangan kunci VAPID di server. Buat pasangan kunci, tetapkan VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY sebagai rahasia di server Anda, lalu mulai ulang server (panduan hosting mandiri memuat langkah-langkah tepatnya). Hingga saat itu server ini tidak dapat mengirim notifikasi, dan tidak ada pengaturan di perangkat ini yang dapat mengubahnya."
+  "pushGuideText": "Notifikasi memerlukan pasangan kunci VAPID di server. Buat pasangan kunci, tetapkan VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY sebagai rahasia di server Anda, lalu mulai ulang server (panduan hosting mandiri memuat langkah-langkah tepatnya). Hingga saat itu server ini tidak dapat mengirim notifikasi, dan tidak ada pengaturan di perangkat ini yang dapat mengubahnya.",
+  "settingsDisplay": "Tampilan",
+  "fontSizeLabel": "Ukuran teks",
+  "fontSizeStandard": "Standar",
+  "fontSizeLarge": "Besar",
+  "fontSizeXLarge": "Sangat besar",
+  "helpSetFontSize": "Mengubah ukuran teks di seluruh aplikasi. Besar dan Sangat besar membuat pesan dan label lebih mudah dibaca. Hanya teks yang membesar — tombol, jarak, dan tata letak tetap pada ukurannya."
 }

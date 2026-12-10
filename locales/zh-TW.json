@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "這個伺服器是我自己營運的",
   "pushOffRoomBtn": "新增你自己的伺服器",
   "pushGuideTitle": "在你的伺服器上啟用通知",
-  "pushGuideText": "通知需要伺服器上有一對 VAPID 金鑰。產生一對金鑰，將 VAPID_PUBLIC_KEY 和 VAPID_PRIVATE_KEY 設定為伺服器上的秘密，並重新啟動伺服器（自架指南中有確切步驟）。在此之前，此伺服器無法傳送通知，此裝置上的任何設定都無法改變這一點。"
+  "pushGuideText": "通知需要伺服器上有一對 VAPID 金鑰。產生一對金鑰，將 VAPID_PUBLIC_KEY 和 VAPID_PRIVATE_KEY 設定為伺服器上的秘密，並重新啟動伺服器（自架指南中有確切步驟）。在此之前，此伺服器無法傳送通知，此裝置上的任何設定都無法改變這一點。",
+  "settingsDisplay": "顯示",
+  "fontSizeLabel": "字體大小",
+  "fontSizeStandard": "標準",
+  "fontSizeLarge": "大",
+  "fontSizeXLarge": "特大",
+  "helpSetFontSize": "更改應用程式中各處的文字大小。「大」和「特大」讓訊息和標籤更易讀。只有文字變大，按鈕、間距和版面保持原有大小。"
 }

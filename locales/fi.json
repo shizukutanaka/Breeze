@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ylläpidän tätä palvelinta itse",
   "pushOffRoomBtn": "Lisää oma palvelimesi",
   "pushGuideTitle": "Ota ilmoitukset käyttöön palvelimellasi",
-  "pushGuideText": "Ilmoitukset tarvitsevat VAPID-avainparin palvelimella. Luo avainpari, aseta VAPID_PUBLIC_KEY ja VAPID_PRIVATE_KEY salaisuuksina palvelimellesi ja käynnistä se uudelleen (itseisännöintioppaassa on tarkat vaiheet). Siihen asti tämä palvelin ei voi lähettää ilmoituksia, eikä mikään tämän laitteen asetus voi muuttaa sitä."
+  "pushGuideText": "Ilmoitukset tarvitsevat VAPID-avainparin palvelimella. Luo avainpari, aseta VAPID_PUBLIC_KEY ja VAPID_PRIVATE_KEY salaisuuksina palvelimellesi ja käynnistä se uudelleen (itseisännöintioppaassa on tarkat vaiheet). Siihen asti tämä palvelin ei voi lähettää ilmoituksia, eikä mikään tämän laitteen asetus voi muuttaa sitä.",
+  "settingsDisplay": "Näyttö",
+  "fontSizeLabel": "Tekstin koko",
+  "fontSizeStandard": "Normaali",
+  "fontSizeLarge": "Suuri",
+  "fontSizeXLarge": "Erittäin suuri",
+  "helpSetFontSize": "Muuttaa tekstin kokoa kaikkialla sovelluksessa. Suuri ja Erittäin suuri helpottavat viestien ja otsikoiden lukemista. Vain teksti kasvaa — painikkeet, välit ja asettelu säilyttävät kokonsa."
 }

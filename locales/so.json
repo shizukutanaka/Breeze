@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Aniga ayaa maamula server-kan",
   "pushOffRoomBtn": "Ku dar server-kaaga",
   "pushGuideTitle": "Ku shid ogeysiisyada server-kaaga",
-  "pushGuideText": "Ogeysiisyadu waxay u baahan yihiin lamaane fure VAPID ah server-ka. Samee lamaane fure, dhig VAPID_PUBLIC_KEY iyo VAPID_PRIVATE_KEY sir ahaan server-kaaga, dibna u bilow (hagaha is-maamulku wuxuu leeyahay tallaabooyinka saxda ah). Ilaa wakhtigaas server-kan ma diri karo ogeysiisyo, mana jiro habayn qalabkan saaran oo beddeli karta."
+  "pushGuideText": "Ogeysiisyadu waxay u baahan yihiin lamaane fure VAPID ah server-ka. Samee lamaane fure, dhig VAPID_PUBLIC_KEY iyo VAPID_PRIVATE_KEY sir ahaan server-kaaga, dibna u bilow (hagaha is-maamulku wuxuu leeyahay tallaabooyinka saxda ah). Ilaa wakhtigaas server-kan ma diri karo ogeysiisyo, mana jiro habayn qalabkan saaran oo beddeli karta.",
+  "settingsDisplay": "Muujinta",
+  "fontSizeLabel": "Cabbirka qoraalka",
+  "fontSizeStandard": "Caadi",
+  "fontSizeLarge": "Weyn",
+  "fontSizeXLarge": "Aad u weyn",
+  "helpSetFontSize": "Waxay beddeshaa cabbirka qoraalka meel kasta oo app-ka ah. Weyn iyo Aad u weyn waxay fududeeyaan akhrinta fariimaha iyo calaamadaha. Qoraalka oo keliya ayaa weynaada — badhamada, kala fogaanshaha iyo qaabku waxay hayaan cabbirkooda."
 }

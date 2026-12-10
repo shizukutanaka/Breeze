@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "Emi ni mo n ṣiṣẹ olupin yii funrararẹ",
   "pushOffRoomBtn": "Ṣafikun olupin tirẹ",
   "pushGuideTitle": "Mu awọn iwifunni ṣiṣẹ lori olupin rẹ",
-  "pushGuideText": "Awọn iwifunni nilo bata bọtini VAPID meji lori olupin. Ṣẹda bata bọtini kan, ṣeto VAPID_PUBLIC_KEY ati VAPID_PRIVATE_KEY gẹgẹ bi awọn aṣiri lori olupin rẹ, ki o si tun bẹrẹ rẹ (itọsọna gbigba ara ẹni ni awọn igbesẹ gangan). Titi di igba naa olupin yii ko le fi awọn iwifunni ranṣẹ, ko si eto kankan lori ẹrọ yii ti o le yi iyẹn pada."
+  "pushGuideText": "Awọn iwifunni nilo bata bọtini VAPID meji lori olupin. Ṣẹda bata bọtini kan, ṣeto VAPID_PUBLIC_KEY ati VAPID_PRIVATE_KEY gẹgẹ bi awọn aṣiri lori olupin rẹ, ki o si tun bẹrẹ rẹ (itọsọna gbigba ara ẹni ni awọn igbesẹ gangan). Titi di igba naa olupin yii ko le fi awọn iwifunni ranṣẹ, ko si eto kankan lori ẹrọ yii ti o le yi iyẹn pada.",
+  "settingsDisplay": "Ifihan",
+  "fontSizeLabel": "Ìwọ̀n ọ̀rọ̀",
+  "fontSizeStandard": "Déédé",
+  "fontSizeLarge": "Ńlá",
+  "fontSizeXLarge": "Ńlá gan-an",
+  "helpSetFontSize": "Ó yí ìwọ̀n ọ̀rọ̀ padà ní gbogbo ibi nínú app. Ńlá àti Ńlá gan-an mú kí ìránṣẹ́ àti àmì rọrùn láti kà. Ọ̀rọ̀ nìkan ni ó ń dàgbà — àwọn bọ́tìnì, ààlà àti ìṣètò ń pa ìwọ̀n wọn mọ́."
 }

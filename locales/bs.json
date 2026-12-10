@@ -1284,5 +1284,11 @@
   "pushGuideBtn": "Ovaj server vodim sam",
   "pushOffRoomBtn": "Dodajte vlastiti server",
   "pushGuideTitle": "Omogućite obavještenja na svom serveru",
-  "pushGuideText": "Za obavještenja je potreban VAPID par ključeva na serveru. Generirajte par ključeva, postavite VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY kao tajne na svom serveru i ponovo ga pokrenite (vodič za vlastiti hosting ima tačne korake). Do tada ovaj server ne može slati obavještenja i nijedna postavka na ovom uređaju to ne može promijeniti."
+  "pushGuideText": "Za obavještenja je potreban VAPID par ključeva na serveru. Generirajte par ključeva, postavite VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY kao tajne na svom serveru i ponovo ga pokrenite (vodič za vlastiti hosting ima tačne korake). Do tada ovaj server ne može slati obavještenja i nijedna postavka na ovom uređaju to ne može promijeniti.",
+  "settingsDisplay": "Prikaz",
+  "fontSizeLabel": "Veličina teksta",
+  "fontSizeStandard": "Standardna",
+  "fontSizeLarge": "Velika",
+  "fontSizeXLarge": "Vrlo velika",
+  "helpSetFontSize": "Mijenja veličinu teksta svuda u aplikaciji. Velika i Vrlo velika olakšavaju čitanje poruka i oznaka. Raste samo tekst — dugmad, razmaci i raspored ostaju iste veličine."
 }

@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ni nake sarrafa wannan sabar da kaina",
   "pushOffRoomBtn": "Ƙara sabar ka ta kanka",
   "pushGuideTitle": "Kunna sanarwa a sabar ka",
-  "pushGuideText": "Sanarwa na buƙatar maɓallan VAPID guda biyu a sabar. Ƙirƙiri maɓallai biyu, saita VAPID_PUBLIC_KEY da VAPID_PRIVATE_KEY a matsayin asiri a sabar ka, sannan ka sake kunna ta (jagorar sarrafa sabar da kanka na da matakan daidai). Har sai lokacin wannan sabar ba za ta iya aika sanarwa ba, kuma babu wani saiti a wannan na’urar da zai canza hakan."
+  "pushGuideText": "Sanarwa na buƙatar maɓallan VAPID guda biyu a sabar. Ƙirƙiri maɓallai biyu, saita VAPID_PUBLIC_KEY da VAPID_PRIVATE_KEY a matsayin asiri a sabar ka, sannan ka sake kunna ta (jagorar sarrafa sabar da kanka na da matakan daidai). Har sai lokacin wannan sabar ba za ta iya aika sanarwa ba, kuma babu wani saiti a wannan na’urar da zai canza hakan.",
+  "settingsDisplay": "Nunawa",
+  "fontSizeLabel": "Girman rubutu",
+  "fontSizeStandard": "Daidaitacce",
+  "fontSizeLarge": "Babba",
+  "fontSizeXLarge": "Babba sosai",
+  "helpSetFontSize": "Yana canza girman rubutu a ko'ina a cikin app. Babba da Babba sosai suna saukaka karanta sakonni da lakabi. Rubutun ne kawai ke girma — maɓallai, tazara da tsari suna riƙe girman su."
 }

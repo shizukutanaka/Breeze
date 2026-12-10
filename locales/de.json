@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ich betreibe diesen Server selbst",
   "pushOffRoomBtn": "Eigenen Server hinzufügen",
   "pushGuideTitle": "Benachrichtigungen auf Ihrem Server aktivieren",
-  "pushGuideText": "Benachrichtigungen benötigen ein VAPID-Schlüsselpaar auf dem Server. Erzeugen Sie ein Schlüsselpaar, setzen Sie VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY als Secrets auf Ihrem Server und starten Sie ihn neu (die Anleitung zum Selbst-Hosting enthält die genauen Schritte). Bis dahin kann dieser Server keine Benachrichtigungen senden, und keine Einstellung auf diesem Gerät kann das ändern."
+  "pushGuideText": "Benachrichtigungen benötigen ein VAPID-Schlüsselpaar auf dem Server. Erzeugen Sie ein Schlüsselpaar, setzen Sie VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY als Secrets auf Ihrem Server und starten Sie ihn neu (die Anleitung zum Selbst-Hosting enthält die genauen Schritte). Bis dahin kann dieser Server keine Benachrichtigungen senden, und keine Einstellung auf diesem Gerät kann das ändern.",
+  "settingsDisplay": "Anzeige",
+  "fontSizeLabel": "Textgröße",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Groß",
+  "fontSizeXLarge": "Sehr groß",
+  "helpSetFontSize": "Ändert die Textgröße in der gesamten App. Groß und Sehr groß machen Nachrichten und Beschriftungen leichter lesbar. Nur der Text wird größer — Schaltflächen, Abstände und Layout behalten ihre Größe."
 }

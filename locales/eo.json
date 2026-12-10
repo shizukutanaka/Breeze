@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Mi mem funkciigas ĉi tiun servilon",
   "pushOffRoomBtn": "Aldonu vian propran servilon",
   "pushGuideTitle": "Ŝalti sciigojn sur via servilo",
-  "pushGuideText": "Sciigoj bezonas VAPID-ŝlosilparon sur la servilo. Generu ŝlosilparon, agordu VAPID_PUBLIC_KEY kaj VAPID_PRIVATE_KEY kiel sekretojn sur via servilo, kaj restartu ĝin (la gvidilo pri mem-gastigado havas la precizajn paŝojn). Ĝis tiam ĉi tiu servilo ne povas sendi sciigojn, kaj neniu agordo sur ĉi tiu aparato povas ŝanĝi tion."
+  "pushGuideText": "Sciigoj bezonas VAPID-ŝlosilparon sur la servilo. Generu ŝlosilparon, agordu VAPID_PUBLIC_KEY kaj VAPID_PRIVATE_KEY kiel sekretojn sur via servilo, kaj restartu ĝin (la gvidilo pri mem-gastigado havas la precizajn paŝojn). Ĝis tiam ĉi tiu servilo ne povas sendi sciigojn, kaj neniu agordo sur ĉi tiu aparato povas ŝanĝi tion.",
+  "settingsDisplay": "Montro",
+  "fontSizeLabel": "Tekstograndeco",
+  "fontSizeStandard": "Norma",
+  "fontSizeLarge": "Granda",
+  "fontSizeXLarge": "Tre granda",
+  "helpSetFontSize": "Ŝanĝas la tekstograndecon ĉie en la aplikaĵo. Granda kaj Tre granda faciligas legi mesaĝojn kaj etikedojn. Nur la teksto kreskas — butonoj, interspacoj kaj aranĝo konservas sian grandecon."
 }

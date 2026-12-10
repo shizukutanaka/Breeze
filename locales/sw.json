@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Mimi mwenyewe naendesha seva hii",
   "pushOffRoomBtn": "Ongeza seva yako mwenyewe",
   "pushGuideTitle": "Washa arifa kwenye seva yako",
-  "pushGuideText": "Arifa zinahitaji jozi ya funguo za VAPID kwenye seva. Tengeneza jozi ya funguo, weka VAPID_PUBLIC_KEY na VAPID_PRIVATE_KEY kama siri kwenye seva yako, na uiwakishe upya (mwongozo wa kujipangia seva una hatua kamili). Hadi wakati huo seva hii haiwezi kutuma arifa, na hakuna mpangilio wowote kwenye kifaa hiki unaweza kubadilisha hilo."
+  "pushGuideText": "Arifa zinahitaji jozi ya funguo za VAPID kwenye seva. Tengeneza jozi ya funguo, weka VAPID_PUBLIC_KEY na VAPID_PRIVATE_KEY kama siri kwenye seva yako, na uiwakishe upya (mwongozo wa kujipangia seva una hatua kamili). Hadi wakati huo seva hii haiwezi kutuma arifa, na hakuna mpangilio wowote kwenye kifaa hiki unaweza kubadilisha hilo.",
+  "settingsDisplay": "Onyesho",
+  "fontSizeLabel": "Ukubwa wa maandishi",
+  "fontSizeStandard": "Wastani",
+  "fontSizeLarge": "Kubwa",
+  "fontSizeXLarge": "Kubwa sana",
+  "helpSetFontSize": "Hubadilisha ukubwa wa maandishi kila mahali kwenye programu. Kubwa na Kubwa sana hufanya ujumbe na lebo kuwa rahisi kusoma. Maandishi tu ndiyo yanayokua — vitufe, nafasi na mpangilio huhifadhi ukubwa wazo."
 }

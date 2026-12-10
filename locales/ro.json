@@ -1284,5 +1284,11 @@
   "pushGuideBtn": "Eu însumi administrez acest server",
   "pushOffRoomBtn": "Adăugați propriul server",
   "pushGuideTitle": "Activați notificările pe serverul dvs.",
-  "pushGuideText": "Notificările au nevoie de o pereche de chei VAPID pe server. Generați o pereche de chei, setați VAPID_PUBLIC_KEY și VAPID_PRIVATE_KEY ca secrete pe serverul dvs. și reporniți-l (ghidul de auto-găzduire conține pașii exacți). Până atunci, acest server nu poate trimite notificări, iar nicio setare de pe acest dispozitiv nu poate schimba asta."
+  "pushGuideText": "Notificările au nevoie de o pereche de chei VAPID pe server. Generați o pereche de chei, setați VAPID_PUBLIC_KEY și VAPID_PRIVATE_KEY ca secrete pe serverul dvs. și reporniți-l (ghidul de auto-găzduire conține pașii exacți). Până atunci, acest server nu poate trimite notificări, iar nicio setare de pe acest dispozitiv nu poate schimba asta.",
+  "settingsDisplay": "Afișare",
+  "fontSizeLabel": "Dimensiunea textului",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Mare",
+  "fontSizeXLarge": "Foarte mare",
+  "helpSetFontSize": "Modifică dimensiunea textului peste tot în aplicație. Mare și Foarte mare fac mesajele și etichetele mai ușor de citit. Crește doar textul — butoanele, spațierea și aspectul își păstrează dimensiunea."
 }

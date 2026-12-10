@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "이 서버는 제가 직접 운영합니다",
   "pushOffRoomBtn": "내 서버 추가하기",
   "pushGuideTitle": "내 서버에서 알림 활성화하기",
-  "pushGuideText": "알림에는 서버에 VAPID 키 쌍이 필요합니다. 키 쌍을 생성하고 VAPID_PUBLIC_KEY와 VAPID_PRIVATE_KEY를 서버의 비밀 값으로 설정한 뒤 서버를 재시작하세요(셀프 호스팅 가이드에 정확한 단계가 있습니다). 그전까지 이 서버는 알림을 보낼 수 없으며, 이 기기의 어떤 설정으로도 바꿀 수 없습니다."
+  "pushGuideText": "알림에는 서버에 VAPID 키 쌍이 필요합니다. 키 쌍을 생성하고 VAPID_PUBLIC_KEY와 VAPID_PRIVATE_KEY를 서버의 비밀 값으로 설정한 뒤 서버를 재시작하세요(셀프 호스팅 가이드에 정확한 단계가 있습니다). 그전까지 이 서버는 알림을 보낼 수 없으며, 이 기기의 어떤 설정으로도 바꿀 수 없습니다.",
+  "settingsDisplay": "표시",
+  "fontSizeLabel": "글자 크기",
+  "fontSizeStandard": "표준",
+  "fontSizeLarge": "크게",
+  "fontSizeXLarge": "아주 크게",
+  "helpSetFontSize": "앱 전체의 글자 크기를 바꿉니다. 크게와 아주 크게에서는 메시지와 라벨을 읽기 쉬워집니다. 커지는 것은 글자뿐이며 버튼, 간격, 배치는 크기가 그대로 유지됩니다."
 }

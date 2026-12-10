@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "Abdi sorangan anu ngajalankeun server ieu",
   "pushOffRoomBtn": "Tambahkeun server anjeun sorangan",
   "pushGuideTitle": "Aktipkeun bewara di server anjeun",
-  "pushGuideText": "Bewara merlukeun sapasang konci VAPID di server. Jieun sapasang konci, atur VAPID_PUBLIC_KEY sareng VAPID_PRIVATE_KEY salaku rasiah di server anjeun, teras balikan deui (pituduh hosting mandiri gaduh lengkah anu pas). Nepi ka waktos éta server ieu teu bisa ngirim bewara, sareng teu aya setélan dina alat ieu anu tiasa ngarobih éta."
+  "pushGuideText": "Bewara merlukeun sapasang konci VAPID di server. Jieun sapasang konci, atur VAPID_PUBLIC_KEY sareng VAPID_PRIVATE_KEY salaku rasiah di server anjeun, teras balikan deui (pituduh hosting mandiri gaduh lengkah anu pas). Nepi ka waktos éta server ieu teu bisa ngirim bewara, sareng teu aya setélan dina alat ieu anu tiasa ngarobih éta.",
+  "settingsDisplay": "Tampilan",
+  "fontSizeLabel": "Ukuran téks",
+  "fontSizeStandard": "Standar",
+  "fontSizeLarge": "Ageung",
+  "fontSizeXLarge": "Ageung pisan",
+  "helpSetFontSize": "Ngarobah ukuran téks di sakumna aplikasi. Ageung jeung Ageung pisan ngagampangkeun maca talatah jeung labél. Ukur téks anu ngabadagan — kancing, jarak jeung tata letak tetep ukuranna."
 }

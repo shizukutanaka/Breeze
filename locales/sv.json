@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Jag driver den här servern själv",
   "pushOffRoomBtn": "Lägg till din egen server",
   "pushGuideTitle": "Aktivera aviseringar på din server",
-  "pushGuideText": "Aviseringar kräver ett VAPID-nyckelpar på servern. Generera ett nyckelpar, ange VAPID_PUBLIC_KEY och VAPID_PRIVATE_KEY som hemligheter på din server och starta om den (guiden för egen värdskap har de exakta stegen). Fram till dess kan den här servern inte skicka aviseringar, och ingen inställning på den här enheten kan ändra det."
+  "pushGuideText": "Aviseringar kräver ett VAPID-nyckelpar på servern. Generera ett nyckelpar, ange VAPID_PUBLIC_KEY och VAPID_PRIVATE_KEY som hemligheter på din server och starta om den (guiden för egen värdskap har de exakta stegen). Fram till dess kan den här servern inte skicka aviseringar, och ingen inställning på den här enheten kan ändra det.",
+  "settingsDisplay": "Visning",
+  "fontSizeLabel": "Textstorlek",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Stor",
+  "fontSizeXLarge": "Extra stor",
+  "helpSetFontSize": "Ändrar textstorleken överallt i appen. Stor och Extra stor gör meddelanden och etiketter lättare att läsa. Bara texten växer — knappar, avstånd och layout behåller sin storlek."
 }

@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ech bedreiwen dëse Server selwer",
   "pushOffRoomBtn": "Ären eegene Server bäisetzen",
   "pushGuideTitle": "Notifikatiounen op Ärem Server aktivéieren",
-  "pushGuideText": "Notifikatioune brauchen e VAPID-Schlësselpuer um Server. Generéiert e Schlësselpuer, setzt VAPID_PUBLIC_KEY an VAPID_PRIVATE_KEY als Geheimnisser op Ärem Server a start en nei (de Guide fir Selbst-Hosting huet déi genee Schrëtt). Bis dohi kann dëse Server keng Notifikatioune schécken, a keng Astellung op dësem Gerät kann dat änneren."
+  "pushGuideText": "Notifikatioune brauchen e VAPID-Schlësselpuer um Server. Generéiert e Schlësselpuer, setzt VAPID_PUBLIC_KEY an VAPID_PRIVATE_KEY als Geheimnisser op Ärem Server a start en nei (de Guide fir Selbst-Hosting huet déi genee Schrëtt). Bis dohi kann dëse Server keng Notifikatioune schécken, a keng Astellung op dësem Gerät kann dat änneren.",
+  "settingsDisplay": "Uweisung",
+  "fontSizeLabel": "Textgréisst",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Grouss",
+  "fontSizeXLarge": "Ganz grouss",
+  "helpSetFontSize": "Ännert d'Textgréisst iwwerall an der App. Grouss a Ganz grouss maachen Noriichten a Beschrëftungen méi einfach ze liesen. Nëmmen den Text gëtt méi grouss — Knäppercher, Ofstänn a Layout behalen hir Gréisst."
 }

@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "Saya sendiri yang mengendalikan pelayan ini",
   "pushOffRoomBtn": "Tambah pelayan anda sendiri",
   "pushGuideTitle": "Aktifkan pemberitahuan pada pelayan anda",
-  "pushGuideText": "Pemberitahuan memerlukan sepasang kunci VAPID pada pelayan. Jana sepasang kunci, tetapkan VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY sebagai rahsia pada pelayan anda, dan mulakan semula pelayan (panduan pengehosan sendiri mempunyai langkah yang tepat). Sehingga itu pelayan ini tidak dapat menghantar pemberitahuan, dan tiada tetapan pada peranti ini yang dapat mengubahnya."
+  "pushGuideText": "Pemberitahuan memerlukan sepasang kunci VAPID pada pelayan. Jana sepasang kunci, tetapkan VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY sebagai rahsia pada pelayan anda, dan mulakan semula pelayan (panduan pengehosan sendiri mempunyai langkah yang tepat). Sehingga itu pelayan ini tidak dapat menghantar pemberitahuan, dan tiada tetapan pada peranti ini yang dapat mengubahnya.",
+  "settingsDisplay": "Paparan",
+  "fontSizeLabel": "Saiz teks",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Besar",
+  "fontSizeXLarge": "Sangat besar",
+  "helpSetFontSize": "Mengubah saiz teks di seluruh aplikasi. Besar dan Sangat besar menjadikan mesej dan label lebih mudah dibaca. Hanya teks yang membesar — butang, jarak dan susun atur kekal pada saiznya."
 }

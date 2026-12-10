@@ -1284,5 +1284,11 @@
   "pushGuideBtn": "Šo serveri es uzturu pats",
   "pushOffRoomBtn": "Pievienojiet savu serveri",
   "pushGuideTitle": "Iespējot paziņojumus savā serverī",
-  "pushGuideText": "Paziņojumiem serverī nepieciešams VAPID atslēgu pāris. Ģenerējiet atslēgu pāri, iestatiet VAPID_PUBLIC_KEY un VAPID_PRIVATE_KEY kā noslēpumus savā serverī un restartējiet to (pašmitināšanas rokasgrāmatā ir precīzi soļi). Līdz tam šis serveris nevar sūtīt paziņojumus, un neviens šīs ierīces iestatījums to nevar mainīt."
+  "pushGuideText": "Paziņojumiem serverī nepieciešams VAPID atslēgu pāris. Ģenerējiet atslēgu pāri, iestatiet VAPID_PUBLIC_KEY un VAPID_PRIVATE_KEY kā noslēpumus savā serverī un restartējiet to (pašmitināšanas rokasgrāmatā ir precīzi soļi). Līdz tam šis serveris nevar sūtīt paziņojumus, un neviens šīs ierīces iestatījums to nevar mainīt.",
+  "settingsDisplay": "Rādīšana",
+  "fontSizeLabel": "Teksta lielums",
+  "fontSizeStandard": "Standarta",
+  "fontSizeLarge": "Liels",
+  "fontSizeXLarge": "Ļoti liels",
+  "helpSetFontSize": "Maina teksta lielumu visā lietotnē. Liels un Ļoti liels atvieglo ziņojumu un uzrakstu lasīšanu. Palielinās tikai teksts — pogas, atstarpes un izkārtojums saglabā savu lielumu."
 }

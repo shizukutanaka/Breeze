@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ngiyazisebenzela mina le seva",
   "pushOffRoomBtn": "Engeza iseva yakho",
   "pushGuideTitle": "Vumela izaziso kuseva yakho",
-  "pushGuideText": "Izaziso zidinga ipheya lokhiye be-VAPID kuseva. Dala ipheya lokhiye, setha i-VAPID_PUBLIC_KEY ne-VAPID_PRIVATE_KEY njengezimfihlo kuseva yakho, bese uyiqala kabusha (umhlahlandlela wokuzibamba unezinyathelo eziqondile). Kuze kube yileso sikhathi le seva ayikwazi ukuthumela izaziso, futhi ayikho isethi kule divayisi engakushintsha lokho."
+  "pushGuideText": "Izaziso zidinga ipheya lokhiye be-VAPID kuseva. Dala ipheya lokhiye, setha i-VAPID_PUBLIC_KEY ne-VAPID_PRIVATE_KEY njengezimfihlo kuseva yakho, bese uyiqala kabusha (umhlahlandlela wokuzibamba unezinyathelo eziqondile). Kuze kube yileso sikhathi le seva ayikwazi ukuthumela izaziso, futhi ayikho isethi kule divayisi engakushintsha lokho.",
+  "settingsDisplay": "Isibonisi",
+  "fontSizeLabel": "Usayizi wombhalo",
+  "fontSizeStandard": "Ojwayelekile",
+  "fontSizeLarge": "Omkhulu",
+  "fontSizeXLarge": "Omkhulu kakhulu",
+  "helpSetFontSize": "Ishintsha usayizi wombhalo kuyo yonke indawo ku-app. Omkhulu kanye noMkhulu kakhulu benza imiyalezo namalebula kufundeke kalula. Umbhalo kuphela okhulayo — izinkinobho, isikhala nokuhleleka kugcina usayizi wako."
 }

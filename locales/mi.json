@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Nāku anō e whakahaere tēnei tūmau",
   "pushOffRoomBtn": "Tāpirihia tō ake tūmau",
   "pushGuideTitle": "Whakahohea ngā whakamōhiotanga i tō tūmau",
-  "pushGuideText": "Me whai takirua kī VAPID ngā whakamōhiotanga i te tūmau. Hangaia he takirua kī, tautuhia te VAPID_PUBLIC_KEY me te VAPID_PRIVATE_KEY hei mea ngaro i tō tūmau, ā, whakaara anō (kei te aratohu manaaki-whaiaro ngā mahi tūturu). Tae noa ki taua wā e kore e taea e tēnei tūmau te tuku whakamōhiotanga, ā, e kore e taea e tētahi tautuhinga o tēnei pūrere te whakarerekē."
+  "pushGuideText": "Me whai takirua kī VAPID ngā whakamōhiotanga i te tūmau. Hangaia he takirua kī, tautuhia te VAPID_PUBLIC_KEY me te VAPID_PRIVATE_KEY hei mea ngaro i tō tūmau, ā, whakaara anō (kei te aratohu manaaki-whaiaro ngā mahi tūturu). Tae noa ki taua wā e kore e taea e tēnei tūmau te tuku whakamōhiotanga, ā, e kore e taea e tētahi tautuhinga o tēnei pūrere te whakarerekē.",
+  "settingsDisplay": "Whakaaturanga",
+  "fontSizeLabel": "Rahi kuputuhi",
+  "fontSizeStandard": "Paerewa",
+  "fontSizeLarge": "Nui",
+  "fontSizeXLarge": "Tino nui",
+  "helpSetFontSize": "Ka huri i te rahi kuputuhi puta noa i te taupānga. Mā te Nui me te Tino nui e māmā ake ai te pānui karere me ngā tapanga. Ko te kuputuhi anake ka tipu — ka mau tonu te rahi o ngā pātene, te mokowā me te tahora."
 }

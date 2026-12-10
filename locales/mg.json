@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Izaho no mitantana ity mpizara ity",
   "pushOffRoomBtn": "Ampio ny mpizara anao manokana",
   "pushGuideTitle": "Alefaso ny fampandrenesana amin’ny mpizara anao",
-  "pushGuideText": "Mila mpivady fanalahidy VAPID ao amin’ny mpizara ny fampandrenesana. Mamorona mpivady fanalahidy, apetraho ho tsiambaratelo ao amin’ny mpizara anao ny VAPID_PUBLIC_KEY sy VAPID_PRIVATE_KEY, ary avereno alefa izy (ny torolàlana fampiantranoana tena dia misy ny dingana marina). Mandra-pahatongan’izany, tsy afaka mandefa fampandrenesana ity mpizara ity, ary tsy misy fikirana amin’ity fitaovana ity afaka manova izany."
+  "pushGuideText": "Mila mpivady fanalahidy VAPID ao amin’ny mpizara ny fampandrenesana. Mamorona mpivady fanalahidy, apetraho ho tsiambaratelo ao amin’ny mpizara anao ny VAPID_PUBLIC_KEY sy VAPID_PRIVATE_KEY, ary avereno alefa izy (ny torolàlana fampiantranoana tena dia misy ny dingana marina). Mandra-pahatongan’izany, tsy afaka mandefa fampandrenesana ity mpizara ity, ary tsy misy fikirana amin’ity fitaovana ity afaka manova izany.",
+  "settingsDisplay": "Fampisehoana",
+  "fontSizeLabel": "Haben'ny soratra",
+  "fontSizeStandard": "Mahazatra",
+  "fontSizeLarge": "Lehibe",
+  "fontSizeXLarge": "Lehibe dia lehibe",
+  "helpSetFontSize": "Manova ny haben'ny soratra manerana ny fampiharana. Ny Lehibe sy Lehibe dia lehibe dia manamora ny famakiana hafatra sy marika. Ny soratra ihany no mitombo — ny bokotra, ny elanelana ary ny endrika dia mitazona ny habeny."
 }

@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Eu mesmo administro este servidor",
   "pushOffRoomBtn": "Engade o teu propio servidor",
   "pushGuideTitle": "Activar as notificacións no teu servidor",
-  "pushGuideText": "As notificacións precisan un par de chaves VAPID no servidor. Xera un par de chaves, define VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY como segredos no teu servidor e reiníciao (a guía de autoaloxamento ten os pasos exactos). Ata entón, este servidor non pode enviar notificacións, e ningún axuste deste dispositivo pode cambialo."
+  "pushGuideText": "As notificacións precisan un par de chaves VAPID no servidor. Xera un par de chaves, define VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY como segredos no teu servidor e reiníciao (a guía de autoaloxamento ten os pasos exactos). Ata entón, este servidor non pode enviar notificacións, e ningún axuste deste dispositivo pode cambialo.",
+  "settingsDisplay": "Visualización",
+  "fontSizeLabel": "Tamaño do texto",
+  "fontSizeStandard": "Estándar",
+  "fontSizeLarge": "Grande",
+  "fontSizeXLarge": "Moi grande",
+  "helpSetFontSize": "Cambia o tamaño do texto en toda a aplicación. Grande e Moi grande facilitan a lectura de mensaxes e etiquetas. Só medra o texto: os botóns, o espazado e o deseño manteñen o seu tamaño."
 }

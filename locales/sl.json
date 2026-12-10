@@ -1291,5 +1291,11 @@
   "pushGuideBtn": "Ta strežnik upravljam sam",
   "pushOffRoomBtn": "Dodajte svoj strežnik",
   "pushGuideTitle": "Omogočite obvestila na svojem strežniku",
-  "pushGuideText": "Obvestila potrebujejo par ključev VAPID na strežniku. Ustvarite par ključev, nastavite VAPID_PUBLIC_KEY in VAPID_PRIVATE_KEY kot skrivnosti na svojem strežniku in ga znova zaženite (vodnik za lastno gostovanje vsebuje natančne korake). Do takrat ta strežnik ne more pošiljati obvestil in nobena nastavitev na tej napravi tega ne more spremeniti."
+  "pushGuideText": "Obvestila potrebujejo par ključev VAPID na strežniku. Ustvarite par ključev, nastavite VAPID_PUBLIC_KEY in VAPID_PRIVATE_KEY kot skrivnosti na svojem strežniku in ga znova zaženite (vodnik za lastno gostovanje vsebuje natančne korake). Do takrat ta strežnik ne more pošiljati obvestil in nobena nastavitev na tej napravi tega ne more spremeniti.",
+  "settingsDisplay": "Prikaz",
+  "fontSizeLabel": "Velikost besedila",
+  "fontSizeStandard": "Običajna",
+  "fontSizeLarge": "Velika",
+  "fontSizeXLarge": "Zelo velika",
+  "helpSetFontSize": "Spremeni velikost besedila povsod v aplikaciji. Velika in Zelo velika olajšata branje sporočil in oznak. Raste samo besedilo — gumbi, razmiki in postavitev ohranijo svojo velikost."
 }

@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ñuqam kay servidorta purichini",
   "pushOffRoomBtn": "Kikin servidorniykita yapay",
   "pushGuideTitle": "Servidorniykipi willaykunata purichiy",
-  "pushGuideText": "Willaykunaka servidorpi VAPID llavipa iskaynintam munan. Huk llavipa iskayninta ruwakuy, VAPID_PUBLIC_KEY-tawan VAPID_PRIVATE_KEY-ta servidorniykipi pakasqakunata hina churakuy, chaymanta musuqmanta qallarichiy (kikin-hosting qillqaqa chiqan staposta charin). Chaykamaqa kay servidorqa manam willaykunata apachiyta atinqachu, nitaq kay dispositivopi ima churaypas chayta t’ikrayta atinqachu."
+  "pushGuideText": "Willaykunaka servidorpi VAPID llavipa iskaynintam munan. Huk llavipa iskayninta ruwakuy, VAPID_PUBLIC_KEY-tawan VAPID_PRIVATE_KEY-ta servidorniykipi pakasqakunata hina churakuy, chaymanta musuqmanta qallarichiy (kikin-hosting qillqaqa chiqan staposta charin). Chaykamaqa kay servidorqa manam willaykunata apachiyta atinqachu, nitaq kay dispositivopi ima churaypas chayta t’ikrayta atinqachu.",
+  "settingsDisplay": "Rikuchiy",
+  "fontSizeLabel": "Qillqa sayay",
+  "fontSizeStandard": "Kikin",
+  "fontSizeLarge": "Hatun",
+  "fontSizeXLarge": "Anchata hatun",
+  "helpSetFontSize": "Tukuy aplikasyunpi qillqap sayayninta hukniran. Hatunwan Anchata hatunwan willakuykunata, unanchakunata ñawiyta facilta ruwan. Qillqalla hatunyamun — butunkuna, karunchay, churaynin sayayninta waqaychan."
 }

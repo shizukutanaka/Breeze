@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ezt a szervert én magam üzemeltetem",
   "pushOffRoomBtn": "Adja hozzá saját szerverét",
   "pushGuideTitle": "Értesítések engedélyezése a szerverén",
-  "pushGuideText": "Az értesítésekhez VAPID kulcspár szükséges a szerveren. Hozzon létre egy kulcspárt, állítsa be a VAPID_PUBLIC_KEY és a VAPID_PRIVATE_KEY értékeket titokként a szerverén, majd indítsa újra (a saját hosztolási útmutató tartalmazza a pontos lépéseket). Addig ez a szerver nem tud értesítéseket küldeni, és ezen az eszközön semmilyen beállítás nem változtathat ezen."
+  "pushGuideText": "Az értesítésekhez VAPID kulcspár szükséges a szerveren. Hozzon létre egy kulcspárt, állítsa be a VAPID_PUBLIC_KEY és a VAPID_PRIVATE_KEY értékeket titokként a szerverén, majd indítsa újra (a saját hosztolási útmutató tartalmazza a pontos lépéseket). Addig ez a szerver nem tud értesítéseket küldeni, és ezen az eszközön semmilyen beállítás nem változtathat ezen.",
+  "settingsDisplay": "Megjelenítés",
+  "fontSizeLabel": "Szövegméret",
+  "fontSizeStandard": "Normál",
+  "fontSizeLarge": "Nagy",
+  "fontSizeXLarge": "Nagyon nagy",
+  "helpSetFontSize": "Módosítja a szövegméretet az alkalmazás egészében. A Nagy és a Nagyon nagy megkönnyíti az üzenetek és címkék olvasását. Csak a szöveg nő — a gombok, a térközök és az elrendezés megtartja méretét."
 }

@@ -1284,5 +1284,11 @@
   "pushGuideBtn": "Ovaj poslužitelj vodim sam",
   "pushOffRoomBtn": "Dodajte vlastiti poslužitelj",
   "pushGuideTitle": "Omogućite obavijesti na svom poslužitelju",
-  "pushGuideText": "Za obavijesti je potreban VAPID par ključeva na poslužitelju. Generirajte par ključeva, postavite VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY kao tajne na svom poslužitelju i ponovo ga pokrenite (vodič za vlastiti hosting ima točne korake). Do tada ovaj poslužitelj ne može slati obavijesti i nijedna postavka na ovom uređaju to ne može promijeniti."
+  "pushGuideText": "Za obavijesti je potreban VAPID par ključeva na poslužitelju. Generirajte par ključeva, postavite VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY kao tajne na svom poslužitelju i ponovo ga pokrenite (vodič za vlastiti hosting ima točne korake). Do tada ovaj poslužitelj ne može slati obavijesti i nijedna postavka na ovom uređaju to ne može promijeniti.",
+  "settingsDisplay": "Prikaz",
+  "fontSizeLabel": "Veličina teksta",
+  "fontSizeStandard": "Standardna",
+  "fontSizeLarge": "Velika",
+  "fontSizeXLarge": "Vrlo velika",
+  "helpSetFontSize": "Mijenja veličinu teksta svuda u aplikaciji. Velika i Vrlo velika olakšavaju čitanje poruka i oznaka. Raste samo tekst — gumbi, razmaci i raspored zadržavaju svoju veličinu."
 }

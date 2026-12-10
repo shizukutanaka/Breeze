@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ez bi xwe vê serverê dimeşînim",
   "pushOffRoomBtn": "Servera xwe lê zêde bike",
   "pushGuideTitle": "Agahdariyan li ser servera xwe çalak bike",
-  "pushGuideText": "Agahdarî hewceyî cotek mifteyên VAPID li ser serverê ne. Cotek mifteyan çêbike, VAPID_PUBLIC_KEY û VAPID_PRIVATE_KEY wek nehênî li ser servera xwe destnîşan bike, û wê ji nû ve bide destpêkirin (rêberê xwe-hostkirinê gavên rast dihewîne). Heta wê demê ev server nikare agahdariyan bişîne, û tu mîhengek li ser vê cîhazê nikare wê biguherîne."
+  "pushGuideText": "Agahdarî hewceyî cotek mifteyên VAPID li ser serverê ne. Cotek mifteyan çêbike, VAPID_PUBLIC_KEY û VAPID_PRIVATE_KEY wek nehênî li ser servera xwe destnîşan bike, û wê ji nû ve bide destpêkirin (rêberê xwe-hostkirinê gavên rast dihewîne). Heta wê demê ev server nikare agahdariyan bişîne, û tu mîhengek li ser vê cîhazê nikare wê biguherîne.",
+  "settingsDisplay": "Nîşandan",
+  "fontSizeLabel": "Mezinahiya nivîsê",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Mezin",
+  "fontSizeXLarge": "Pir mezin",
+  "helpSetFontSize": "Mezinahiya nivîsê li her derê sepanê diguherîne. Mezin û Pir mezin xwendina peyam û nîşanan hêsantir dikin. Tenê nivîs mezin dibe — bişkok, valahî û şêwaz mezinahiya xwe diparêzin."
 }

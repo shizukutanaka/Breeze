@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Unë vetë e menaxhoj këtë server",
   "pushOffRoomBtn": "Shtoni serverin tuaj",
   "pushGuideTitle": "Aktivizoni njoftimet në serverin tuaj",
-  "pushGuideText": "Njoftimet kanë nevojë për një çift çelësash VAPID në server. Gjeneroni një çift çelësash, vendosni VAPID_PUBLIC_KEY dhe VAPID_PRIVATE_KEY si sekrete në serverin tuaj dhe riniseni atë (udhëzuesi i vetë-hostimit ka hapat e saktë). Deri atëherë ky server nuk mund të dërgojë njoftime, dhe asnjë cilësim në këtë pajisje nuk mund ta ndryshojë këtë."
+  "pushGuideText": "Njoftimet kanë nevojë për një çift çelësash VAPID në server. Gjeneroni një çift çelësash, vendosni VAPID_PUBLIC_KEY dhe VAPID_PRIVATE_KEY si sekrete në serverin tuaj dhe riniseni atë (udhëzuesi i vetë-hostimit ka hapat e saktë). Deri atëherë ky server nuk mund të dërgojë njoftime, dhe asnjë cilësim në këtë pajisje nuk mund ta ndryshojë këtë.",
+  "settingsDisplay": "Shfaqja",
+  "fontSizeLabel": "Madhësia e tekstit",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "E madhe",
+  "fontSizeXLarge": "Shumë e madhe",
+  "helpSetFontSize": "Ndryshon madhësinë e tekstit kudo në aplikacion. E madhe dhe Shumë e madhe i bëjnë mesazhet dhe etiketat më të lehta për t'u lexuar. Rritet vetëm teksti — butonat, hapësira dhe paraqitja ruajnë madhësinë e tyre."
 }

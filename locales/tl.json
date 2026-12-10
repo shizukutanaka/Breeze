@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ako mismo ang nagpapatakbo ng server na ito",
   "pushOffRoomBtn": "Idagdag ang sarili mong server",
   "pushGuideTitle": "I-enable ang mga notification sa iyong server",
-  "pushGuideText": "Kailangan ng mga notification ng VAPID key pair sa server. Gumawa ng key pair, itakda ang VAPID_PUBLIC_KEY at VAPID_PRIVATE_KEY bilang mga sikreto sa iyong server, at i-restart ito (nasa gabay sa self-hosting ang eksaktong mga hakbang). Hanggang sa panahong iyon, hindi makapagpapadala ng mga notification ang server na ito, at walang setting sa device na ito ang makapagbabago niyon."
+  "pushGuideText": "Kailangan ng mga notification ng VAPID key pair sa server. Gumawa ng key pair, itakda ang VAPID_PUBLIC_KEY at VAPID_PRIVATE_KEY bilang mga sikreto sa iyong server, at i-restart ito (nasa gabay sa self-hosting ang eksaktong mga hakbang). Hanggang sa panahong iyon, hindi makapagpapadala ng mga notification ang server na ito, at walang setting sa device na ito ang makapagbabago niyon.",
+  "settingsDisplay": "Display",
+  "fontSizeLabel": "Laki ng teksto",
+  "fontSizeStandard": "Karaniwan",
+  "fontSizeLarge": "Malaki",
+  "fontSizeXLarge": "Napakalaki",
+  "helpSetFontSize": "Binabago ang laki ng teksto sa buong app. Ang Malaki at Napakalaki ay nagpapadali sa pagbasa ng mga mensahe at label. Ang teksto lang ang lumalaki — nananatili ang laki ng mga button, espasyo at layout."
 }

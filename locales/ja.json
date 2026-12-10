@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "自分でサーバーを運用しています",
   "pushOffRoomBtn": "自分のサーバーを追加する",
   "pushGuideTitle": "自分のサーバーで通知を有効にする",
-  "pushGuideText": "通知にはサーバー側の VAPID 鍵ペアが必要です。鍵ペアを生成し、VAPID_PUBLIC_KEY と VAPID_PRIVATE_KEY をサーバーのシークレットに設定して再起動してください（正確な手順はセルフホスティングガイドにあります）。それまではこのサーバーから通知は送れず、この端末側の設定では変えられません。"
+  "pushGuideText": "通知にはサーバー側の VAPID 鍵ペアが必要です。鍵ペアを生成し、VAPID_PUBLIC_KEY と VAPID_PRIVATE_KEY をサーバーのシークレットに設定して再起動してください（正確な手順はセルフホスティングガイドにあります）。それまではこのサーバーから通知は送れず、この端末側の設定では変えられません。",
+  "settingsDisplay": "表示",
+  "fontSizeLabel": "文字の大きさ",
+  "fontSizeStandard": "標準",
+  "fontSizeLarge": "大",
+  "fontSizeXLarge": "特大",
+  "helpSetFontSize": "アプリ全体の文字の大きさを変えます。「大」「特大」ではメッセージやラベルが読みやすくなります。大きくなるのは文字だけで、ボタンや余白、画面の配置は変わらないため、画面からはみ出すことはありません。"
 }

@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ik behear dizze server sels",
   "pushOffRoomBtn": "Foegje jo eigen server ta",
   "pushGuideTitle": "Meldingen ynskeakelje op jo server",
-  "pushGuideText": "Meldingen hawwe in VAPID-kaaipear op de server nedich. Generearje in kaaipear, stel VAPID_PUBLIC_KEY en VAPID_PRIVATE_KEY yn as geheimen op jo server, en start him opnij (de sels-hostinggids hat de krekte stappen). Oant dan kin dizze server gjin meldingen stjoere, en gjin ynstelling op dit apparaat kin dat feroarje."
+  "pushGuideText": "Meldingen hawwe in VAPID-kaaipear op de server nedich. Generearje in kaaipear, stel VAPID_PUBLIC_KEY en VAPID_PRIVATE_KEY yn as geheimen op jo server, en start him opnij (de sels-hostinggids hat de krekte stappen). Oant dan kin dizze server gjin meldingen stjoere, en gjin ynstelling op dit apparaat kin dat feroarje.",
+  "settingsDisplay": "Werjefte",
+  "fontSizeLabel": "Tekstgrutte",
+  "fontSizeStandard": "Standert",
+  "fontSizeLarge": "Grut",
+  "fontSizeXLarge": "Hiel grut",
+  "helpSetFontSize": "Feroaret de tekstgrutte oeral yn de app. Grut en Hiel grut meitsje berjochten en labels makliker te lêzen. Allinnich de tekst wurdt grutter — knoppen, spaasjes en yndieling behâlde har grutte."
 }

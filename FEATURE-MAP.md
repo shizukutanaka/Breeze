@@ -437,6 +437,12 @@
 |---|---|---|
 | アプリをインストール | `data-action="install-app"`（`#settings-install-btn`） | standalone/Electron では非表示 |
 
+### 4.12 表示（`settingsDisplay`、パネル上はサウンドと通知の間）
+
+| 設定キー | 表示名 | 備考 |
+|---|---|---|
+| `font-size` | `fontSizeLabel` | select: standard/large/xlarge（`fontSizeStandard` 等）。保存は localStorage `brz-font-size`（`_settings` ではない）。実体は index.html の `html[data-font-scale]` による `--fs-*` 6変数の上書きで、レイアウト寸法には触れない。適用は `settings-view.js` の `applyFontScale`／`storedFontScale`、起動時にも bridge 経由で即適用 |
+
 ---
 
 ## 5. `src/app/` 全モジュール対応表（70 件）

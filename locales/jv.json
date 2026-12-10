@@ -1270,5 +1270,11 @@
   "pushGuideBtn": "Aku dhewe sing mbukak server iki",
   "pushOffRoomBtn": "Tambah server sampeyan dhewe",
   "pushGuideTitle": "Aktifake notifikasi ing server sampeyan",
-  "pushGuideText": "Notifikasi mbutuhake pasangan kunci VAPID ing server. Gawe pasangan kunci, atur VAPID_PUBLIC_KEY lan VAPID_PRIVATE_KEY minangka rahasia ing server sampeyan, lan miwiti maneh (pandhuan hosting mandiri ngemot langkah-langkah sing pas). Nganti saiki server iki ora bisa ngirim notifikasi, lan ora ana setelan ing piranti iki sing bisa ngowahi."
+  "pushGuideText": "Notifikasi mbutuhake pasangan kunci VAPID ing server. Gawe pasangan kunci, atur VAPID_PUBLIC_KEY lan VAPID_PRIVATE_KEY minangka rahasia ing server sampeyan, lan miwiti maneh (pandhuan hosting mandiri ngemot langkah-langkah sing pas). Nganti saiki server iki ora bisa ngirim notifikasi, lan ora ana setelan ing piranti iki sing bisa ngowahi.",
+  "settingsDisplay": "Tampilan",
+  "fontSizeLabel": "Ukuran teks",
+  "fontSizeStandard": "Standar",
+  "fontSizeLarge": "Gedhe",
+  "fontSizeXLarge": "Gedhe banget",
+  "helpSetFontSize": "Ngganti ukuran teks ing sakabehe aplikasi. Gedhe lan Gedhe banget nggampangake maca pesen lan label. Mung teks sing gedhe — tombol, jarak lan tata letak tetep ukurane."
 }

@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Gestisco io stesso questo server",
   "pushOffRoomBtn": "Aggiunga il suo server",
   "pushGuideTitle": "Attivare le notifiche sul suo server",
-  "pushGuideText": "Le notifiche richiedono una coppia di chiavi VAPID sul server. Generi una coppia di chiavi, imposti VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY come segreti sul suo server e lo riavvii (la guida all’auto-hosting contiene i passaggi esatti). Fino ad allora questo server non può inviare notifiche, e nessuna impostazione su questo dispositivo può cambiarlo."
+  "pushGuideText": "Le notifiche richiedono una coppia di chiavi VAPID sul server. Generi una coppia di chiavi, imposti VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY come segreti sul suo server e lo riavvii (la guida all’auto-hosting contiene i passaggi esatti). Fino ad allora questo server non può inviare notifiche, e nessuna impostazione su questo dispositivo può cambiarlo.",
+  "settingsDisplay": "Visualizzazione",
+  "fontSizeLabel": "Dimensione testo",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Grande",
+  "fontSizeXLarge": "Molto grande",
+  "helpSetFontSize": "Cambia la dimensione del testo in tutta l'app. Grande e Molto grande rendono messaggi ed etichette più facili da leggere. Cresce solo il testo: pulsanti, spaziatura e layout mantengono la loro dimensione."
 }

@@ -10,6 +10,23 @@
 
 import { notificationMode, saveNotificationMode } from './notification-privacy.js';
 
+// Text size (Settings → Display): the choice persists in localStorage
+// ('brz-font-size', the same plain-preference pattern as brz-notif-sound)
+// and takes effect purely through the html[data-font-scale] CSS token
+// overrides in index.html. 'standard' removes the attribute entirely.
+export const FONT_SCALES = Object.freeze(['standard', 'large', 'xlarge']);
+export function applyFontScale(value) {
+  const root = document.documentElement;
+  if (value === 'large' || value === 'xlarge') root.dataset.fontScale = value;
+  else delete root.dataset.fontScale;
+}
+export function storedFontScale() {
+  try {
+    const v = localStorage.getItem('brz-font-size');
+    return FONT_SCALES.includes(v) ? v : 'standard';
+  } catch { return 'standard'; }
+}
+
 export function createSettingsView(deps) {
   // The settings panel used to render into #msg-messages (the chat log,
   // role="log"): it stacked into the conversation, never entered history,
@@ -47,6 +64,7 @@ export function createSettingsView(deps) {
       hideTyping: deps.privacyHideTyping(), relayOnly: settings.relayOnly, ktBlock: settings.ktBlockOnTamper,
       showPeerName: settings.showPeerName !== false, callHistoryLog: settings.callHistoryLog !== false,
       notifSound: localStorage.getItem('brz-notif-sound') !== '0', sendSound: localStorage.getItem('brz-send-sound') !== '0',
+      fontSize: storedFontScale(),
       focus: deps._focusActive(), focusStrict: settings.focusStrict, autoLock: localStorage.getItem('brz-autolock') === '1', vaultIdleMinutes: deps.idleLock?.minutes(),
       notifPerm: typeof Notification !== 'undefined' && Notification.permission === 'granted', notificationPrivacy: notificationMode(), autoBackup: settings.autoBackup !== false,
       fanout: deps._fanoutCount(), powerMode: ['auto', 'normal', 'saver', 'emergency'].includes(settings.powerMode) ? settings.powerMode : 'auto',
@@ -145,6 +163,7 @@ export function createSettingsView(deps) {
       const cb = ev.target;
       const s = cb.dataset.setting;
       if (s === 'notification-privacy') { try { saveNotificationMode(cb.value); } catch (e) { cb.value = notificationMode(); deps._dbg(e, 'notification-setting'); } return; }
+      if (s === 'font-size') { const v = FONT_SCALES.includes(cb.value) ? cb.value : 'standard'; try { localStorage.setItem('brz-font-size', v); } catch (e) { deps._dbg(e, 'font-size-setting'); } applyFontScale(v); return; }
       if (!s) return;
       deps.haptic.tap();
       // One sensible default each — a menu of durations was a requirement nobody asked for.

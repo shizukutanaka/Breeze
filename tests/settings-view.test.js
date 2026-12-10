@@ -26,8 +26,8 @@ describe('settings-view module contract', () => {
   });
 
   it('is statically imported and exposed through the __breezeSettingsView bridge', () => {
-    expect(html).toContain("import { createSettingsView } from './src/app/settings-view.js';");
-    expect(html).toContain('window.__breezeSettingsView = { createSettingsView };');
+    expect(html).toContain("import { createSettingsView, applyFontScale, storedFontScale } from './src/app/settings-view.js';");
+    expect(html).toContain('window.__breezeSettingsView = { createSettingsView, applyFontScale, storedFontScale };');
     expect(sw).toContain("'/src/app/settings-view.js'");
   });
 

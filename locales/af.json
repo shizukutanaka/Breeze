@@ -1277,5 +1277,11 @@
   "pushGuideBtn": "Ek bedryf hierdie bediener self",
   "pushOffRoomBtn": "Voeg jou eie bediener by",
   "pushGuideTitle": "Aktiveer kennisgewings op jou bediener",
-  "pushGuideText": "Kennisgewings benodig ’n VAPID-sleutelpaar op die bediener. Genereer ’n sleutelpaar, stel VAPID_PUBLIC_KEY en VAPID_PRIVATE_KEY as geheime op jou bediener, en herbegin dit (die selfgasheergids het die presiese stappe). Tot dan kan hierdie bediener nie kennisgewings stuur nie, en geen instelling op hierdie toestel kan dit verander nie."
+  "pushGuideText": "Kennisgewings benodig ’n VAPID-sleutelpaar op die bediener. Genereer ’n sleutelpaar, stel VAPID_PUBLIC_KEY en VAPID_PRIVATE_KEY as geheime op jou bediener, en herbegin dit (die selfgasheergids het die presiese stappe). Tot dan kan hierdie bediener nie kennisgewings stuur nie, en geen instelling op hierdie toestel kan dit verander nie.",
+  "settingsDisplay": "Weergawe",
+  "fontSizeLabel": "Teksgrootte",
+  "fontSizeStandard": "Standaard",
+  "fontSizeLarge": "Groot",
+  "fontSizeXLarge": "Ekstra groot",
+  "helpSetFontSize": "Verander die tekstoorgrootte oral in die app. Groot en Ekstra groot maak boodskappe en byskrifte makliker om te lees. Net die teks word groter — knoppies, spasiëring en uitleg bly dieselfde grootte."
 }

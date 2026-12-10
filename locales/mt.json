@@ -1298,5 +1298,11 @@
   "pushGuideBtn": "Jiena stess inħaddem dan is-server",
   "pushOffRoomBtn": "Żid is-server tiegħek",
   "pushGuideTitle": "Attiva n-notifiki fuq is-server tiegħek",
-  "pushGuideText": "In-notifiki jeħtieġu par ċwievet VAPID fuq is-server. Iġġenera par ċwievet, issettja VAPID_PUBLIC_KEY u VAPID_PRIVATE_KEY bħala sigrieti fuq is-server tiegħek, u erġa’ ibdaħ (il-gwida tal-awto-hosting għandha l-passi eżatti). Sadattant dan is-server ma jistax jibgħat notifiki, u l-ebda setting fuq dan l-apparat ma jista’ jibdel dan."
+  "pushGuideText": "In-notifiki jeħtieġu par ċwievet VAPID fuq is-server. Iġġenera par ċwievet, issettja VAPID_PUBLIC_KEY u VAPID_PRIVATE_KEY bħala sigrieti fuq is-server tiegħek, u erġa’ ibdaħ (il-gwida tal-awto-hosting għandha l-passi eżatti). Sadattant dan is-server ma jistax jibgħat notifiki, u l-ebda setting fuq dan l-apparat ma jista’ jibdel dan.",
+  "settingsDisplay": "Wirja",
+  "fontSizeLabel": "Daqs tat-test",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Kbir",
+  "fontSizeXLarge": "Kbir ħafna",
+  "helpSetFontSize": "Tibdel id-daqs tat-test kullimkien fl-app. Kbir u Kbir ħafna jagħmlu l-messaġġi u t-tikketti eħfef biex jinqraw. It-test biss jikber — il-buttuni, l-ispazjar u t-tqassim iżommu d-daqs tagħhom."
 }

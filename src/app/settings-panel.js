@@ -66,6 +66,8 @@ export function settingsPanelHtml(v) {
     + section(t('settingsSound'),
       check('notif-sound', 'message', t('notifSound'), v.notifSound)
       + check('send-sound', 'send', t('sendSound'), v.sendSound))
+    + section(t('settingsDisplay'),
+      selectRow('font-size', 'message', t('fontSizeLabel'), options([['standard', 'fontSizeStandard'], ['large', 'fontSizeLarge'], ['xlarge', 'fontSizeXLarge']], v.fontSize || 'standard')))
     + section(t('settingsNotif'),
       selectRow('notification-privacy', 'lock', t('notifPrivacyLabel'), options([['generic', 'notifPrivacyGeneric'], ['name', 'notifPrivacyName'], ['preview', 'notifPrivacyPreview']], v.notificationPrivacy || 'generic'))
       + `<div class="settings-note">${esc(t('notifPrivacyHelp'))}</div>`
