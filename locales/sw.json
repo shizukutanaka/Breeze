@@ -1271,5 +1271,11 @@
   "checkinSent": "Taarifa imetumwa kwa anwani {0}",
   "checkinCooldown": "Mapema mno — taarifa inayofuata inawezekana baada ya dakika {0}",
   "checkinNoContacts": "Ongeza anwani kwanza ili kutuma taarifa",
-  "checkinSendFailed": "Taarifa haikuweza kutumwa"
+  "checkinSendFailed": "Taarifa haikuweza kutumwa",
+  "pushOffText": "Arifa hazijawashwa kwenye seva hii, kwa hiyo ujumbe mpya hautaamsha kifaa hiki wakati programu imefungwa. Mwombe mwendeshaji wa seva awashe arifa.",
+  "pushOffRoomText": "Katika chumba hiki, arifa haziwezi kufika wakati programu imefungwa. Fungua programu ili kuangalia ujumbe mpya.",
+  "pushGuideBtn": "Mimi mwenyewe naendesha seva hii",
+  "pushOffRoomBtn": "Ongeza seva yako mwenyewe",
+  "pushGuideTitle": "Washa arifa kwenye seva yako",
+  "pushGuideText": "Arifa zinahitaji jozi ya funguo za VAPID kwenye seva. Tengeneza jozi ya funguo, weka VAPID_PUBLIC_KEY na VAPID_PRIVATE_KEY kama siri kwenye seva yako, na uiwakishe upya (mwongozo wa kujipangia seva una hatua kamili). Hadi wakati huo seva hii haiwezi kutuma arifa, na hakuna mpangilio wowote kwenye kifaa hiki unaweza kubadilisha hilo."
 }

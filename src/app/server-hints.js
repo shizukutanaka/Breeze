@@ -26,6 +26,20 @@
 //    device only; the host's screen shows nothing when someone joins.
 //    While hosting with no chat open, hostWaiting() shows the
 //    explanation and the same pairing entry instead of silence.
+//
+// 4. The push diagnosis. Web Push is the only thing that wakes a
+//    closed app, and it needs the server to hold a VAPID key pair.
+//    A self-hoster who skipped that step got silence: messages
+//    arrived, nothing ever woke the device, and no surface said
+//    why. pushUnavailable() names the two states this device can
+//    actually prove — every own relay reports push off, or the
+//    user is a room guest with no relay of their own (no push path
+//    exists at all). A relay whose health could not be read (null)
+//    never counts as off: an unproven state stays silent rather
+//    than risk a false warning (P-13: no fail-open diagnosis).
+//    Permission not granted also stays silent — a user who never
+//    opted into notifications is not missing anything they asked
+//    for; the settings toggle owns that state.
 export function noDefaultBannerNeeded(s) {
   return !!s.flagOn && !(s.relayCount > 0) && !s.hasRoom;
 }
@@ -40,6 +54,19 @@ export function deliveryStuck(s) {
 export function hostWaiting(s) {
   if (!s || !s.flagOn || !s.hasRoom || s.roomJoined || s.chatOpen || s.mockOn) return false;
   return !(s.relayCount > 0);
+}
+
+// Returns 'relay' | 'room' | null: which provable no-push state this
+// device is in (see note 4 above), or null when push may work or the
+// state cannot be proven. relays entries are { push: true|false|null }
+// as last reported by each relay's health; null = never read.
+export function pushUnavailable(s) {
+  if (!s || s.mockOn) return null;
+  if (s.permission !== 'granted') return null;
+  const relays = Array.isArray(s.relays) ? s.relays : null;
+  if (!relays) return null;
+  if (relays.length > 0) return relays.every(r => r && r.push === false) ? 'relay' : null;
+  return s.roomJoined ? 'room' : null;
 }
 
 export function createServerHints(deps) {
@@ -99,8 +126,30 @@ export function createServerHints(deps) {
     hostHint.el.classList.remove('hidden');
   }
 
+  let pushHint = null;
+  let pushKind = null;
+  function ensurePushHint() {
+    if (pushHint) return pushHint;
+    pushHint = makeHint('msg-push-hint', () => {
+      if (pushKind === 'room') deps.openServerSettings();
+      else deps.openPushGuide();
+    });
+    return pushHint;
+  }
+
+  function updatePushHint() {
+    const kind = typeof deps.pushState === 'function' ? pushUnavailable(deps.pushState()) : null;
+    if (!kind) { pushKind = null; if (pushHint) pushHint.el.classList.add('hidden'); return; }
+    if (!ensurePushHint()) return;
+    pushKind = kind;
+    pushHint.text.textContent = deps.t(kind === 'room' ? 'pushOffRoomText' : 'pushOffText');
+    pushHint.btn.textContent = deps.t(kind === 'room' ? 'pushOffRoomBtn' : 'pushGuideBtn');
+    pushHint.el.classList.remove('hidden');
+  }
+
   function updateDeliveryHint() {
     updateHostHint();
+    updatePushHint();
     const c = deps.getActiveContact();
     const stuck = deliveryStuck({
       isGroup: !!c?.isGroup, hasPub: !!c?.pubB64, mockOn: deps.isMock(),
@@ -116,5 +165,5 @@ export function createServerHints(deps) {
     hint.el.classList.remove('hidden');
   }
 
-  return { updateBanner, updateDeliveryHint };
+  return { updateBanner, updateDeliveryHint, updatePushHint };
 }

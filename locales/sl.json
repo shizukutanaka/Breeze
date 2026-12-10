@@ -1285,5 +1285,11 @@
   "checkinSent": "Obvestilo poslano {0} stikom",
   "checkinCooldown": "Prezgodaj — naslednje obvestilo je mogoče čez {0} min",
   "checkinNoContacts": "Najprej dodajte stik, da pošljete obvestilo",
-  "checkinSendFailed": "Obvestila ni bilo mogoče poslati"
+  "checkinSendFailed": "Obvestila ni bilo mogoče poslati",
+  "pushOffText": "Obvestila na tem strežniku niso omogočena, zato nova sporočila ne bodo prebudila te naprave, ko je aplikacija zaprta. Prosite operaterja strežnika, naj omogoči obvestila.",
+  "pushOffRoomText": "V tej sobi obvestila ne morejo prispeti, ko je aplikacija zaprta. Odprite aplikacijo, da preverite nova sporočila.",
+  "pushGuideBtn": "Ta strežnik upravljam sam",
+  "pushOffRoomBtn": "Dodajte svoj strežnik",
+  "pushGuideTitle": "Omogočite obvestila na svojem strežniku",
+  "pushGuideText": "Obvestila potrebujejo par ključev VAPID na strežniku. Ustvarite par ključev, nastavite VAPID_PUBLIC_KEY in VAPID_PRIVATE_KEY kot skrivnosti na svojem strežniku in ga znova zaženite (vodnik za lastno gostovanje vsebuje natančne korake). Do takrat ta strežnik ne more pošiljati obvestil in nobena nastavitev na tej napravi tega ne more spremeniti."
 }

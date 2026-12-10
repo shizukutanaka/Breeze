@@ -1271,5 +1271,11 @@
   "checkinSent": "An aika tabbaci ga lambobi {0}",
   "checkinCooldown": "Da wuri sosai — tabbaci na gaba zai yiwu cikin minti {0}",
   "checkinNoContacts": "Ƙara lambar sadarwa da farko don aika tabbaci",
-  "checkinSendFailed": "Ba a iya aika tabbacin ba"
+  "checkinSendFailed": "Ba a iya aika tabbacin ba",
+  "pushOffText": "Ba a kunna sanarwa a wannan sabar ba, don haka sabbin saƙonni ba za su farkar da wannan na’ura ba yayin da app ɗin yake a rufe. Ka nemi mai sarrafa sabar ya kunna sanarwa.",
+  "pushOffRoomText": "A wannan ɗakin, sanarwa ba za ta iya zuwa ba yayin da app ɗin yake a rufe. Buɗe app ɗin don duba sabbin saƙonni.",
+  "pushGuideBtn": "Ni nake sarrafa wannan sabar da kaina",
+  "pushOffRoomBtn": "Ƙara sabar ka ta kanka",
+  "pushGuideTitle": "Kunna sanarwa a sabar ka",
+  "pushGuideText": "Sanarwa na buƙatar maɓallan VAPID guda biyu a sabar. Ƙirƙiri maɓallai biyu, saita VAPID_PUBLIC_KEY da VAPID_PRIVATE_KEY a matsayin asiri a sabar ka, sannan ka sake kunna ta (jagorar sarrafa sabar da kanka na da matakan daidai). Har sai lokacin wannan sabar ba za ta iya aika sanarwa ba, kuma babu wani saiti a wannan na’urar da zai canza hakan."
 }

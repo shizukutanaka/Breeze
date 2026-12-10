@@ -1278,5 +1278,11 @@
   "checkinSent": "Anunț trimis către {0} contacte",
   "checkinCooldown": "Prea devreme — următorul anunț este posibil în {0} min",
   "checkinNoContacts": "Adaugă mai întâi un contact pentru a trimite un anunț",
-  "checkinSendFailed": "Anunțul nu a putut fi trimis"
+  "checkinSendFailed": "Anunțul nu a putut fi trimis",
+  "pushOffText": "Notificările nu sunt activate pe acest server, așa că mesajele noi nu vor trezi acest dispozitiv cât timp aplicația este închisă. Cereți operatorului serverului să activeze notificările.",
+  "pushOffRoomText": "În această cameră, notificările nu pot sosi cât timp aplicația este închisă. Deschideți aplicația pentru a verifica mesajele noi.",
+  "pushGuideBtn": "Eu însumi administrez acest server",
+  "pushOffRoomBtn": "Adăugați propriul server",
+  "pushGuideTitle": "Activați notificările pe serverul dvs.",
+  "pushGuideText": "Notificările au nevoie de o pereche de chei VAPID pe server. Generați o pereche de chei, setați VAPID_PUBLIC_KEY și VAPID_PRIVATE_KEY ca secrete pe serverul dvs. și reporniți-l (ghidul de auto-găzduire conține pașii exacți). Până atunci, acest server nu poate trimite notificări, iar nicio setare de pe acest dispozitiv nu poate schimba asta."
 }

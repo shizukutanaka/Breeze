@@ -1271,5 +1271,11 @@
   "checkinSent": "Meddelande skickat till {0} kontakter",
   "checkinCooldown": "För tidigt — nästa meddelande är möjligt om {0} min",
   "checkinNoContacts": "Lägg först till en kontakt för att skicka ett meddelande",
-  "checkinSendFailed": "Meddelandet kunde inte skickas"
+  "checkinSendFailed": "Meddelandet kunde inte skickas",
+  "pushOffText": "Aviseringar är inte aktiverade på den här servern, så nya meddelanden väcker inte den här enheten medan appen är stängd. Be serveroperatören att aktivera aviseringar.",
+  "pushOffRoomText": "I det här rummet kan aviseringar inte komma fram medan appen är stängd. Öppna appen för att kontrollera nya meddelanden.",
+  "pushGuideBtn": "Jag driver den här servern själv",
+  "pushOffRoomBtn": "Lägg till din egen server",
+  "pushGuideTitle": "Aktivera aviseringar på din server",
+  "pushGuideText": "Aviseringar kräver ett VAPID-nyckelpar på servern. Generera ett nyckelpar, ange VAPID_PUBLIC_KEY och VAPID_PRIVATE_KEY som hemligheter på din server och starta om den (guiden för egen värdskap har de exakta stegen). Fram till dess kan den här servern inte skicka aviseringar, och ingen inställning på den här enheten kan ändra det."
 }

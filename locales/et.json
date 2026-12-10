@@ -1271,5 +1271,11 @@
   "checkinSent": "Teade saadetud {0} kontaktile",
   "checkinCooldown": "Liiga vara — järgmine teade on võimalik {0} min pärast",
   "checkinNoContacts": "Teate saatmiseks lisa esmalt kontakt",
-  "checkinSendFailed": "Teadet ei saanud saata"
+  "checkinSendFailed": "Teadet ei saanud saata",
+  "pushOffText": "Teavitused ei ole sellel serveril lubatud, nii et uued sõnumid ei ärata seda seadet, kui rakendus on suletud. Paluge serveri haldajal teavitused lubada.",
+  "pushOffRoomText": "Selles toas ei saa teavitused saabuda, kui rakendus on suletud. Avage rakendus, et uusi sõnumeid kontrollida.",
+  "pushGuideBtn": "Haldan seda serverit ise",
+  "pushOffRoomBtn": "Lisa oma server",
+  "pushGuideTitle": "Luba teavitused oma serveris",
+  "pushGuideText": "Teavitused vajavad serveris VAPID-võtmepaari. Looge võtmepaar, määrake VAPID_PUBLIC_KEY ja VAPID_PRIVATE_KEY oma serveris saladustena ning taaskäivitage see (isemajutamise juhendis on täpsed sammud). Seni ei saa see server teavitusi saata ja ükski selle seadme säte seda muuta ei saa."
 }

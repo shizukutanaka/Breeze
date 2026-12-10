@@ -1271,5 +1271,11 @@
   "checkinSent": "Isaziso sithunyelwe kubafowunelwa abayi-{0}",
   "checkinCooldown": "Kwangethuba kakhulu — isaziso esilandelayo sinokuthunyelwa kwimizuzu eyi-{0}",
   "checkinNoContacts": "Yongeza umfowunelwa kuqala ukuze uthumele isaziso",
-  "checkinSendFailed": "Isaziso asithunyelwanga"
+  "checkinSendFailed": "Isaziso asithunyelwanga",
+  "pushOffText": "Izaziso azenziwanga kule seva, ngoko ke imiyalezo emitsha ayizukuvusa esi sixhobo ngeli lixa i-app ivaliwe. Cela umqhubi weseva ukuba enze izaziso zisebenze.",
+  "pushOffRoomText": "Kweli gumbi, izaziso azinakufika ngeli lixa i-app ivaliwe. Vula i-app ukujonga imiyalezo emitsha.",
+  "pushGuideBtn": "Mna ndim ndiyiqhuba le seva",
+  "pushOffRoomBtn": "Yongeza iseva yakho",
+  "pushGuideTitle": "Yenza izaziso zisebenze kwiseva yakho",
+  "pushGuideText": "Izaziso zifuna isibini sezitshixo zeVAPID kwiseva. Yenza isibini sezitshixo, usete iVAPID_PUBLIC_KEY kunye neVAPID_PRIVATE_KEY njengeemfihlo kwiseva yakho, uze uyiqalise ngokutsha (isikhokelo sokuzibamba ngokwakho sinamanyathelo achanekileyo). Kude kube lelo xesha le seva ayinakuthumela izaziso, kwaye akukho setingi kwesi sixhobo inokuyitshintsha loo nto."
 }

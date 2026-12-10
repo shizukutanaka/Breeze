@@ -1271,5 +1271,11 @@
   "checkinSent": "Melding sendt til {0} kontakter",
   "checkinCooldown": "For tidlig — neste melding er mulig om {0} min",
   "checkinNoContacts": "Legg til en kontakt først for å sende en melding",
-  "checkinSendFailed": "Meldingen kunne ikke sendes"
+  "checkinSendFailed": "Meldingen kunne ikke sendes",
+  "pushOffText": "Varsler er ikke aktivert på denne serveren, så nye meldinger vekker ikke denne enheten mens appen er lukket. Be serveroperatøren om å aktivere varsler.",
+  "pushOffRoomText": "I dette rommet kan ikke varsler ankomme mens appen er lukket. Åpne appen for å se etter nye meldinger.",
+  "pushGuideBtn": "Jeg driver denne serveren selv",
+  "pushOffRoomBtn": "Legg til din egen server",
+  "pushGuideTitle": "Aktiver varsler på serveren din",
+  "pushGuideText": "Varsler krever et VAPID-nøkkelpar på serveren. Generer et nøkkelpar, angi VAPID_PUBLIC_KEY og VAPID_PRIVATE_KEY som hemmeligheter på serveren din, og start den på nytt (veiledningen for egenhosting har de nøyaktige trinnene). Inntil da kan ikke denne serveren sende varsler, og ingen innstilling på denne enheten kan endre det."
 }

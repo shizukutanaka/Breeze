@@ -1271,5 +1271,11 @@
   "checkinSent": "Ilmoitus lähetetty {0} yhteystiedolle",
   "checkinCooldown": "Liian aikaisin — seuraava ilmoitus on mahdollinen {0} min kuluttua",
   "checkinNoContacts": "Lisää ensin yhteystieto lähettääksesi ilmoituksen",
-  "checkinSendFailed": "Ilmoitusta ei voitu lähettää"
+  "checkinSendFailed": "Ilmoitusta ei voitu lähettää",
+  "pushOffText": "Ilmoitukset eivät ole käytössä tällä palvelimella, joten uudet viestit eivät herätä tätä laitetta sovelluksen ollessa suljettuna. Pyydä palvelimen ylläpitäjää ottamaan ilmoitukset käyttöön.",
+  "pushOffRoomText": "Tässä huoneessa ilmoitukset eivät voi saapua, kun sovellus on suljettu. Avaa sovellus tarkistaaksesi uudet viestit.",
+  "pushGuideBtn": "Ylläpidän tätä palvelinta itse",
+  "pushOffRoomBtn": "Lisää oma palvelimesi",
+  "pushGuideTitle": "Ota ilmoitukset käyttöön palvelimellasi",
+  "pushGuideText": "Ilmoitukset tarvitsevat VAPID-avainparin palvelimella. Luo avainpari, aseta VAPID_PUBLIC_KEY ja VAPID_PRIVATE_KEY salaisuuksina palvelimellesi ja käynnistä se uudelleen (itseisännöintioppaassa on tarkat vaiheet). Siihen asti tämä palvelin ei voi lähettää ilmoituksia, eikä mikään tämän laitteen asetus voi muuttaa sitä."
 }

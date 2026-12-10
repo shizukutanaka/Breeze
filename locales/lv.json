@@ -1278,5 +1278,11 @@
   "checkinSent": "Paziņojums nosūtīts {0} kontaktiem",
   "checkinCooldown": "Pārāk ātri — nākamais paziņojums iespējams pēc {0} min",
   "checkinNoContacts": "Lai nosūtītu paziņojumu, vispirms pievienojiet kontaktu",
-  "checkinSendFailed": "Paziņojumu neizdevās nosūtīt"
+  "checkinSendFailed": "Paziņojumu neizdevās nosūtīt",
+  "pushOffText": "Paziņojumi šajā serverī nav iespējoti, tāpēc jaunas ziņas nepamodinās šo ierīci, kamēr lietotne ir aizvērta. Lūdziet servera operatoram iespējot paziņojumus.",
+  "pushOffRoomText": "Šajā telpā paziņojumi nevar pienākt, kamēr lietotne ir aizvērta. Atveriet lietotni, lai pārbaudītu jaunas ziņas.",
+  "pushGuideBtn": "Šo serveri es uzturu pats",
+  "pushOffRoomBtn": "Pievienojiet savu serveri",
+  "pushGuideTitle": "Iespējot paziņojumus savā serverī",
+  "pushGuideText": "Paziņojumiem serverī nepieciešams VAPID atslēgu pāris. Ģenerējiet atslēgu pāri, iestatiet VAPID_PUBLIC_KEY un VAPID_PRIVATE_KEY kā noslēpumus savā serverī un restartējiet to (pašmitināšanas rokasgrāmatā ir precīzi soļi). Līdz tam šis serveris nevar sūtīt paziņojumus, un neviens šīs ierīces iestatījums to nevar mainīt."
 }

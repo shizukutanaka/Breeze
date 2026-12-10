@@ -1264,5 +1264,11 @@
   "checkinSent": "Ezigara nkwenye nye kọntaktị {0}",
   "checkinCooldown": "Ọ dị ngwa ngwa — nkwenye ọzọ ga-ekwe omume n'ime nkeji {0}",
   "checkinNoContacts": "Tinye kọntaktị mbụ iji ziga nkwenye",
-  "checkinSendFailed": "Enweghị ike iziga nkwenye ahụ"
+  "checkinSendFailed": "Enweghị ike iziga nkwenye ahụ",
+  "pushOffText": "Agaghị eme ka ọkwa rụọ ọrụ na sava a, ya mere ozi ọhụrụ agaghị akpọte ngwaọrụ a mgbe emechiri ngwa ahụ. Rịọ onye na-arụ ọrụ sava ka o mee ka ọkwa rụọ ọrụ.",
+  "pushOffRoomText": "N’ime ụlọ a, ọkwa enweghị ike ịbata mgbe emechiri ngwa ahụ. Mepee ngwa ahụ ka ị lelee ozi ọhụrụ.",
+  "pushGuideBtn": "Mụ onwe m na-arụ ọrụ sava a",
+  "pushOffRoomBtn": "Tinye sava nke gị",
+  "pushGuideTitle": "Mee ka ọkwa rụọ ọrụ na sava gị",
+  "pushGuideText": "Ọkwa chọrọ igodo VAPID abụọ na sava. Mepụta igodo abụọ, debe VAPID_PUBLIC_KEY na VAPID_PRIVATE_KEY dị ka ihe nzuzo na sava gị, wee malitegharịa ya (nduzi nnabata onwe onye nwere usoro ziri ezi). Ruo mgbe ahụ sava a enweghị ike izipu ọkwa, ọ dịghịkwa ntọala ọ bụla na ngwaọrụ a nwere ike ịgbanwe nke ahụ."
 }

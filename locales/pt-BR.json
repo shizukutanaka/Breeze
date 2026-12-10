@@ -1271,5 +1271,11 @@
   "checkinSent": "Aviso enviado para {0} contatos",
   "checkinCooldown": "Muito cedo — o próximo aviso é possível em {0} min",
   "checkinNoContacts": "Adicione um contato primeiro para enviar um aviso",
-  "checkinSendFailed": "Não foi possível enviar o aviso"
+  "checkinSendFailed": "Não foi possível enviar o aviso",
+  "pushOffText": "As notificações não estão ativadas neste servidor, portanto novas mensagens não vão despertar este dispositivo enquanto o aplicativo estiver fechado. Peça ao operador do servidor para ativar as notificações.",
+  "pushOffRoomText": "Nesta sala, as notificações não podem chegar enquanto o aplicativo está fechado. Abra o aplicativo para verificar novas mensagens.",
+  "pushGuideBtn": "Eu mesmo administro este servidor",
+  "pushOffRoomBtn": "Adicione seu próprio servidor",
+  "pushGuideTitle": "Ativar notificações no seu servidor",
+  "pushGuideText": "As notificações precisam de um par de chaves VAPID no servidor. Gere um par de chaves, defina VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY como segredos no seu servidor e reinicie-o (o guia de auto-hospedagem tem os passos exatos). Até lá, este servidor não pode enviar notificações, e nenhuma configuração neste dispositivo pode mudar isso."
 }

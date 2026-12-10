@@ -1271,5 +1271,11 @@
   "checkinSent": "Bejelentés elküldve {0} kapcsolatnak",
   "checkinCooldown": "Túl korai — a következő bejelentés {0} perc múlva lehetséges",
   "checkinNoContacts": "Előbb adjon hozzá egy kapcsolatot a bejelentés küldéséhez",
-  "checkinSendFailed": "A bejelentést nem sikerült elküldeni"
+  "checkinSendFailed": "A bejelentést nem sikerült elküldeni",
+  "pushOffText": "Az értesítések nincsenek engedélyezve ezen a szerveren, így az új üzenetek nem ébresztik fel ezt az eszközt, amíg az alkalmazás zárva van. Kérje meg a szerver üzemeltetőjét, hogy engedélyezze az értesítéseket.",
+  "pushOffRoomText": "Ebben a szobában az értesítések nem érkezhetnek meg, amíg az alkalmazás zárva van. Nyissa meg az alkalmazást az új üzenetek ellenőrzéséhez.",
+  "pushGuideBtn": "Ezt a szervert én magam üzemeltetem",
+  "pushOffRoomBtn": "Adja hozzá saját szerverét",
+  "pushGuideTitle": "Értesítések engedélyezése a szerverén",
+  "pushGuideText": "Az értesítésekhez VAPID kulcspár szükséges a szerveren. Hozzon létre egy kulcspárt, állítsa be a VAPID_PUBLIC_KEY és a VAPID_PRIVATE_KEY értékeket titokként a szerverén, majd indítsa újra (a saját hosztolási útmutató tartalmazza a pontos lépéseket). Addig ez a szerver nem tud értesítéseket küldeni, és ezen az eszközön semmilyen beállítás nem változtathat ezen."
 }

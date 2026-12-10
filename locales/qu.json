@@ -1271,5 +1271,11 @@
   "checkinSent": "Willay {0} kontaktukunaman apachisqa",
   "checkinCooldown": "Anchata utqaylla — qatiqnin willay {0} minutopi atikun",
   "checkinNoContacts": "Willayta apachinaykipaq ñaupaqta huk kontaktuta yapay",
-  "checkinSendFailed": "Manan willayta apachiyta atirqanichu"
+  "checkinSendFailed": "Manan willayta apachiyta atirqanichu",
+  "pushOffText": "Willaykunaka manam kay servidorpi purichisqachu, chayrayku musuq mensajekunaqa manam kay dispositivota rikch’arichinqachu app wisq’asqa kaptin. Servidorpa operadorninta mañakuy willaykunata purichinampaq.",
+  "pushOffRoomText": "Kay cuartopiqa, willaykunaka manam chayamunmanchu app wisq’asqa kaptinqa. App-ta kichay musuq mensajekunata qhawanaykipaq.",
+  "pushGuideBtn": "Ñuqam kay servidorta purichini",
+  "pushOffRoomBtn": "Kikin servidorniykita yapay",
+  "pushGuideTitle": "Servidorniykipi willaykunata purichiy",
+  "pushGuideText": "Willaykunaka servidorpi VAPID llavipa iskaynintam munan. Huk llavipa iskayninta ruwakuy, VAPID_PUBLIC_KEY-tawan VAPID_PRIVATE_KEY-ta servidorniykipi pakasqakunata hina churakuy, chaymanta musuqmanta qallarichiy (kikin-hosting qillqaqa chiqan staposta charin). Chaykamaqa kay servidorqa manam willaykunata apachiyta atinqachu, nitaq kay dispositivopi ima churaypas chayta t’ikrayta atinqachu."
 }

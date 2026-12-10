@@ -1285,5 +1285,11 @@
   "checkinSent": "Zgłoszenie wysłane do {0} kontaktów",
   "checkinCooldown": "Za wcześnie — następne zgłoszenie jest możliwe za {0} min",
   "checkinNoContacts": "Najpierw dodaj kontakt, aby wysłać zgłoszenie",
-  "checkinSendFailed": "Nie udało się wysłać zgłoszenia"
+  "checkinSendFailed": "Nie udało się wysłać zgłoszenia",
+  "pushOffText": "Powiadomienia nie są włączone na tym serwerze, więc nowe wiadomości nie obudzą tego urządzenia, gdy aplikacja jest zamknięta. Poproś operatora serwera o włączenie powiadomień.",
+  "pushOffRoomText": "W tym pokoju powiadomienia nie mogą przychodzić, gdy aplikacja jest zamknięta. Otwórz aplikację, aby sprawdzić nowe wiadomości.",
+  "pushGuideBtn": "Sam prowadzę ten serwer",
+  "pushOffRoomBtn": "Dodaj własny serwer",
+  "pushGuideTitle": "Włącz powiadomienia na swoim serwerze",
+  "pushGuideText": "Powiadomienia wymagają pary kluczy VAPID na serwerze. Wygeneruj parę kluczy, ustaw VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY jako sekrety na swoim serwerze i uruchom go ponownie (poradnik samodzielnego hostingu zawiera dokładne kroki). Do tego czasu ten serwer nie może wysyłać powiadomień, a żadne ustawienie na tym urządzeniu nie może tego zmienić."
 }

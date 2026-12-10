@@ -1271,5 +1271,11 @@
   "checkinSent": "Registre enviat a {0} contactes",
   "checkinCooldown": "Massa aviat — el proper registre és possible d'aquí a {0} min",
   "checkinNoContacts": "Afegeix primer un contacte per enviar un registre",
-  "checkinSendFailed": "No s'ha pogut enviar el registre"
+  "checkinSendFailed": "No s'ha pogut enviar el registre",
+  "pushOffText": "Les notificacions no estan activades en aquest servidor, de manera que els missatges nous no despertaran aquest dispositiu mentre l’aplicació estigui tancada. Demaneu a l’operador del servidor que activi les notificacions.",
+  "pushOffRoomText": "En aquesta sala, les notificacions no poden arribar mentre l’aplicació està tancada. Obriu l’aplicació per comprovar si hi ha missatges nous.",
+  "pushGuideBtn": "Gestione jo mateix aquest servidor",
+  "pushOffRoomBtn": "Afegiu el vostre servidor",
+  "pushGuideTitle": "Activeu les notificacions al vostre servidor",
+  "pushGuideText": "Les notificacions necessiten un parell de claus VAPID al servidor. Genereu un parell de claus, definiu VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY com a secrets al vostre servidor i reinicieu-lo (la guia d’autoallotjament té els passos exactes). Fins aleshores, aquest servidor no pot enviar notificacions, i cap ajust d’aquest dispositiu ho pot canviar."
 }

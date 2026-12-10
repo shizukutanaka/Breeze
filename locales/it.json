@@ -1271,5 +1271,11 @@
   "checkinSent": "Avviso inviato a {0} contatti",
   "checkinCooldown": "Troppo presto — il prossimo avviso è possibile tra {0} min",
   "checkinNoContacts": "Aggiungi prima un contatto per inviare un avviso",
-  "checkinSendFailed": "Impossibile inviare l'avviso"
+  "checkinSendFailed": "Impossibile inviare l'avviso",
+  "pushOffText": "Le notifiche non sono attivate su questo server, quindi i nuovi messaggi non riattiveranno questo dispositivo mentre l’app è chiusa. Chieda all’operatore del server di attivare le notifiche.",
+  "pushOffRoomText": "In questa stanza, le notifiche non possono arrivare mentre l’app è chiusa. Apra l’app per controllare i nuovi messaggi.",
+  "pushGuideBtn": "Gestisco io stesso questo server",
+  "pushOffRoomBtn": "Aggiunga il suo server",
+  "pushGuideTitle": "Attivare le notifiche sul suo server",
+  "pushGuideText": "Le notifiche richiedono una coppia di chiavi VAPID sul server. Generi una coppia di chiavi, imposti VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY come segreti sul suo server e lo riavvii (la guida all’auto-hosting contiene i passaggi esatti). Fino ad allora questo server non può inviare notifiche, e nessuna impostazione su questo dispositivo può cambiarlo."
 }

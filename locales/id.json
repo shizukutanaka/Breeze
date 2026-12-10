@@ -1264,5 +1264,11 @@
   "checkinSent": "Kabar terkirim ke {0} kontak",
   "checkinCooldown": "Terlalu cepat — kabar berikutnya dapat dikirim dalam {0} mnt",
   "checkinNoContacts": "Tambahkan kontak terlebih dahulu untuk mengirim kabar",
-  "checkinSendFailed": "Kabar tidak dapat dikirim"
+  "checkinSendFailed": "Kabar tidak dapat dikirim",
+  "pushOffText": "Notifikasi tidak diaktifkan di server ini, jadi pesan baru tidak akan membangunkan perangkat ini saat aplikasi ditutup. Minta operator server untuk mengaktifkan notifikasi.",
+  "pushOffRoomText": "Di ruangan ini, notifikasi tidak dapat tiba saat aplikasi ditutup. Buka aplikasi untuk memeriksa pesan baru.",
+  "pushGuideBtn": "Saya sendiri yang menjalankan server ini",
+  "pushOffRoomBtn": "Tambahkan server Anda sendiri",
+  "pushGuideTitle": "Aktifkan notifikasi di server Anda",
+  "pushGuideText": "Notifikasi memerlukan pasangan kunci VAPID di server. Buat pasangan kunci, tetapkan VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY sebagai rahasia di server Anda, lalu mulai ulang server (panduan hosting mandiri memuat langkah-langkah tepatnya). Hingga saat itu server ini tidak dapat mengirim notifikasi, dan tidak ada pengaturan di perangkat ini yang dapat mengubahnya."
 }

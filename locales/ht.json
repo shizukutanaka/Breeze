@@ -1271,5 +1271,11 @@
   "checkinSent": "Anons voye bay {0} kontak",
   "checkinCooldown": "Twò bonè — pwochen anons la posib nan {0} min",
   "checkinNoContacts": "Ajoute yon kontak anvan pou voye yon anons",
-  "checkinSendFailed": "Pa t kapab voye anons la"
+  "checkinSendFailed": "Pa t kapab voye anons la",
+  "pushOffText": "Notifikasyon yo pa aktive sou sèvè sa a, kidonk nouvo mesaj pap reveye aparèy sa a pandan aplikasyon an fèmen. Mande operatè sèvè a pou l aktive notifikasyon yo.",
+  "pushOffRoomText": "Nan chanm sa a, notifikasyon pa ka rive pandan aplikasyon an fèmen. Louvri aplikasyon an pou w tcheke nouvo mesaj.",
+  "pushGuideBtn": "Se mwen menm ki jere sèvè sa a",
+  "pushOffRoomBtn": "Ajoute pwòp sèvè ou",
+  "pushGuideTitle": "Aktive notifikasyon sou sèvè ou a",
+  "pushGuideText": "Notifikasyon yo bezwen yon pè kle VAPID sou sèvè a. Jenere yon pè kle, mete VAPID_PUBLIC_KEY ak VAPID_PRIVATE_KEY kòm sekrè sou sèvè ou a, epi redemare l (gid otònom lan gen etap egzak yo). Jouk lè sa a sèvè sa a pa ka voye notifikasyon, epi okenn regleman sou aparèy sa a pa ka chanje sa."
 }

@@ -1271,5 +1271,11 @@
   "checkinSent": "Gipadala ang pagsusi sa {0} ka kontak",
   "checkinCooldown": "Sayo pa kaayo — ang sunod nga pagsusi mahimo sa {0} ka minuto",
   "checkinNoContacts": "Pagdugang una og kontak aron makapadala og pagsusi",
-  "checkinSendFailed": "Dili mapadala ang pagsusi"
+  "checkinSendFailed": "Dili mapadala ang pagsusi",
+  "pushOffText": "Ang mga pahibalo wala gi-enable niini nga server, busa ang bag-ong mga mensahe dili makapukaw niini nga device samtang sirado ang app. Hangyoa ang operator sa server nga i-enable ang mga pahibalo.",
+  "pushOffRoomText": "Niini nga kwarto, ang mga pahibalo dili makaabot samtang sirado ang app. Ablihi ang app aron susihon ang bag-ong mga mensahe.",
+  "pushGuideBtn": "Ako mismo ang nagpadagan niini nga server",
+  "pushOffRoomBtn": "Idugang ang imong kaugalingong server",
+  "pushGuideTitle": "I-enable ang mga pahibalo sa imong server",
+  "pushGuideText": "Ang mga pahibalo nanginahanglan og VAPID key pair sa server. Paghimo og key pair, ibutang ang VAPID_PUBLIC_KEY ug VAPID_PRIVATE_KEY isip mga sekreto sa imong server, ug i-restart kini (ang self-hosting guide adunay eksaktong mga lakang). Hangtod niadto, kini nga server dili makapadala og mga pahibalo, ug walay setting niini nga device ang makausab niana."
 }

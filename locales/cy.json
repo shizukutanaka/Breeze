@@ -1299,5 +1299,11 @@
   "checkinSent": "Anfonwyd y cofrestriad at {0} cyswllt",
   "checkinCooldown": "Yn rhy fuan — mae'r cofrestriad nesaf yn bosibl ymhen {0} mun",
   "checkinNoContacts": "Ychwanegwch gyswllt yn gyntaf i anfon cofrestriad",
-  "checkinSendFailed": "Ni ellid anfon y cofrestriad"
+  "checkinSendFailed": "Ni ellid anfon y cofrestriad",
+  "pushOffText": "Nid yw hysbysiadau wedi’u galluogi ar y gweinydd hwn, felly ni fydd negeseuon newydd yn deffro’r ddyfais hon tra bo’r ap ar gau. Gofynnwch i weithredwr y gweinydd alluogi hysbysiadau.",
+  "pushOffRoomText": "Yn yr ystafell hon, ni all hysbysiadau gyrraedd tra bo’r ap ar gau. Agorwch yr ap i wirio am negeseuon newydd.",
+  "pushGuideBtn": "Fi sy’n rhedeg y gweinydd hwn fy hun",
+  "pushOffRoomBtn": "Ychwanegwch eich gweinydd eich hun",
+  "pushGuideTitle": "Galluogi hysbysiadau ar eich gweinydd",
+  "pushGuideText": "Mae angen pâr o allweddi VAPID ar y gweinydd ar gyfer hysbysiadau. Crëwch bâr o allweddi, gosodwch VAPID_PUBLIC_KEY a VAPID_PRIVATE_KEY fel cyfrinachau ar eich gweinydd, a’i aildechrau (mae’r canllaw hunangynnal yn cynnwys y camau union). Tan hynny ni all y gweinydd hwn anfon hysbysiadau, ac ni all unrhyw osodiad ar y ddyfais hon newid hynny."
 }

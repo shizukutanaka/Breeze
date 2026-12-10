@@ -1271,5 +1271,11 @@
   "checkinSent": "Kontrolo sendita al {0} kontaktoj",
   "checkinCooldown": "Tro frue — la sekva kontrolo eblas post {0} min",
   "checkinNoContacts": "Unue aldonu kontakton por sendi kontrolon",
-  "checkinSendFailed": "La kontrolo ne povis esti sendita"
+  "checkinSendFailed": "La kontrolo ne povis esti sendita",
+  "pushOffText": "Sciigoj ne estas ŝaltitaj sur ĉi tiu servilo, do novaj mesaĝoj ne vekos ĉi tiun aparaton dum la apo estas fermita. Petu la servilfunkciigiston ŝalti sciigojn.",
+  "pushOffRoomText": "En ĉi tiu ĉambro, sciigoj ne povas alveni dum la apo estas fermita. Malfermu la apon por kontroli novajn mesaĝojn.",
+  "pushGuideBtn": "Mi mem funkciigas ĉi tiun servilon",
+  "pushOffRoomBtn": "Aldonu vian propran servilon",
+  "pushGuideTitle": "Ŝalti sciigojn sur via servilo",
+  "pushGuideText": "Sciigoj bezonas VAPID-ŝlosilparon sur la servilo. Generu ŝlosilparon, agordu VAPID_PUBLIC_KEY kaj VAPID_PRIVATE_KEY kiel sekretojn sur via servilo, kaj restartu ĝin (la gvidilo pri mem-gastigado havas la precizajn paŝojn). Ĝis tiam ĉi tiu servilo ne povas sendi sciigojn, kaj neniu agordo sur ĉi tiu aparato povas ŝanĝi tion."
 }

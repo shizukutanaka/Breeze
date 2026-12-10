@@ -1271,5 +1271,11 @@
   "checkinSent": "Isaziso sithunyelwe koxhumana nabo abangu-{0}",
   "checkinCooldown": "Kusheshe kakhulu — isaziso esilandelayo singathunyelwa emizuzwini engu-{0}",
   "checkinNoContacts": "Faka oxhumana naye kuqala ukuze uthumele isaziso",
-  "checkinSendFailed": "Isaziso asithunyelwanga"
+  "checkinSendFailed": "Isaziso asithunyelwanga",
+  "pushOffText": "Izaziso azivunyelwe kule seva, ngakho imilayezo emisha ngeke ivuse le divayisi ngenkathi uhlelo lokusebenza luvaliwe. Cela opharetha weseva ukuthi avumele izaziso.",
+  "pushOffRoomText": "Kuleli gumbi, izaziso azikwazi ukufika ngenkathi uhlelo lokusebenza luvaliwe. Vula uhlelo lokusebenza ukuze uhlole imilayezo emisha.",
+  "pushGuideBtn": "Ngiyazisebenzela mina le seva",
+  "pushOffRoomBtn": "Engeza iseva yakho",
+  "pushGuideTitle": "Vumela izaziso kuseva yakho",
+  "pushGuideText": "Izaziso zidinga ipheya lokhiye be-VAPID kuseva. Dala ipheya lokhiye, setha i-VAPID_PUBLIC_KEY ne-VAPID_PRIVATE_KEY njengezimfihlo kuseva yakho, bese uyiqala kabusha (umhlahlandlela wokuzibamba unezinyathelo eziqondile). Kuze kube yileso sikhathi le seva ayikwazi ukuthumela izaziso, futhi ayikho isethi kule divayisi engakushintsha lokho."
 }

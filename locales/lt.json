@@ -1285,5 +1285,11 @@
   "checkinSent": "Pranešimas išsiųstas {0} kontaktų",
   "checkinCooldown": "Per anksti — kitas pranešimas galimas po {0} min",
   "checkinNoContacts": "Kad išsiųstumėte pranešimą, pirmiausia pridėkite kontaktą",
-  "checkinSendFailed": "Pranešimo išsiųsti nepavyko"
+  "checkinSendFailed": "Pranešimo išsiųsti nepavyko",
+  "pushOffText": "Pranešimai šiame serveryje neįjungti, todėl naujos žinutės nepažadins šio įrenginio, kol programa uždaryta. Paprašykite serverio operatoriaus įjungti pranešimus.",
+  "pushOffRoomText": "Šiame kambaryje pranešimai negali atvykti, kol programa uždaryta. Atidarykite programą, kad patikrintumėte naujas žinutes.",
+  "pushGuideBtn": "Šį serverį administruoju pats",
+  "pushOffRoomBtn": "Pridėkite savo serverį",
+  "pushGuideTitle": "Įjungti pranešimus savo serveryje",
+  "pushGuideText": "Pranešimams serveryje reikalinga VAPID raktų pora. Sugeneruokite raktų porą, nustatykite VAPID_PUBLIC_KEY ir VAPID_PRIVATE_KEY kaip paslaptis savo serveryje ir paleiskite jį iš naujo (savarankiško talpinimo vadove yra tikslūs veiksmai). Iki tol šis serveris negali siųsti pranešimų, ir joks šio įrenginio nustatymas to pakeisti negali."
 }

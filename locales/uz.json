@@ -1271,5 +1271,11 @@
   "checkinSent": "Xabar {0} ta kontaktga yuborildi",
   "checkinCooldown": "Juda erta — keyingi xabar {0} daqiqada mumkin",
   "checkinNoContacts": "Xabar yuborish uchun avval kontakt qo'shing",
-  "checkinSendFailed": "Xabar yuborilmadi"
+  "checkinSendFailed": "Xabar yuborilmadi",
+  "pushOffText": "Bu serverda bildirishnomalar yoqilmagan, shuning uchun ilova yopiq bo‘lganda yangi xabarlar bu qurilmani uyg‘otmaydi. Server operatoridan bildirishnomalarni yoqishni so‘rang.",
+  "pushOffRoomText": "Bu xonada ilova yopiq bo‘lganda bildirishnomalar kela olmaydi. Yangi xabarlarni tekshirish uchun ilovani oching.",
+  "pushGuideBtn": "Bu serverni o‘zim boshqaraman",
+  "pushOffRoomBtn": "O‘z serveringizni qo‘shing",
+  "pushGuideTitle": "Serveringizda bildirishnomalarni yoqing",
+  "pushGuideText": "Bildirishnomalar uchun serverda VAPID kalitlar juftligi kerak. Kalitlar juftligini yarating, VAPID_PUBLIC_KEY va VAPID_PRIVATE_KEY ni serveringizda sir sifatida o‘rnating va uni qayta ishga tushiring (o‘z-o‘zini joylashtirish qo‘llanmasida aniq qadamlar bor). O‘sha vaqtgacha bu server bildirishnomalar yubora olmaydi va bu qurilmadagi hech bir sozlama buni o‘zgartira olmaydi."
 }

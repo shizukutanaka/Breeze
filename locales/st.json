@@ -1271,5 +1271,11 @@
   "checkinSent": "Tsebiso e rometswe ho batho {0}",
   "checkinCooldown": "Ho potlakile haholo — tsebiso e latelang e ka romelwa ka metsotso e {0}",
   "checkinNoContacts": "Kenya motho pele hore o romele tsebiso",
-  "checkinSendFailed": "Tsebiso ha e a ka ya romelwa"
+  "checkinSendFailed": "Tsebiso ha e a ka ya romelwa",
+  "pushOffText": "Ditsebiso ha di a butswa ho seva ena, kahoo melaetsa e metjha e ke ke ya tsosa sesebediswa sena ha app e kwetswe. Kopa motho ya sebetsang seva ho bula ditsebiso.",
+  "pushOffRoomText": "Ka phaposing ena, ditsebiso di ke ke tsa fihla ha app e kwetswe. Bula app ho lekola melaetsa e metjha.",
+  "pushGuideBtn": "Ke tsamaisa seva ena ke le mong",
+  "pushOffRoomBtn": "Kenya seva ya hao",
+  "pushGuideTitle": "Bula ditsebiso ho seva ya hao",
+  "pushGuideText": "Ditsebiso di hloka dipara tsa dinotlolo tsa VAPID ho seva. Theha dipara tsa dinotlolo, beha VAPID_PUBLIC_KEY le VAPID_PRIVATE_KEY e le diphiri ho seva ya hao, mme o e qale hape (bukana ya ho ipha seva e na le mehato e nepahetseng). Ho fihlela ka nako eo seva ena e ke ke ya romela ditsebiso, mme ha ho setulo sesebedisweng sena se ka fetolang seo."
 }

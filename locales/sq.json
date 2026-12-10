@@ -1271,5 +1271,11 @@
   "checkinSent": "Njoftimi u dërgua te {0} kontakte",
   "checkinCooldown": "Shumë herët — njoftimi tjetër është i mundur pas {0} min",
   "checkinNoContacts": "Shto fillimisht një kontakt për të dërguar një njoftim",
-  "checkinSendFailed": "Njoftimi nuk mund të dërgohej"
+  "checkinSendFailed": "Njoftimi nuk mund të dërgohej",
+  "pushOffText": "Njoftimet nuk janë të aktivizuara në këtë server, ndaj mesazhet e reja nuk do ta zgjojnë këtë pajisje sa kohë që aplikacioni është i mbyllur. Kërkojini operatorit të serverit të aktivizojë njoftimet.",
+  "pushOffRoomText": "Në këtë dhomë, njoftimet nuk mund të mbërrijnë sa kohë që aplikacioni është i mbyllur. Hapni aplikacionin për të kontrolluar mesazhet e reja.",
+  "pushGuideBtn": "Unë vetë e menaxhoj këtë server",
+  "pushOffRoomBtn": "Shtoni serverin tuaj",
+  "pushGuideTitle": "Aktivizoni njoftimet në serverin tuaj",
+  "pushGuideText": "Njoftimet kanë nevojë për një çift çelësash VAPID në server. Gjeneroni një çift çelësash, vendosni VAPID_PUBLIC_KEY dhe VAPID_PRIVATE_KEY si sekrete në serverin tuaj dhe riniseni atë (udhëzuesi i vetë-hostimit ka hapat e saktë). Deri atëherë ky server nuk mund të dërgojë njoftime, dhe asnjë cilësim në këtë pajisje nuk mund ta ndryshojë këtë."
 }

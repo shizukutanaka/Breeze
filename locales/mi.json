@@ -1271,5 +1271,11 @@
   "checkinSent": "I tukuna te pānui ki ngā hoapā {0}",
   "checkinCooldown": "Moata rawa — ka taea te pānui e whai ake nei i roto i te {0} meneti",
   "checkinNoContacts": "Tāpirihia he hoapā i te tuatahi ki te tuku pānui",
-  "checkinSendFailed": "Kāore i taea te tuku i te pānui"
+  "checkinSendFailed": "Kāore i taea te tuku i te pānui",
+  "pushOffText": "Kāore i whakahohea ngā whakamōhiotanga i runga i tēnei tūmau, nō reira e kore ngā karere hou e whakaara i tēnei pūrere i te wā e kati ana te taupānga. Tonoa te kaiwhakahaere o te tūmau kia whakahohea ngā whakamōhiotanga.",
+  "pushOffRoomText": "I roto i tēnei rūma, e kore e taea e ngā whakamōhiotanga te tae mai i te wā e kati ana te taupānga. Huakina te taupānga ki te tiro i ngā karere hou.",
+  "pushGuideBtn": "Nāku anō e whakahaere tēnei tūmau",
+  "pushOffRoomBtn": "Tāpirihia tō ake tūmau",
+  "pushGuideTitle": "Whakahohea ngā whakamōhiotanga i tō tūmau",
+  "pushGuideText": "Me whai takirua kī VAPID ngā whakamōhiotanga i te tūmau. Hangaia he takirua kī, tautuhia te VAPID_PUBLIC_KEY me te VAPID_PRIVATE_KEY hei mea ngaro i tō tūmau, ā, whakaara anō (kei te aratohu manaaki-whaiaro ngā mahi tūturu). Tae noa ki taua wā e kore e taea e tēnei tūmau te tuku whakamōhiotanga, ā, e kore e taea e tētahi tautuhinga o tēnei pūrere te whakarerekē."
 }

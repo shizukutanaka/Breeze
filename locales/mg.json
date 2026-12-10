@@ -1271,5 +1271,11 @@
   "checkinSent": "Nalefa tany amin'ny fifandraisana {0} ny fampandrenesana",
   "checkinCooldown": "Mbola aloha loatra — ny fampandrenesana manaraka dia azo atao afaka {0} min",
   "checkinNoContacts": "Manampia fifandraisana aloha handefasana fampandrenesana",
-  "checkinSendFailed": "Tsy afaka nandefa ny fampandrenesana"
+  "checkinSendFailed": "Tsy afaka nandefa ny fampandrenesana",
+  "pushOffText": "Tsy mbola alefa amin’ity mpizara ity ny fampandrenesana, ka tsy hamoha ity fitaovana ity ny hafatra vaovao raha mbola mikatona ny rindranasa. Angataho ny mpitantana ny mpizara mba hamelona ny fampandrenesana.",
+  "pushOffRoomText": "Ao amin’ity efitra ity, tsy afaka tonga ny fampandrenesana raha mbola mikatona ny rindranasa. Sokafy ny rindranasa hijerenao hafatra vaovao.",
+  "pushGuideBtn": "Izaho no mitantana ity mpizara ity",
+  "pushOffRoomBtn": "Ampio ny mpizara anao manokana",
+  "pushGuideTitle": "Alefaso ny fampandrenesana amin’ny mpizara anao",
+  "pushGuideText": "Mila mpivady fanalahidy VAPID ao amin’ny mpizara ny fampandrenesana. Mamorona mpivady fanalahidy, apetraho ho tsiambaratelo ao amin’ny mpizara anao ny VAPID_PUBLIC_KEY sy VAPID_PRIVATE_KEY, ary avereno alefa izy (ny torolàlana fampiantranoana tena dia misy ny dingana marina). Mandra-pahatongan’izany, tsy afaka mandefa fampandrenesana ity mpizara ity, ary tsy misy fikirana amin’ity fitaovana ity afaka manova izany."
 }

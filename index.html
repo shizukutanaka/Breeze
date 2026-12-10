@@ -1458,8 +1458,8 @@ window.__breezeLandingLinks = { applyLandingLinks };
 <script type="module">
 import { inviteParam, inviteHostName, createLocalRoomActions } from './src/app/local-room.js';
 window.__breezeLocalRoom = { inviteParam, inviteHostName, createLocalRoomActions };
-import { noDefaultBannerNeeded, deliveryStuck, createServerHints } from './src/app/server-hints.js';
-window.__breezeServerHints = { noDefaultBannerNeeded, deliveryStuck, createServerHints };
+import { noDefaultBannerNeeded, deliveryStuck, pushUnavailable, createServerHints } from './src/app/server-hints.js';
+window.__breezeServerHints = { noDefaultBannerNeeded, deliveryStuck, pushUnavailable, createServerHints };
 </script>
 <script type="module">
 import { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, slashHelpLines } from './src/app/slash-picker.js';
@@ -2249,7 +2249,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     gateJoinedStarted: 'Joined on this device. Create your ID to connect with your inviter.',
     gateJoinedRoomLabel: 'Room of {0} (joined)',
     gateJoinedRoomAnon: 'Inviter room (joined)',
-    gateJoinedHosting: 'Joined in person on this device', deliveryHintText: '{0} message(s) are still only on this device. No relay can carry them, and {1} is not connected. If you are together, pair in person to deliver them.', deliveryHintAction: 'Pair in person', deliveryHintConnect: 'Exchange connection codes', hostWaitText: 'Your room is open. Joining happens on the other device only, so nothing appears here when someone joins. To start talking in person, pair face to face.', hostWaitAction: 'Pair in person',
+    gateJoinedHosting: 'Joined in person on this device', deliveryHintText: '{0} message(s) are still only on this device. No relay can carry them, and {1} is not connected. If you are together, pair in person to deliver them.', deliveryHintAction: 'Pair in person', deliveryHintConnect: 'Exchange connection codes', hostWaitText: 'Your room is open. Joining happens on the other device only, so nothing appears here when someone joins. To start talking in person, pair face to face.', hostWaitAction: 'Pair in person', pushOffText: 'Notifications are not enabled on this server, so new messages will not wake this device while the app is closed. Ask the server operator to enable notifications.', pushOffRoomText: 'In this room, notifications cannot arrive while the app is closed. Open the app to check for new messages.', pushGuideBtn: 'I run this server myself', pushOffRoomBtn: 'Add your own server', pushGuideTitle: 'Enable notifications on your server', pushGuideText: 'Notifications need a VAPID key pair on the server. Generate a key pair, set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as secrets on your server, and restart it (the self-hosting guide has the exact steps). Until then this server cannot send notifications, and no setting on this device can change that.',
     relayRemoved: 'Home relay removed: {0}',
     relayFailover: "Relay {0} didn't answer — delivered via {1} instead.",
     relayRemoveConfirm: 'Remove {0} from your home relays? The relay keeps the data it already holds; it just stops receiving new copies.',
@@ -4956,8 +4956,35 @@ async function initMessenger(dbName) {
   }
   // Local room actions live in src/app/local-room.js (extracted under the line budget: feature work extracts at least what it adds).
   const _localRoomActions = globalThis.__breezeLocalRoom?.createLocalRoomActions({ getSettings: () => _settings, saveSettings, updateGate: () => _updateServerGate(), showToast, t, shareInvite: (...a) => shareInvite(...a), getMyId: () => myId, dbg: _dbg, P }) || null;
-  const _serverHints = globalThis.__breezeServerHints?.createServerHints({ dom: id => _DOM.get(id), t, isNoDefault: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true, relayCount: () => homeRelays().length, hasRoom: () => !!_settings.localRoom, onBannerClick: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); }, getActiveContact: () => activeContact, isMock: () => !!globalThis.__breezeMock?.enabled?.(), contactHomes: c => Array.isArray(c?.home) ? c.home.length : 0, queuedFor: pub => _outbox.get(pub)?.length || 0, peerOpen: pub => { const p = peers[pub]; return !!(p?.connected && p.dc?.readyState === 'open'); }, openRendezvous: c => _rendezvous?.open(c), inputBar: () => _DOM.get('msg-input-bar'), roomJoined: () => !!_settings.localRoom?.joined, openPairing: () => _offlinePairing?.open() }) || null;
+  const _serverHints = globalThis.__breezeServerHints?.createServerHints({ dom: id => _DOM.get(id), t, isNoDefault: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true, relayCount: () => homeRelays().length, hasRoom: () => !!_settings.localRoom, onBannerClick: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); }, getActiveContact: () => activeContact, isMock: () => !!globalThis.__breezeMock?.enabled?.(), contactHomes: c => Array.isArray(c?.home) ? c.home.length : 0, queuedFor: pub => _outbox.get(pub)?.length || 0, peerOpen: pub => { const p = peers[pub]; return !!(p?.connected && p.dc?.readyState === 'open'); }, openRendezvous: c => _rendezvous?.open(c), inputBar: () => _DOM.get('msg-input-bar'), roomJoined: () => !!_settings.localRoom?.joined, openPairing: () => _offlinePairing?.open(), pushState: () => ({ mockOn: !!globalThis.__breezeMock?.enabled?.(), permission: typeof Notification !== 'undefined' ? Notification.permission : '', roomJoined: !!_settings.localRoom?.joined, relays: homeRelays().map(r => ({ push: isOriginRelay(r) ? (window._serverFeatures ? !!window._serverFeatures.push : null) : (_relayHealthByUrl.get(r.url)?.features ? !!_relayHealthByUrl.get(r.url).features.push : null) })) }), openPushGuide: () => _showPushGuide(), openServerSettings: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); } }) || null;
   function _updateDeliveryHint() { return _serverHints?.updateDeliveryHint(); }
+  // The push self-host guide: shown from the push hint when every own
+  // relay reports notifications off. Plain createElement like the QR
+  // modal (no innerHTML — the text is a translation, not markup).
+  function _showPushGuide() {
+    const modal = document.createElement('div'); modal.className = 'upgrade-overlay';
+    const card = document.createElement('div'); card.className = 'qr-modal';
+    const title = document.createElement('div'); title.className = 'cmd-title'; title.textContent = t('pushGuideTitle');
+    const body = document.createElement('p'); body.className = 'settings-note'; body.textContent = t('pushGuideText');
+    const closeBtn = document.createElement('button'); closeBtn.className = 'btn btn-o i-w100'; closeBtn.textContent = t('uiClose');
+    const close = () => { modal.remove(); document.removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    closeBtn.onclick = close;
+    modal.onclick = e => { if (e.target === modal) close(); };
+    card.append(title, body, closeBtn);
+    modal.appendChild(card);
+    document.body.appendChild(modal);
+    document.addEventListener('keydown', key);
+  }
+  // The join-time one-shot case: in the no-default build, a room guest
+  // with no relay of their own has no push path at all — a structural
+  // fact this device knows locally, stated once at join instead of
+  // being discovered when a safety message goes unnoticed. (The
+  // persistent hint additionally requires granted permission; the join
+  // notice sets expectations before that choice exists.)
+  function _pushHintRoomCase() {
+    return globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true && homeRelays().length === 0 && !globalThis.__breezeMock?.enabled?.();
+  }
   function _startLocalRoom() { return _localRoomActions?.start() || Promise.resolve(); }
   function _stopLocalRoom() { return _localRoomActions?.stop() || Promise.resolve(); }
   function _joinLocalRoom() { return _localRoomActions?.join() || Promise.resolve(); }
@@ -8377,7 +8404,7 @@ async function initMessenger(dbName) {
   document.querySelectorAll('.server-gate-add').forEach(btn => btn.addEventListener('click', _serverGateAdd, { signal: _ac.signal }));
   document.querySelectorAll('.server-gate-clipboard').forEach(btn => btn.addEventListener('click', () => { if (_gateClipboardText) _addRelayFlow(_gateClipboardText).catch(e => _dbg(e, 'server-gate-clipboard')); }, { signal: _ac.signal }));
   document.querySelectorAll('.server-gate-local').forEach(btn => btn.addEventListener('click', () => { _startLocalRoom().catch(e => _dbg(e, 'local-room-start')); }, { signal: _ac.signal }));
-  document.querySelectorAll('.server-gate-join').forEach(btn => btn.addEventListener('click', () => { _joinLocalRoom().catch(e => _dbg(e, 'local-room-join')); }, { signal: _ac.signal }));
+  document.querySelectorAll('.server-gate-join').forEach(btn => btn.addEventListener('click', () => { _joinLocalRoom().then(() => { if (_pushHintRoomCase()) showToast(t('pushOffRoomText'), 'info', 8000); }).catch(e => _dbg(e, 'local-room-join')); }, { signal: _ac.signal }));
   // The first screen's primary action: one tap mints a random identity
   // through createIdentity's existing random generation path and enters
   // the app — no name, no alias, no phrase step. The record stays

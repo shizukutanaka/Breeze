@@ -1271,5 +1271,11 @@
   "checkinSent": "Đã gửi thông báo tới {0} liên hệ",
   "checkinCooldown": "Quá sớm — thông báo tiếp theo có thể sau {0} phút",
   "checkinNoContacts": "Hãy thêm liên hệ trước để gửi thông báo",
-  "checkinSendFailed": "Không thể gửi thông báo"
+  "checkinSendFailed": "Không thể gửi thông báo",
+  "pushOffText": "Thông báo chưa được bật trên máy chủ này, vì vậy tin nhắn mới sẽ không đánh thức thiết bị này khi ứng dụng đang đóng. Hãy yêu cầu nhà điều hành máy chủ bật thông báo.",
+  "pushOffRoomText": "Trong phòng này, thông báo không thể đến khi ứng dụng đang đóng. Mở ứng dụng để kiểm tra tin nhắn mới.",
+  "pushGuideBtn": "Tôi tự vận hành máy chủ này",
+  "pushOffRoomBtn": "Thêm máy chủ của riêng bạn",
+  "pushGuideTitle": "Bật thông báo trên máy chủ của bạn",
+  "pushGuideText": "Thông báo cần một cặp khóa VAPID trên máy chủ. Tạo một cặp khóa, đặt VAPID_PUBLIC_KEY và VAPID_PRIVATE_KEY làm bí mật trên máy chủ của bạn, rồi khởi động lại (hướng dẫn tự lưu trữ có các bước chính xác). Cho đến lúc đó, máy chủ này không thể gửi thông báo, và không cài đặt nào trên thiết bị này có thể thay đổi điều đó."
 }

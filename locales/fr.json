@@ -1271,5 +1271,11 @@
   "checkinSent": "Signal envoyé à {0} contacts",
   "checkinCooldown": "Trop tôt — le prochain signal est possible dans {0} min",
   "checkinNoContacts": "Ajoutez d'abord un contact pour envoyer un signal",
-  "checkinSendFailed": "Impossible d'envoyer le signal"
+  "checkinSendFailed": "Impossible d'envoyer le signal",
+  "pushOffText": "Les notifications ne sont pas activées sur ce serveur, donc les nouveaux messages ne réveilleront pas cet appareil tant que l’application est fermée. Demandez à l’opérateur du serveur d’activer les notifications.",
+  "pushOffRoomText": "Dans ce salon, les notifications ne peuvent pas arriver tant que l’application est fermée. Ouvrez l’application pour vérifier les nouveaux messages.",
+  "pushGuideBtn": "C’est moi qui administre ce serveur",
+  "pushOffRoomBtn": "Ajoutez votre propre serveur",
+  "pushGuideTitle": "Activer les notifications sur votre serveur",
+  "pushGuideText": "Les notifications nécessitent une paire de clés VAPID sur le serveur. Générez une paire de clés, définissez VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY comme secrets sur votre serveur, puis redémarrez-le (le guide d’auto-hébergement donne les étapes exactes). Jusque-là, ce serveur ne peut pas envoyer de notifications, et aucun réglage de cet appareil ne peut y changer quoi que ce soit."
 }

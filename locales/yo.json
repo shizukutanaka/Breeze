@@ -1264,5 +1264,11 @@
   "checkinSent": "A ti fi ìfitónilétí ránṣẹ́ sí olùbáṣepọ̀ {0}",
   "checkinCooldown": "Ó yá jù — ìfitónilétí tí ó tẹ̀lé e ṣeéṣe ní ìṣẹ́jú {0}",
   "checkinNoContacts": "Fi olùbáṣepọ̀ kún un ní àkọ́kọ́ láti fi ìfitónilétí ránṣẹ́",
-  "checkinSendFailed": "A kò le fi ìfitónilétí náà ránṣẹ́"
+  "checkinSendFailed": "A kò le fi ìfitónilétí náà ránṣẹ́",
+  "pushOffText": "A ko mu awọn iwifunni ṣiṣẹ lori olupin yii, nitorinaa awọn ifiranṣẹ tuntun kii yoo ji ẹrọ yii nigba ti app ba wa ni pipade. Beere lọwọ oniṣẹ olupin lati mu awọn iwifunni ṣiṣẹ.",
+  "pushOffRoomText": "Ninu yara yii, awọn iwifunni ko le de nigba ti app ba wa ni pipade. Ṣii app naa lati ṣayẹwo awọn ifiranṣẹ tuntun.",
+  "pushGuideBtn": "Emi ni mo n ṣiṣẹ olupin yii funrararẹ",
+  "pushOffRoomBtn": "Ṣafikun olupin tirẹ",
+  "pushGuideTitle": "Mu awọn iwifunni ṣiṣẹ lori olupin rẹ",
+  "pushGuideText": "Awọn iwifunni nilo bata bọtini VAPID meji lori olupin. Ṣẹda bata bọtini kan, ṣeto VAPID_PUBLIC_KEY ati VAPID_PRIVATE_KEY gẹgẹ bi awọn aṣiri lori olupin rẹ, ki o si tun bẹrẹ rẹ (itọsọna gbigba ara ẹni ni awọn igbesẹ gangan). Titi di igba naa olupin yii ko le fi awọn iwifunni ranṣẹ, ko si eto kankan lori ẹrọ yii ti o le yi iyẹn pada."
 }

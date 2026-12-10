@@ -1292,5 +1292,11 @@
   "checkinSent": "Avviż mibgħut lil {0} kuntatti",
   "checkinCooldown": "Kmieni wisq — l-avviż li jmiss huwa possibbli f'{0} min",
   "checkinNoContacts": "Żid kuntatt l-ewwel biex tibgħat avviż",
-  "checkinSendFailed": "L-avviż ma setax jintbagħat"
+  "checkinSendFailed": "L-avviż ma setax jintbagħat",
+  "pushOffText": "In-notifiki mhumiex attivati fuq dan is-server, għalhekk messaġġi ġodda mhux se jqajmu lil dan l-apparat waqt li l-app tkun magħluqa. Itlob lill-operatur tas-server biex jattiva n-notifiki.",
+  "pushOffRoomText": "F’din il-kamra, in-notifiki ma jistgħux jaslu waqt li l-app tkun magħluqa. Iftaħ l-app biex tiċċekkja messaġġi ġodda.",
+  "pushGuideBtn": "Jiena stess inħaddem dan is-server",
+  "pushOffRoomBtn": "Żid is-server tiegħek",
+  "pushGuideTitle": "Attiva n-notifiki fuq is-server tiegħek",
+  "pushGuideText": "In-notifiki jeħtieġu par ċwievet VAPID fuq is-server. Iġġenera par ċwievet, issettja VAPID_PUBLIC_KEY u VAPID_PRIVATE_KEY bħala sigrieti fuq is-server tiegħek, u erġa’ ibdaħ (il-gwida tal-awto-hosting għandha l-passi eżatti). Sadattant dan is-server ma jistax jibgħat notifiki, u l-ebda setting fuq dan l-apparat ma jista’ jibdel dan."
 }

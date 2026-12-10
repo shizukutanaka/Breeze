@@ -1278,5 +1278,11 @@
   "checkinSent": "Provjera poslana na {0} kontakata",
   "checkinCooldown": "Prerano — sljedeća provjera moguća je za {0} min",
   "checkinNoContacts": "Prvo dodajte kontakt kako biste poslali provjeru",
-  "checkinSendFailed": "Provjera se nije mogla poslati"
+  "checkinSendFailed": "Provjera se nije mogla poslati",
+  "pushOffText": "Obavijesti nisu omogućene na ovom poslužitelju, pa nove poruke neće probuditi ovaj uređaj dok je aplikacija zatvorena. Zamolite operatora poslužitelja da omogući obavijesti.",
+  "pushOffRoomText": "U ovoj sobi obavijesti ne mogu stizati dok je aplikacija zatvorena. Otvorite aplikaciju da provjerite nove poruke.",
+  "pushGuideBtn": "Ovaj poslužitelj vodim sam",
+  "pushOffRoomBtn": "Dodajte vlastiti poslužitelj",
+  "pushGuideTitle": "Omogućite obavijesti na svom poslužitelju",
+  "pushGuideText": "Za obavijesti je potreban VAPID par ključeva na poslužitelju. Generirajte par ključeva, postavite VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY kao tajne na svom poslužitelju i ponovo ga pokrenite (vodič za vlastiti hosting ima točne korake). Do tada ovaj poslužitelj ne može slati obavijesti i nijedna postavka na ovom uređaju to ne može promijeniti."
 }

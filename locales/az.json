@@ -1271,5 +1271,11 @@
   "checkinSent": "Bildiriş {0} kontakta göndərildi",
   "checkinCooldown": "Çox tezdir — növbəti bildiriş {0} dəq sonra mümkündür",
   "checkinNoContacts": "Bildiriş göndərmək üçün əvvəlcə kontakt əlavə edin",
-  "checkinSendFailed": "Bildiriş göndərilə bilmədi"
+  "checkinSendFailed": "Bildiriş göndərilə bilmədi",
+  "pushOffText": "Bu serverdə bildirişlər aktiv deyil, ona görə də tətbiq bağlı ikən yeni mesajlar bu cihazı oyatmayacaq. Server operatorundan bildirişləri aktiv etməyi xahiş edin.",
+  "pushOffRoomText": "Bu otaqda tətbiq bağlı ikən bildirişlər gələ bilməz. Yeni mesajları yoxlamaq üçün tətbiqi açın.",
+  "pushGuideBtn": "Bu serveri özüm idarə edirəm",
+  "pushOffRoomBtn": "Öz serverinizi əlavə edin",
+  "pushGuideTitle": "Serverinizdə bildirişləri aktiv edin",
+  "pushGuideText": "Bildirişlər üçün serverdə VAPID açar cütü lazımdır. Açar cütü yaradın, VAPID_PUBLIC_KEY və VAPID_PRIVATE_KEY-i serverinizdə sirr kimi təyin edin və onu yenidən başladın (özünə-hostinq bələdçisində dəqiq addımlar var). O vaxta qədər bu server bildiriş göndərə bilməz və bu cihazdakı heç bir parametr bunu dəyişə bilməz."
 }

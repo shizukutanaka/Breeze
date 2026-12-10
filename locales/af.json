@@ -1271,5 +1271,11 @@
   "checkinSent": "Kontrole gestuur aan {0} kontakte",
   "checkinCooldown": "Te gou — die volgende kontrole is moontlik oor {0} min",
   "checkinNoContacts": "Voeg eers 'n kontak by om 'n kontrole te stuur",
-  "checkinSendFailed": "Kon nie die kontrole stuur nie"
+  "checkinSendFailed": "Kon nie die kontrole stuur nie",
+  "pushOffText": "Kennisgewings is nie op hierdie bediener geaktiveer nie, dus sal nuwe boodskappe nie hierdie toestel wakker maak terwyl die app gesluit is nie. Vra die bedieneroperateur om kennisgewings te aktiveer.",
+  "pushOffRoomText": "In hierdie kamer kan kennisgewings nie aankom terwyl die app gesluit is nie. Maak die app oop om vir nuwe boodskappe te kyk.",
+  "pushGuideBtn": "Ek bedryf hierdie bediener self",
+  "pushOffRoomBtn": "Voeg jou eie bediener by",
+  "pushGuideTitle": "Aktiveer kennisgewings op jou bediener",
+  "pushGuideText": "Kennisgewings benodig ’n VAPID-sleutelpaar op die bediener. Genereer ’n sleutelpaar, stel VAPID_PUBLIC_KEY en VAPID_PRIVATE_KEY as geheime op jou bediener, en herbegin dit (die selfgasheergids het die presiese stappe). Tot dan kan hierdie bediener nie kennisgewings stuur nie, en geen instelling op hierdie toestel kan dit verander nie."
 }

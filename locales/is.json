@@ -1271,5 +1271,11 @@
   "checkinSent": "Tilkynning send til {0} tengiliða",
   "checkinCooldown": "Of snemma — næsta tilkynning er möguleg eftir {0} mín",
   "checkinNoContacts": "Bættu fyrst við tengilið til að senda tilkynningu",
-  "checkinSendFailed": "Ekki tókst að senda tilkynninguna"
+  "checkinSendFailed": "Ekki tókst að senda tilkynninguna",
+  "pushOffText": "Tilkynningar eru ekki virkjaðar á þessum netþjóni, svo ný skilaboð vekja ekki þetta tæki á meðan appið er lokað. Biddu rekstraraðila netþjónsins um að virkja tilkynningar.",
+  "pushOffRoomText": "Í þessu herbergi geta tilkynningar ekki borist á meðan appið er lokað. Opnaðu appið til að athuga ný skilaboð.",
+  "pushGuideBtn": "Ég rek þennan netþjón sjálfur",
+  "pushOffRoomBtn": "Bættu við þínum eigin netþjóni",
+  "pushGuideTitle": "Virkja tilkynningar á netþjóninum þínum",
+  "pushGuideText": "Tilkynningar þurfa VAPID-lyklapar á netþjóninum. Búðu til lyklapar, stilltu VAPID_PUBLIC_KEY og VAPID_PRIVATE_KEY sem leyndarmál á netþjóninum þínum og endurræstu hann (leiðbeiningarnar um eigin hýsingu hafa nákvæm skref). Þangað til getur þessi netþjónn ekki sent tilkynningar, og engin stilling á þessu tæki getur breytt því."
 }

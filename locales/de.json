@@ -1271,5 +1271,11 @@
   "checkinSent": "Meldung an {0} Kontakte gesendet",
   "checkinCooldown": "Zu früh — die nächste Meldung ist in {0} Min. möglich",
   "checkinNoContacts": "Fügen Sie zuerst einen Kontakt hinzu, um eine Meldung zu senden",
-  "checkinSendFailed": "Die Meldung konnte nicht gesendet werden"
+  "checkinSendFailed": "Die Meldung konnte nicht gesendet werden",
+  "pushOffText": "Benachrichtigungen sind auf diesem Server nicht aktiviert, daher wecken neue Nachrichten dieses Gerät nicht, solange die App geschlossen ist. Bitten Sie den Serverbetreiber, Benachrichtigungen zu aktivieren.",
+  "pushOffRoomText": "In diesem Raum können keine Benachrichtigungen ankommen, solange die App geschlossen ist. Öffnen Sie die App, um neue Nachrichten zu sehen.",
+  "pushGuideBtn": "Ich betreibe diesen Server selbst",
+  "pushOffRoomBtn": "Eigenen Server hinzufügen",
+  "pushGuideTitle": "Benachrichtigungen auf Ihrem Server aktivieren",
+  "pushGuideText": "Benachrichtigungen benötigen ein VAPID-Schlüsselpaar auf dem Server. Erzeugen Sie ein Schlüsselpaar, setzen Sie VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY als Secrets auf Ihrem Server und starten Sie ihn neu (die Anleitung zum Selbst-Hosting enthält die genauen Schritte). Bis dahin kann dieser Server keine Benachrichtigungen senden, und keine Einstellung auf diesem Gerät kann das ändern."
 }

@@ -1271,5 +1271,11 @@
   "checkinSent": "Bildirim {0} kişiye gönderildi",
   "checkinCooldown": "Çok erken — sonraki bildirim {0} dk içinde mümkün",
   "checkinNoContacts": "Bildirim göndermek için önce bir kişi ekleyin",
-  "checkinSendFailed": "Bildirim gönderilemedi"
+  "checkinSendFailed": "Bildirim gönderilemedi",
+  "pushOffText": "Bu sunucuda bildirimler etkin değil, bu yüzden uygulama kapalıyken yeni mesajlar bu cihazı uyandırmaz. Sunucu operatöründen bildirimleri etkinleştirmesini isteyin.",
+  "pushOffRoomText": "Bu odada, uygulama kapalıyken bildirimler ulaşamaz. Yeni mesajları kontrol etmek için uygulamayı açın.",
+  "pushGuideBtn": "Bu sunucuyu ben işletiyorum",
+  "pushOffRoomBtn": "Kendi sunucunuzu ekleyin",
+  "pushGuideTitle": "Sunucunuzda bildirimleri etkinleştirin",
+  "pushGuideText": "Bildirimler için sunucuda bir VAPID anahtar çifti gerekir. Bir anahtar çifti oluşturun, VAPID_PUBLIC_KEY ve VAPID_PRIVATE_KEY değerlerini sunucunuzda gizli değer olarak ayarlayın ve sunucuyu yeniden başlatın (kendi kendine barındırma kılavuzunda tam adımlar var). O zamana kadar bu sunucu bildirim gönderemez ve bu cihazdaki hiçbir ayar bunu değiştiremez."
 }

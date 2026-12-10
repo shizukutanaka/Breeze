@@ -264,6 +264,7 @@
 | パニック | Ctrl+Shift+Backspace／`/panic`／3 本指タッチ／5 連タップ | `executePanic` | |
 | オフライン表示 | 自動 | `#offline-bar` | |
 | 配信停滞ヒント | 自動バナー | `server-hints.js` の `deliveryStuck` | |
+| 通知の自己診断 | 自動バナー（入力欄の上、delivery-hint と同じ作りの動的要素） | `server-hints.js` の `pushUnavailable`／`updatePushHint` | 通知許可済みなのに全リレーで push 未設定（`/api/health` の `features.push` が false）のときだけ表示。未取得（null）は「無効」と断定しない。部屋参加のみの構成では参加直後に一度だけトーストで知らせる |
 
 ### 2.12 課金ゲートウェイ（オペレータ課金）
 
