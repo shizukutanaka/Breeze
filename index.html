@@ -8899,12 +8899,24 @@ async function initMessenger(dbName) {
     _drafts = JSON.parse(rawDrafts || '{}');
   } catch { _drafts = {}; }
   function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_drafts)); } catch {} }
-  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
+  // Reply targets are composer state too, so they persist per conversation
+  // alongside the draft text (same account-scoped pattern). Before this, a
+  // conversation switch restored the typed text but _clearReply() silently
+  // dropped the reply linkage, and the resumed message went out quoteless.
+  let _replyDrafts = {};
+  const _replyDraftsKey = 'brz-reply-drafts-' + getActiveAccountId();
+  try { _replyDrafts = JSON.parse(localStorage.getItem(_replyDraftsKey) || '{}'); } catch { _replyDrafts = {}; }
+  function _persistReplyDrafts() { try { localStorage.setItem(_replyDraftsKey, JSON.stringify(_replyDrafts)); } catch {} }
+  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _replyDrafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let _fileSelectionGeneration = 0;
   let openConversation = async function(contact) {
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
       _locUI?.stopAll();
+      // Stash the outgoing conversation's reply target before clearing it, so
+      // it is restored with the draft when the user comes back (see below).
+      const _outReply = _replyTo || window._breezeReplyTo;
+      if (activeContact && _outReply && _outReply.contactId === activeContact.id) { _replyDrafts[activeContact.id] = _outReply; _persistReplyDrafts(); }
       _clearReply();
       _fileSelectionGeneration++;
       _DOM.get('msg-input-bar')?.querySelector('.file-preview')?.remove();
@@ -9054,6 +9066,16 @@ async function initMessenger(dbName) {
     // v3.3: Restore draft for this contact — but only if the user hasn't typed while the
     // switch was in flight (see _inputAtSwitch above).
     if (_msgInput.value === _inputAtSwitch) _msgInput.value = _drafts[contact.id] || '';
+    // Restore the reply target stashed for this conversation. The stored entry
+    // is never trusted directly: the target is re-fetched and re-validated
+    // through _setReply (provenance, deleted, blocked), and a stale entry is
+    // dropped instead of resurrected.
+    const _savedReply = _replyDrafts[contact.id];
+    if (_savedReply && !_replyTo && !window._breezeReplyTo) {
+      const _replyTarget = await dbGet('messages', _savedReply.msgId).catch(() => null);
+      if (_replyTarget && _setReply(_replyTarget)) _renderReplyPreview(_replyTarget.text);
+      else { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
+    }
     // v3.6: Paste shared text from Web Share Target
     const shared = sessionStorage.getItem('brz-shared-text');
     if (shared && !_msgInput.value) { _msgInput.value = shared; sessionStorage.removeItem('brz-shared-text'); }
@@ -9826,16 +9848,20 @@ async function initMessenger(dbName) {
     _DOM.get('select-fab')?.remove();
   }
 
-  function startReply(msg) {
-    if (!_setReply(msg)) return;
+  function _renderReplyPreview(text) {
     const bar = _DOM.get('msg-input-bar');
+    if (!bar) return;
     let preview = bar.querySelector('.reply-preview');
     if (!preview) {
       preview = document.createElement('div');
       preview.className = 'reply-preview';
       bar.insertBefore(preview, bar.firstChild);
     }
-    safeSetHTML(preview, `<span class="i-ellip">${esc(msg.text?.slice(0, 60) || '')}</span><button type="button" class="i-cur-dim" data-action="close-reply" aria-label="${esc(t('close'))}">${_iconSlot('x')}</button>`);
+    safeSetHTML(preview, `<span class="i-ellip">${esc(text?.slice(0, 60) || '')}</span><button type="button" class="i-cur-dim" data-action="close-reply" aria-label="${esc(t('close'))}">${_iconSlot('x')}</button>`);
+  }
+  function startReply(msg) {
+    if (!_setReply(msg)) return;
+    _renderReplyPreview(msg.text);
     _DOM.get('msg-input').focus();
   }
 
@@ -10117,7 +10143,7 @@ async function initMessenger(dbName) {
     targets: async c => { const roots = c.isGroup ? (c.members || []).filter(m => m.pubB64 !== myPubB64).map(m => m.pubB64) : [c.pubB64]; const devices = (await Promise.all(roots.map(pubB64 => _devicesFor({ id: pubB64.slice(0, 12), pubB64 })))).flat(); return [...new Set([...roots, ...devices, ...await _myOtherDevices()])]; },
     caps: async pub => (await _peerRelayInfo(pub.slice(0, 12))).caps,
     changed: id => broadcastToTabs('expiry-setting', { contactId: id }),
-    clearReply: id => { if (_replyTo?.msgId === id || window._breezeReplyTo?.msgId === id) { _replyTo = null; window._breezeReplyTo = null; document.querySelector('.reply-preview')?.remove(); } },
+    clearReply: id => { if (_replyTo?.msgId === id || window._breezeReplyTo?.msgId === id) { _replyTo = null; window._breezeReplyTo = null; document.querySelector('.reply-preview')?.remove(); } for (const _cid in _replyDrafts) if (_replyDrafts[_cid]?.msgId === id) { delete _replyDrafts[_cid]; _persistReplyDrafts(); } },
     pruneTransfers: () => { _files?.prune(); for (let i = _retryQueue.length - 1; i >= 0; i--) if (_expiryModule.expired(_retryQueue[i].payload, correctedNow())) _retryQueue.splice(i, 1); for (const [pub, q] of _outbox) _outbox.set(pub, q.filter(r => !_expiryModule.expired(r.meta, correctedNow()))); _saveRetryQueue(); _persistOutbox(); },
     checkMs: CONFIG.DISAPPEAR_CHECK_MS, floor: () => _powerPollFloorMs(), schedule: setTimeout, cancel: clearTimeout,
   });
@@ -10244,6 +10270,7 @@ async function initMessenger(dbName) {
     if (!saved) saved = await dbPut('messages', msgRecord);
     if (!saved) throw new Error('message persistence failed');
     delete _drafts[contact.id]; _persistDrafts();
+    delete _replyDrafts[contact.id]; _persistReplyDrafts();
     contact.lastMsg = text.slice(0, 40);
     contact.lastMsgAt = ts; contact.lastDisappearAt = meta.disappearAt;
     // Read-modify-write against the STORED record: activeContact is a render-time snapshot,
@@ -13771,6 +13798,7 @@ async function initMessenger(dbName) {
     if (e.target.closest('[data-action="close-reply"]')) {
       e.target.closest('.reply-preview')?.remove();
       window._breezeReplyTo = null; _replyTo = null;
+      if (activeContact) { delete _replyDrafts[activeContact.id]; _persistReplyDrafts(); }
       return;
     }
     // v3.6: Retry failed message (tap ✗ icon)
