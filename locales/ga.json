@@ -510,6 +510,7 @@
   "cvChanged": "⚠ Name",
   "cvUnverified": "Gan fíorú",
   "cvReverify": "Bailigh uimhreacha sábháilteachta agus fíorú arís",
+  "cvVerifyPrompt": "Gan fhíorú fós — tapáil chun uimhreacha sábháilteachta a chur i gcomparáid",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "I i gcomparáid an dá-eochracha uimhreacha sábháilteachta",

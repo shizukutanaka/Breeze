@@ -59,6 +59,7 @@
   "cvChanged": "Newidiwyd allweddi",
   "cvUnverified": "Heb wirio",
   "cvReverify": "Cymharu rhifau diogelwch a gwirio eto",
+  "cvVerifyPrompt": "Heb ei wirio eto — tapiwch i gymharu rhifau diogelwch",
   "cvCompare": "Cymharwch y rhif hwn ar y ddwy ddyfais. Mae'n cynnwys allweddi amgryptio ac arwyddo:",
   "cvMissingPin": "Mae angen allwedd lofnodi pinnog. Cyfnewid y neges a ddilyswyd yn gyntaf.",
   "cvMark": "Cymharais rifau diogelwch y ddwy fysell",

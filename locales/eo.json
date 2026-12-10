@@ -59,6 +59,7 @@
   "cvChanged": "Name",
   "cvUnverified": "Ne kontrolita",
   "cvReverify": "Komparu sekurecajn numerojn kaj kontroli denove",
+  "cvVerifyPrompt": "Ankoraŭ ne kontrolita — frapetu por kompari la sekurecajn numerojn",
   "cvCompare": "Komparu tiun numeron sur ambaŭ aparatoj. Ĝi inkluzivas kaj ĉifradon kaj subskribajn ŝlosilojn:",
   "cvMissingPin": "Aŭtentokontrolo necesas subskribisto de subskribo-ŝlosilo. Ŝanĝu mesaĝon unue.",
   "cvMark": "Mi komparis ambaŭ Alt- sekurecojn",

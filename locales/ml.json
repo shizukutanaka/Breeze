@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Keys changed",
   "cvUnverified": "Not verified",
   "cvReverify": "Compare safety numbers and verify again",
+  "cvVerifyPrompt": "ഇതുവരെ പരിശോധിച്ചിട്ടില്ല — സുരക്ഷാ നമ്പറുകൾ താരതമ്യം ചെയ്യാൻ ടാപ്പ് ചെയ്യുക",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "I compared both-key safety numbers",

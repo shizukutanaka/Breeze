@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Võtmed on muudetud",
   "cvUnverified": "Kontrollimata",
   "cvReverify": "Võrdle ohutusnumbreid ja kontrolli uuesti",
+  "cvVerifyPrompt": "Pole veel kinnitatud — puudutage turvanumbrite võrdlemiseks",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Ma võrdlesin mõlema võtme turvanumbreid.",

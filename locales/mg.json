@@ -506,6 +506,7 @@
   "cvChanged": "⚠ Keys niova",
   "cvUnverified": "Tsy voamarina",
   "cvReverify": "Ampitahao ny laharan'ny fiarovana ary hamarino indray",
+  "cvVerifyPrompt": "Tsy mbola voamarina — kitiho mba hampitahana ny laharana fiarovana",
   "cvCompare": "Ampitahao amin'ny fitaovana roa io isa io. Anisan'izany ny fanalahidin'ny fanafenana sy ny sonia:",
   "cvMissingPin": "Ilaina ny fanalahidin'ny sonia voapetaka. Manakalo hafatra voamarina aloha.",
   "cvMark": "Nampitahaiko ny isa fiarovana roa lehibe",

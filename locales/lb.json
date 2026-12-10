@@ -59,6 +59,7 @@
   "cvChanged": "Äuswiel d' Tast",
   "cvUnverified": "Net ferifieare:",
   "cvReverify": "Secherheetsnummeren verbesseren an nom nees verifizéieren",
+  "cvVerifyPrompt": "Nach net verifizéiert — tippt fir d'Sécherheetsnummeren ze vergläichen",
   "cvCompare": "Dëse Nummer op allen Geräten ugelueden. D' ënnerschreiwen an engem Schlëssel definéiert sinn net méi sëcher.",
   "cvMissingPin": "Ee Signéierungsschlëssel ass néidesch. Gëfft eng authentifizéierte Noriicht un.",
   "cvMark": "Honnerte vu Sécherheetszeechen.",

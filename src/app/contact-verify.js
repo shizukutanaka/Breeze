@@ -116,12 +116,25 @@ export function createContactVerify(D) {
     header.querySelector('[data-contact-verification]')?.remove();
     if (html) { const span = document.createElement('span'); D.safeSetHTML(span, html); header.appendChild(span.firstElementChild); }
     const parent = header.closest('.conv-header'); if (!parent) return;
-    parent.parentElement.querySelector('[data-verification-warning]')?.remove();
+    parent.parentElement.querySelector('[data-verification-warning],[data-verification-prompt]')?.remove();
     const s = await state(contact);
-    if (revision !== headerRevision || D.active()?.id !== contact.id || !s.changed) return;
-    const warning = document.createElement('button'); warning.type = 'button'; warning.className = 'btn btn-o btn-sm color-r'; warning.dataset.verificationWarning = contact.id;
-    warning.textContent = D.t('cvChanged') + ' — ' + D.t('cvReverify'); warning.onclick = () => show(contact).catch(e => D.dbg(e, 'verification-dialog'));
-    parent.insertAdjacentElement('afterend', warning);
+    if (revision !== headerRevision || D.active()?.id !== contact.id) return;
+    if (s.changed) {
+      const warning = document.createElement('button'); warning.type = 'button'; warning.className = 'btn btn-o btn-sm color-r'; warning.dataset.verificationWarning = contact.id;
+      warning.textContent = D.t('cvChanged') + ' — ' + D.t('cvReverify'); warning.onclick = () => show(contact).catch(e => D.dbg(e, 'verification-dialog'));
+      parent.insertAdjacentElement('afterend', warning);
+      return;
+    }
+    // Deferred-verification re-prompt: a user who skipped the safety-number
+    // check at first contact previously had no way back except the slash
+    // command, the contact list, or the group panel — the conversation
+    // itself showed nothing. One quiet button under the header, in the
+    // same slot as the changed-key warning, re-offers the check without
+    // blocking anything (first success stays first; this never gates).
+    if (contact.isGroup || s.verified || !s.binding) return;
+    const prompt = document.createElement('button'); prompt.type = 'button'; prompt.className = 'btn btn-o btn-sm color-t3'; prompt.dataset.verificationPrompt = contact.id;
+    prompt.textContent = D.t('cvVerifyPrompt'); prompt.onclick = () => show(contact).catch(e => D.dbg(e, 'verification-dialog'));
+    parent.insertAdjacentElement('afterend', prompt);
   }
   async function show(contact) {
     const fresh = await D.get('contacts', contact.id);

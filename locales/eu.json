@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Gakoak aldatuta",
   "cvUnverified": "Ez da egiaztatu",
   "cvReverify": "Konparatu segurtasun-zenbakiak eta egiaztatu berriro",
+  "cvVerifyPrompt": "Oraindik ez da egiaztatu — sakatu segurtasun-zenbakiak alderatzeko",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Bi giltza segurtasun zenbakiak konparatu ditut.",

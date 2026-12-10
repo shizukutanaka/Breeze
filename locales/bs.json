@@ -59,6 +59,7 @@
   "cvChanged": "(4) Ključevi su izmijenjeni",
   "cvUnverified": "Nije provjereno",
   "cvReverify": "Usporedi sigurnosne brojeve i provjeri ponovo",
+  "cvVerifyPrompt": "Još nije potvrđeno — dodirnite da uporedite sigurnosne brojeve",
   "cvCompare": "Usporedi ovaj broj na oba uređaja. Uključuje i šifriranje i potpisivanje ključeva:",
   "cvMissingPin": "Neophodan je pričvršćeni ključ za potpisivanje. Prvo razmijenite autentičnu poruku.",
   "cvMark": "Usporedio sam oba ključa sigurnosne brojeve.",

@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Linotlolo li fetotsoe",
   "cvUnverified": "Ha e netefalitsoe",
   "cvReverify": "Bapisa linomoro tsa polokeho 'me u netefatse hape",
+  "cvVerifyPrompt": "Ha e so netefatswe — tobetsa ho bapisa dinomoro tsa polokeho",
   "cvCompare": "Bapisa palo ena ho lisebelisoa tsena ka bobeli. E kenyelletsa linotlolo tsa encryption le tsa ho saena:",
   "cvMissingPin": "Senotlolo sa ho saena se hlokahala. Romella molaetsa o netefalitsoeng pele.",
   "cvMark": "Ke bapisa linomoro tsa ts'ireletso ka bobeli",

@@ -59,6 +59,7 @@
   "cvChanged": "‹ Spremenjeni ključi",
   "cvUnverified": "Ni preverjeno",
   "cvReverify": "Primerjajte varnostne številke in ponovno preverite",
+  "cvVerifyPrompt": "Še ni preverjeno — tapnite za primerjavo varnostnih številk",
   "cvCompare": "Primerjajte to številko na obeh napravah. Vključuje tako šifriranje kot podpisovanje ključev:",
   "cvMissingPin": "Potrebujemo ključ za podpisovanje. Najprej zamenjajte overjeno sporočilo.",
   "cvMark": "Primerjal sem varnostne številke obeh ključev.",

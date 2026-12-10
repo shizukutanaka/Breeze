@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Konci robah",
   "cvUnverified": "Teu diverifikasi",
   "cvReverify": "Bandingkeun nomer kaamanan sareng pariksa deui",
+  "cvVerifyPrompt": "Can diverifikasi — ketok pikeun ngabandingkeun nomer kaamanan",
   "cvCompare": "Bandingkeun nomer ieu dina kadua alat. Éta kalebet konci énkripsi sareng tandatangan:",
   "cvMissingPin": "Konci tandatangan anu disematkeun diperyogikeun. Tukeurkeun pesen anu dioténtikasi heula.",
   "cvMark": "Kuring dibandingkeun angka kaamanan duanana-konci",

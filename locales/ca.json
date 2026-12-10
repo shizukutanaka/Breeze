@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Canvia les claus",
   "cvUnverified": "No s' ha verificat",
   "cvReverify": "Compara els números de seguretat i torneu a verificar",
+  "cvVerifyPrompt": "Encara no verificat: toqueu per comparar els números de seguretat",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Vaig comparar ambdós números de seguretat de claus",

@@ -59,6 +59,7 @@
   "cvChanged": "Chaidh iuchraichean atharrachadh",
   "cvUnverified": "Cha dearbhaichte",
   "cvReverify": "Co-dhùin àireamhan sàbhailte is dearbhaich a-rithist",
+  "cvVerifyPrompt": "Gun dearbhadh fhathast — tap gus àireamhan sàbhailteachd a choimeas",
   "cvCompare": "Co-chòrdail an àireamh seo air an dà dhut. Tha e a' gabhail a-steach crioptachadh is iuchraichean a shìneadh:",
   "cvMissingPin": "Tha feum air iuchair shìnidh aig pinn. Malairtich teachdaireachd dhearbhaichte an toiseach.",
   "cvMark": "Comparaid mi àireamhan sàbhailte an dà iuchair",

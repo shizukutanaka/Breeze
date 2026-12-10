@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Çelësat ndryshuan",
   "cvUnverified": "Nuk është verifikuar",
   "cvReverify": "Krahaso numrat e sigurisë dhe verifiko përsëri",
+  "cvVerifyPrompt": "Ende i paverifikuar — prekni për të krahasuar numrat e sigurisë",
   "cvCompare": "Krahaso këtë numër në të dy pajisjet. Ai përfshin si enkriptimin ashtu edhe çelësat e nënshkrimit:",
   "cvMissingPin": "Kërkohet një çelës nënshkrimi i fiksuar. Shkëmbeni fillimisht një mesazh të autentikuar.",
   "cvMark": "Krahasova numrat e sigurisë me të dy çelësat",

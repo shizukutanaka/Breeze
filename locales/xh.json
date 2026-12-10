@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Izitshixo zitshintshiwe",
   "cvUnverified": "Ayiqinisekisiwe",
   "cvReverify": "Thelekisa amanani okhuseleko uze uqinisekise kwakhona",
+  "cvVerifyPrompt": "Ayikaqinisekiswa okwangoku — cofa ukuthelekisa iinombolo zokhuseleko",
   "cvCompare": "Thelekisa eli nani kuzo zombini izixhobo. Iquka zombini izitshixo zokubethela kunye nokutyikitya:",
   "cvMissingPin": "Isitshixo sokusayina esifakwe kwi-pinned siyafuneka. Qala utshintshe umyalezo oqinisekisiweyo.",
   "cvMark": "Ndithelekise zombini iinombolo zokhuseleko eziphambili",

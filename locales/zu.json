@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Okhiye bashintshiwe",
   "cvUnverified": "Ayiqinisekisiwe",
   "cvReverify": "Qhathanisa izinombolo zokuphepha bese uqinisekisa futhi",
+  "cvVerifyPrompt": "Akuqinisekisiwe okwamanje — thepha ukuze uqhathanise izinombolo zokuphepha",
   "cvCompare": "Qhathanisa le nombolo kuwo womabili amadivayisi. Kuhlanganisa kokubili ukubethela nokusayina okhiye:",
   "cvMissingPin": "Kuyadingeka ukhiye wokusayina ohlanganisiwe. Shintshanisa umyalezo oqinisekisiwe kuqala.",
   "cvMark": "Ngiqhathanise zombili izinombolo zokuphepha ezibalulekile",

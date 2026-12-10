@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Teclas alteradas",
   "cvUnverified": "Não verificado",
   "cvReverify": "Compare números de segurança e verifique novamente",
+  "cvVerifyPrompt": "Ainda não verificado — toque para comparar os números de segurança",
   "cvCompare": "Compare este número em ambos os dispositivos. Inclui tanto chaves de encriptação como de assinatura:",
   "cvMissingPin": "É necessária uma chave de assinatura fixada. Troque primeiro uma mensagem autenticada.",
   "cvMark": "Comparei os números de segurança de ambas as chaves",

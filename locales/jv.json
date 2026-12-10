@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Keys diganti",
   "cvUnverified": "Ora diverifikasi",
   "cvReverify": "Bandingake nomer safety lan verifikasi maneh",
+  "cvVerifyPrompt": "Durung diverifikasi — tutul kanggo mbandhingake nomer keamanan",
   "cvCompare": "Bandingake nomer iki ing piranti loro-lorone. Iki kalebu kunci enkripsi lan teken:",
   "cvMissingPin": "Tombol tandha pin sing dibutuhake. Ganti pesen sing wis dikonfirmasi dhisik.",
   "cvMark": "Aku dibandhingake nomer safety loro-tombol",

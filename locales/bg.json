@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Ключовете са променени",
   "cvUnverified": "Не е проверена",
   "cvReverify": "Сравни номера на безопасността и проверете отново",
+  "cvVerifyPrompt": "Все още не е потвърдено — докоснете, за да сравните номерата за безопасност",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Сравнях и двата ключова сигурност.",

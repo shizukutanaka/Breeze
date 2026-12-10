@@ -506,6 +506,7 @@
   "cvChanged": "⚠ Mga yawe nausab",
   "cvUnverified": "Wala gipamatud-an",
   "cvReverify": "Itandi ang mga numero sa kaluwasan ug susiha pag-usab",
+  "cvVerifyPrompt": "Wala pa ma-verify — i-tap aron ikumpara ang mga numero sa kaluwasan",
   "cvCompare": "Itandi kini nga numero sa duha ka device. Naglakip kini sa pag-encrypt ug mga yawe sa pagpirma:",
   "cvMissingPin": "Gikinahanglan ang usa ka pinned signing key. Pagbayloay una og authenticated nga mensahe.",
   "cvMark": "Gikumpara nako ang duha ka yawe nga mga numero sa kaluwasan",

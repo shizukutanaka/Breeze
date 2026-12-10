@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Llavekuna cambiasqa",
   "cvUnverified": "Mana chiqapchasqachu",
   "cvReverify": "Seguridad yupaykunata tupachiy hinaspa yapamanta chiqapchay",
+  "cvVerifyPrompt": "Manaraqmi chiqanchasqa — allin yupaykunata tupachinaykipaq ñit'iy",
   "cvCompare": "Kay yupayta iskaynin aparatokunapi tupachiy. Chayqa iskaynin chifrasqa chaymanta firma llavekunayuqmi:",
   "cvMissingPin": "Huk llave firmasqa clavijasqa necesitakun. Ñawpaqtaqa chiqapchasqa willayta t'inkina.",
   "cvMark": "Iskaynin llave seguridad yupaykunata tupachirqani",

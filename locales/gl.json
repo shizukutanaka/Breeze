@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Cambiou as chaves",
   "cvUnverified": "Non verificado",
   "cvReverify": "Comparar os números de seguridade e verificar de novo",
+  "cvVerifyPrompt": "Aínda sen verificar: toca para comparar os números de seguranza",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Comparei os números de seguridade de dúas chaves",

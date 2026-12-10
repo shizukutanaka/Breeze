@@ -506,6 +506,7 @@
   "cvChanged": "⚠ Atslēgas mainītas",
   "cvUnverified": "Nav pārbaudīts",
   "cvReverify": "Salīdzināt drošības numurus un atkal pārbaudīt",
+  "cvVerifyPrompt": "Vēl nav pārbaudīts — pieskarieties, lai salīdzinātu drošības numurus",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Es salīdzināju abas atslēgas drošības numurus",

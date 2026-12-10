@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Keys hatin guhertin",
   "cvUnverified": "Nehatiye piştrastkirin",
   "cvReverify": "Hejmarên ewlehiyê bidin ber hev û careke din piştrast bikin",
+  "cvVerifyPrompt": "Hêj nehatiye piştrastkirin — ji bo berawirdkirina hejmarên ewlehiyê bitikîne",
   "cvCompare": "Vê hejmarê li ser her du cîhazan bidin ber hev. Ew hem şîfrekirin û hem jî mifteyên îmzekirinê dihewîne:",
   "cvMissingPin": "Mifteya îmzekirinê ya pindkirî hewce ye. Pêşî peyamek pejirandî biguherînin.",
   "cvMark": "Min hejmarên ewlehiyê yên her du sereke berhev kir",

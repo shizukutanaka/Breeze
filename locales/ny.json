@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Makiyi adasinthidwa",
   "cvUnverified": "Osatsimikiziridwa",
   "cvReverify": "Yerekezerani manambala achitetezo ndikutsimikiziranso",
+  "cvVerifyPrompt": "Sanatsimikizidwebe — dinani kuti muyerekeze manambala a chitetezo",
   "cvCompare": "Yerekezerani nambalayi pazida zonse ziwiri. Zimaphatikizapo makiyi onse achinsinsi ndi kusainira:",
   "cvMissingPin": "Chinsinsi chosaina chokhomedwa chikufunika. Sinthani uthenga wotsimikizika poyamba.",
   "cvMark": "Ndinayerekeza manambala onse ofunikira a chitetezo",

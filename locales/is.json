@@ -504,6 +504,7 @@
   "cvChanged": "⚠ Lyklar breyttar",
   "cvUnverified": "Ekki staðfest",
   "cvReverify": "Samanber öryggisnúmer og staðfestu aftur",
+  "cvVerifyPrompt": "Ekki staðfest ennþá — bankaðu til að bera saman öryggisnúmer",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Ég samanburđi báđa öryggisnúmer.",

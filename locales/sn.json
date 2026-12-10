@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Makiyi akachinja",
   "cvUnverified": "Hazvina kusimbiswa",
   "cvReverify": "Enzanisa nhamba dzekuchengetedza uye uone zvakare",
+  "cvVerifyPrompt": "Hazvisati zvasimbiswa — baya kuti uenzanise nhamba dzekuchengetedza",
   "cvCompare": "Enzanisa nhamba iyi pamidziyo miviri. Inosanganisira ese ari maviri encryption uye kusaina makiyi:",
   "cvMissingPin": "Kiyi yekusaina yakavharwa inodiwa. Chinja meseji yechokwadi kutanga.",
   "cvMark": "Ini ndakaenzanisa ese ari maviri akakosha ekuchengetedza manhamba",

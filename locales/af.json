@@ -59,6 +59,7 @@
   "cvChanged": "▶ Sleutels het verander",
   "cvUnverified": "Nie Geverifieer nie",
   "cvReverify": "Vergelyk sekuriteitsnommers en herverifieer",
+  "cvVerifyPrompt": "Nog nie geverifieer nie — tik om veiligheidsnommers te vergelyk",
   "cvCompare": "Vergelyk hierdie nommer op beide toestelle. Dit sluit in enkripsie- en tekensleutels:",
   "cvMissingPin": "'n Ondertekeningssleutel is nodig. Stuur eers 'n geverifieerde boodskap.",
   "cvMark": "Ek het albei sleutel veiligheidsnommers vergelyk",

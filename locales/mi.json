@@ -506,6 +506,7 @@
   "cvChanged": "⚠ Kī huri",
   "cvUnverified": "Kaore i manatoko",
   "cvReverify": "Whakatauritehia nga tau haumaru me te manatoko ano",
+  "cvVerifyPrompt": "Kāore anō kia manatokohia — pāwhiri ki te whakatairite i ngā tau haumaru",
   "cvCompare": "Whakatauritehia tenei tau ki nga taputapu e rua. Kei roto ko te whakamunatanga me nga taviri hainatanga:",
   "cvMissingPin": "Kei te hiahiatia he ki hainatanga titi. Whakawhiti i te karere motuhēhē tuatahi.",
   "cvMark": "I whakatairitehia e au nga nama haumaru-matua e rua",

@@ -59,6 +59,7 @@
   "cvChanged": "Il - kmamar nbidlu",
   "cvUnverified": "Mhux ivverifikat",
   "cvReverify": "Qabbel in-numri tas-sikurezza u verifika mill-ġdid",
+  "cvVerifyPrompt": "Għadu mhux ivverifikat — tektek biex tqabbel in-numri tas-sigurtà",
   "cvCompare": "Qabbel dan in-numru fuq iż-żewġ apparati. Huwa jinkludi kemm kriptaġġ u firma keys:",
   "cvMissingPin": "Huwa meħtieġ kodiċi ta 'iffirmar imsaħħaħ. Skambju messaġġ awtentikat l-ewwel.",
   "cvMark": "I qabbel iż-żewġ numri tas-sigurtà ewlenin",

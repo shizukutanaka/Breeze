@@ -508,6 +508,7 @@
   "cvChanged": "⚠ Zmenené kľúče",
   "cvUnverified": "Neoverený",
   "cvReverify": "Porovnajte bezpečnostné čísla a znovu skontrolujte",
+  "cvVerifyPrompt": "Zatiaľ neoverené — ťuknutím porovnáte bezpečnostné čísla",
   "cvCompare": "Compare this number on both devices. It includes both encryption and signing keys:",
   "cvMissingPin": "A pinned signing key is required. Exchange an authenticated message first.",
   "cvMark": "Porovnal som obe kľúčové bezpečnostné čísla.",

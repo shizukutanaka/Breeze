@@ -59,6 +59,7 @@
   "cvChanged": "⚠ Kle yo chanje",
   "cvUnverified": "Pa verifye",
   "cvReverify": "Konpare nimewo sekirite yo epi verifye ankò",
+  "cvVerifyPrompt": "Poko verifye — tape pou konpare nimewo sekirite yo",
   "cvCompare": "Konpare nimewo sa a sou tou de aparèy yo. Li gen ladan tou de kle ankriptaj ak siyen:",
   "cvMissingPin": "Yon kle siyati fikse obligatwa. Echanje yon mesaj otantifye an premye.",
   "cvMark": "Mwen konpare tou de chif sekirite kle yo",
