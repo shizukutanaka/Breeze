@@ -80,7 +80,7 @@
 | 安否確認 | `#b-msg-safety`（サイドバー） | 全連絡先へ一斉送信（無事／助けが必要）。非常時段階で赤く強調（`src/app/safety-checkin.js`） |
 | スタンプ | `#b-msg-sticker` | スタンプパネル（`src/app/stickers.js`） |
 | 返信不要 | `#b-msg-nrn` | no-reply-needed フラグ |
-| 検索バー | `#search-bar`（`#search-chat-input` `#search-chat-prev` `#search-chat-next` `#search-chat-close` `#search-match-count`） | 会話内検索（`src/app/chat-search.js`） |
+| 検索バー | `#search-bar`（`#search-chat-input` `#search-chat-prev` `#search-chat-next` `#search-chat-close` `#search-match-count`） | 会話内検索（`src/app/chat-search.js`）。対象は描画分でなく会話の保存済み全件で、古い一致へはページを追加読み込みして移動する |
 | オフラインバー | `#offline-bar` | 接続状態表示 |
 | フォーカスバー | `#focus-bar` | フォーカスモード表示 |
 | 送信待ちバッジ | `#outbox-text` | 未送信キュー表示 |
@@ -192,7 +192,7 @@
 
 | 機能 | UI での到達方法 | 識別子 | 備考 |
 |---|---|---|---|
-| 会話内検索 | `#b-msg-search`／Ctrl+F（会話を開いた状態） | `#search-bar`、`src/app/chat-search.js`（`__breezeChatSearch`） | |
+| 会話内検索 | `#b-msg-search`／Ctrl+F（会話を開いた状態） | `#search-bar`、`src/app/chat-search.js`（`__breezeChatSearch`） | 検索範囲は端末内の保存済み全件（`_findConvMatches`／`dbGetByIndex`）。未描画の一致は `_ensureMsgRendered`（`_convPager.ensure`）で読み込んでから移動 |
 | 全会話検索 | `/searchall <語>`（Ctrl+Shift+F） | コマンド | |
 | メッセージ検索 | `/search <語>`（Ctrl+K でも入力欄へ） | コマンド | |
 | 連絡先フィルタ | `#contact-filter`（Ctrl+K、入力欄外） | contact-list.js | |
