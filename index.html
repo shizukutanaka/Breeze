@@ -8628,11 +8628,12 @@ async function initMessenger(dbName) {
           existing.home = home;
           await dbPut('contacts', existing);
         }
-        return;
+        return existing;
       }
       const safeName = typeof name === 'string' ? name.slice(0, 64) : 'Contact';
       globalThis.__breezeMock?.api?.()?.registerContact(safePub);
-      await dbPut('contacts', { id, pubB64: safePub, name: safeName, addedAt: Date.now(), unread: 0, ...(home.length ? { home } : {}), ...(alias ? { alias } : {}) });
+      const record = { id, pubB64: safePub, name: safeName, addedAt: Date.now(), unread: 0, ...(home.length ? { home } : {}), ...(alias ? { alias } : {}) };
+      await dbPut('contacts', record);
       await _requests?.drain(safePub);
       _profileUI?.sendTo({ id, pubB64: safePub }).catch(e => _dbg(e, 'profile-add')); // stage 5 step 4: greet with my profile (cap-gated inside; skipped until a session exists)
       auditLog('contact', 'Added: ' + name + ' (' + id + ')');
@@ -8648,7 +8649,7 @@ async function initMessenger(dbName) {
           _showBackupNudgeCard();
         }
       }
-
+      return record;
     } catch(_e) { _dbg(_e, 'addContact'); }
   }
 
@@ -13086,12 +13087,16 @@ async function initMessenger(dbName) {
   // dispatches through _dispatchAddInput into the SAME resolveAndAdd
   // the boot landing uses, so each path keeps exactly its existing
   // validation (alias stays exact-match with the key-transparency audit).
+  // Resolves to the added/created contact record (or null when nothing
+  // was added) so the add panel can open the new conversation directly —
+  // the shortest path to the first message. Background callers (invite
+  // landing, message-driven adds) ignore the result and never navigate.
   async function _dispatchAddInput(raw) {
     const input = String(raw || '').trim();
-    if (!input) return;
-    if (input.startsWith('group:')) { await createGroup(input.slice(6).trim() || 'Group'); return; }
+    if (!input) return null;
+    if (input.startsWith('group:')) { return await createGroup(input.slice(6).trim() || 'Group'); }
     const urlMatch = input.match(/https?:\/\/[^\s]+\?add=[^\s]+/);
-    await resolveAndAdd(urlMatch ? urlMatch[0] : input);
+    return await resolveAndAdd(urlMatch ? urlMatch[0] : input);
   }
   // Add-contact DIALOG (was: a panel rendered into the chat log). Three
   // explicit choices — add a contact / invite a friend / create a group —
@@ -13117,7 +13122,7 @@ async function initMessenger(dbName) {
     const groupForm = dlg.querySelector('.add-form-group');
     const addInput = dlg.querySelector('.add-input');
     const groupInput = dlg.querySelector('.group-input');
-    const done = (v) => { close(); _dispatchAddInput(v); };
+    const done = async (v) => { close(); const added = await _dispatchAddInput(v); if (added) { try { await openConversation(added); } catch(e) { _dbg(e, 'add-open-conv'); } } };
     dlg.querySelector('.add-scan').appendChild(_deviceScanButton('scanQR', done));
     if (globalThis.__breezeQR?.generateQR) {
       let qr; try { qr = globalThis.__breezeQR.generateQR(invite.url); }
@@ -13193,7 +13198,7 @@ async function initMessenger(dbName) {
     // origin (null for bare keys/aliases — no carrier, no hint).
     const alias = aliasResolved ? (addr?.alias || input.slice(1).split('@')[0]) : '';
     if (_nameTools && !await _nameTools.confirm({ id: pubB64.slice(0, 12), pubB64, name, alias })) return;
-    await addContact(pubB64, name, homeHint, alias);
+    return await addContact(pubB64, name, homeHint, alias);
   }
   // PRESENCE POLLING — single batch check (P2 FIX: no rate limit issue)
   const _presenceCache = {};
