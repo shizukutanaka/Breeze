@@ -7,11 +7,11 @@
 - サーバー必須。初回起動時はサーバーゲート（`#msg-server-gate` / `#msg-server-gate-panel`）が出て、入口はローカルルーム（`.server-gate-local`、主ボタン）か「自分のサーバーを追加」（`.server-gate-add`、副ボタン）だけ。クリップボードに接続文字列がある時だけ `.server-gate-clipboard` も出る。公式サーバーは存在しない。
 - BYOK（鍵は端末内生成、サーバーは暗号化済みの中継しかしない）。
 - 招待は身元（公開鍵）・連絡先の交換だけ。
-- メッシュ中継（オフライン配送のメッシュ中継）は現行 main に存在しない。ここにも載せない。
+- メッシュ中継（近傍の端末がオフラインの連絡先宛の暗号化封筒を預かる store-and-forward）は実装済み（§2.15）。預かりは同意制（設定で OFF 可）で、配送保証はメールボックス＋送信側 outbox に残る（中継は保証を移さない）。
 
 **見方**
 - 「到達方法」は「どのタブを開き、何を押すか」の粒度。
-- 「識別子」は要素 id（`#xxx`）、`data-action`/`data-setting`、主要な関数名、ファイルパス。
+- 「識別子」は要素 id（#記号＋id 名）、`data-action`/`data-setting`、主要な関数名、ファイルパス。
 - スラッシュコマンドは全てメッセージ入力欄（`#msg-input`）に打って Enter。コマンド実装は `index.html` のコマンドディスパッチ、 discovery UI は `src/app/slash-picker.js`（`SLASH_COMMANDS`）。
 
 ---
@@ -93,6 +93,7 @@
 | メッセージメニュー | バブルを右クリック、または長押し（`showMsgMenu`）。項目: リアクション/返信/コピー/編集（自分のみ）/削除（自分のみ）/転送/ピン/ブックマーク/選択/報告（`frankId` がある受信のみ） |
 | スワイプで返信 | バブルを右にスワイプ（60px 以上） |
 | ダブルクリック | 他人のメッセージ: 返信。自分の: 👍 クイックリアクション |
+| 返信数バッジ | バブルの `data-action="reply-scroll"`（返信数表示）をクリックで返信元へスクロール |
 | 複数選択モード | メニュー「選択」→ バブルにチェック。FAB `#select-fab`（`#select-fwd` 転送 / `#select-del` 削除 / `#select-cancel`） |
 | 画像ライトボックス | 画像クリック（`src/app/lightbox.js`） |
 
@@ -111,7 +112,7 @@
 |---|---|---|---|
 | テキスト送信 | 会話を開く → `#msg-input` に入力 → `#b-msg-send` または Enter | `sendMessage`（index.html） | E2EE（Double Ratchet、inline mirror of `src/crypto/ratchet.js`） |
 | Markdown 書式 | 入力欄で `**太字**` `*斜体*` `~~取消~~` `` `code` `` ` ```block``` ` `\|\|spoiler\|\|` `@mention` | `/help` 出力に記載 | |
-| 返信 | バブル右スワイプ／メニュー「返信」／ダブルクリック／`/reply` | `startReply` | |
+| 返信 | バブル右スワイプ／メニュー「返信」／ダブルクリック／`/reply` | `startReply`、返信プレビューバーの `data-action="close-reply"` で取消 | |
 | 編集 | メニュー「編集」（自分のメッセージ） | `startEdit`、wire type `edit` | |
 | 削除 | メニュー「削除」 | `deleteMsg`、wire type `delete` | |
 | リアクション | メニュー「リアクション」/自分のバブルをダブルクリック | `toggleReaction` `showReactPicker`、wire type `reaction`、`/reactions` | |
@@ -120,14 +121,14 @@
 | ブックマーク | メニュー「ブックマーク」／`/bookmarks` | `bookmarkMsg` | |
 | 投票 | `/poll 質問 \| 選択肢…`／会話メニュー「投票」 | wire type `poll` / `poll_vote` | |
 | 消えるメッセージ | ヘッダ `#b-msg-timer`／`/timer` | `src/app/disappearing.js`（`__breezeDisappearing`）、capability `expiry-v1` | |
-| 予約送信 | `/schedule 5m メッセージ`（list/cancel あり） | コマンド `/schedule` | |
+| 予約送信 | `/schedule 5m メッセージ`（list/cancel あり） | コマンド `/schedule`、実行層 `src/app/scheduled-send.js`（`__breezeScheduledSend`） | |
 | メッセージリクエスト | サイドバー `#b-msg-requests` | `src/app/message-requests.js`（`__breezeRequests`）、`REQUEST_LIMITS` | 未知の送信者の受信箱 |
 | スマートリプライ/要約 | 入力バー上 `#smart-reply-bar`／`/summarize` | `src/app/smart-replies.js`（`__breezeSmartReplies`） | ローカル処理 |
 | 既読・入力中表示 | 自動（設定で無効化可） | 設定 `hide-rr` / `hide-typing`、遅延 `rr-delay` | |
 | no-reply-needed | +パネル `#b-msg-nrn` | aria `nrnAria` | |
 | 報告（ abuse report ） | メニュー「報告」（受信かつ `frankId` あり） | `reportMsg`、`/api/abuse/report`、franking（`src/crypto/franking.js` inline mirror） | |
 | 配信状態 | メッセージの `.msg-status`（✓ sent / deposited、✓✓ delivered / read） | direct ack は `src/app/direct-ack.js`（`__breezeDirectAck`） | |
-| オフライン時の再送 | 自動（outbox）／`/retry` | `#outbox-text` | |
+| オフライン時の再送 | 自動（outbox）／`/retry`／失敗した自分のメッセージの状態アイコン `data-action="retry-msg"` をクリック | `#outbox-text`、`src/app/outbox.js`（`__breezeOutbox`） | |
 | デッドドロップ | `/drop <secret>` | コマンド `/drop` | |
 | ランデブー（P2P 手動接続） | `/rendezvous` | `src/app/rendezvous.js`（`__breezeRendezvous`） | |
 | オフライン pairing | `/offlinepair` | `src/app/offline-pairing.js`（`__breezeOfflinePairing`） | |
@@ -181,7 +182,7 @@
 | 画像表示 | 画像クリックでライトボックス | `src/app/lightbox.js`（`__breezeLightbox`） | lazy load observer あり |
 | スタンプ | +パネル `#b-msg-sticker`／`/stickers` | `src/app/stickers.js`（`__breezeStickers` / `__breezeStickersUI`） | 内蔵パック + カスタムパック |
 | 位置情報 | +パネル `#b-msg-loc`／`/location` | `src/app/location.js`（`__breezeLocation` / `__breezeLocationUI`） | ワンショット/ライブ共有、E2EE |
-| 安否確認 | サイドバー `#b-msg-safety` | `src/app/safety-checkin.js`（`__breezeSafety`） | 全連絡先へ扇形配信（relaySend＋_fanOut 再利用）、バナー表示＋連絡先マーカー（24h）、位置情報なし、クールダウン付き |
+| 安否確認 | サイドバー `#b-msg-safety` | `src/app/safety-checkin.js`（`__breezeSafety`） | 全連絡先へ扇形配信（relaySend＋_fanOut 再利用）、バナー表示＋連絡先マーカー（24h）、位置情報なし、クールダウン付き。受信側は安否カードの `data-action="safety-ack"`（`data-msgid` 付き）で定型の応答を1タップ送信 |
 | 絵文字 | `#b-msg-emoji`（Ctrl+E） | `src/app/emoji-picker.js`（`__breezeEmojiPicker`） | |
 | ファイル一覧 | `/files` | コマンド | |
 | 画像圧縮 | `/compress` | コマンド | |
@@ -217,6 +218,8 @@
 | 機能 | UI での到達方法 | 識別子 | 備考 |
 |---|---|---|---|
 | バックアップ | 設定「バックアップ」→ backup／`/backup` | `data-action="backup"`、`src/app/backup.js`（`__breezeBackup`） | 暗号化ファイルバックアップ |
+| バックアップ（コマンドパネル） | `/backup` の出力パネル内のボタン | `data-action="backup-file"`（ファイルへ書き出し）/ `data-action="backup-simple"`（簡易バックアップ、条件付き表示）/ `data-action="recovery-kit"`（リカバリーキット作成） | パネルはコマンド出力として描画される |
+| キーラップの促し | nudge カード（会話内の通知カード） | `data-action="keywrap-open"`（`/keywrap` を実行）。nudge カード全般の却下は `data-action="dismiss-card"` | |
 | 復元 | 設定 → restore / restore-file、初回セットアップの復元ボタン群 | `data-action="restore"` / `"restore-file"` | |
 | 自動バックアップ | 設定 `auto-backup`（デフォルト ON）＋ `autobackup-arm` | settings-panel.js | パスフレーズが arm されている時のみ |
 | 端末移行 | 設定 → migrate-device／`/migrate` | | |
@@ -295,6 +298,19 @@
 | 印刷 | `/print` | |
 | コンパクト化 | `/compact` | |
 | スラッシュコマンド補完 | 入力欄に `/` | `#slash-picker`、`src/app/slash-picker.js` |
+
+### 2.15 メッシュ中継（近傍ピアリレー）
+
+配送保証はメールボックス＋送信側 outbox が担い、メッシュはその上の重ね（overlay）。保持者は暗号文と種別フラグしか見られない。
+
+| 機能 | UI での到達方法 | 識別子 | 備考 |
+|---|---|---|---|
+| 封筒の預け（送信側） | 自動（宛先がオフラインで、接続中の第三の連絡先がいる時） | `_offerPeerRelay`（index.html）→ DataChannel `peer_relay_request` | 宛先に直接届けられない時だけ。型つき封筒は宛先・保持者の双方が `mesh-typed-v1` cap を持つ時だけ預ける（取れない場合は fail-closed で預けない） |
+| 封筒の預かり（保持側） | 自動（連絡先から `peer_relay_request` を受けた時） | `handlePeerRelayRequest` → `_meshRelay.accept()`、`src/app/mesh-relay.js`（`__breezeMeshRelay`、`createMeshRelay` / `sanitizeRelayFlags`） | 同意トグル OFF では受けない。宛先ごとに最大20件・全体で最大200件・ペイロード上限64KiB・TTL 1時間。全体上限の超過時は最も古い封筒から落とし、新規が落ちた場合は `held:false, reason:'capacity'` |
+| 預かった封筒の配送 | 自動（宛先がオンラインになった時） | `deliverPeerRelayQueue` → `_meshRelay.drain()` → DataChannel `peer_relay_deliver` | |
+| 型つき封筒の通過 | 自動 | ルーティングフラグは許可リスト `isSafety` / `isLocation` / `isSticker` のみ暗号文の外を通過（`sanitizeRelayFlags`）。未知・不正なフラグは剥がす | stage 2。保持者は種別だけを知る |
+| 永続化 | 設定 `mesh-relay-persist` ON 時 | IndexedDB settings store の `mesh-relay:v1`（暗号文のみ。平文・名前・連絡先メタデータは保存しない） | グループ署名つき封筒の追加認証フィールドは v1 では永続化しない（メモリのみ） |
+| 保持の破棄 | アカウント切替／ボルトのクリア時 | `_meshRelay.resetMemory()`、連絡先単位は `dropPeerRelay`（`dropTarget`） | |
 
 ---
 
@@ -388,6 +404,9 @@
 | fanout | `data-setting="fanout"`（`_settings.fanout`、1–3） | select |
 | 電力モード | `data-setting="power-mode"`（`_settings.powerMode`、auto/normal/saver/emergency） | |
 | リレーオンリー | `data-setting="relay-only"`（`_settings.relayOnly`） | |
+| メッシュ中継の預かり同意 | `data-setting="mesh-relay-enabled"`（`_settings.peerRelayEnabled`、既定 true） | OFF で新規の預かりと配送を止めるが、保持済みの封筒は消さない。変更は `meshRelayPolicyChanged` 経由で即時反映 |
+| メッシュ中継の永続化 | `data-setting="mesh-relay-persist"`（`_settings.peerRelayPersist`、既定 false） | ON で保持キューを IndexedDB（settings store の `mesh-relay:v1`、暗号文のみ）へ保存し再起動をまたぐ |
+| 保持件数の表示 | `data-mesh-relay-held`（表示のみ） | i18n `meshRelayHeldNow`。設定画面の render 時に `_meshRelay.total()` を取得 |
 
 ### 4.9 タブバー（`tabBarSection`）
 
@@ -419,7 +438,7 @@
 
 ---
 
-## 5. `src/app/` 全モジュール対応表（65 件）
+## 5. `src/app/` 全モジュール対応表（70 件）
 
 役割は各ファイル先頭のコメントと `index.html` の import 文からの実測。橋渡し名は `index.html` での代入文より。
 
@@ -466,6 +485,9 @@
 | `safety-checkin.js` | 安否ブロードキャスト（無事／助けの2種のみ、位置情報なし） | `__breezeSafety` |
 | `lookalike-names.js` | Unicode confusable 検出による表示名の安全化・警告 | `__breezeNames` |
 | `message-requests.js` | メッセージリクエスト（未知の送信者の受信箱） | `__breezeRequests` |
+| `mesh-relay.js` | メッシュ中継の保持キュー（同意・上限・任意の永続化） | `__breezeMeshRelay` |
+| `outbox.js` | 送信 outbox の信頼性層（再試行・指数バックオフ・期限切れ処理） | `__breezeOutbox` |
+| `scheduled-send.js` | 予約送信の実行層（永続化・タイマー・身元変更での停止） | `__breezeScheduledSend` |
 | `mock.js` | モック/ショールームモード（完全ローカルの疑似リレー） | `__breezeMock` |
 | `modal-a11y.js` | オーバーレイモーダルのアクセシビリティ（フォーカストラップ等） | なし（`installModalA11y()` を直接呼ぶ） |
 | `notification-privacy.js` | 通知プライバシーモード（generic/name/preview） | `__breezeNotificationPrivacy` |
@@ -481,6 +503,7 @@
 | `settings-help.js` | 設定パネルのヘルプ装飾 | `__breezeSettingsHelp` |
 | `settings-panel.js` | 設定画面マークアップ（セクション/行） | `__breezeSettingsPanel` |
 | `settings-view.js` | 設定画面コントローラ（`#settings-view`） | `__breezeSettingsView` |
+| `setup-flow.js` | 初期設定の流れ（名前生成、接続文字列のパースと接続テストの状態機械） | `__breezeSetupFlow` |
 | `share.js` | 招待/移行フローの surfacing | `__breezeShare` |
 | `slash-picker.js` | スラッシュコマンド discovery ポップオーバー（`SLASH_COMMANDS`） | `__breezeSlashPicker` |
 | `smart-replies.js` | ローカル AI ヘルパー（スマートリプライ/抽出要約） | `__breezeSmartReplies` |
@@ -503,3 +526,40 @@
 - `/api/signal`（シグナリング: メッセージ/通話/P2P）、`/api/prekey/*`（X3DH プリキー）、`/api/alias/*`（エイリアス解決）、`/api/inbox` `/api/sealed` 系メールボックス、`/api/backup*`（暗号化バックアップ保管）、`/api/turn`（TURN 資格）、`/api/abuse/report`（franking 検証つき報告）、`/api/billing/webhook|claim|check|revoke`（オペレータ課金）、`/api/ktlog*`（鍵透明性ログ）、`/api/push*`（プッシュ）。
 
 正確な一覧は `_worker.js` の `case '/api/...'` を grep すること（数は変動する）。
+
+---
+
+## 7. 核の流れの手順数（実測 2026-12-10）と確かめ方
+
+「最初の成功 = 最初のメッセージが実際に届くこと」。手順数は利用者の操作（タップ/クリック/入力確定）だけを数え、自動処理（接続テスト・配送）は数えない。再測定は同じ識別子を辿って数え直す。
+
+### 7.1 初回成功（初期設定 → サーバー → 連絡先 → 初回送信）
+
+最短経路（ローカルルーム）:
+
+| # | 操作 | 識別子 |
+|---|---|---|
+| 1 | 「はじめる」を押す（名前は生成名が prefill 済み） | `#b-msg-setup-random` |
+| 2 | ゲートで「この端末でサーバーを始める」を押す | `.server-gate-local` |
+| 3 | 「Add friend」を押す | `#b-msg-add` |
+| 4 | 「連絡先を追加」を選ぶ（入力欄にフォーカスが移る） | `[data-choice="add"]` |
+| 5 | 公開鍵／招待 URL／`@alias` を貼って Enter（または「追加」） | `.add-input` → `.add-submit` |
+| 6 | 追加された連絡先との会話が自動で開く（従来はリストから探して押す手順が別途必要だった） | `openConversation` |
+| 7 | メッセージを入力して Enter | `#msg-input` |
+
+自分のサーバーを使う経路は #2 が `.server-gate-add` → 接続文字列ダイアログ（入力欄に自動フォーカス、貼り付けで自動テスト）→「追加」ボタン、で +1 操作。招待リンクから部屋に参加する経路は #2 が `.server-gate-join`（招待元の名前つきボタンの時のみ表示）。
+
+確かめ方: 実ブラウザで初回状態（IndexedDB を消した状態）から上表を辿り、各手順で次の画面に進むことと、#7 の送信が相手側に届くことを見る。自動テストでは `tests/add-contact-surface.test.js` が #3〜#6 の配線（追加後に会話が開くこと）を固定している。
+
+### 7.2 安否（2タップ）
+
+| # | 操作 | 識別子 |
+|---|---|---|
+| 1 | 安否バーを押す | `#b-msg-safety` |
+| 2 | 「無事」または「助けが必要」を押す（確認ダイアログなしで即送信） | シートの `[value="safe"]` / `[value="help"]` |
+
+受信側の応答は安否カードの `data-action="safety-ack"` の1タップ。
+
+### 7.3 設定への到達
+
+サイドバーの歯車 `#b-msg-settings`（モバイルは `#tab-settings`）の1タップで `#settings-view` が開く。全項目は単一画面のスクロール（§4）。メッシュ中継の同意・永続化・保持件数は「サーバー」節（§4.8）。
