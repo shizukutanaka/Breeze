@@ -1271,5 +1271,21 @@
   "checkinSent": "Tjek sendt til {0} kontakter",
   "checkinCooldown": "For tidligt — næste tjek er muligt om {0} min",
   "checkinNoContacts": "Tilføj først en kontakt for at sende et tjek",
-  "checkinSendFailed": "Tjekket kunne ikke sendes"
+  "checkinSendFailed": "Tjekket kunne ikke sendes",
+  "pushOffText": "Notifikationer er ikke aktiveret på denne server, så nye beskeder vækker ikke denne enhed, mens appen er lukket. Bed serveroperatøren om at aktivere notifikationer.",
+  "pushOffRoomText": "I dette rum kan notifikationer ikke ankomme, mens appen er lukket. Åbn appen for at se efter nye beskeder.",
+  "pushGuideBtn": "Jeg driver selv denne server",
+  "pushOffRoomBtn": "Tilføj din egen server",
+  "pushGuideTitle": "Aktivér notifikationer på din server",
+  "pushGuideText": "Notifikationer kræver et VAPID-nøglepar på serveren. Generér et nøglepar, angiv VAPID_PUBLIC_KEY og VAPID_PRIVATE_KEY som hemmeligheder på din server, og genstart den (vejledningen til selvhosting har de nøjagtige trin). Indtil da kan denne server ikke sende notifikationer, og ingen indstilling på denne enhed kan ændre det.",
+  "settingsDisplay": "Visning",
+  "fontSizeLabel": "Tekststørrelse",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Stor",
+  "fontSizeXLarge": "Ekstra stor",
+  "helpSetFontSize": "Ændrer tekststørrelsen overalt i appen. Stor og Ekstra stor gør beskeder og etiketter lettere at læse. Kun teksten vokser — knapper, afstand og layout beholder deres størrelse.",
+  "relayShareBtn": "Del denne server",
+  "relayShareTitle": "Del din server",
+  "relayShareNote": "Giv denne forbindelsesstreng (eller QR-koden) til en person, du hjælper. Når vedkommende tilføjer den som sin server, kan de nå dig igennem den. Den indeholder kun serveradressen og dens offentlige nøgle — ingen adgangskode og intet betalingspas.",
+  "helpSetShareRelay": "Viser denne servers forbindelsesstreng og QR-kode, så du kan give dem til en person, du hjælper; vedkommende tilføjer den som sin egen server på sin enhed. Strengen indeholder kun adressen og den offentlige nøgle og placeres aldrig i invitationslinks."
 }

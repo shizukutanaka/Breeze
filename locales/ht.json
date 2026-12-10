@@ -1271,5 +1271,21 @@
   "checkinSent": "Anons voye bay {0} kontak",
   "checkinCooldown": "Twò bonè — pwochen anons la posib nan {0} min",
   "checkinNoContacts": "Ajoute yon kontak anvan pou voye yon anons",
-  "checkinSendFailed": "Pa t kapab voye anons la"
+  "checkinSendFailed": "Pa t kapab voye anons la",
+  "pushOffText": "Notifikasyon yo pa aktive sou sèvè sa a, kidonk nouvo mesaj pap reveye aparèy sa a pandan aplikasyon an fèmen. Mande operatè sèvè a pou l aktive notifikasyon yo.",
+  "pushOffRoomText": "Nan chanm sa a, notifikasyon pa ka rive pandan aplikasyon an fèmen. Louvri aplikasyon an pou w tcheke nouvo mesaj.",
+  "pushGuideBtn": "Se mwen menm ki jere sèvè sa a",
+  "pushOffRoomBtn": "Ajoute pwòp sèvè ou",
+  "pushGuideTitle": "Aktive notifikasyon sou sèvè ou a",
+  "pushGuideText": "Notifikasyon yo bezwen yon pè kle VAPID sou sèvè a. Jenere yon pè kle, mete VAPID_PUBLIC_KEY ak VAPID_PRIVATE_KEY kòm sekrè sou sèvè ou a, epi redemare l (gid otònom lan gen etap egzak yo). Jouk lè sa a sèvè sa a pa ka voye notifikasyon, epi okenn regleman sou aparèy sa a pa ka chanje sa.",
+  "settingsDisplay": "Afichaj",
+  "fontSizeLabel": "Gwosè tèks",
+  "fontSizeStandard": "Estanda",
+  "fontSizeLarge": "Gwo",
+  "fontSizeXLarge": "Trè gwo",
+  "helpSetFontSize": "Li chanje gwosè tèks toupatou nan aplikasyon an. Gwo ak Trè gwo fè mesaj ak etikèt pi fasil pou li. Se sèlman tèks la ki grandi — bouton, espas ak layout kenbe gwosè yo.",
+  "relayShareBtn": "Pataje sèvè sa a",
+  "relayShareTitle": "Pataje sèvè ou a",
+  "relayShareNote": "Bay yon moun w ap ede chèn koneksyon sa a (oswa kòd QR a). Lè yo ajoute l kòm sèvè pa yo, yo ka kontakte w atravè li. Li gen sèlman adrès sèvè a ak kle piblik li — pa gen modpas epi pa gen pas faktirasyon.",
+  "helpSetShareRelay": "Li montre chèn koneksyon sèvè sa a ak kòd QR a pou w ka remèt yo bay yon moun w ap ede; yo ajoute l kòm pwòp sèvè pa yo sou aparèy yo. Chèn nan gen sèlman adrès la ak kle piblik la, epi yo pa janm mete l anndan lyen envitasyon."
 }

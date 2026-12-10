@@ -1271,5 +1271,21 @@
   "checkinSent": "I tukuna te pānui ki ngā hoapā {0}",
   "checkinCooldown": "Moata rawa — ka taea te pānui e whai ake nei i roto i te {0} meneti",
   "checkinNoContacts": "Tāpirihia he hoapā i te tuatahi ki te tuku pānui",
-  "checkinSendFailed": "Kāore i taea te tuku i te pānui"
+  "checkinSendFailed": "Kāore i taea te tuku i te pānui",
+  "pushOffText": "Kāore i whakahohea ngā whakamōhiotanga i runga i tēnei tūmau, nō reira e kore ngā karere hou e whakaara i tēnei pūrere i te wā e kati ana te taupānga. Tonoa te kaiwhakahaere o te tūmau kia whakahohea ngā whakamōhiotanga.",
+  "pushOffRoomText": "I roto i tēnei rūma, e kore e taea e ngā whakamōhiotanga te tae mai i te wā e kati ana te taupānga. Huakina te taupānga ki te tiro i ngā karere hou.",
+  "pushGuideBtn": "Nāku anō e whakahaere tēnei tūmau",
+  "pushOffRoomBtn": "Tāpirihia tō ake tūmau",
+  "pushGuideTitle": "Whakahohea ngā whakamōhiotanga i tō tūmau",
+  "pushGuideText": "Me whai takirua kī VAPID ngā whakamōhiotanga i te tūmau. Hangaia he takirua kī, tautuhia te VAPID_PUBLIC_KEY me te VAPID_PRIVATE_KEY hei mea ngaro i tō tūmau, ā, whakaara anō (kei te aratohu manaaki-whaiaro ngā mahi tūturu). Tae noa ki taua wā e kore e taea e tēnei tūmau te tuku whakamōhiotanga, ā, e kore e taea e tētahi tautuhinga o tēnei pūrere te whakarerekē.",
+  "settingsDisplay": "Whakaaturanga",
+  "fontSizeLabel": "Rahi kuputuhi",
+  "fontSizeStandard": "Paerewa",
+  "fontSizeLarge": "Nui",
+  "fontSizeXLarge": "Tino nui",
+  "helpSetFontSize": "Ka huri i te rahi kuputuhi puta noa i te taupānga. Mā te Nui me te Tino nui e māmā ake ai te pānui karere me ngā tapanga. Ko te kuputuhi anake ka tipu — ka mau tonu te rahi o ngā pātene, te mokowā me te tahora.",
+  "relayShareBtn": "Tiri i tēnei tūmau",
+  "relayShareTitle": "Tiri i tō tūmau",
+  "relayShareNote": "Hoatu tēnei aho hono (te waehere QR rānei) ki tētahi e āwhina ana koe. Ina tāpiri rātou i a ia hei tūmau mā rātou, ka taea e rātou te toro atu ki a koe mā reira. Kei roto anake te wāhitau o te tūmau me tōna kī tūmatanui — kāore he kupuhipa, kāore he pāhi nama.",
+  "helpSetShareRelay": "Ka whakaatu i te aho hono o tēnei tūmau me te waehere QR kia hoatu e koe ki tētahi e āwhina ana koe; ka tāpiri rātou i a ia hei tūmau mā rātou i runga i tō rātou pūrere. Kei roto anake i te aho te wāhitau me te kī tūmatanui, ā, kāore rawa e whakaurua ki roto i ngā hononga pōhiri."
 }

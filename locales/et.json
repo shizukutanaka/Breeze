@@ -1271,5 +1271,21 @@
   "checkinSent": "Teade saadetud {0} kontaktile",
   "checkinCooldown": "Liiga vara — järgmine teade on võimalik {0} min pärast",
   "checkinNoContacts": "Teate saatmiseks lisa esmalt kontakt",
-  "checkinSendFailed": "Teadet ei saanud saata"
+  "checkinSendFailed": "Teadet ei saanud saata",
+  "pushOffText": "Teavitused ei ole sellel serveril lubatud, nii et uued sõnumid ei ärata seda seadet, kui rakendus on suletud. Paluge serveri haldajal teavitused lubada.",
+  "pushOffRoomText": "Selles toas ei saa teavitused saabuda, kui rakendus on suletud. Avage rakendus, et uusi sõnumeid kontrollida.",
+  "pushGuideBtn": "Haldan seda serverit ise",
+  "pushOffRoomBtn": "Lisa oma server",
+  "pushGuideTitle": "Luba teavitused oma serveris",
+  "pushGuideText": "Teavitused vajavad serveris VAPID-võtmepaari. Looge võtmepaar, määrake VAPID_PUBLIC_KEY ja VAPID_PRIVATE_KEY oma serveris saladustena ning taaskäivitage see (isemajutamise juhendis on täpsed sammud). Seni ei saa see server teavitusi saata ja ükski selle seadme säte seda muuta ei saa.",
+  "settingsDisplay": "Kuva",
+  "fontSizeLabel": "Teksti suurus",
+  "fontSizeStandard": "Tavaline",
+  "fontSizeLarge": "Suur",
+  "fontSizeXLarge": "Väga suur",
+  "helpSetFontSize": "Muudab teksti suurust kogu rakenduses. Suur ja Väga suur muudavad sõnumid ja sildid loetavamaks. Kasvab ainult tekst — nupud, vahed ja paigutus säilitavad oma suuruse.",
+  "relayShareBtn": "Jaga seda serverit",
+  "relayShareTitle": "Jagage oma serverit",
+  "relayShareNote": "Andke see ühendusstring (või QR-kood) inimesele, keda aitate. Kui ta lisab selle oma serverina, saab ta teiega selle kaudu ühendust. See sisaldab ainult serveri aadressi ja selle avalikku võtit — ei parooli ega arvelduspääsu.",
+  "helpSetShareRelay": "Kuvab selle serveri ühendusstringi ja QR-koodi, et saaksite need anda inimesele, keda aitate; ta lisab selle oma seadmes oma serverina. String sisaldab ainult aadressi ja avalikku võtit ning seda ei panda kunagi kutsete linkide sisse."
 }

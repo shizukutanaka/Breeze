@@ -1264,5 +1264,21 @@
   "checkinSent": "A ti fi ìfitónilétí ránṣẹ́ sí olùbáṣepọ̀ {0}",
   "checkinCooldown": "Ó yá jù — ìfitónilétí tí ó tẹ̀lé e ṣeéṣe ní ìṣẹ́jú {0}",
   "checkinNoContacts": "Fi olùbáṣepọ̀ kún un ní àkọ́kọ́ láti fi ìfitónilétí ránṣẹ́",
-  "checkinSendFailed": "A kò le fi ìfitónilétí náà ránṣẹ́"
+  "checkinSendFailed": "A kò le fi ìfitónilétí náà ránṣẹ́",
+  "pushOffText": "A ko mu awọn iwifunni ṣiṣẹ lori olupin yii, nitorinaa awọn ifiranṣẹ tuntun kii yoo ji ẹrọ yii nigba ti app ba wa ni pipade. Beere lọwọ oniṣẹ olupin lati mu awọn iwifunni ṣiṣẹ.",
+  "pushOffRoomText": "Ninu yara yii, awọn iwifunni ko le de nigba ti app ba wa ni pipade. Ṣii app naa lati ṣayẹwo awọn ifiranṣẹ tuntun.",
+  "pushGuideBtn": "Emi ni mo n ṣiṣẹ olupin yii funrararẹ",
+  "pushOffRoomBtn": "Ṣafikun olupin tirẹ",
+  "pushGuideTitle": "Mu awọn iwifunni ṣiṣẹ lori olupin rẹ",
+  "pushGuideText": "Awọn iwifunni nilo bata bọtini VAPID meji lori olupin. Ṣẹda bata bọtini kan, ṣeto VAPID_PUBLIC_KEY ati VAPID_PRIVATE_KEY gẹgẹ bi awọn aṣiri lori olupin rẹ, ki o si tun bẹrẹ rẹ (itọsọna gbigba ara ẹni ni awọn igbesẹ gangan). Titi di igba naa olupin yii ko le fi awọn iwifunni ranṣẹ, ko si eto kankan lori ẹrọ yii ti o le yi iyẹn pada.",
+  "settingsDisplay": "Ifihan",
+  "fontSizeLabel": "Ìwọ̀n ọ̀rọ̀",
+  "fontSizeStandard": "Déédé",
+  "fontSizeLarge": "Ńlá",
+  "fontSizeXLarge": "Ńlá gan-an",
+  "helpSetFontSize": "Ó yí ìwọ̀n ọ̀rọ̀ padà ní gbogbo ibi nínú app. Ńlá àti Ńlá gan-an mú kí ìránṣẹ́ àti àmì rọrùn láti kà. Ọ̀rọ̀ nìkan ni ó ń dàgbà — àwọn bọ́tìnì, ààlà àti ìṣètò ń pa ìwọ̀n wọn mọ́.",
+  "relayShareBtn": "Pin olupin yii",
+  "relayShareTitle": "Pin olupin rẹ",
+  "relayShareNote": "Fún ẹnìkan tí o ń ràn lọ́wọ́ ní okun ìsopọ̀ yìí (tàbí kóòdù QR). Nígbà tí wọ́n bá fi kún un gẹ́gẹ́ bí olupin wọn, wọ́n lè kàn sí ọ nípasẹ̀ rẹ̀. Ó ní àdírẹ́sì olupin àti kọ́kọ́rọ́ gbogbogbò rẹ̀ nìkan — kò sí ọ̀rọ̀ìpamọ́ àti kò sí ìwé ìsanwó.",
+  "helpSetShareRelay": "Ó fi okun ìsopọ̀ olupin yìí àti kóòdù QR hàn kí o lè fún ẹnìkan tí o ń ràn lọ́wọ́; wọ́n á fi kún un gẹ́gẹ́ bí olupin wọn lórí ẹ̀rọ wọn. Okun náà ní àdírẹ́sì àti kọ́kọ́rọ́ gbogbogbò nìkan, a kì í sì í fi sínú àwọn ìjápọ̀ ìkésíní láéláé."
 }

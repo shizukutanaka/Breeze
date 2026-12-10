@@ -1264,5 +1264,21 @@
   "checkinSent": "Kabar dikirim menyang {0} kontak",
   "checkinCooldown": "Kekeselen — kabar sabanjure bisa dikirim ing {0} menit",
   "checkinNoContacts": "Tambah kontak dhisik kanggo ngirim kabar",
-  "checkinSendFailed": "Kabar ora bisa dikirim"
+  "checkinSendFailed": "Kabar ora bisa dikirim",
+  "pushOffText": "Notifikasi ora diaktifake ing server iki, dadi pesen anyar ora bakal nggugah piranti iki nalika app ditutup. Nyuwuna operator server supaya ngaktifake notifikasi.",
+  "pushOffRoomText": "Ing kamar iki, notifikasi ora bisa teka nalika app ditutup. Bukak app kanggo mriksa pesen anyar.",
+  "pushGuideBtn": "Aku dhewe sing mbukak server iki",
+  "pushOffRoomBtn": "Tambah server sampeyan dhewe",
+  "pushGuideTitle": "Aktifake notifikasi ing server sampeyan",
+  "pushGuideText": "Notifikasi mbutuhake pasangan kunci VAPID ing server. Gawe pasangan kunci, atur VAPID_PUBLIC_KEY lan VAPID_PRIVATE_KEY minangka rahasia ing server sampeyan, lan miwiti maneh (pandhuan hosting mandiri ngemot langkah-langkah sing pas). Nganti saiki server iki ora bisa ngirim notifikasi, lan ora ana setelan ing piranti iki sing bisa ngowahi.",
+  "settingsDisplay": "Tampilan",
+  "fontSizeLabel": "Ukuran teks",
+  "fontSizeStandard": "Standar",
+  "fontSizeLarge": "Gedhe",
+  "fontSizeXLarge": "Gedhe banget",
+  "helpSetFontSize": "Ngganti ukuran teks ing sakabehe aplikasi. Gedhe lan Gedhe banget nggampangake maca pesen lan label. Mung teks sing gedhe — tombol, jarak lan tata letak tetep ukurane.",
+  "relayShareBtn": "Dum server iki",
+  "relayShareTitle": "Dum server panjenengan",
+  "relayShareNote": "Wenehna string sambungan iki (utawa kode QR) marang wong sing lagi panjenengan tulungi. Nalika ditambahake minangka servere, dheweke bisa ngubungi panjenengan lumantar iku. Isine mung alamat server lan kunci publike — ora ana sandhi lan ora ana pas tagihan.",
+  "helpSetShareRelay": "Nuduhake string sambungan server iki lan kode QR supaya bisa diwenehake marang wong sing lagi panjenengan tulungi; dheweke nambahake minangka servere dhewe ing piranti. String kasebut mung ngemot alamat lan kunci publik, lan ora nate dilebokake ing njero tautan undangan."
 }

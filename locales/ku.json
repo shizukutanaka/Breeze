@@ -1271,5 +1271,21 @@
   "checkinSent": "Agahdarî ji {0} têkiliyan re hat şandin",
   "checkinCooldown": "Pir zû ye — agahdariya din di {0} xulekan de mimkun e",
   "checkinNoContacts": "Ji bo şandina agahdariyê pêşî têkiliyek zêde bike",
-  "checkinSendFailed": "Agahdarî nehat şandin"
+  "checkinSendFailed": "Agahdarî nehat şandin",
+  "pushOffText": "Agahdarî li ser vê serverê nehatine çalakkirin, ji ber vê yekê peyamên nû dê vê cîhazê hişyar nekin dema ku sepan girtî be. Ji operatorê serverê bixwaze ku agahdariyan çalak bike.",
+  "pushOffRoomText": "Di vê odeyê de, agahdarî nikarin bigihîjin dema ku sepan girtî be. Sepanê veke da ku peyamên nû kontrol bikî.",
+  "pushGuideBtn": "Ez bi xwe vê serverê dimeşînim",
+  "pushOffRoomBtn": "Servera xwe lê zêde bike",
+  "pushGuideTitle": "Agahdariyan li ser servera xwe çalak bike",
+  "pushGuideText": "Agahdarî hewceyî cotek mifteyên VAPID li ser serverê ne. Cotek mifteyan çêbike, VAPID_PUBLIC_KEY û VAPID_PRIVATE_KEY wek nehênî li ser servera xwe destnîşan bike, û wê ji nû ve bide destpêkirin (rêberê xwe-hostkirinê gavên rast dihewîne). Heta wê demê ev server nikare agahdariyan bişîne, û tu mîhengek li ser vê cîhazê nikare wê biguherîne.",
+  "settingsDisplay": "Nîşandan",
+  "fontSizeLabel": "Mezinahiya nivîsê",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Mezin",
+  "fontSizeXLarge": "Pir mezin",
+  "helpSetFontSize": "Mezinahiya nivîsê li her derê sepanê diguherîne. Mezin û Pir mezin xwendina peyam û nîşanan hêsantir dikin. Tenê nivîs mezin dibe — bişkok, valahî û şêwaz mezinahiya xwe diparêzin.",
+  "relayShareBtn": "Vê serverê parve bike",
+  "relayShareTitle": "Servera xwe parve bike",
+  "relayShareNote": "Vê rêza girêdanê (an koda QR) bide kesekî ku tu alîkariya wî dikî. Dema ew wê wek servera xwe zêde bike, dikare bi rêya wê bigihîje te. Tenê navnîşana serverê û kilîta wê ya giştî tê de heye — ne şîfre û ne jî pasa fatûreyê.",
+  "helpSetShareRelay": "Rêza girêdanê ya vê serverê û koda QR nîşan dide da ku tu bidî kesekî ku tu alîkariya wî dikî; ew wê wek servera xwe li ser cîhaza xwe zêde dike. Rêz tenê navnîşan û kilîta giştî hildigire, û qet nayê danîn nav lînkên vexwendinê."
 }

@@ -1264,5 +1264,21 @@
   "checkinSent": "已发送给 {0} 位联系人",
   "checkinCooldown": "太快了 — 下一次报备可在 {0} 分钟后",
   "checkinNoContacts": "请先添加联系人再发送报备",
-  "checkinSendFailed": "报备发送失败"
+  "checkinSendFailed": "报备发送失败",
+  "pushOffText": "此服务器未启用通知，因此在应用关闭时，新消息不会唤醒此设备。请让服务器运营者启用通知。",
+  "pushOffRoomText": "在此房间中，应用关闭时通知无法送达。请打开应用查看新消息。",
+  "pushGuideBtn": "这个服务器是我自己运营的",
+  "pushOffRoomBtn": "添加你自己的服务器",
+  "pushGuideTitle": "在你的服务器上启用通知",
+  "pushGuideText": "通知需要服务器上有一对 VAPID 密钥。生成一对密钥，将 VAPID_PUBLIC_KEY 和 VAPID_PRIVATE_KEY 设置为服务器上的机密，并重启服务器（自托管指南中有确切步骤）。在此之前，此服务器无法发送通知，此设备上的任何设置都无法改变这一点。",
+  "settingsDisplay": "显示",
+  "fontSizeLabel": "字体大小",
+  "fontSizeStandard": "标准",
+  "fontSizeLarge": "大",
+  "fontSizeXLarge": "特大",
+  "helpSetFontSize": "更改应用中各处的文字大小。“大”和“特大”让消息和标签更易读。只有文字变大，按钮、间距和布局保持原有大小。",
+  "relayShareBtn": "分享此服务器",
+  "relayShareTitle": "分享你的服务器",
+  "relayShareNote": "把这条连接字符串（或二维码）交给您正在帮助的人。对方把它添加为自己的服务器后，就能通过它与您联系。其中只有服务器地址和它的公钥，没有密码，也没有付费通行证。",
+  "helpSetShareRelay": "显示此服务器的连接字符串和二维码，供您交给正在帮助的人；对方会在自己的设备上把它添加为自己的服务器。字符串中只有地址和公钥，绝不会放入邀请链接中。"
 }

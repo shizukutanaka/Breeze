@@ -1271,5 +1271,21 @@
   "checkinSent": "Chiziviso chatumirwa kune vanhu {0}",
   "checkinCooldown": "Kukurumidza — chiziviso chinotevera chinogoneka mumaminitsi {0}",
   "checkinNoContacts": "Wedzera munhu kutanga kuti utumire chiziviso",
-  "checkinSendFailed": "Chiziviso hachina kutumirwa"
+  "checkinSendFailed": "Chiziviso hachina kutumirwa",
+  "pushOffText": "Zviziviso hazvina kuvhurwa paseva iyi, saka mameseji matsva haazomutsi mudziyo uyu apo app yakavharwa. Kumbira anoshanda seva kuti avhure zviziviso.",
+  "pushOffRoomText": "Mukamuri ino, zviziviso hazvigone kusvika apo app yakavharwa. Vhura app kuti utarise mameseji matsva.",
+  "pushGuideBtn": "Ini ndini ndinoshandisa seva iyi",
+  "pushOffRoomBtn": "Wedzera seva yako wega",
+  "pushGuideTitle": "Vhura zviziviso paseva yako",
+  "pushGuideText": "Zviziviso zvinoda makiyi maviri eVAPID paseva. Gadzira makiyi maviri, isa VAPID_PUBLIC_KEY neVAPID_PRIVATE_KEY sezvakavanzika paseva yako, wozotangisa patsva (bhuku rekuzviitira hosting rine matanho chaiwo). Kusvikira panguva iyoyo seva iyi haigone kutumira zviziviso, uye hapana marongero emudziyo uyu angachinje izvozvo.",
+  "settingsDisplay": "Ratidziro",
+  "fontSizeLabel": "Saizi yemavara",
+  "fontSizeStandard": "Yakajairwa",
+  "fontSizeLarge": "Huru",
+  "fontSizeXLarge": "Huru kwazvo",
+  "helpSetFontSize": "Inochinja saizi yemavara kwese kwese muapp. Huru ne Huru kwazvo zvinoita kuti meseji nemalabel zvive nyore kuverenga. Mavara chete ndiwo anokura — mabhatani, nzvimbo nekurongeka zvinochengeta saizi yavo.",
+  "relayShareBtn": "Govera sevha iyi",
+  "relayShareTitle": "Govera sevha yako",
+  "relayShareNote": "Ipa tambo yekubatanidza iyi (kana QR code) kune mumwe munhu wauri kubatsira. Kana akaiwedzera sevha yake, anogona kukusvika kuburikidza nayo. Ine kero yesevha nekii yayo yeruzhinji chete — hapana password uye hapana pase yekubhadhara.",
+  "helpSetShareRelay": "Inoratidza tambo yekubatanidza yesevha iyi neQR code kuti ugone kuipa kune mumwe munhu wauri kubatsira; anoiwedzera sevha yake pachigadzirwa chake. Tambo yacho ine kero nekii yeruzhinji chete, uye haimboiswi mukati memalink ekukoka."
 }

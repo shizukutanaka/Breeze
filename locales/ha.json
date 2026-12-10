@@ -1271,5 +1271,21 @@
   "checkinSent": "An aika tabbaci ga lambobi {0}",
   "checkinCooldown": "Da wuri sosai — tabbaci na gaba zai yiwu cikin minti {0}",
   "checkinNoContacts": "Ƙara lambar sadarwa da farko don aika tabbaci",
-  "checkinSendFailed": "Ba a iya aika tabbacin ba"
+  "checkinSendFailed": "Ba a iya aika tabbacin ba",
+  "pushOffText": "Ba a kunna sanarwa a wannan sabar ba, don haka sabbin saƙonni ba za su farkar da wannan na’ura ba yayin da app ɗin yake a rufe. Ka nemi mai sarrafa sabar ya kunna sanarwa.",
+  "pushOffRoomText": "A wannan ɗakin, sanarwa ba za ta iya zuwa ba yayin da app ɗin yake a rufe. Buɗe app ɗin don duba sabbin saƙonni.",
+  "pushGuideBtn": "Ni nake sarrafa wannan sabar da kaina",
+  "pushOffRoomBtn": "Ƙara sabar ka ta kanka",
+  "pushGuideTitle": "Kunna sanarwa a sabar ka",
+  "pushGuideText": "Sanarwa na buƙatar maɓallan VAPID guda biyu a sabar. Ƙirƙiri maɓallai biyu, saita VAPID_PUBLIC_KEY da VAPID_PRIVATE_KEY a matsayin asiri a sabar ka, sannan ka sake kunna ta (jagorar sarrafa sabar da kanka na da matakan daidai). Har sai lokacin wannan sabar ba za ta iya aika sanarwa ba, kuma babu wani saiti a wannan na’urar da zai canza hakan.",
+  "settingsDisplay": "Nunawa",
+  "fontSizeLabel": "Girman rubutu",
+  "fontSizeStandard": "Daidaitacce",
+  "fontSizeLarge": "Babba",
+  "fontSizeXLarge": "Babba sosai",
+  "helpSetFontSize": "Yana canza girman rubutu a ko'ina a cikin app. Babba da Babba sosai suna saukaka karanta sakonni da lakabi. Rubutun ne kawai ke girma — maɓallai, tazara da tsari suna riƙe girman su.",
+  "relayShareBtn": "Raba wannan uwar garken",
+  "relayShareTitle": "Raba uwar garken ka",
+  "relayShareNote": "Ba da wannan layin haɗi (ko lambar QR) ga wanda kake taimakawa. Idan ya ƙara shi a matsayin uwar garken sa, zai iya samun ka ta wurinsa. Ya ƙunshi adireshin uwar garken da maɓallinsa na jama'a kawai — babu kalmar sirri kuma babu fasfo na lissafi.",
+  "helpSetShareRelay": "Yana nuna layin haɗin wannan uwar garken da lambar QR don ka ba da su ga wanda kake taimakawa; zai ƙara shi a matsayin uwar garken sa a na'urarsa. Layin yana ɗauke da adireshi da maɓalli na jama'a kawai, kuma ba a taɓa sanya shi cikin hanyoyin gayyata ba."
 }

@@ -1271,5 +1271,21 @@
   "checkinSent": "Meddelande skickat till {0} kontakter",
   "checkinCooldown": "För tidigt — nästa meddelande är möjligt om {0} min",
   "checkinNoContacts": "Lägg först till en kontakt för att skicka ett meddelande",
-  "checkinSendFailed": "Meddelandet kunde inte skickas"
+  "checkinSendFailed": "Meddelandet kunde inte skickas",
+  "pushOffText": "Aviseringar är inte aktiverade på den här servern, så nya meddelanden väcker inte den här enheten medan appen är stängd. Be serveroperatören att aktivera aviseringar.",
+  "pushOffRoomText": "I det här rummet kan aviseringar inte komma fram medan appen är stängd. Öppna appen för att kontrollera nya meddelanden.",
+  "pushGuideBtn": "Jag driver den här servern själv",
+  "pushOffRoomBtn": "Lägg till din egen server",
+  "pushGuideTitle": "Aktivera aviseringar på din server",
+  "pushGuideText": "Aviseringar kräver ett VAPID-nyckelpar på servern. Generera ett nyckelpar, ange VAPID_PUBLIC_KEY och VAPID_PRIVATE_KEY som hemligheter på din server och starta om den (guiden för egen värdskap har de exakta stegen). Fram till dess kan den här servern inte skicka aviseringar, och ingen inställning på den här enheten kan ändra det.",
+  "settingsDisplay": "Visning",
+  "fontSizeLabel": "Textstorlek",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Stor",
+  "fontSizeXLarge": "Extra stor",
+  "helpSetFontSize": "Ändrar textstorleken överallt i appen. Stor och Extra stor gör meddelanden och etiketter lättare att läsa. Bara texten växer — knappar, avstånd och layout behåller sin storlek.",
+  "relayShareBtn": "Dela den här servern",
+  "relayShareTitle": "Dela din server",
+  "relayShareNote": "Ge den här anslutningssträngen (eller QR-koden) till någon du hjälper. När personen lägger till den som sin server kan den nå dig via den. Den innehåller bara serveradressen och dess offentliga nyckel — inget lösenord och inget betalkortspass.",
+  "helpSetShareRelay": "Visar den här serverns anslutningssträng och QR-kod så att du kan ge dem till någon du hjälper; personen lägger till den som sin egen server på sin enhet. Strängen innehåller bara adressen och den offentliga nyckeln och placeras aldrig i inbjudningslänkar."
 }

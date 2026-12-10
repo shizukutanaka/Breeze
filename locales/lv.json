@@ -1278,5 +1278,21 @@
   "checkinSent": "Paziņojums nosūtīts {0} kontaktiem",
   "checkinCooldown": "Pārāk ātri — nākamais paziņojums iespējams pēc {0} min",
   "checkinNoContacts": "Lai nosūtītu paziņojumu, vispirms pievienojiet kontaktu",
-  "checkinSendFailed": "Paziņojumu neizdevās nosūtīt"
+  "checkinSendFailed": "Paziņojumu neizdevās nosūtīt",
+  "pushOffText": "Paziņojumi šajā serverī nav iespējoti, tāpēc jaunas ziņas nepamodinās šo ierīci, kamēr lietotne ir aizvērta. Lūdziet servera operatoram iespējot paziņojumus.",
+  "pushOffRoomText": "Šajā telpā paziņojumi nevar pienākt, kamēr lietotne ir aizvērta. Atveriet lietotni, lai pārbaudītu jaunas ziņas.",
+  "pushGuideBtn": "Šo serveri es uzturu pats",
+  "pushOffRoomBtn": "Pievienojiet savu serveri",
+  "pushGuideTitle": "Iespējot paziņojumus savā serverī",
+  "pushGuideText": "Paziņojumiem serverī nepieciešams VAPID atslēgu pāris. Ģenerējiet atslēgu pāri, iestatiet VAPID_PUBLIC_KEY un VAPID_PRIVATE_KEY kā noslēpumus savā serverī un restartējiet to (pašmitināšanas rokasgrāmatā ir precīzi soļi). Līdz tam šis serveris nevar sūtīt paziņojumus, un neviens šīs ierīces iestatījums to nevar mainīt.",
+  "settingsDisplay": "Rādīšana",
+  "fontSizeLabel": "Teksta lielums",
+  "fontSizeStandard": "Standarta",
+  "fontSizeLarge": "Liels",
+  "fontSizeXLarge": "Ļoti liels",
+  "helpSetFontSize": "Maina teksta lielumu visā lietotnē. Liels un Ļoti liels atvieglo ziņojumu un uzrakstu lasīšanu. Palielinās tikai teksts — pogas, atstarpes un izkārtojums saglabā savu lielumu.",
+  "relayShareBtn": "Kopīgot šo serveri",
+  "relayShareTitle": "Kopīgojiet savu serveri",
+  "relayShareNote": "Iedodiet šo savienojuma virkni (vai QR kodu) personai, kurai palīdzat. Kad tā pievienos to kā savu serveri, tā varēs ar jums sazināties caur to. Tajā ir tikai servera adrese un tā publiskā atslēga — bez paroles un bez norēķinu caurlaides.",
+  "helpSetShareRelay": "Rāda šī servera savienojuma virkni un QR kodu, lai jūs varētu tos nodot personai, kurai palīdzat; tā pievieno to kā savu serveri savā ierīcē. Virknē ir tikai adrese un publiskā atslēga, un tā nekad netiek ievietota ielūgumu saitēs."
 }

@@ -1278,5 +1278,21 @@
   "checkinSent": "Provjera poslana na {0} kontakata",
   "checkinCooldown": "Prerano — sljedeća provjera je moguća za {0} min",
   "checkinNoContacts": "Prvo dodajte kontakt da biste poslali provjeru",
-  "checkinSendFailed": "Provjera se nije mogla poslati"
+  "checkinSendFailed": "Provjera se nije mogla poslati",
+  "pushOffText": "Obavještenja nisu omogućena na ovom serveru, pa nove poruke neće probuditi ovaj uređaj dok je aplikacija zatvorena. Zamolite operatora servera da omogući obavještenja.",
+  "pushOffRoomText": "U ovoj sobi obavještenja ne mogu stizati dok je aplikacija zatvorena. Otvorite aplikaciju da provjerite nove poruke.",
+  "pushGuideBtn": "Ovaj server vodim sam",
+  "pushOffRoomBtn": "Dodajte vlastiti server",
+  "pushGuideTitle": "Omogućite obavještenja na svom serveru",
+  "pushGuideText": "Za obavještenja je potreban VAPID par ključeva na serveru. Generirajte par ključeva, postavite VAPID_PUBLIC_KEY i VAPID_PRIVATE_KEY kao tajne na svom serveru i ponovo ga pokrenite (vodič za vlastiti hosting ima tačne korake). Do tada ovaj server ne može slati obavještenja i nijedna postavka na ovom uređaju to ne može promijeniti.",
+  "settingsDisplay": "Prikaz",
+  "fontSizeLabel": "Veličina teksta",
+  "fontSizeStandard": "Standardna",
+  "fontSizeLarge": "Velika",
+  "fontSizeXLarge": "Vrlo velika",
+  "helpSetFontSize": "Mijenja veličinu teksta svuda u aplikaciji. Velika i Vrlo velika olakšavaju čitanje poruka i oznaka. Raste samo tekst — dugmad, razmaci i raspored ostaju iste veličine.",
+  "relayShareBtn": "Podijeli ovaj server",
+  "relayShareTitle": "Podijelite svoj server",
+  "relayShareNote": "Dajte ovaj niz za povezivanje (ili QR kod) nekome kome pomažete. Kada ga doda kao svoj server, moći će vas kontaktirati preko njega. Sadrži samo adresu servera i njegov javni ključ — bez lozinke i bez propusnice za naplatu.",
+  "helpSetShareRelay": "Prikazuje niz za povezivanje ovog servera i QR kod da ih predate nekome kome pomažete; on ga dodaje kao svoj server na svom uređaju. Niz sadrži samo adresu i javni ključ i nikada se ne stavlja u pozivne veze."
 }

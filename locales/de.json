@@ -1271,5 +1271,21 @@
   "checkinSent": "Meldung an {0} Kontakte gesendet",
   "checkinCooldown": "Zu früh — die nächste Meldung ist in {0} Min. möglich",
   "checkinNoContacts": "Fügen Sie zuerst einen Kontakt hinzu, um eine Meldung zu senden",
-  "checkinSendFailed": "Die Meldung konnte nicht gesendet werden"
+  "checkinSendFailed": "Die Meldung konnte nicht gesendet werden",
+  "pushOffText": "Benachrichtigungen sind auf diesem Server nicht aktiviert, daher wecken neue Nachrichten dieses Gerät nicht, solange die App geschlossen ist. Bitten Sie den Serverbetreiber, Benachrichtigungen zu aktivieren.",
+  "pushOffRoomText": "In diesem Raum können keine Benachrichtigungen ankommen, solange die App geschlossen ist. Öffnen Sie die App, um neue Nachrichten zu sehen.",
+  "pushGuideBtn": "Ich betreibe diesen Server selbst",
+  "pushOffRoomBtn": "Eigenen Server hinzufügen",
+  "pushGuideTitle": "Benachrichtigungen auf Ihrem Server aktivieren",
+  "pushGuideText": "Benachrichtigungen benötigen ein VAPID-Schlüsselpaar auf dem Server. Erzeugen Sie ein Schlüsselpaar, setzen Sie VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY als Secrets auf Ihrem Server und starten Sie ihn neu (die Anleitung zum Selbst-Hosting enthält die genauen Schritte). Bis dahin kann dieser Server keine Benachrichtigungen senden, und keine Einstellung auf diesem Gerät kann das ändern.",
+  "settingsDisplay": "Anzeige",
+  "fontSizeLabel": "Textgröße",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Groß",
+  "fontSizeXLarge": "Sehr groß",
+  "helpSetFontSize": "Ändert die Textgröße in der gesamten App. Groß und Sehr groß machen Nachrichten und Beschriftungen leichter lesbar. Nur der Text wird größer — Schaltflächen, Abstände und Layout behalten ihre Größe.",
+  "relayShareBtn": "Diesen Server teilen",
+  "relayShareTitle": "Teilen Sie Ihren Server",
+  "relayShareNote": "Geben Sie diese Verbindungszeichenfolge (oder den QR-Code) an eine Person, der Sie helfen. Wenn sie sie als ihren Server hinzufügt, kann sie Sie darüber erreichen. Sie enthält nur die Serveradresse und seinen öffentlichen Schlüssel — kein Passwort und keinen Abrechnungspass.",
+  "helpSetShareRelay": "Zeigt die Verbindungszeichenfolge dieses Servers und den QR-Code, damit Sie sie an eine Person weitergeben können, der Sie helfen; sie fügt ihn auf ihrem Gerät als eigenen Server hinzu. Die Zeichenfolge enthält nur Adresse und öffentlichen Schlüssel und wird niemals in Einladungslinks eingefügt."
 }

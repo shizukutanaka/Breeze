@@ -1264,5 +1264,21 @@
   "checkinSent": "Makluman dihantar kepada {0} kenalan",
   "checkinCooldown": "Terlalu awal — makluman seterusnya boleh dibuat dalam {0} min",
   "checkinNoContacts": "Tambah kenalan dahulu untuk menghantar makluman",
-  "checkinSendFailed": "Makluman tidak dapat dihantar"
+  "checkinSendFailed": "Makluman tidak dapat dihantar",
+  "pushOffText": "Pemberitahuan tidak diaktifkan pada pelayan ini, jadi mesej baharu tidak akan mengejutkan peranti ini semasa apl ditutup. Minta pengendali pelayan mengaktifkan pemberitahuan.",
+  "pushOffRoomText": "Di dalam bilik ini, pemberitahuan tidak dapat tiba semasa apl ditutup. Buka apl untuk menyemak mesej baharu.",
+  "pushGuideBtn": "Saya sendiri yang mengendalikan pelayan ini",
+  "pushOffRoomBtn": "Tambah pelayan anda sendiri",
+  "pushGuideTitle": "Aktifkan pemberitahuan pada pelayan anda",
+  "pushGuideText": "Pemberitahuan memerlukan sepasang kunci VAPID pada pelayan. Jana sepasang kunci, tetapkan VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY sebagai rahsia pada pelayan anda, dan mulakan semula pelayan (panduan pengehosan sendiri mempunyai langkah yang tepat). Sehingga itu pelayan ini tidak dapat menghantar pemberitahuan, dan tiada tetapan pada peranti ini yang dapat mengubahnya.",
+  "settingsDisplay": "Paparan",
+  "fontSizeLabel": "Saiz teks",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Besar",
+  "fontSizeXLarge": "Sangat besar",
+  "helpSetFontSize": "Mengubah saiz teks di seluruh aplikasi. Besar dan Sangat besar menjadikan mesej dan label lebih mudah dibaca. Hanya teks yang membesar — butang, jarak dan susun atur kekal pada saiznya.",
+  "relayShareBtn": "Kongsi server ini",
+  "relayShareTitle": "Kongsi server anda",
+  "relayShareNote": "Berikan rentetan sambungan ini (atau kod QR) kepada seseorang yang anda bantu. Apabila mereka menambahnya sebagai server mereka, mereka boleh menghubungi anda melaluinya. Ia hanya mengandungi alamat server dan kunci awamnya — tiada kata laluan dan tiada pas pengebilan.",
+  "helpSetShareRelay": "Memaparkan rentetan sambungan server ini dan kod QR supaya anda boleh memberikannya kepada seseorang yang anda bantu; mereka menambahnya sebagai server mereka sendiri pada peranti mereka. Rentetan itu hanya membawa alamat dan kunci awam, dan tidak pernah diletakkan di dalam pautan jemputan."
 }

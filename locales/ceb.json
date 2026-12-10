@@ -1271,5 +1271,21 @@
   "checkinSent": "Gipadala ang pagsusi sa {0} ka kontak",
   "checkinCooldown": "Sayo pa kaayo — ang sunod nga pagsusi mahimo sa {0} ka minuto",
   "checkinNoContacts": "Pagdugang una og kontak aron makapadala og pagsusi",
-  "checkinSendFailed": "Dili mapadala ang pagsusi"
+  "checkinSendFailed": "Dili mapadala ang pagsusi",
+  "pushOffText": "Ang mga pahibalo wala gi-enable niini nga server, busa ang bag-ong mga mensahe dili makapukaw niini nga device samtang sirado ang app. Hangyoa ang operator sa server nga i-enable ang mga pahibalo.",
+  "pushOffRoomText": "Niini nga kwarto, ang mga pahibalo dili makaabot samtang sirado ang app. Ablihi ang app aron susihon ang bag-ong mga mensahe.",
+  "pushGuideBtn": "Ako mismo ang nagpadagan niini nga server",
+  "pushOffRoomBtn": "Idugang ang imong kaugalingong server",
+  "pushGuideTitle": "I-enable ang mga pahibalo sa imong server",
+  "pushGuideText": "Ang mga pahibalo nanginahanglan og VAPID key pair sa server. Paghimo og key pair, ibutang ang VAPID_PUBLIC_KEY ug VAPID_PRIVATE_KEY isip mga sekreto sa imong server, ug i-restart kini (ang self-hosting guide adunay eksaktong mga lakang). Hangtod niadto, kini nga server dili makapadala og mga pahibalo, ug walay setting niini nga device ang makausab niana.",
+  "settingsDisplay": "Pagpakita",
+  "fontSizeLabel": "Gidak-on sa teksto",
+  "fontSizeStandard": "Sumbanan",
+  "fontSizeLarge": "Dako",
+  "fontSizeXLarge": "Dako kaayo",
+  "helpSetFontSize": "Nagbag-o sa gidak-on sa teksto bisan asa sa app. Ang Dako ug Dako kaayo makapasayon sa pagbasa sa mga mensahe ug mga label. Ang teksto ra ang modako — ang mga buton, gilay-on ug layout magpabilin sa ilang gidak-on.",
+  "relayShareBtn": "Ipaambit kini nga server",
+  "relayShareTitle": "Ipaambit ang imong server",
+  "relayShareNote": "Ihatag kini nga hugpong sa koneksyon (o ang QR code) sa usa ka tawo nga imong gitabangan. Kung idugang nila kini isip ilang server, makaabot sila kanimo pinaagi niini. Naglangkob lamang kini sa adres sa server ug sa publikong yawe niini — walay password ug walay billing pass.",
+  "helpSetShareRelay": "Nagpakita sa hugpong sa koneksyon niini nga server ug QR code aron imong mahatag sa usa ka tawo nga imong gitabangan; idugang nila kini isip ilang kaugalingong server sa ilang device. Ang hugpong nagdala lamang sa adres ug publikong yawe, ug dili gayod kini ibutang sulod sa mga link sa imbitasyon."
 }

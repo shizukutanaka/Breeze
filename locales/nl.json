@@ -1271,5 +1271,21 @@
   "checkinSent": "Melding verzonden naar {0} contacten",
   "checkinCooldown": "Te vroeg — de volgende melding is mogelijk over {0} min",
   "checkinNoContacts": "Voeg eerst een contact toe om een melding te sturen",
-  "checkinSendFailed": "De melding kon niet worden verzonden"
+  "checkinSendFailed": "De melding kon niet worden verzonden",
+  "pushOffText": "Meldingen zijn niet ingeschakeld op deze server, dus nieuwe berichten wekken dit apparaat niet terwijl de app gesloten is. Vraag de serverbeheerder om meldingen in te schakelen.",
+  "pushOffRoomText": "In deze kamer kunnen meldingen niet aankomen terwijl de app gesloten is. Open de app om te controleren op nieuwe berichten.",
+  "pushGuideBtn": "Ik beheer deze server zelf",
+  "pushOffRoomBtn": "Voeg je eigen server toe",
+  "pushGuideTitle": "Meldingen inschakelen op je server",
+  "pushGuideText": "Voor meldingen is een VAPID-sleutelpaar op de server nodig. Genereer een sleutelpaar, stel VAPID_PUBLIC_KEY en VAPID_PRIVATE_KEY in als geheimen op je server en start deze opnieuw (de handleiding voor zelf hosten bevat de exacte stappen). Tot dan kan deze server geen meldingen sturen, en geen enkele instelling op dit apparaat kan dat veranderen.",
+  "settingsDisplay": "Weergave",
+  "fontSizeLabel": "Tekstgrootte",
+  "fontSizeStandard": "Standaard",
+  "fontSizeLarge": "Groot",
+  "fontSizeXLarge": "Extra groot",
+  "helpSetFontSize": "Wijzigt de tekstgrootte in de hele app. Groot en Extra groot maken berichten en labels gemakkelijker te lezen. Alleen de tekst wordt groter — knoppen, afstand en indeling behouden hun grootte.",
+  "relayShareBtn": "Deel deze server",
+  "relayShareTitle": "Deel je server",
+  "relayShareNote": "Geef deze verbindingsreeks (of de QR-code) aan iemand die je helpt. Wanneer diegene hem als zijn server toevoegt, kan hij je erdoor bereiken. De reeks bevat alleen het serveradres en de openbare sleutel — geen wachtwoord en geen factureringspas.",
+  "helpSetShareRelay": "Toont de verbindingsreeks van deze server en de QR-code, zodat je ze kunt geven aan iemand die je helpt; diegene voegt hem op zijn apparaat toe als zijn eigen server. De reeks bevat alleen het adres en de openbare sleutel en wordt nooit in uitnodigingslinks geplaatst."
 }

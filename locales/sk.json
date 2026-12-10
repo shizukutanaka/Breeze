@@ -1285,5 +1285,21 @@
   "checkinSent": "Hlásenie odoslané {0} kontaktom",
   "checkinCooldown": "Príliš skoro — ďalšie hlásenie je možné o {0} min",
   "checkinNoContacts": "Ak chcete odoslať hlásenie, najprv pridajte kontakt",
-  "checkinSendFailed": "Hlásenie sa nepodarilo odoslať"
+  "checkinSendFailed": "Hlásenie sa nepodarilo odoslať",
+  "pushOffText": "Oznámenia nie sú na tomto serveri zapnuté, takže nové správy toto zariadenie neprebudia, keď je aplikácia zatvorená. Požiadajte prevádzkovateľa servera, aby oznámenia zapol.",
+  "pushOffRoomText": "V tejto miestnosti nemôžu oznámenia prichádzať, keď je aplikácia zatvorená. Otvorte aplikáciu a skontrolujte nové správy.",
+  "pushGuideBtn": "Tento server prevádzkujem sám",
+  "pushOffRoomBtn": "Pridať vlastný server",
+  "pushGuideTitle": "Zapnúť oznámenia na vašom serveri",
+  "pushGuideText": "Oznámenia potrebujú na serveri pár kľúčov VAPID. Vygenerujte pár kľúčov, nastavte VAPID_PUBLIC_KEY a VAPID_PRIVATE_KEY ako tajné údaje na svojom serveri a reštartujte ho (presné kroky nájdete v sprievodcovi vlastným hostingom). Dovtedy tento server nemôže oznámenia odosielať a žiadne nastavenie na tomto zariadení to nezmení.",
+  "settingsDisplay": "Zobrazenie",
+  "fontSizeLabel": "Veľkosť textu",
+  "fontSizeStandard": "Štandardná",
+  "fontSizeLarge": "Veľká",
+  "fontSizeXLarge": "Veľmi veľká",
+  "helpSetFontSize": "Mení veľkosť textu v celej aplikácii. Veľká a Veľmi veľká uľahčujú čítanie správ a popisov. Rastie iba text — tlačidlá, medzery a rozloženie si zachovávajú svoju veľkosť.",
+  "relayShareBtn": "Zdieľať tento server",
+  "relayShareTitle": "Zdieľajte svoj server",
+  "relayShareNote": "Dajte tento pripájací reťazec (alebo QR kód) niekomu, komu pomáhate. Keď si ho pridá ako svoj server, bude sa k vám cez neho môcť dostať. Obsahuje iba adresu servera a jeho verejný kľúč — žiadne heslo ani fakturačnú priepustku.",
+  "helpSetShareRelay": "Zobrazí pripájací reťazec tohto servera a QR kód, aby ste ich mohli odovzdať niekomu, komu pomáhate; pridá si ho ako svoj server na svojom zariadení. Reťazec nesie iba adresu a verejný kľúč a nikdy sa nevkladá do pozývacích odkazov."
 }

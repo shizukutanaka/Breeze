@@ -1271,5 +1271,21 @@
   "checkinSent": "Hoʻouna ʻia ka hōʻoia i nā pilina {0}",
   "checkinCooldown": "Mamua loa — hiki ke hōʻoia hou i {0} minuke",
   "checkinNoContacts": "E hoʻohui mua i kahi pilina e hoʻouna i ka hōʻoia",
-  "checkinSendFailed": "ʻAʻole hiki ke hoʻouna i ka hōʻoia"
+  "checkinSendFailed": "ʻAʻole hiki ke hoʻouna i ka hōʻoia",
+  "pushOffText": "ʻAʻole i hoʻā ʻia nā hoʻolaha ma kēia kikowaena, no laila ʻaʻole e hoʻāla nā leka hou i kēia mea hana i ka wā e pani ʻia ai ka polokalamu. E noi aku i ka mea hoʻokele kikowaena e hoʻā i nā hoʻolaha.",
+  "pushOffRoomText": "Ma kēia lumi, ʻaʻole hiki i nā hoʻolaha ke hōʻea mai i ka wā e pani ʻia ai ka polokalamu. E wehe i ka polokalamu e nānā i nā leka hou.",
+  "pushGuideBtn": "Naʻu ponoʻī e hoʻokele i kēia kikowaena",
+  "pushOffRoomBtn": "E hoʻohui i kāu kikowaena ponoʻī",
+  "pushGuideTitle": "E hoʻā i nā hoʻolaha ma kāu kikowaena",
+  "pushGuideText": "Pono nā hoʻolaha i kekahi pālua kī VAPID ma ke kikowaena. E hana i kekahi pālua kī, e hoʻonoho iā VAPID_PUBLIC_KEY a me VAPID_PRIVATE_KEY ma ke ʻano he mau mea huna ma kāu kikowaena, a e hoʻomaka hou iā ia (aia nā ʻanuʻu pololei ma ke alakaʻi hoʻokipa ponoʻī). A hiki i ia manawa, ʻaʻole hiki i kēia kikowaena ke hoʻouna i nā hoʻolaha, a ʻaʻole hiki i kekahi hoʻonohonoho ma kēia mea hana ke hoʻololi i ia mea.",
+  "settingsDisplay": "Hōʻike",
+  "fontSizeLabel": "Nui o ka kikokikona",
+  "fontSizeStandard": "Maʻamau",
+  "fontSizeLarge": "Nui",
+  "fontSizeXLarge": "Nui loa",
+  "helpSetFontSize": "Hoʻololi i ka nui o ka kikokikona ma nā wahi a pau o ka polokalamu. ʻO ka Nui a me ka Nui loa e maʻalahi ai ka heluhelu ʻana i nā memo a me nā lepili. ʻO ka kikokikona wale nō ka ulu — mālama nā pihi, ke ākea a me ka hoʻolālā i ko lākou nui.",
+  "relayShareBtn": "Kaʻana like i kēia kikowaena",
+  "relayShareTitle": "Kaʻana like i kāu kikowaena",
+  "relayShareNote": "Hāʻawi i kēia kaula hoʻohui (a i ʻole ke code QR) i kekahi āu e kōkua nei. Ke hoʻohui lākou iā ia ma ke ʻano he kikowaena na lākou, hiki iā lākou ke kipa iā ʻoe ma o ia. Aia wale nō ka helu wahi o ke kikowaena a me kona kī lehulehu — ʻaʻohe ʻōlelo huna a ʻaʻohe pass bila.",
+  "helpSetShareRelay": "Hōʻike i ke kaula hoʻohui o kēia kikowaena a me ke code QR i hiki iā ʻoe ke hāʻawi iā lāua i kekahi āu e kōkua nei; hoʻohui lākou iā ia ma ke ʻano he kikowaena na lākou ma kā lākou hāmeʻa. Aia wale nō ka helu wahi a me ke kī lehulehu i loko o ke kaula, a ʻaʻole loa e hoʻokomo ʻia i loko o nā loulou kono."
 }

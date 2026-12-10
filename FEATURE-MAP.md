@@ -264,6 +264,7 @@
 | パニック | Ctrl+Shift+Backspace／`/panic`／3 本指タッチ／5 連タップ | `executePanic` | |
 | オフライン表示 | 自動 | `#offline-bar` | |
 | 配信停滞ヒント | 自動バナー | `server-hints.js` の `deliveryStuck` | |
+| 通知の自己診断 | 自動バナー（入力欄の上、delivery-hint と同じ作りの動的要素） | `server-hints.js` の `pushUnavailable`／`updatePushHint` | 通知許可済みなのに全リレーで push 未設定（`/api/health` の `features.push` が false）のときだけ表示。未取得（null）は「無効」と断定しない。部屋参加のみの構成では参加直後に一度だけトーストで知らせる |
 
 ### 2.12 課金ゲートウェイ（オペレータ課金）
 
@@ -401,6 +402,7 @@
 | ローカルルーム行 | `data-action="stop-local-room"` | ルーム参加/ホスト中のみ表示 |
 | リレー一覧行 | `data-action="remove-relay"`、`data-relay-status`、`data-relay-fp` | リレーごとに生成 |
 | リレー追加 | `data-action="add-relay"` | 接続文字列の自動テスト成功時のみ追加可（fingerprint は結果表示） |
+| 置き場所の手渡し | `data-action="share-relay"` | 支援者が自分のリレーの接続文字列と QR を相手に渡す画面（`setup-flow.js` の `createRelayShareFlow`／`buildRelayConnectString`）。文字列はアドレスと公開鍵（pin）のみで課金パスを含まない。招待リンクには入れない |
 | fanout | `data-setting="fanout"`（`_settings.fanout`、1–3） | select |
 | 電力モード | `data-setting="power-mode"`（`_settings.powerMode`、auto/normal/saver/emergency） | |
 | リレーオンリー | `data-setting="relay-only"`（`_settings.relayOnly`） | |
@@ -435,6 +437,12 @@
 | 項目 | 識別子 | 備考 |
 |---|---|---|
 | アプリをインストール | `data-action="install-app"`（`#settings-install-btn`） | standalone/Electron では非表示 |
+
+### 4.12 表示（`settingsDisplay`、パネル上はサウンドと通知の間）
+
+| 設定キー | 表示名 | 備考 |
+|---|---|---|
+| `font-size` | `fontSizeLabel` | select: standard/large/xlarge（`fontSizeStandard` 等）。保存は localStorage `brz-font-size`（`_settings` ではない）。実体は index.html の `html[data-font-scale]` による `--fs-*` 6変数の上書きで、レイアウト寸法には触れない。適用は `settings-view.js` の `applyFontScale`／`storedFontScale`、起動時にも bridge 経由で即適用 |
 
 ---
 

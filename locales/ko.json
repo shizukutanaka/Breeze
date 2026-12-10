@@ -1264,5 +1264,21 @@
   "checkinSent": "연락처 {0}곳에 보냈습니다",
   "checkinCooldown": "너무 빠릅니다 — 다음 확인은 {0}분 후에 가능합니다",
   "checkinNoContacts": "안부를 보내려면 먼저 연락처를 추가하세요",
-  "checkinSendFailed": "안부를 보낼 수 없었습니다"
+  "checkinSendFailed": "안부를 보낼 수 없었습니다",
+  "pushOffText": "이 서버에서는 알림이 활성화되어 있지 않아, 앱이 닫혀 있는 동안 새 메시지가 이 기기를 깨우지 않습니다. 서버 운영자에게 알림 활성화를 요청하세요.",
+  "pushOffRoomText": "이 방에서는 앱이 닫혀 있는 동안 알림이 도착할 수 없습니다. 앱을 열어 새 메시지를 확인하세요.",
+  "pushGuideBtn": "이 서버는 제가 직접 운영합니다",
+  "pushOffRoomBtn": "내 서버 추가하기",
+  "pushGuideTitle": "내 서버에서 알림 활성화하기",
+  "pushGuideText": "알림에는 서버에 VAPID 키 쌍이 필요합니다. 키 쌍을 생성하고 VAPID_PUBLIC_KEY와 VAPID_PRIVATE_KEY를 서버의 비밀 값으로 설정한 뒤 서버를 재시작하세요(셀프 호스팅 가이드에 정확한 단계가 있습니다). 그전까지 이 서버는 알림을 보낼 수 없으며, 이 기기의 어떤 설정으로도 바꿀 수 없습니다.",
+  "settingsDisplay": "표시",
+  "fontSizeLabel": "글자 크기",
+  "fontSizeStandard": "표준",
+  "fontSizeLarge": "크게",
+  "fontSizeXLarge": "아주 크게",
+  "helpSetFontSize": "앱 전체의 글자 크기를 바꿉니다. 크게와 아주 크게에서는 메시지와 라벨을 읽기 쉬워집니다. 커지는 것은 글자뿐이며 버튼, 간격, 배치는 크기가 그대로 유지됩니다.",
+  "relayShareBtn": "이 서버 공유하기",
+  "relayShareTitle": "내 서버 공유하기",
+  "relayShareNote": "돕고 있는 사람에게 이 연결 문자열(또는 QR 코드)을 건네세요. 상대가 자신의 서버로 추가하면 이 서버를 통해 연락할 수 있습니다. 서버 주소와 공개 키만 들어 있으며, 비밀번호나 결제 패스는 없습니다.",
+  "helpSetShareRelay": "돕고 있는 사람에게 건넬 수 있도록 이 서버의 연결 문자열과 QR 코드를 표시합니다. 상대는 자신의 기기에 자신의 서버로 추가합니다. 문자열에는 주소와 공개 키만 들어 있으며, 초대 링크 안에 넣는 일은 없습니다."
 }

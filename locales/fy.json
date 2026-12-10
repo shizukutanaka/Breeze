@@ -1271,5 +1271,21 @@
   "checkinSent": "Kontrôle stjoerd nei {0} kontakten",
   "checkinCooldown": "Te betiid — de folgjende kontrôle is mooglik oer {0} min",
   "checkinNoContacts": "Foegje earst in kontakt ta om in kontrôle te stjoeren",
-  "checkinSendFailed": "De kontrôle koe net stjoerd wurde"
+  "checkinSendFailed": "De kontrôle koe net stjoerd wurde",
+  "pushOffText": "Meldingen binne net ynskeakele op dizze server, dus nije berjochten sille dit apparaat net wekker meitsje salang’t de app sluten is. Freegje de serverbehearder om meldingen yn te skeakeljen.",
+  "pushOffRoomText": "Yn dizze keamer kinne meldingen net oankomme salang’t de app sluten is. Iepenje de app om op nije berjochten te kontrolearjen.",
+  "pushGuideBtn": "Ik behear dizze server sels",
+  "pushOffRoomBtn": "Foegje jo eigen server ta",
+  "pushGuideTitle": "Meldingen ynskeakelje op jo server",
+  "pushGuideText": "Meldingen hawwe in VAPID-kaaipear op de server nedich. Generearje in kaaipear, stel VAPID_PUBLIC_KEY en VAPID_PRIVATE_KEY yn as geheimen op jo server, en start him opnij (de sels-hostinggids hat de krekte stappen). Oant dan kin dizze server gjin meldingen stjoere, en gjin ynstelling op dit apparaat kin dat feroarje.",
+  "settingsDisplay": "Werjefte",
+  "fontSizeLabel": "Tekstgrutte",
+  "fontSizeStandard": "Standert",
+  "fontSizeLarge": "Grut",
+  "fontSizeXLarge": "Hiel grut",
+  "helpSetFontSize": "Feroaret de tekstgrutte oeral yn de app. Grut en Hiel grut meitsje berjochten en labels makliker te lêzen. Allinnich de tekst wurdt grutter — knoppen, spaasjes en yndieling behâlde har grutte.",
+  "relayShareBtn": "Diel dizze server",
+  "relayShareTitle": "Diel dyn server",
+  "relayShareNote": "Jou dizze ferbiningsstring (of de QR-koade) oan ien dy'tsto helpst. As se it as har server tafoegje, kinne se dy der troch berikke. It befettet allinnich it serveradres en de iepenbiere kaai — gjin wachtwurd en gjin faktuerpas.",
+  "helpSetShareRelay": "Lit de ferbiningsstring fan dizze server en de QR-koade sjen, sadatsto se jaan kinst oan ien dy'tsto helpst; se foegje it as har eigen server op har apparaat ta. De string befettet allinnich it adres en de iepenbiere kaai en wurdt nea yn útnoegingslinks pleatst."
 }

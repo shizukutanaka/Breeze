@@ -1271,5 +1271,21 @@
   "checkinSent": "Aviso enviado para {0} contactos",
   "checkinCooldown": "Demasiado cedo — o próximo aviso é possível em {0} min",
   "checkinNoContacts": "Adicione primeiro um contacto para enviar um aviso",
-  "checkinSendFailed": "Não foi possível enviar o aviso"
+  "checkinSendFailed": "Não foi possível enviar o aviso",
+  "pushOffText": "As notificações não estão ativadas neste servidor, portanto as mensagens novas não vão despertar este dispositivo enquanto a aplicação estiver fechada. Peça ao operador do servidor para ativar as notificações.",
+  "pushOffRoomText": "Nesta sala, as notificações não podem chegar enquanto a aplicação está fechada. Abra a aplicação para verificar mensagens novas.",
+  "pushGuideBtn": "Eu próprio administro este servidor",
+  "pushOffRoomBtn": "Adicione o seu próprio servidor",
+  "pushGuideTitle": "Ativar notificações no seu servidor",
+  "pushGuideText": "As notificações precisam de um par de chaves VAPID no servidor. Gere um par de chaves, defina VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY como segredos no seu servidor e reinicie-o (o guia de autoalojamento tem os passos exatos). Até lá, este servidor não pode enviar notificações, e nenhuma definição neste dispositivo pode alterar isso.",
+  "settingsDisplay": "Visualização",
+  "fontSizeLabel": "Tamanho do texto",
+  "fontSizeStandard": "Padrão",
+  "fontSizeLarge": "Grande",
+  "fontSizeXLarge": "Muito grande",
+  "helpSetFontSize": "Altera o tamanho do texto em toda a aplicação. Grande e Muito grande facilitam a leitura de mensagens e etiquetas. Só o texto cresce — os botões, o espaçamento e o esquema mantêm o seu tamanho.",
+  "relayShareBtn": "Partilhar este servidor",
+  "relayShareTitle": "Partilhe o seu servidor",
+  "relayShareNote": "Entregue esta cadeia de ligação (ou o código QR) a alguém que está a ajudar. Quando a adicionar como servidor dele, poderá contactá-lo através dele. Contém apenas o endereço do servidor e a sua chave pública — sem palavra-passe e sem passe de faturação.",
+  "helpSetShareRelay": "Mostra a cadeia de ligação deste servidor e o código QR para que possa entregá-los a alguém que está a ajudar; a pessoa adiciona-o como o seu próprio servidor no seu dispositivo. A cadeia contém apenas o endereço e a chave pública, e nunca é colocada dentro de ligações de convite."
 }

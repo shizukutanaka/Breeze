@@ -1271,5 +1271,21 @@
   "checkinSent": "Ogeysiiska waxaa loo diray {0} xiriir",
   "checkinCooldown": "Aad u dhaqso — ogeysiiska xiga wuxuu suurtagal yahay {0} daqiiqo gudahood",
   "checkinNoContacts": "Ku dar xiriir marka hore si aad u dirto ogeysiis",
-  "checkinSendFailed": "Ogeysiiska lama diri karin"
+  "checkinSendFailed": "Ogeysiiska lama diri karin",
+  "pushOffText": "Ogeysiisyada laguma shidna server-kan, sidaas darteed farriimaha cusub ma toosin doonaan qalabkan inta app-ku xiran yahay. Weydii hawl-wadeenka server-ka inuu shido ogeysiisyada.",
+  "pushOffRoomText": "Qolkan, ogeysiisyadu ma iman karaan inta app-ku xiran yahay. Fur app-ka si aad u hubiso farriimaha cusub.",
+  "pushGuideBtn": "Aniga ayaa maamula server-kan",
+  "pushOffRoomBtn": "Ku dar server-kaaga",
+  "pushGuideTitle": "Ku shid ogeysiisyada server-kaaga",
+  "pushGuideText": "Ogeysiisyadu waxay u baahan yihiin lamaane fure VAPID ah server-ka. Samee lamaane fure, dhig VAPID_PUBLIC_KEY iyo VAPID_PRIVATE_KEY sir ahaan server-kaaga, dibna u bilow (hagaha is-maamulku wuxuu leeyahay tallaabooyinka saxda ah). Ilaa wakhtigaas server-kan ma diri karo ogeysiisyo, mana jiro habayn qalabkan saaran oo beddeli karta.",
+  "settingsDisplay": "Muujinta",
+  "fontSizeLabel": "Cabbirka qoraalka",
+  "fontSizeStandard": "Caadi",
+  "fontSizeLarge": "Weyn",
+  "fontSizeXLarge": "Aad u weyn",
+  "helpSetFontSize": "Waxay beddeshaa cabbirka qoraalka meel kasta oo app-ka ah. Weyn iyo Aad u weyn waxay fududeeyaan akhrinta fariimaha iyo calaamadaha. Qoraalka oo keliya ayaa weynaada — badhamada, kala fogaanshaha iyo qaabku waxay hayaan cabbirkooda.",
+  "relayShareBtn": "La wadaag server-kan",
+  "relayShareTitle": "La wadaag server-kaaga",
+  "relayShareNote": "Sii xadhigga isku xirka (ama koodhka QR) qof aad caawinayso. Marka uu ku daro server-kiisa ahaan, wuu kula soo xiriiri karaa isaga. Waxa ku jira oo keliya cinwaanka server-ka iyo furihiisa dadweynaha — ma laha eray sir ah iyo baas biil toona.",
+  "helpSetShareRelay": "Waxay muujisaa xadhigga isku xirka server-kan iyo koodhka QR si aad u siiso qof aad caawinayso; wuxuu ku daraa server-kiisa ahaan qalabkiisa. Xadhiggu wuxuu sidaa oo keliya cinwaanka iyo furaha dadweynaha, mana lagu dhex geliyo xiriiriyeyaasha martiqaadka."
 }

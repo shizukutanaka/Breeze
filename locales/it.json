@@ -1271,5 +1271,21 @@
   "checkinSent": "Avviso inviato a {0} contatti",
   "checkinCooldown": "Troppo presto — il prossimo avviso è possibile tra {0} min",
   "checkinNoContacts": "Aggiungi prima un contatto per inviare un avviso",
-  "checkinSendFailed": "Impossibile inviare l'avviso"
+  "checkinSendFailed": "Impossibile inviare l'avviso",
+  "pushOffText": "Le notifiche non sono attivate su questo server, quindi i nuovi messaggi non riattiveranno questo dispositivo mentre l’app è chiusa. Chieda all’operatore del server di attivare le notifiche.",
+  "pushOffRoomText": "In questa stanza, le notifiche non possono arrivare mentre l’app è chiusa. Apra l’app per controllare i nuovi messaggi.",
+  "pushGuideBtn": "Gestisco io stesso questo server",
+  "pushOffRoomBtn": "Aggiunga il suo server",
+  "pushGuideTitle": "Attivare le notifiche sul suo server",
+  "pushGuideText": "Le notifiche richiedono una coppia di chiavi VAPID sul server. Generi una coppia di chiavi, imposti VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY come segreti sul suo server e lo riavvii (la guida all’auto-hosting contiene i passaggi esatti). Fino ad allora questo server non può inviare notifiche, e nessuna impostazione su questo dispositivo può cambiarlo.",
+  "settingsDisplay": "Visualizzazione",
+  "fontSizeLabel": "Dimensione testo",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Grande",
+  "fontSizeXLarge": "Molto grande",
+  "helpSetFontSize": "Cambia la dimensione del testo in tutta l'app. Grande e Molto grande rendono messaggi ed etichette più facili da leggere. Cresce solo il testo: pulsanti, spaziatura e layout mantengono la loro dimensione.",
+  "relayShareBtn": "Condividi questo server",
+  "relayShareTitle": "Condividi il tuo server",
+  "relayShareNote": "Consegna questa stringa di connessione (o il codice QR) a una persona che stai aiutando. Quando la aggiungerà come proprio server, potrà raggiungerti tramite esso. Contiene solo l'indirizzo del server e la sua chiave pubblica: nessuna password e nessun pass di fatturazione.",
+  "helpSetShareRelay": "Mostra la stringa di connessione di questo server e il codice QR in modo da poterli consegnare a una persona che stai aiutando; la aggiunge come proprio server sul suo dispositivo. La stringa contiene solo l'indirizzo e la chiave pubblica e non viene mai inserita nei link di invito."
 }

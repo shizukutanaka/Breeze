@@ -1271,5 +1271,21 @@
   "checkinSent": "Willay {0} kontaktukunaman apachisqa",
   "checkinCooldown": "Anchata utqaylla — qatiqnin willay {0} minutopi atikun",
   "checkinNoContacts": "Willayta apachinaykipaq ñaupaqta huk kontaktuta yapay",
-  "checkinSendFailed": "Manan willayta apachiyta atirqanichu"
+  "checkinSendFailed": "Manan willayta apachiyta atirqanichu",
+  "pushOffText": "Willaykunaka manam kay servidorpi purichisqachu, chayrayku musuq mensajekunaqa manam kay dispositivota rikch’arichinqachu app wisq’asqa kaptin. Servidorpa operadorninta mañakuy willaykunata purichinampaq.",
+  "pushOffRoomText": "Kay cuartopiqa, willaykunaka manam chayamunmanchu app wisq’asqa kaptinqa. App-ta kichay musuq mensajekunata qhawanaykipaq.",
+  "pushGuideBtn": "Ñuqam kay servidorta purichini",
+  "pushOffRoomBtn": "Kikin servidorniykita yapay",
+  "pushGuideTitle": "Servidorniykipi willaykunata purichiy",
+  "pushGuideText": "Willaykunaka servidorpi VAPID llavipa iskaynintam munan. Huk llavipa iskayninta ruwakuy, VAPID_PUBLIC_KEY-tawan VAPID_PRIVATE_KEY-ta servidorniykipi pakasqakunata hina churakuy, chaymanta musuqmanta qallarichiy (kikin-hosting qillqaqa chiqan staposta charin). Chaykamaqa kay servidorqa manam willaykunata apachiyta atinqachu, nitaq kay dispositivopi ima churaypas chayta t’ikrayta atinqachu.",
+  "settingsDisplay": "Rikuchiy",
+  "fontSizeLabel": "Qillqa sayay",
+  "fontSizeStandard": "Kikin",
+  "fontSizeLarge": "Hatun",
+  "fontSizeXLarge": "Anchata hatun",
+  "helpSetFontSize": "Tukuy aplikasyunpi qillqap sayayninta hukniran. Hatunwan Anchata hatunwan willakuykunata, unanchakunata ñawiyta facilta ruwan. Qillqalla hatunyamun — butunkuna, karunchay, churaynin sayayninta waqaychan.",
+  "relayShareBtn": "Kay servidorta quykuy",
+  "relayShareTitle": "Servidorniyki quykuy",
+  "relayShareNote": "Kay tinkiy seqeta (utaq QR codigota) yanapashasqayki runaman quy. Payqa servidornin hina yapaptinqa, chayrayku qanman chayayta atinqa. Servidorpa direccionninwan llaves publicallan kan — contraseña mana kanchu, facturación pasepas mana kanchu.",
+  "helpSetShareRelay": "Kay servidorpa tinkiy seqenta QR codigontawan rikuchin, yanapashasqayki runaman qunaykipaq; payqa aparatunpi servidornin hina yapan. Seqepi direccionwan llaves publicalla kan, manataq haykapipas invitación enlacekunaman churakunchu."
 }

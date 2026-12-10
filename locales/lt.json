@@ -1285,5 +1285,21 @@
   "checkinSent": "Pranešimas išsiųstas {0} kontaktų",
   "checkinCooldown": "Per anksti — kitas pranešimas galimas po {0} min",
   "checkinNoContacts": "Kad išsiųstumėte pranešimą, pirmiausia pridėkite kontaktą",
-  "checkinSendFailed": "Pranešimo išsiųsti nepavyko"
+  "checkinSendFailed": "Pranešimo išsiųsti nepavyko",
+  "pushOffText": "Pranešimai šiame serveryje neįjungti, todėl naujos žinutės nepažadins šio įrenginio, kol programa uždaryta. Paprašykite serverio operatoriaus įjungti pranešimus.",
+  "pushOffRoomText": "Šiame kambaryje pranešimai negali atvykti, kol programa uždaryta. Atidarykite programą, kad patikrintumėte naujas žinutes.",
+  "pushGuideBtn": "Šį serverį administruoju pats",
+  "pushOffRoomBtn": "Pridėkite savo serverį",
+  "pushGuideTitle": "Įjungti pranešimus savo serveryje",
+  "pushGuideText": "Pranešimams serveryje reikalinga VAPID raktų pora. Sugeneruokite raktų porą, nustatykite VAPID_PUBLIC_KEY ir VAPID_PRIVATE_KEY kaip paslaptis savo serveryje ir paleiskite jį iš naujo (savarankiško talpinimo vadove yra tikslūs veiksmai). Iki tol šis serveris negali siųsti pranešimų, ir joks šio įrenginio nustatymas to pakeisti negali.",
+  "settingsDisplay": "Rodymas",
+  "fontSizeLabel": "Teksto dydis",
+  "fontSizeStandard": "Įprastas",
+  "fontSizeLarge": "Didelis",
+  "fontSizeXLarge": "Labai didelis",
+  "helpSetFontSize": "Keičia teksto dydį visoje programėlėje. Didelis ir Labai didelis palengvina pranešimų ir žymų skaitymą. Didėja tik tekstas — mygtukai, tarpai ir išdėstymas išlaiko savo dydį.",
+  "relayShareBtn": "Bendrinti šį serverį",
+  "relayShareTitle": "Bendrinkite savo serverį",
+  "relayShareNote": "Duokite šią prisijungimo eilutę (arba QR kodą) asmeniui, kuriam padedate. Kai jis pridės ją kaip savo serverį, galės jus pasiekti per jį. Joje yra tik serverio adresas ir jo viešasis raktas — jokio slaptažodžio ir jokio atsiskaitymo leidimo.",
+  "helpSetShareRelay": "Rodo šio serverio prisijungimo eilutę ir QR kodą, kad galėtumėte juos perduoti asmeniui, kuriam padedate; jis prideda jį kaip savo serverį savo įrenginyje. Eilutėje yra tik adresas ir viešasis raktas, ir ji niekada nededama į kvietimų nuorodas."
 }

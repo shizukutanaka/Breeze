@@ -1285,5 +1285,21 @@
   "checkinSent": "Obvestilo poslano {0} stikom",
   "checkinCooldown": "Prezgodaj — naslednje obvestilo je mogoče čez {0} min",
   "checkinNoContacts": "Najprej dodajte stik, da pošljete obvestilo",
-  "checkinSendFailed": "Obvestila ni bilo mogoče poslati"
+  "checkinSendFailed": "Obvestila ni bilo mogoče poslati",
+  "pushOffText": "Obvestila na tem strežniku niso omogočena, zato nova sporočila ne bodo prebudila te naprave, ko je aplikacija zaprta. Prosite operaterja strežnika, naj omogoči obvestila.",
+  "pushOffRoomText": "V tej sobi obvestila ne morejo prispeti, ko je aplikacija zaprta. Odprite aplikacijo, da preverite nova sporočila.",
+  "pushGuideBtn": "Ta strežnik upravljam sam",
+  "pushOffRoomBtn": "Dodajte svoj strežnik",
+  "pushGuideTitle": "Omogočite obvestila na svojem strežniku",
+  "pushGuideText": "Obvestila potrebujejo par ključev VAPID na strežniku. Ustvarite par ključev, nastavite VAPID_PUBLIC_KEY in VAPID_PRIVATE_KEY kot skrivnosti na svojem strežniku in ga znova zaženite (vodnik za lastno gostovanje vsebuje natančne korake). Do takrat ta strežnik ne more pošiljati obvestil in nobena nastavitev na tej napravi tega ne more spremeniti.",
+  "settingsDisplay": "Prikaz",
+  "fontSizeLabel": "Velikost besedila",
+  "fontSizeStandard": "Običajna",
+  "fontSizeLarge": "Velika",
+  "fontSizeXLarge": "Zelo velika",
+  "helpSetFontSize": "Spremeni velikost besedila povsod v aplikaciji. Velika in Zelo velika olajšata branje sporočil in oznak. Raste samo besedilo — gumbi, razmiki in postavitev ohranijo svojo velikost.",
+  "relayShareBtn": "Deli ta strežnik",
+  "relayShareTitle": "Delite svoj strežnik",
+  "relayShareNote": "Dajte ta povezovalni niz (ali kodo QR) nekomu, ki mu pomagate. Ko ga bo dodal kot svoj strežnik, vas bo lahko dosegel prek njega. Vsebuje samo naslov strežnika in njegov javni ključ — brez gesla in brez prepustnice za obračun.",
+  "helpSetShareRelay": "Prikaže povezovalni niz tega strežnika in kodo QR, da ju lahko izročite nekomu, ki mu pomagate; doda ga kot svoj strežnik v svoji napravi. Niz vsebuje samo naslov in javni ključ in se nikoli ne vstavi v povabila."
 }

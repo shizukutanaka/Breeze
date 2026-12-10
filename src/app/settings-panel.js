@@ -66,6 +66,8 @@ export function settingsPanelHtml(v) {
     + section(t('settingsSound'),
       check('notif-sound', 'message', t('notifSound'), v.notifSound)
       + check('send-sound', 'send', t('sendSound'), v.sendSound))
+    + section(t('settingsDisplay'),
+      selectRow('font-size', 'message', t('fontSizeLabel'), options([['standard', 'fontSizeStandard'], ['large', 'fontSizeLarge'], ['xlarge', 'fontSizeXLarge']], v.fontSize || 'standard')))
     + section(t('settingsNotif'),
       selectRow('notification-privacy', 'lock', t('notifPrivacyLabel'), options([['generic', 'notifPrivacyGeneric'], ['name', 'notifPrivacyName'], ['preview', 'notifPrivacyPreview']], v.notificationPrivacy || 'generic'))
       + `<div class="settings-note">${esc(t('notifPrivacyHelp'))}</div>`
@@ -86,6 +88,7 @@ export function settingsPanelHtml(v) {
       + action('migrate-device', 'arrow-up', t('migrateDeviceBtn')))
     + section(t('settingsRelays'), roomRow + relayRows
       + action('add-relay', 'plus', t('relayAddBtn'))
+      + action('share-relay', 'users', t('relayShareBtn'))
       + selectRow('fanout', 'users', t('relayFanoutLabel'), fanoutOpts)
       + selectRow('power-mode', 'sun', t('powerModeLabel'), options(POWER_MODES, v.powerMode))
       + check('relay-only', 'lock', t('relayOnly'), v.relayOnly)

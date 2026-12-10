@@ -1271,5 +1271,21 @@
   "checkinSent": "Abisua {0} kontakturi bidali zaie",
   "checkinCooldown": "Goizegi — hurrengo abisua {0} minutu barru egin daiteke",
   "checkinNoContacts": "Gehitu kontaktu bat lehenik abisu bat bidaltzeko",
-  "checkinSendFailed": "Ezin izan da abisua bidali"
+  "checkinSendFailed": "Ezin izan da abisua bidali",
+  "pushOffText": "Jakinarazpenak ez daude gaituta zerbitzari honetan, beraz, mezu berriek ez dute gailu hau esnatuko aplikazioa itxita dagoen bitartean. Eskatu zerbitzariaren operadoreari jakinarazpenak gaitzeko.",
+  "pushOffRoomText": "Gela honetan, jakinarazpenak ezin dira iritsi aplikazioa itxita dagoen bitartean. Ireki aplikazioa mezu berriak dauden egiaztatzeko.",
+  "pushGuideBtn": "Nik neuk kudeatzen dut zerbitzari hau",
+  "pushOffRoomBtn": "Gehitu zure zerbitzaria",
+  "pushGuideTitle": "Gaitu jakinarazpenak zure zerbitzarian",
+  "pushGuideText": "Jakinarazpenek VAPID gako-pare bat behar dute zerbitzarian. Sortu gako-pare bat, ezarri VAPID_PUBLIC_KEY eta VAPID_PRIVATE_KEY sekretu gisa zure zerbitzarian, eta berrabiarazi (auto-ostatatze gidak urrats zehatzak ditu). Ordura arte zerbitzari honek ezin ditu jakinarazpenak bidali, eta gailu honetako ezarpen bakar batek ere ezin du hori aldatu.",
+  "settingsDisplay": "Bistaratu",
+  "fontSizeLabel": "Testuaren tamaina",
+  "fontSizeStandard": "Estandarra",
+  "fontSizeLarge": "Handia",
+  "fontSizeXLarge": "Oso handia",
+  "helpSetFontSize": "Aplikazio osoan testuaren tamaina aldatzen du. Handiak eta Oso handiak mezuak eta etiketak irakurtzea errazten dute. Testua bakarrik hazten da — botoiek, tarteek eta diseinuak beren tamaina mantentzen dute.",
+  "relayShareBtn": "Partekatu zerbitzari hau",
+  "relayShareTitle": "Partekatu zure zerbitzaria",
+  "relayShareNote": "Eman konexio-kate hau (edo QR kodea) laguntzen ari zaren norbaiti. Bere zerbitzari gisa gehitzen duenean, haren bidez zurekin harremanetan jarri ahal izango da. Zerbitzariaren helbidea eta haren gako publikoa soilik ditu: ez pasahitzik, ez fakturazio-paserik.",
+  "helpSetShareRelay": "Zerbitzari honen konexio-katea eta QR kodea erakusten ditu, laguntzen ari zaren norbaiti emateko; bere gailuan bere zerbitzari gisa gehitzen du. Kateak helbidea eta gako publikoa soilik daramatza, eta ez da inoiz gonbidapen-esteken barruan jartzen."
 }

@@ -10,6 +10,7 @@ export const SETTINGS_HELP_MAP = Object.freeze({
     fanout: 'helpSetFanout',
     focus: 'helpSetFocus',
     'focus-strict': 'helpSetFocusStrict',
+    'font-size': 'helpSetFontSize',
     'hide-rr': 'helpSetHideRr',
     'hide-typing': 'helpSetHideTyping',
     'kt-block': 'helpSetKtBlock',
@@ -45,6 +46,7 @@ export const SETTINGS_HELP_MAP = Object.freeze({
     restore: 'helpSetRestore',
     'restore-file': 'helpSetRestoreFile',
     'save-display-name': 'helpSetSaveDisplayName',
+    'share-relay': 'helpSetShareRelay',
     'tab-move': 'helpSetTabOrder',
   }),
 });

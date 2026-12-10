@@ -1271,5 +1271,21 @@
   "checkinSent": "Chidziwitso chatumizidwa kwa anthu {0}",
   "checkinCooldown": "Mwachangu kwambiri — chidziwitso chotsatira chingatumizidwe mu mphindi {0}",
   "checkinNoContacts": "Onjezani munthu poyamba kuti mutumize chidziwitso",
-  "checkinSendFailed": "Chidziwitso sichinatumizidwe"
+  "checkinSendFailed": "Chidziwitso sichinatumizidwe",
+  "pushOffText": "Zidziwitso sizinayatsidwe pa seva iyi, kotero mauthenga atsopano sadzautsa chipangizo ichi pamene pulogalamu yatsekedwa. Funsani woyang’anira seva kuti ayatsenso zidziwitso.",
+  "pushOffRoomText": "M’chipinda chino, zidziwitso sizingafike pamene pulogalamu yatsekedwa. Tsegulani pulogalamu kuti muone mauthenga atsopano.",
+  "pushGuideBtn": "Ndimayendetsa seva iyi ndekha",
+  "pushOffRoomBtn": "Onjezani seva yanu",
+  "pushGuideTitle": "Yatsani zidziwitso pa seva yanu",
+  "pushGuideText": "Zidziwitso zimafuna makiyi awiri a VAPID pa seva. Pangani makiyi awiri, ikani VAPID_PUBLIC_KEY ndi VAPID_PRIVATE_KEY monga zinsinsi pa seva yanu, ndipo yambitsaninso (bukhu la malangizo a kudzipangira seva lili ndi njira zenizeni). Mpaka nthawi imeneyo seva iyi singathe kutumiza zidziwitso, ndipo palibe kusintha kulikonse pa chipangizo ichi komwe kungasinthe zimenezo.",
+  "settingsDisplay": "Chiwonetsero",
+  "fontSizeLabel": "Kukula kwa mawu",
+  "fontSizeStandard": "Wamba",
+  "fontSizeLarge": "Wamkulu",
+  "fontSizeXLarge": "Wamkulu kwambiri",
+  "helpSetFontSize": "Imasintha kukula kwa mawu paliponse mu app. Wamkulu ndi Wamkulu kwambiri amapangitsa mauthenga ndi zizindikiro kukhala osavuta kuwerenga. Mawu okha ndi omwe amakula — mabatani, mpata ndi kamangidwe kumasunga kukula kwawo.",
+  "relayShareBtn": "Gawani seva iyi",
+  "relayShareTitle": "Gawani seva yanu",
+  "relayShareNote": "Patsani chingwe cholumikizira ichi (kapena khodi ya QR) kwa munthu amene mukuthandiza. Akachiwonjezera ngati seva yawo, akhoza kukufikirani kudzera momwemo. Chili ndi adiresi ya seva ndi kiyi yake ya anthu onse kokha — palibe mawu achinsinsi ndipo palibe chiphaso cha malipiro.",
+  "helpSetShareRelay": "Imawonetsa chingwe cholumikizira cha seva iyi ndi khodi ya QR kuti muzipatse kwa munthu amene mukuthandiza; amachiwonjezera ngati seva yawo pa chipangizo chawo. Chingwecho chimanyamula adiresi ndi kiyi ya anthu onse kokha, ndipo sichimayikidwa mkati mwa maulalo oitanira."
 }

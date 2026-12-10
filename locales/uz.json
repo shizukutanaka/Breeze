@@ -1271,5 +1271,21 @@
   "checkinSent": "Xabar {0} ta kontaktga yuborildi",
   "checkinCooldown": "Juda erta — keyingi xabar {0} daqiqada mumkin",
   "checkinNoContacts": "Xabar yuborish uchun avval kontakt qo'shing",
-  "checkinSendFailed": "Xabar yuborilmadi"
+  "checkinSendFailed": "Xabar yuborilmadi",
+  "pushOffText": "Bu serverda bildirishnomalar yoqilmagan, shuning uchun ilova yopiq bo‘lganda yangi xabarlar bu qurilmani uyg‘otmaydi. Server operatoridan bildirishnomalarni yoqishni so‘rang.",
+  "pushOffRoomText": "Bu xonada ilova yopiq bo‘lganda bildirishnomalar kela olmaydi. Yangi xabarlarni tekshirish uchun ilovani oching.",
+  "pushGuideBtn": "Bu serverni o‘zim boshqaraman",
+  "pushOffRoomBtn": "O‘z serveringizni qo‘shing",
+  "pushGuideTitle": "Serveringizda bildirishnomalarni yoqing",
+  "pushGuideText": "Bildirishnomalar uchun serverda VAPID kalitlar juftligi kerak. Kalitlar juftligini yarating, VAPID_PUBLIC_KEY va VAPID_PRIVATE_KEY ni serveringizda sir sifatida o‘rnating va uni qayta ishga tushiring (o‘z-o‘zini joylashtirish qo‘llanmasida aniq qadamlar bor). O‘sha vaqtgacha bu server bildirishnomalar yubora olmaydi va bu qurilmadagi hech bir sozlama buni o‘zgartira olmaydi.",
+  "settingsDisplay": "Koʻrinish",
+  "fontSizeLabel": "Matn hajmi",
+  "fontSizeStandard": "Standart",
+  "fontSizeLarge": "Katta",
+  "fontSizeXLarge": "Juda katta",
+  "helpSetFontSize": "Ilovaning hamma joyida matn hajmini oʻzgartiradi. Katta va Juda katta xabarlar va yorliqlarni oʻqishni osonlashtiradi. Faqat matn kattalashadi — tugmalar, oraliq va joylashuv oʻz hajmini saqlaydi.",
+  "relayShareBtn": "Ushbu serverni ulashing",
+  "relayShareTitle": "Serveringizni ulashing",
+  "relayShareNote": "Ushbu ulanish qatorini (yoki QR kodni) yordam berayotgan odamingizga bering. U uni oʻz serveri sifatida qoʻshganda, u orqali siz bilan bogʻlana oladi. Unda faqat server manzili va uning ochiq kaliti bor — parol ham, toʻlov passi ham yoʻq.",
+  "helpSetShareRelay": "Yordam berayotgan odamingizga berishingiz uchun ushbu serverning ulanish qatori va QR kodini koʻrsatadi; u uni oʻz qurilmasida oʻz serveri sifatida qoʻshadi. Qatorda faqat manzil va ochiq kalit boʻladi va u hech qachon taklif havolalari ichiga qoʻyilmaydi."
 }

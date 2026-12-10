@@ -1271,5 +1271,21 @@
   "checkinSent": "Aviso enviado para {0} contatos",
   "checkinCooldown": "Muito cedo — o próximo aviso é possível em {0} min",
   "checkinNoContacts": "Adicione um contato primeiro para enviar um aviso",
-  "checkinSendFailed": "Não foi possível enviar o aviso"
+  "checkinSendFailed": "Não foi possível enviar o aviso",
+  "pushOffText": "As notificações não estão ativadas neste servidor, portanto novas mensagens não vão despertar este dispositivo enquanto o aplicativo estiver fechado. Peça ao operador do servidor para ativar as notificações.",
+  "pushOffRoomText": "Nesta sala, as notificações não podem chegar enquanto o aplicativo está fechado. Abra o aplicativo para verificar novas mensagens.",
+  "pushGuideBtn": "Eu mesmo administro este servidor",
+  "pushOffRoomBtn": "Adicione seu próprio servidor",
+  "pushGuideTitle": "Ativar notificações no seu servidor",
+  "pushGuideText": "As notificações precisam de um par de chaves VAPID no servidor. Gere um par de chaves, defina VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY como segredos no seu servidor e reinicie-o (o guia de auto-hospedagem tem os passos exatos). Até lá, este servidor não pode enviar notificações, e nenhuma configuração neste dispositivo pode mudar isso.",
+  "settingsDisplay": "Exibição",
+  "fontSizeLabel": "Tamanho do texto",
+  "fontSizeStandard": "Padrão",
+  "fontSizeLarge": "Grande",
+  "fontSizeXLarge": "Muito grande",
+  "helpSetFontSize": "Altera o tamanho do texto em todo o aplicativo. Grande e Muito grande facilitam a leitura de mensagens e rótulos. Só o texto cresce — botões, espaçamento e layout mantêm seu tamanho.",
+  "relayShareBtn": "Compartilhar este servidor",
+  "relayShareTitle": "Compartilhe seu servidor",
+  "relayShareNote": "Entregue esta string de conexão (ou o código QR) a alguém que você está ajudando. Quando essa pessoa a adicionar como servidor dela, poderá falar com você por meio dele. Ela contém apenas o endereço do servidor e sua chave pública — sem senha e sem passe de cobrança.",
+  "helpSetShareRelay": "Mostra a string de conexão deste servidor e o código QR para você entregá-los a alguém que está ajudando; a pessoa o adiciona como servidor dela no próprio dispositivo. A string contém apenas o endereço e a chave pública, e nunca é colocada dentro de links de convite."
 }

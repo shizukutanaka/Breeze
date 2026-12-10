@@ -1264,5 +1264,21 @@
   "checkinSent": "Bewara dikirim ka {0} kontak",
   "checkinCooldown": "Teuing gancang — bewara salajengna tiasa dikirim dina {0} menit",
   "checkinNoContacts": "Tambahkeun kontak heula pikeun ngirim bewara",
-  "checkinSendFailed": "Bewara teu tiasa dikirim"
+  "checkinSendFailed": "Bewara teu tiasa dikirim",
+  "pushOffText": "Bewara henteu diaktipkeun di server ieu, jadi talatah anyar moal ngahudangkeun alat ieu salila aplikasi ditutup. Menta ka operator server pikeun ngaktipkeun bewara.",
+  "pushOffRoomText": "Di kamar ieu, bewara teu bisa datang salila aplikasi ditutup. Buka aplikasi pikeun mariksa talatah anyar.",
+  "pushGuideBtn": "Abdi sorangan anu ngajalankeun server ieu",
+  "pushOffRoomBtn": "Tambahkeun server anjeun sorangan",
+  "pushGuideTitle": "Aktipkeun bewara di server anjeun",
+  "pushGuideText": "Bewara merlukeun sapasang konci VAPID di server. Jieun sapasang konci, atur VAPID_PUBLIC_KEY sareng VAPID_PRIVATE_KEY salaku rasiah di server anjeun, teras balikan deui (pituduh hosting mandiri gaduh lengkah anu pas). Nepi ka waktos éta server ieu teu bisa ngirim bewara, sareng teu aya setélan dina alat ieu anu tiasa ngarobih éta.",
+  "settingsDisplay": "Tampilan",
+  "fontSizeLabel": "Ukuran téks",
+  "fontSizeStandard": "Standar",
+  "fontSizeLarge": "Ageung",
+  "fontSizeXLarge": "Ageung pisan",
+  "helpSetFontSize": "Ngarobah ukuran téks di sakumna aplikasi. Ageung jeung Ageung pisan ngagampangkeun maca talatah jeung labél. Ukur téks anu ngabadagan — kancing, jarak jeung tata letak tetep ukuranna.",
+  "relayShareBtn": "Bagikeun server ieu",
+  "relayShareTitle": "Bagikeun server anjeun",
+  "relayShareNote": "Pasihkeun string sambungan ieu (atawa kode QR) ka batur anu keur anjeun tulungan. Nalika ditambahkeun minangka serverna, manehna bisa ngahubungi anjeun ngaliwatan eta. Eusina ngan alamat server jeung konci publikna — euweuh sandi jeung euweuh pas tagihan.",
+  "helpSetShareRelay": "Nembongkeun string sambungan server ieu jeung kode QR sangkan bisa dipasihkeun ka batur anu keur anjeun tulungan; manehna nambahkeun minangka serverna sorangan dina alatna. String eta ngan mawa alamat jeung konci publik, jeung tara diasupkeun kana tumbu ondangan."
 }

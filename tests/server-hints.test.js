@@ -6,7 +6,7 @@
 // source assertions so the hooks cannot quietly fall off.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { noDefaultBannerNeeded, deliveryStuck, hostWaiting, createServerHints } from '../src/app/server-hints.js';
+import { noDefaultBannerNeeded, deliveryStuck, hostWaiting, pushUnavailable, createServerHints } from '../src/app/server-hints.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
@@ -79,6 +79,40 @@ describe('hostWaiting', () => {
     expect(hostWaiting({ ...base, hasRoom: false })).toBe(false);
     expect(hostWaiting({ ...base, flagOn: false })).toBe(false);
     expect(hostWaiting(null)).toBe(false);
+  });
+});
+
+describe('pushUnavailable', () => {
+  const base = { mockOn: false, permission: 'granted', roomJoined: false, relays: [{ push: false }] };
+  it('warns (relay) when every own relay has push off and permission is granted', () => {
+    expect(pushUnavailable(base)).toBe('relay');
+    expect(pushUnavailable({ ...base, relays: [{ push: false }, { push: false }] })).toBe('relay');
+  });
+  it('stays silent when any relay has push on, or any relay state is unknown', () => {
+    expect(pushUnavailable({ ...base, relays: [{ push: true }] })).toBeNull();
+    expect(pushUnavailable({ ...base, relays: [{ push: false }, { push: true }] })).toBeNull();
+    // A failed health fetch (null) must never be read as "off" (P-13: no
+    // fail-open diagnosis) — unknown means no warning at all.
+    expect(pushUnavailable({ ...base, relays: [{ push: null }] })).toBeNull();
+    expect(pushUnavailable({ ...base, relays: [{ push: false }, { push: null }] })).toBeNull();
+  });
+  it('stays silent without granted permission (the user never opted in)', () => {
+    expect(pushUnavailable({ ...base, permission: 'default' })).toBeNull();
+    expect(pushUnavailable({ ...base, permission: 'denied' })).toBeNull();
+    expect(pushUnavailable({ ...base, permission: '' })).toBeNull();
+  });
+  it('warns (room) for a room guest with no relay of their own', () => {
+    expect(pushUnavailable({ ...base, relays: [], roomJoined: true })).toBe('room');
+  });
+  it('stays silent with no relay and no room (the no-server banner owns that state)', () => {
+    expect(pushUnavailable({ ...base, relays: [] })).toBeNull();
+    expect(pushUnavailable({ ...base, relays: [], roomJoined: false })).toBeNull();
+  });
+  it('stays silent in mock mode and for malformed input', () => {
+    expect(pushUnavailable({ ...base, mockOn: true })).toBeNull();
+    expect(pushUnavailable(null)).toBeNull();
+    expect(pushUnavailable({})).toBeNull();
+    expect(pushUnavailable({ ...base, relays: 'nope' })).toBeNull();
   });
 });
 
@@ -188,6 +222,62 @@ describe('createServerHints factory', () => {
       delete globalThis.document;
     }
   });
+
+  it('push hint shows for a push-less relay, and its button opens the self-host guide', () => {
+    const guide = { opened: 0 }; const serverSettings = { opened: 0 };
+    const pushState = { mockOn: false, permission: 'granted', roomJoined: false, relays: [{ push: false }] };
+    const { deps, chatCol, state } = makeDeps({
+      pushState: () => pushState,
+      openPushGuide: () => { guide.opened++; },
+      openServerSettings: () => { serverSettings.opened++; },
+    });
+    state.contact = null; state.queued = 0; // keep the other hints out of the way
+    const hints = createServerHints(deps);
+    globalThis.document = { createElement: () => fakeEl() };
+    try {
+      hints.updateDeliveryHint();
+      const hint = chatCol.children.find(el => el.id === 'msg-push-hint');
+      expect(hint).toBeTruthy();
+      expect(hint.classList.contains('hidden')).toBe(false);
+      expect(hint.children[0].textContent).toBe('pushOffText:');
+      const btn = hint.children[1];
+      expect(btn.textContent).toBe('pushGuideBtn:');
+      btn._click();
+      expect(guide.opened).toBe(1);
+      expect(serverSettings.opened).toBe(0);
+      pushState.relays = [{ push: true }];
+      hints.updateDeliveryHint();
+      expect(hint.classList.contains('hidden')).toBe(true);
+    } finally {
+      delete globalThis.document;
+    }
+  });
+
+  it('push hint for a room guest offers adding a server instead of the guide', () => {
+    const guide = { opened: 0 }; const serverSettings = { opened: 0 };
+    const pushState = { mockOn: false, permission: 'granted', roomJoined: true, relays: [] };
+    const { deps, chatCol, state } = makeDeps({
+      pushState: () => pushState,
+      openPushGuide: () => { guide.opened++; },
+      openServerSettings: () => { serverSettings.opened++; },
+    });
+    state.contact = null; state.queued = 0;
+    const hints = createServerHints(deps);
+    globalThis.document = { createElement: () => fakeEl() };
+    try {
+      hints.updateDeliveryHint();
+      const hint = chatCol.children.find(el => el.id === 'msg-push-hint');
+      expect(hint).toBeTruthy();
+      expect(hint.children[0].textContent).toBe('pushOffRoomText:');
+      const btn = hint.children[1];
+      expect(btn.textContent).toBe('pushOffRoomBtn:');
+      btn._click();
+      expect(serverSettings.opened).toBe(1);
+      expect(guide.opened).toBe(0);
+    } finally {
+      delete globalThis.document;
+    }
+  });
 });
 
 describe('index.html wiring', () => {
@@ -221,6 +311,17 @@ describe('index.html wiring', () => {
     expect(html).toContain("hostWaitText: 'Your room is open.");
     expect(html).toContain("hostWaitAction: 'Pair in person'");
   });
+  it('push diagnosis is wired: bridge export, state source, and both button targets', () => {
+    expect(html).toContain('pushUnavailable');
+    expect(html).toContain('pushState: () => ({');
+    expect(html).toContain('openPushGuide: () => _showPushGuide()');
+    expect(html).toContain('openServerSettings: () => { openSettingsView();');
+    expect(html).toContain("pushOffText: 'Notifications are not enabled on this server");
+    expect(html).toContain("pushOffRoomText: 'In this room, notifications cannot arrive");
+  });
+  it('joining a room warns once when no push path can exist (no-default build, no relay)', () => {
+    expect(html).toContain("if (_pushHintRoomCase()) showToast(t('pushOffRoomText'), 'info', 8000);");
+  });
 });
 
 describe('locale keys', () => {
@@ -235,6 +336,12 @@ describe('locale keys', () => {
       expect(loc.deliveryHintConnect, f).toBeTruthy();
       expect(loc.hostWaitText, f).toBeTruthy();
       expect(loc.hostWaitAction, f).toBeTruthy();
+      expect(loc.pushOffText, f).toBeTruthy();
+      expect(loc.pushOffRoomText, f).toBeTruthy();
+      expect(loc.pushGuideBtn, f).toBeTruthy();
+      expect(loc.pushOffRoomBtn, f).toBeTruthy();
+      expect(loc.pushGuideTitle, f).toBeTruthy();
+      expect(loc.pushGuideText, f).toBeTruthy();
     }
   });
   it('ja carries the real translation', () => {
@@ -243,5 +350,8 @@ describe('locale keys', () => {
     expect(ja.deliveryHintConnect).toBe('接続コードを交換');
     expect(ja.deliveryHintText).toContain('対面ペアリングで届けられます');
     expect(ja.hostWaitAction).toBe('対面ペアリング');
+    expect(ja.pushGuideBtn).toBe('自分でサーバーを運用しています');
+    expect(ja.pushOffRoomBtn).toBe('自分のサーバーを追加する');
+    expect(ja.pushGuideText).toContain('VAPID_PUBLIC_KEY');
   });
 });

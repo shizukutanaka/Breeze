@@ -1271,5 +1271,21 @@
   "checkinSent": "Bildirim {0} kişiye gönderildi",
   "checkinCooldown": "Çok erken — sonraki bildirim {0} dk içinde mümkün",
   "checkinNoContacts": "Bildirim göndermek için önce bir kişi ekleyin",
-  "checkinSendFailed": "Bildirim gönderilemedi"
+  "checkinSendFailed": "Bildirim gönderilemedi",
+  "pushOffText": "Bu sunucuda bildirimler etkin değil, bu yüzden uygulama kapalıyken yeni mesajlar bu cihazı uyandırmaz. Sunucu operatöründen bildirimleri etkinleştirmesini isteyin.",
+  "pushOffRoomText": "Bu odada, uygulama kapalıyken bildirimler ulaşamaz. Yeni mesajları kontrol etmek için uygulamayı açın.",
+  "pushGuideBtn": "Bu sunucuyu ben işletiyorum",
+  "pushOffRoomBtn": "Kendi sunucunuzu ekleyin",
+  "pushGuideTitle": "Sunucunuzda bildirimleri etkinleştirin",
+  "pushGuideText": "Bildirimler için sunucuda bir VAPID anahtar çifti gerekir. Bir anahtar çifti oluşturun, VAPID_PUBLIC_KEY ve VAPID_PRIVATE_KEY değerlerini sunucunuzda gizli değer olarak ayarlayın ve sunucuyu yeniden başlatın (kendi kendine barındırma kılavuzunda tam adımlar var). O zamana kadar bu sunucu bildirim gönderemez ve bu cihazdaki hiçbir ayar bunu değiştiremez.",
+  "settingsDisplay": "Görünüm",
+  "fontSizeLabel": "Metin boyutu",
+  "fontSizeStandard": "Standart",
+  "fontSizeLarge": "Büyük",
+  "fontSizeXLarge": "Çok büyük",
+  "helpSetFontSize": "Uygulamanın her yerinde metin boyutunu değiştirir. Büyük ve Çok büyük, mesajların ve etiketlerin okunmasını kolaylaştırır. Yalnızca metin büyür — düğmeler, boşluklar ve düzen boyutunu korur.",
+  "relayShareBtn": "Bu sunucuyu paylaş",
+  "relayShareTitle": "Sunucunuzu paylaşın",
+  "relayShareNote": "Bu bağlantı dizesini (veya QR kodunu) yardım ettiğiniz birine verin. Kendi sunucusu olarak eklediğinde, onun üzerinden size ulaşabilir. Yalnızca sunucu adresini ve genel anahtarını içerir — parola da faturalandırma geçişi de yoktur.",
+  "helpSetShareRelay": "Yardım ettiğiniz birine vermeniz için bu sunucunun bağlantı dizesini ve QR kodunu gösterir; kişi bunu kendi cihazında kendi sunucusu olarak ekler. Dize yalnızca adresi ve genel anahtarı taşır ve asla davet bağlantılarının içine yerleştirilmez."
 }

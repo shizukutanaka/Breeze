@@ -1278,5 +1278,21 @@
   "checkinSent": "Anunț trimis către {0} contacte",
   "checkinCooldown": "Prea devreme — următorul anunț este posibil în {0} min",
   "checkinNoContacts": "Adaugă mai întâi un contact pentru a trimite un anunț",
-  "checkinSendFailed": "Anunțul nu a putut fi trimis"
+  "checkinSendFailed": "Anunțul nu a putut fi trimis",
+  "pushOffText": "Notificările nu sunt activate pe acest server, așa că mesajele noi nu vor trezi acest dispozitiv cât timp aplicația este închisă. Cereți operatorului serverului să activeze notificările.",
+  "pushOffRoomText": "În această cameră, notificările nu pot sosi cât timp aplicația este închisă. Deschideți aplicația pentru a verifica mesajele noi.",
+  "pushGuideBtn": "Eu însumi administrez acest server",
+  "pushOffRoomBtn": "Adăugați propriul server",
+  "pushGuideTitle": "Activați notificările pe serverul dvs.",
+  "pushGuideText": "Notificările au nevoie de o pereche de chei VAPID pe server. Generați o pereche de chei, setați VAPID_PUBLIC_KEY și VAPID_PRIVATE_KEY ca secrete pe serverul dvs. și reporniți-l (ghidul de auto-găzduire conține pașii exacți). Până atunci, acest server nu poate trimite notificări, iar nicio setare de pe acest dispozitiv nu poate schimba asta.",
+  "settingsDisplay": "Afișare",
+  "fontSizeLabel": "Dimensiunea textului",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Mare",
+  "fontSizeXLarge": "Foarte mare",
+  "helpSetFontSize": "Modifică dimensiunea textului peste tot în aplicație. Mare și Foarte mare fac mesajele și etichetele mai ușor de citit. Crește doar textul — butoanele, spațierea și aspectul își păstrează dimensiunea.",
+  "relayShareBtn": "Partajează acest server",
+  "relayShareTitle": "Partajați serverul dvs.",
+  "relayShareNote": "Dați acest șir de conectare (sau codul QR) unei persoane pe care o ajutați. Când îl va adăuga ca server al său, vă va putea contacta prin intermediul lui. Conține doar adresa serverului și cheia sa publică — fără parolă și fără permis de facturare.",
+  "helpSetShareRelay": "Afișează șirul de conectare al acestui server și codul QR pentru a le putea înmâna unei persoane pe care o ajutați; aceasta îl adaugă ca server propriu pe dispozitivul său. Șirul conține doar adresa și cheia publică și nu este plasat niciodată în linkurile de invitație."
 }

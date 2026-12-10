@@ -1292,5 +1292,21 @@
   "checkinSent": "Seiceáil seolta chuig {0} teagmháil",
   "checkinCooldown": "Ró-luath — is féidir an chéad seiceáil eile a dhéanamh i {0} nóim",
   "checkinNoContacts": "Cuir teagmháil leis ar dtús chun seiceáil a sheoladh",
-  "checkinSendFailed": "Níorbh fhéidir an seiceáil a sheoladh"
+  "checkinSendFailed": "Níorbh fhéidir an seiceáil a sheoladh",
+  "pushOffText": "Níl fógraí cumasaithe ar an bhfreastalaí seo, mar sin ní dhúiseoidh teachtaireachtaí nua an gléas seo agus an aip dúnta. Iarr ar oibreoir an fhreastalaí fógraí a chumasú.",
+  "pushOffRoomText": "Sa seomra seo, ní féidir le fógraí teacht agus an aip dúnta. Oscail an aip chun teachtaireachtaí nua a sheiceáil.",
+  "pushGuideBtn": "Is mise a ritheann an freastalaí seo",
+  "pushOffRoomBtn": "Cuir do fhreastalaí féin leis",
+  "pushGuideTitle": "Cumasaigh fógraí ar do fhreastalaí",
+  "pushGuideText": "Teastaíonn péire eochracha VAPID ar an bhfreastalaí le haghaidh fógraí. Gin péire eochracha, socraigh VAPID_PUBLIC_KEY agus VAPID_PRIVATE_KEY mar rúin ar do fhreastalaí, agus atosaigh é (tá na céimeanna cruinne sa treoir féinóstála). Go dtí sin ní féidir leis an bhfreastalaí seo fógraí a sheoladh, agus ní féidir le socrú ar bith ar an ngléas seo é sin a athrú.",
+  "settingsDisplay": "Taispeáint",
+  "fontSizeLabel": "Méid an téacs",
+  "fontSizeStandard": "Caighdeánach",
+  "fontSizeLarge": "Mór",
+  "fontSizeXLarge": "An-mhór",
+  "helpSetFontSize": "Athraíonn sé méid an téacs ar fud an aip. Déanann Mór agus An-mhór teachtaireachtaí agus lipéid níos éasca a léamh. Ní fhásann ach an téacs — coinníonn cnaipí, spásáil agus leagan amach a méid.",
+  "relayShareBtn": "Comhroinn an freastalaí seo",
+  "relayShareTitle": "Comhroinn do fhreastalaí",
+  "relayShareNote": "Tabhair an teaghrán ceangail seo (nó an cód QR) do dhuine a bhfuil tú ag cuidiú leis. Nuair a chuireann siad mar a bhfreastalaí féin é, is féidir leo teagmháil a dhéanamh leat tríd. Níl ann ach seoladh an fhreastalaí agus a eochair phoiblí — gan pasfhocal agus gan pas billeála.",
+  "helpSetShareRelay": "Taispeánann sé teaghrán ceangail an fhreastalaí seo agus an cód QR ionas gur féidir leat iad a thabhairt do dhuine a bhfuil tú ag cuidiú leis; cuireann siad mar a bhfreastalaí féin ar a ngléas é. Níl sa teaghrán ach an seoladh agus an eochair phoiblí, agus ní chuirtear isteach i naisc chuireadh é riamh."
 }

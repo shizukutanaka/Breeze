@@ -1264,5 +1264,21 @@
   "checkinSent": "Kabar terkirim ke {0} kontak",
   "checkinCooldown": "Terlalu cepat — kabar berikutnya dapat dikirim dalam {0} mnt",
   "checkinNoContacts": "Tambahkan kontak terlebih dahulu untuk mengirim kabar",
-  "checkinSendFailed": "Kabar tidak dapat dikirim"
+  "checkinSendFailed": "Kabar tidak dapat dikirim",
+  "pushOffText": "Notifikasi tidak diaktifkan di server ini, jadi pesan baru tidak akan membangunkan perangkat ini saat aplikasi ditutup. Minta operator server untuk mengaktifkan notifikasi.",
+  "pushOffRoomText": "Di ruangan ini, notifikasi tidak dapat tiba saat aplikasi ditutup. Buka aplikasi untuk memeriksa pesan baru.",
+  "pushGuideBtn": "Saya sendiri yang menjalankan server ini",
+  "pushOffRoomBtn": "Tambahkan server Anda sendiri",
+  "pushGuideTitle": "Aktifkan notifikasi di server Anda",
+  "pushGuideText": "Notifikasi memerlukan pasangan kunci VAPID di server. Buat pasangan kunci, tetapkan VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY sebagai rahasia di server Anda, lalu mulai ulang server (panduan hosting mandiri memuat langkah-langkah tepatnya). Hingga saat itu server ini tidak dapat mengirim notifikasi, dan tidak ada pengaturan di perangkat ini yang dapat mengubahnya.",
+  "settingsDisplay": "Tampilan",
+  "fontSizeLabel": "Ukuran teks",
+  "fontSizeStandard": "Standar",
+  "fontSizeLarge": "Besar",
+  "fontSizeXLarge": "Sangat besar",
+  "helpSetFontSize": "Mengubah ukuran teks di seluruh aplikasi. Besar dan Sangat besar membuat pesan dan label lebih mudah dibaca. Hanya teks yang membesar — tombol, jarak, dan tata letak tetap pada ukurannya.",
+  "relayShareBtn": "Bagikan server ini",
+  "relayShareTitle": "Bagikan server Anda",
+  "relayShareNote": "Berikan string koneksi ini (atau kode QR) kepada seseorang yang Anda bantu. Saat mereka menambahkannya sebagai server mereka, mereka dapat menghubungi Anda melaluinya. Isinya hanya alamat server dan kunci publiknya — tanpa kata sandi dan tanpa pas penagihan.",
+  "helpSetShareRelay": "Menampilkan string koneksi server ini dan kode QR agar Anda dapat memberikannya kepada seseorang yang Anda bantu; mereka menambahkannya sebagai server mereka sendiri di perangkat mereka. String tersebut hanya berisi alamat dan kunci publik, dan tidak pernah dimasukkan ke dalam tautan undangan."
 }

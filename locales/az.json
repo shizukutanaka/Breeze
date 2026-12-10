@@ -1271,5 +1271,21 @@
   "checkinSent": "Bildiriş {0} kontakta göndərildi",
   "checkinCooldown": "Çox tezdir — növbəti bildiriş {0} dəq sonra mümkündür",
   "checkinNoContacts": "Bildiriş göndərmək üçün əvvəlcə kontakt əlavə edin",
-  "checkinSendFailed": "Bildiriş göndərilə bilmədi"
+  "checkinSendFailed": "Bildiriş göndərilə bilmədi",
+  "pushOffText": "Bu serverdə bildirişlər aktiv deyil, ona görə də tətbiq bağlı ikən yeni mesajlar bu cihazı oyatmayacaq. Server operatorundan bildirişləri aktiv etməyi xahiş edin.",
+  "pushOffRoomText": "Bu otaqda tətbiq bağlı ikən bildirişlər gələ bilməz. Yeni mesajları yoxlamaq üçün tətbiqi açın.",
+  "pushGuideBtn": "Bu serveri özüm idarə edirəm",
+  "pushOffRoomBtn": "Öz serverinizi əlavə edin",
+  "pushGuideTitle": "Serverinizdə bildirişləri aktiv edin",
+  "pushGuideText": "Bildirişlər üçün serverdə VAPID açar cütü lazımdır. Açar cütü yaradın, VAPID_PUBLIC_KEY və VAPID_PRIVATE_KEY-i serverinizdə sirr kimi təyin edin və onu yenidən başladın (özünə-hostinq bələdçisində dəqiq addımlar var). O vaxta qədər bu server bildiriş göndərə bilməz və bu cihazdakı heç bir parametr bunu dəyişə bilməz.",
+  "settingsDisplay": "Ekran",
+  "fontSizeLabel": "Mətn ölçüsü",
+  "fontSizeStandard": "Standart",
+  "fontSizeLarge": "Böyük",
+  "fontSizeXLarge": "Çox böyük",
+  "helpSetFontSize": "Tətbiqin hər yerində mətn ölçüsünü dəyişir. Böyük və Çox böyük ölçülər mesajları və etiketləri oxumağı asanlaşdırır. Yalnız mətn böyüyür — düymələr, boşluqlar və düzülüş eyni ölçüdə qalır.",
+  "relayShareBtn": "Bu serveri paylaş",
+  "relayShareTitle": "Serverinizi paylaşın",
+  "relayShareNote": "Bu qoşulma sətrini (və ya QR kodu) kömək etdiyiniz şəxsə verin. Onu öz serveri kimi əlavə etdikdə, onun vasitəsilə sizə çata biləcək. O, yalnız server ünvanını və onun açıq açarını ehtiva edir — nə parol, nə də ödəniş keçidi var.",
+  "helpSetShareRelay": "Kömək etdiyiniz şəxsə vermək üçün bu serverin qoşulma sətrini və QR kodunu göstərir; o, onu öz cihazında öz serveri kimi əlavə edir. Sətir yalnız ünvanı və açıq açarı daşıyır və heç vaxt dəvət bağlantılarının içinə qoyulmur."
 }

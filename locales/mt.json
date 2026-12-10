@@ -1292,5 +1292,21 @@
   "checkinSent": "Avviż mibgħut lil {0} kuntatti",
   "checkinCooldown": "Kmieni wisq — l-avviż li jmiss huwa possibbli f'{0} min",
   "checkinNoContacts": "Żid kuntatt l-ewwel biex tibgħat avviż",
-  "checkinSendFailed": "L-avviż ma setax jintbagħat"
+  "checkinSendFailed": "L-avviż ma setax jintbagħat",
+  "pushOffText": "In-notifiki mhumiex attivati fuq dan is-server, għalhekk messaġġi ġodda mhux se jqajmu lil dan l-apparat waqt li l-app tkun magħluqa. Itlob lill-operatur tas-server biex jattiva n-notifiki.",
+  "pushOffRoomText": "F’din il-kamra, in-notifiki ma jistgħux jaslu waqt li l-app tkun magħluqa. Iftaħ l-app biex tiċċekkja messaġġi ġodda.",
+  "pushGuideBtn": "Jiena stess inħaddem dan is-server",
+  "pushOffRoomBtn": "Żid is-server tiegħek",
+  "pushGuideTitle": "Attiva n-notifiki fuq is-server tiegħek",
+  "pushGuideText": "In-notifiki jeħtieġu par ċwievet VAPID fuq is-server. Iġġenera par ċwievet, issettja VAPID_PUBLIC_KEY u VAPID_PRIVATE_KEY bħala sigrieti fuq is-server tiegħek, u erġa’ ibdaħ (il-gwida tal-awto-hosting għandha l-passi eżatti). Sadattant dan is-server ma jistax jibgħat notifiki, u l-ebda setting fuq dan l-apparat ma jista’ jibdel dan.",
+  "settingsDisplay": "Wirja",
+  "fontSizeLabel": "Daqs tat-test",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Kbir",
+  "fontSizeXLarge": "Kbir ħafna",
+  "helpSetFontSize": "Tibdel id-daqs tat-test kullimkien fl-app. Kbir u Kbir ħafna jagħmlu l-messaġġi u t-tikketti eħfef biex jinqraw. It-test biss jikber — il-buttuni, l-ispazjar u t-tqassim iżommu d-daqs tagħhom.",
+  "relayShareBtn": "Aqsam dan is-server",
+  "relayShareTitle": "Aqsam is-server tiegħek",
+  "relayShareNote": "Agħti din is-sekwenza tal-konnessjoni (jew il-kodiċi QR) lil xi ħadd li qed tgħin. Meta jżidha bħala s-server tiegħu, ikun jista' jilħqek permezz tagħha. Fiha biss l-indirizz tas-server u ċ-ċavetta pubblika tiegħu — la password u lanqas pass tal-kontijiet.",
+  "helpSetShareRelay": "Juri s-sekwenza tal-konnessjoni ta' dan is-server u l-kodiċi QR sabiex tkun tista' tagħtihom lil xi ħadd li qed tgħin; iżidha bħala s-server tiegħu stess fuq l-apparat tiegħu. Is-sekwenza ġġorr biss l-indirizz u ċ-ċavetta pubblika, u qatt ma titqiegħed ġewwa links ta' stedina."
 }

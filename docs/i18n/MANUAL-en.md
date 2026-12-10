@@ -48,6 +48,17 @@ When creation finishes, an "A server is required" screen may appear (it does not
 
 How to host a server is in the separate "Self-Hosting Guide."
 
+### Preparing a place for someone else, and handing it over
+
+If you are setting things up for someone else — family, for example — you can hand them a ready place to land:
+
+1. The person helping hosts a server (see the separate "Self-Hosting Guide").
+2. In their Breeze, they open Settings → Servers → "Share this server". A connection string and a QR code are shown (if they have several servers, they can choose).
+3. They copy the connection string and send it by whatever channel they normally use, or let the other person scan the QR code.
+4. The person receiving it simply pastes the string (or scans the QR) under "Add your server" above. It is added only after the connection test passes.
+
+The connection string contains only the server's address and its public key — no password and no billing pass. A server address is never placed inside an invite link (invites are only for exchanging identity and contact information).
+
 ### About the former "disposable identity"
 
 The "disposable identity" — an identity with no means of recovery at all — is gone. With the current ways of creating an identity, every identity can be protected by a backup.

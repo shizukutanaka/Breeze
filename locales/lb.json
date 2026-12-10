@@ -1271,5 +1271,21 @@
   "checkinSent": "Meldung un {0} Kontakter geschéckt",
   "checkinCooldown": "Ze fréi — déi nächst Meldung ass a {0} Minutten méiglech",
   "checkinNoContacts": "Füügt als éischt e Kontakt derbäi fir eng Meldung ze schécken",
-  "checkinSendFailed": "D'Meldung konnt net geschéckt ginn"
+  "checkinSendFailed": "D'Meldung konnt net geschéckt ginn",
+  "pushOffText": "Notifikatioune sinn op dësem Server net aktivéiert, dofir wecken nei Messagen dëst Gerät net op, solang d’App zou ass. Frot de Serverbedreiwer, Notifikatiounen z’aktivéieren.",
+  "pushOffRoomText": "An dësem Raum kënnen Notifikatiounen net ukommen, solang d’App zou ass. Maacht d’App op, fir nei Messagen ze kontrolléieren.",
+  "pushGuideBtn": "Ech bedreiwen dëse Server selwer",
+  "pushOffRoomBtn": "Ären eegene Server bäisetzen",
+  "pushGuideTitle": "Notifikatiounen op Ärem Server aktivéieren",
+  "pushGuideText": "Notifikatioune brauchen e VAPID-Schlësselpuer um Server. Generéiert e Schlësselpuer, setzt VAPID_PUBLIC_KEY an VAPID_PRIVATE_KEY als Geheimnisser op Ärem Server a start en nei (de Guide fir Selbst-Hosting huet déi genee Schrëtt). Bis dohi kann dëse Server keng Notifikatioune schécken, a keng Astellung op dësem Gerät kann dat änneren.",
+  "settingsDisplay": "Uweisung",
+  "fontSizeLabel": "Textgréisst",
+  "fontSizeStandard": "Standard",
+  "fontSizeLarge": "Grouss",
+  "fontSizeXLarge": "Ganz grouss",
+  "helpSetFontSize": "Ännert d'Textgréisst iwwerall an der App. Grouss a Ganz grouss maachen Noriichten a Beschrëftungen méi einfach ze liesen. Nëmmen den Text gëtt méi grouss — Knäppercher, Ofstänn a Layout behalen hir Gréisst.",
+  "relayShareBtn": "Dësen Server deelen",
+  "relayShareTitle": "Deelt Äre Server",
+  "relayShareNote": "Gitt dësen Verbindungsstring (oder den QR-Code) un eng Persoun, där Dir hëlleft. Wann se en als hire Server bäifüügt, kann se Iech doduerch erreechen. E enthält nëmmen d'Serveradress a säin ëffentleche Schlëssel — kee Passwuert a kee Facturatiounspass.",
+  "helpSetShareRelay": "Weist den Verbindungsstring vun dësem Server an den QR-Code, fir datt Dir se un eng Persoun, där Dir hëlleft, iwwerginn kënnt; se füügt en als hire eegene Server op hirem Apparat bäi. De String enthält nëmmen d'Adress an den ëffentleche Schlëssel a gëtt ni an Invitatiounslinken gesat."
 }

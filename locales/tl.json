@@ -1271,5 +1271,21 @@
   "checkinSent": "Naipadala ang paalala sa {0} kontak",
   "checkinCooldown": "Masyadong maaga — ang susunod na paalala ay maaari sa loob ng {0} min",
   "checkinNoContacts": "Magdagdag muna ng kontak upang magpadala ng paalala",
-  "checkinSendFailed": "Hindi maipadala ang paalala"
+  "checkinSendFailed": "Hindi maipadala ang paalala",
+  "pushOffText": "Hindi naka-enable ang mga notification sa server na ito, kaya hindi gigisingin ng mga bagong mensahe ang device na ito habang sarado ang app. Hilingin sa operator ng server na i-enable ang mga notification.",
+  "pushOffRoomText": "Sa kuwartong ito, hindi makararating ang mga notification habang sarado ang app. Buksan ang app para tingnan ang mga bagong mensahe.",
+  "pushGuideBtn": "Ako mismo ang nagpapatakbo ng server na ito",
+  "pushOffRoomBtn": "Idagdag ang sarili mong server",
+  "pushGuideTitle": "I-enable ang mga notification sa iyong server",
+  "pushGuideText": "Kailangan ng mga notification ng VAPID key pair sa server. Gumawa ng key pair, itakda ang VAPID_PUBLIC_KEY at VAPID_PRIVATE_KEY bilang mga sikreto sa iyong server, at i-restart ito (nasa gabay sa self-hosting ang eksaktong mga hakbang). Hanggang sa panahong iyon, hindi makapagpapadala ng mga notification ang server na ito, at walang setting sa device na ito ang makapagbabago niyon.",
+  "settingsDisplay": "Display",
+  "fontSizeLabel": "Laki ng teksto",
+  "fontSizeStandard": "Karaniwan",
+  "fontSizeLarge": "Malaki",
+  "fontSizeXLarge": "Napakalaki",
+  "helpSetFontSize": "Binabago ang laki ng teksto sa buong app. Ang Malaki at Napakalaki ay nagpapadali sa pagbasa ng mga mensahe at label. Ang teksto lang ang lumalaki — nananatili ang laki ng mga button, espasyo at layout.",
+  "relayShareBtn": "Ibahagi ang server na ito",
+  "relayShareTitle": "Ibahagi ang iyong server",
+  "relayShareNote": "Ibigay ang connection string na ito (o ang QR code) sa taong tinutulungan mo. Kapag idinagdag nila ito bilang kanilang server, makakaugnay ka nila sa pamamagitan nito. Naglalaman lamang ito ng address ng server at ng public key nito — walang password at walang billing pass.",
+  "helpSetShareRelay": "Ipinapakita ang connection string ng server na ito at ang QR code para maibigay mo sa taong tinutulungan mo; idinaragdag nila ito bilang kanilang sariling server sa kanilang device. Ang string ay naglalaman lamang ng address at public key, at hindi ito inilalagay sa loob ng mga invite link."
 }
