@@ -123,3 +123,137 @@ describe('src/app/chat-search.js — createChatSearch', () => {
     expect(html).toContain('globalThis.__breezeChatSearch?.createChatSearch');
   });
 });
+
+describe('src/app/chat-search.js — stored mode (findMatches provided)', () => {
+  const savedDescriptors = {};
+  const setGlobal = (k, value) => {
+    if (!(k in savedDescriptors)) {
+      savedDescriptors[k] = Object.getOwnPropertyDescriptor(globalThis, k);
+    }
+    Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  };
+
+  afterEach(() => {
+    for (const [k, desc] of Object.entries(savedDescriptors)) {
+      if (desc === undefined) delete globalThis[k];
+      else Object.defineProperty(globalThis, k, desc);
+      delete savedDescriptors[k];
+    }
+  });
+
+  const flush = async () => { await new Promise(r => setTimeout(r, 10)); await new Promise(r => setTimeout(r, 10)); };
+
+  function setupStored({ rendered = [], matches = [] } = {}) {
+    const els = {
+      'search-bar': makeEl(),
+      'search-chat-input': makeEl(),
+      'search-match-count': makeEl(),
+      'search-chat-next': makeEl(),
+      'search-chat-prev': makeEl(),
+      'search-chat-close': makeEl(),
+    };
+    const msgNodes = rendered.map((m) => ({ textContent: m.text, dataset: { msgid: m.msgId } }));
+    setGlobal('NodeFilter', { SHOW_TEXT: 4 });
+    setGlobal('document', {
+      createElement: () => makeEl(),
+      createTextNode: (t) => ({ textContent: t }),
+      createTreeWalker: (el) => {
+        let done = false;
+        return {
+          currentNode: null,
+          nextNode() {
+            if (done) return false;
+            done = true;
+            this.currentNode = el;
+            return true;
+          },
+        };
+      },
+      createRange: () => ({ setStart() {}, setEnd() {}, surroundContents() {} }),
+      querySelectorAll: (sel) => (sel === '.msg' ? msgNodes : []),
+    });
+    const ensureCalls = [];
+    const findMatches = async () => matches;
+    const ensureRendered = async (contactId, msgId) => {
+      ensureCalls.push([contactId, msgId]);
+      return makeEl(); // host loaded the older pages; element now exists
+    };
+    return { els, DOM: { get: (id) => els[id] || null }, ensureCalls, findMatches, ensureRendered };
+  }
+
+  it('counts matches from the whole stored conversation, not just the rendered page', async () => {
+    // Only the newest match is rendered; the two older ones exist solely in
+    // the store. The old rendered-only scan would have reported 1/1.
+    const { els, DOM, findMatches, ensureRendered } = setupStored({
+      rendered: [{ msgId: 'm3', text: 'hello newest' }],
+      matches: [{ msgId: 'm1', ts: 1 }, { msgId: 'm2', ts: 2 }, { msgId: 'm3', ts: 3 }],
+    });
+    const cs = createChatSearch({ DOM, getActiveContact: () => ({ id: 'alice' }), findMatches, ensureRendered });
+    cs.searchInChat('hello');
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('1/3');
+  });
+
+  it('asks the host to render the target before jumping, and cycles through all stored matches', async () => {
+    const { els, DOM, findMatches, ensureRendered, ensureCalls } = setupStored({
+      rendered: [{ msgId: 'm3', text: 'hello newest' }],
+      matches: [{ msgId: 'm1', ts: 1 }, { msgId: 'm2', ts: 2 }, { msgId: 'm3', ts: 3 }],
+    });
+    const cs = createChatSearch({ DOM, getActiveContact: () => ({ id: 'alice' }), findMatches, ensureRendered });
+    cs.searchInChat('hello');
+    await flush();
+    expect(ensureCalls).toEqual([['alice', 'm1']]);
+
+    cs.searchNext(1);
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('2/3');
+    expect(ensureCalls.at(-1)).toEqual(['alice', 'm2']);
+
+    els['search-chat-next'].emit('click');
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('3/3');
+
+    cs.searchNext(1); // wraps to the oldest match
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('1/3');
+
+    els['search-chat-prev'].emit('click');
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('3/3');
+  });
+
+  it('reports 0 and never asks the host to render when the store has no match', async () => {
+    const { els, DOM, findMatches, ensureRendered, ensureCalls } = setupStored({ rendered: [], matches: [] });
+    const cs = createChatSearch({ DOM, getActiveContact: () => ({ id: 'alice' }), findMatches, ensureRendered });
+    cs.searchInChat('hello');
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('0');
+    expect(ensureCalls).toEqual([]);
+  });
+
+  it('a superseded query cannot overwrite the newer result', async () => {
+    const { els, DOM, ensureRendered } = setupStored({ rendered: [] });
+    let resolveStale;
+    const findMatches = (contactId, query) => (query === 'hello'
+      ? new Promise(r => { resolveStale = () => r([{ msgId: 'm1', ts: 1 }, { msgId: 'm2', ts: 2 }, { msgId: 'm3', ts: 3 }]); })
+      : Promise.resolve([{ msgId: 'm9', ts: 9 }]));
+    const cs = createChatSearch({ DOM, getActiveContact: () => ({ id: 'alice' }), findMatches, ensureRendered });
+    cs.searchInChat('hello');
+    cs.searchInChat('goodbye');
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('1/1');
+    resolveStale();
+    await flush();
+    expect(els['search-match-count'].textContent).toBe('1/1');
+  });
+
+  it('wiring: the host scan and pager are exposed and passed into createChatSearch', () => {
+    expect(html).toContain("dbGetByIndex('messages', 'contact', contactId)");
+    expect(html).toContain('window._findConvMatches');
+    expect(html).toContain('window._ensureMsgRendered');
+    expect(html).toContain('findMatches: (contactId, query) => window._findConvMatches?.(contactId, query)');
+    expect(html).toContain('ensureRendered: (contactId, msgId) => window._ensureMsgRendered?.(contactId, msgId)');
+    expect(html).toContain('const loadOlderBatch = () => {');
+    expect(html).toContain('_convPager = {');
+  });
+});
