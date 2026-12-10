@@ -166,6 +166,8 @@
   "calling": "Llamando...",
   "incoming": "Llamada entrante",
   "callSasLabel": "Código de verificación de llamada: léanlo en voz alta y comprueben que coincide en ambas pantallas",
+  "callReconnecting": "Reconectando…",
+  "callDropped": "La llamada terminó: se perdió la conexión",
   "connecting": "Conectando...",
   "mute": "Silenciar",
   "unmute": "Activar sonido",

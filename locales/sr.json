@@ -161,6 +161,8 @@
   "calling": "Pozivanje...",
   "incoming": "Dolazni poziv",
   "callSasLabel": "Kod za proveru poziva — pročitajte ga jedno drugom; mora da se poklapa na oba ekrana",
+  "callReconnecting": "Поново повезивање…",
+  "callDropped": "Позив је завршен — веза је изгубљена",
   "connecting": "Povezivanje...",
   "mute": "Isključi zvuk",
   "camOff": "Kamera isključena",

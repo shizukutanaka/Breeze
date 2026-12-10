@@ -117,6 +117,8 @@
   "calling": "Nelepon...",
   "incoming": "Telepon asup",
   "callSasLabel": "Kode verifikasi nelepon - baca ka unggal lianna; eta kudu cocog dina duanana layar",
+  "callReconnecting": "Nyambungkeun deui…",
+  "callDropped": "Telepon réngsé — sambungan leungit",
   "connecting": "Nyambungkeun...",
   "mute": "Ngajempékeun",
   "camOff": "Kaméra Pareum",

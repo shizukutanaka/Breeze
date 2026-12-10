@@ -162,6 +162,8 @@
   "calling": "Volání...",
   "incoming": "Příchozí hovor",
   "callSasLabel": "Ověřovací kód hovoru — přečtěte si ho navzájem; na obou obrazovkách se musí shodovat",
+  "callReconnecting": "Znovu se připojuje…",
+  "callDropped": "Hovor skončil — spojení bylo ztraceno",
   "connecting": "Připojování...",
   "mute": "Ztlumit",
   "camOff": "Kamera vypnuta",

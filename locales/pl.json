@@ -162,6 +162,8 @@
   "calling": "Dzwonienie...",
   "incoming": "Połączenie przychodzące",
   "callSasLabel": "Kod weryfikacji połączenia — odczytajcie go sobie nawzajem; musi się zgadzać na obu ekranach",
+  "callReconnecting": "Ponowne łączenie…",
+  "callDropped": "Połączenie zakończone — utracono połączenie",
   "connecting": "Łączenie...",
   "mute": "Wycisz",
   "camOff": "Kamera wyłączona",

@@ -162,6 +162,8 @@
   "calling": "Zovem...",
   "incoming": "Dolazni poziv",
   "callSasLabel": "Poziv koda za potvrdu — pročitajte jedni drugima; mora se poklopiti na oba ekrana",
+  "callReconnecting": "Ponovno povezivanje…",
+  "callDropped": "Poziv je završen — veza je izgubljena",
   "connecting": "Spajam se...",
   "mute": "Utišaj",
   "unmute": "Uključi zvuk",

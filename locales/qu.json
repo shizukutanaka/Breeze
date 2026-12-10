@@ -161,6 +161,8 @@
   "calling": "Waqyachkan...",
   "incoming": "Haykuq waqyay",
   "callSasLabel": "Llamay chiqaqchay codigo — ñawirinakuy; iskaynin pantallakunapim tupanan",
+  "callReconnecting": "Yapamanta t'inkichkan…",
+  "callDropped": "Waqyay tukukun — t'inki chinkakun",
   "connecting": "Conectachkan...",
   "mute": "Upallay",
   "unmute": "Upallayta qichuy",

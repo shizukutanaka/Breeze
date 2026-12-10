@@ -118,6 +118,8 @@
   "calling": "Hringi...",
   "incoming": "Innkomandi hring",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Tengist aftur…",
+  "callDropped": "Símtalinu lauk — tengingin rofnaði",
   "connecting": "Tengist...",
   "mute": "Þögn",
   "camOff": "Myndavél",

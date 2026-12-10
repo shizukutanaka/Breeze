@@ -118,6 +118,8 @@
   "calling": "Miantso...",
   "incoming": "Antso miditra",
   "callSasLabel": "Kaody fanamarinana antso - vakio amin'ny tsirairay; tsy maintsy mifanaraka amin'ny efijery roa",
+  "callReconnecting": "Mifandray indray…",
+  "callDropped": "Tapitra ny antso — tapaka ny fifandraizana",
   "connecting": "Mampifandray...",
   "mute": "Mangina",
   "camOff": "Fakan-tsary maty",

@@ -161,6 +161,8 @@
   "calling": "Ukubiza ...",
   "incoming": "Umnxeba ongenayo",
   "callSasLabel": "Ikhowudi yokuqinisekisa umnxeba — yifunde omnye komnye; kufuneka ingqimanise kuzo zombini izikrini",
+  "callReconnecting": "Iqhagamshela kwakhona…",
+  "callDropped": "Umnxeba uphelile — uqhagamshelo lulahlekile",
   "connecting": "Ukudibanisa...",
   "mute": "Isimumu",
   "unmute": "Khulula",

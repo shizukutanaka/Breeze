@@ -164,6 +164,8 @@
   "calling": "Sejħa...",
   "incoming": "Is-sejħa li tidħol",
   "callSasLabel": "Kodiċi tas-sejħa għall-verifika — aqrah lil xulxin; irid jaqbel fuq iż-żewġ skrins",
+  "callReconnecting": "Qed jerġa' jikkonnettja…",
+  "callDropped": "Is-sejħa ntemmet — il-konnessjoni ntilfet",
   "connecting": "Ngħaqqdu...",
   "mute": "Waqqaf il-ħoss",
   "unmute": "Iftaħ il-ħoss",

@@ -120,6 +120,8 @@
   "calling": "Skambina...",
   "incoming": "Atvykimo skambutis",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Jungiamasi iš naujo…",
+  "callDropped": "Skambutis baigėsi — ryšys nutrūko",
   "connecting": "Sujungiama...",
   "mute": "Nusilaikyti",
   "camOff": "Kamera išjungta",

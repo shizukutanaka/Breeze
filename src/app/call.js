@@ -133,6 +133,50 @@ export function createCallManager(D) {
   let _callStartTime = 0;
   let _callTimerInterval = null;
 
+  // Mid-call transport drops (D3): connectionState 'disconnected' is a
+  // TRANSIENT WebRTC state — ICE consent freshness recovers on its own
+  // when packets resume, which on a train / subway / hotel Wi-Fi blip is
+  // the common case. The old handler tore the call down on the FIRST
+  // 'disconnected', so a two-second coverage hole ended a healthy call
+  // with no explanation. An established call now gets a grace window:
+  // the overlay shows "Reconnecting…" and only a drop that outlives the
+  // window (or a terminal 'failed') ends the call — with a toast that
+  // says why, instead of the overlay silently vanishing. Pre-connect
+  // drops keep the old immediate-end behaviour (the 60s ring timeout
+  // governs that phase, and a 'disconnected' there is not a blip in an
+  // established media path).
+  const CALL_DROP_GRACE_MS = 15 * MS.SEC;
+  let _callDropTimer = null;
+  function _clearCallDrop() {
+    if (_callDropTimer) { clearTimeout(_callDropTimer); _callDropTimer = null; }
+  }
+  // Returns true when the event was a mid-call drop being held open.
+  function _holdCallDrop() {
+    if (!_callPC || _callState !== 'connected') return false;
+    if (_callPC.connectionState === 'failed') {
+      showToast(t('callDropped'), 'error');
+      endCall();
+      return true;
+    }
+    if (_callPC.connectionState !== 'disconnected') return false;
+    if (!_callDropTimer) {
+      updateCallUI('reconnecting');
+      _callDropTimer = setTimeout(() => {
+        _callDropTimer = null;
+        showToast(t('callDropped'), 'error');
+        endCall();
+      }, CALL_DROP_GRACE_MS);
+    }
+    return true;
+  }
+  // A 'connected' event while a drop is being held = the blip healed.
+  function _callDropHealed() {
+    if (!_callDropTimer) return false;
+    _clearCallDrop();
+    updateCallUI('connected');
+    return true;
+  }
+
   function getCallICEConfig() {
     const cfg = {
       iceServers: [
@@ -257,8 +301,10 @@ export function createCallManager(D) {
           updateCallUI('connected');
           showCallSAS();
           _callTimerInterval = setInterval(updateCallTimer, MS.SEC);
+        } else if (_callPC.connectionState === 'connected') {
+          _callDropHealed();
         }
-        if (_callPC.connectionState === 'disconnected' || _callPC.connectionState === 'failed') {
+        if ((_callPC.connectionState === 'disconnected' || _callPC.connectionState === 'failed') && !_holdCallDrop()) {
           endCall();
         }
       };
@@ -342,7 +388,7 @@ export function createCallManager(D) {
       };
 
       _callPC.onconnectionstatechange = () => {
-        if (_callPC.connectionState === 'connected') {
+        if (_callPC.connectionState === 'connected' && !_callDropHealed()) {
           _callState = 'connected';
           _callStartTime = Date.now();
           _hist('connected', { ts: _callStartTime });
@@ -350,7 +396,7 @@ export function createCallManager(D) {
           showCallSAS();
           _callTimerInterval = setInterval(updateCallTimer, MS.SEC);
         }
-        if (_callPC.connectionState === 'disconnected' || _callPC.connectionState === 'failed') endCall();
+        if ((_callPC.connectionState === 'disconnected' || _callPC.connectionState === 'failed') && !_holdCallDrop()) endCall();
       };
 
       await _callPC.setRemoteDescription(new RTCSessionDescription(pending.sdp));
@@ -377,6 +423,7 @@ export function createCallManager(D) {
     // through here, and the recorder derives out/in/missed + duration
     // from the events it saw.
     _hist('end', { ts: Date.now() });
+    _clearCallDrop();
     if (_callStream) { _callStream.getTracks().forEach(t => t.stop()); _callStream = null; }
     // Stage 6 step 3: sample the finished call's route/bytes BEFORE
     // the pc closes (getStats on a closed pc rejects).
@@ -496,6 +543,7 @@ export function createCallManager(D) {
     if (el) {
       if (state === 'connected') el.textContent = t('uiConnected');
       else if (state === 'connecting') el.textContent = t('uiConnecting');
+      else if (state === 'reconnecting') el.textContent = t('callReconnecting');
     }
   }
 

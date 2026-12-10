@@ -118,6 +118,8 @@
   "calling": "Nagtawag...",
   "incoming": "umaabot nga tawag",
   "callSasLabel": "Call verification code — basaha kini sa usag usa; kini kinahanglan nga motakdo sa duha ka mga screen",
+  "callReconnecting": "Nagkonektar pag-usab…",
+  "callDropped": "Nahuman ang tawag — nawala ang koneksyon",
   "connecting": "Nagdugtong...",
   "mute": "Amang",
   "camOff": "Naka-off ang Camera",

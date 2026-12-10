@@ -117,6 +117,8 @@
   "calling": "Nelpon...",
   "incoming": "Telpon mlebu",
   "callSasLabel": "Telpon kode verifikasi - maca kanggo saben liyane; iku kudu cocog ing loro layar",
+  "callReconnecting": "Nyambung maneh…",
+  "callDropped": "Telpon rampung — sambungan pedhot",
   "connecting": "Nyambung...",
   "mute": "bisu",
   "camOff": "Kamera Mati",

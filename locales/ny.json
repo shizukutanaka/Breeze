@@ -161,6 +161,8 @@
   "calling": "Kuyitana ...",
   "incoming": "Kuitana kobwera",
   "callSasLabel": "Foni yotsimikizira kachidindo - werengani wina ndi mnzake; iyenera kufanana pazowonetsera zonse ziwiri",
+  "callReconnecting": "Ikulumikizananso…",
+  "callDropped": "Kuyimba kwatha — kulumikizana kwatayika",
   "connecting": "Kulumikizana...",
   "mute": "Osalankhula",
   "unmute": "Osalankhula",

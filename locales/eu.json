@@ -118,6 +118,8 @@
   "calling": "Deitzen...",
   "incoming": "Sarrerako deia",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Berriro konektatzen…",
+  "callDropped": "Deia amaitu da — konexioa galdu da",
   "connecting": "Konektatzen...",
   "mute": "Mututu",
   "camOff": "Itzali kamera",

@@ -118,6 +118,8 @@
   "calling": "A chamar...",
   "incoming": "Chamada entrante",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Reconectando…",
+  "callDropped": "A chamada rematou: perdeuse a conexión",
   "connecting": "A conectar...",
   "mute": "Silenciar",
   "camOff": "Cámara apagada",

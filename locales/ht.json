@@ -161,6 +161,8 @@
   "calling": "Rele...",
   "incoming": "Apèl k ap vini",
   "callSasLabel": "Kòd verifikasyon apèl — li li youn pou lòt; Li dwe matche sou tou de ekran yo",
+  "callReconnecting": "Ap rekonekte…",
+  "callDropped": "Apèl la fini — koneksyon an pèdi",
   "connecting": "Konekte...",
   "mute": "Silans",
   "unmute": "Retire silans",

@@ -160,6 +160,8 @@
   "calling": "Chiamata...",
   "incoming": "Chiamata in arrivo",
   "callSasLabel": "Codice di verifica della chiamata — leggetelo a vicenda; deve coincidere su entrambi gli schermi",
+  "callReconnecting": "Riconnessione in corso…",
+  "callDropped": "Chiamata terminata: connessione persa",
   "connecting": "Connessione...",
   "mute": "Silenzia",
   "camOff": "Fotocamera off",

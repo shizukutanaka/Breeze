@@ -163,6 +163,8 @@
   "calling": "Kličem...",
   "incoming": "Prihajajoči klic",
   "callSasLabel": "Koda za preverjanje klica – preberite si jo; ujema se na obeh zaslonih",
+  "callReconnecting": "Vnovično povezovanje…",
+  "callDropped": "Klic je končan — povezava je izgubljena",
   "connecting": "Povezovanje...",
   "mute": "Utišaj",
   "unmute": "Vklopi zvok",

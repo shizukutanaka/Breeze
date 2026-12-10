@@ -160,6 +160,8 @@
   "calling": "Inapiga simu...",
   "incoming": "Simu inayoingia",
   "callSasLabel": "Msimbo wa uthibitishaji wa simu — someni kwa kila mmoja; lazima ulingane kwenye skrini zote mbili",
+  "callReconnecting": "Inaunganisha tena…",
+  "callDropped": "Simu imekwisha — muunganisho umekatika",
   "connecting": "Inaunganisha...",
   "mute": "Nyamazisha",
   "camOff": "Kamera Imezimwa",

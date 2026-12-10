@@ -119,6 +119,8 @@
   "calling": "Zvanot...",
   "incoming": "Ieceļošais zvans",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Atkārtoti savienojas…",
+  "callDropped": "Zvans beidzās — savienojums zaudēts",
   "connecting": "Savienot...",
   "mute": "Izslēdz",
   "camOff": "Izslēgts kamera",

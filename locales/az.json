@@ -160,6 +160,8 @@
   "calling": "Zəng edilir...",
   "incoming": "Daxil olan zəng",
   "callSasLabel": "Zəng yoxlama kodu — bir-birinizə oxuyun; hər iki ekranda uyğun olmalıdır",
+  "callReconnecting": "Yenidən qoşulur…",
+  "callDropped": "Zəng bitdi — bağlantı kəsildi",
   "connecting": "Qoşulur...",
   "mute": "Səssiz et",
   "camOff": "Kameranı söndür",

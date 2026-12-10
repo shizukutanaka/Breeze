@@ -159,6 +159,8 @@
   "calling": "正在呼叫...",
   "incoming": "来电",
   "callSasLabel": "通话验证码 — 请互相朗读；两台设备上必须一致",
+  "callReconnecting": "正在重新连接…",
+  "callDropped": "通话已结束 — 连接已断开",
   "connecting": "正在连接...",
   "mute": "静音",
   "camOff": "关闭摄像头",

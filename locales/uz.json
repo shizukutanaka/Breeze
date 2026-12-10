@@ -160,6 +160,8 @@
   "calling": "Qo'ng'iroq qilinmoqda...",
   "incoming": "Kiruvchi qo'ng'iroq",
   "callSasLabel": "Qo'ng'iroqni tasdiqlash kodi — uni bir-biringizga o'qib bering; u ikkala ekranda ham mos kelishi kerak",
+  "callReconnecting": "Qayta ulanmoqda…",
+  "callDropped": "Qo'ng'iroq tugadi — aloqa uzildi",
   "connecting": "Ulanmoqda...",
   "mute": "Ovozni o'chirish",
   "camOff": "Kamerani o'chirish",

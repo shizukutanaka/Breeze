@@ -121,6 +121,8 @@
   "calling": "Á Glao...",
   "incoming": "Glaoch Isteach",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Ag athcheangal…",
+  "callDropped": "Tháinig deireadh leis an nglao — cailleadh an ceangal",
   "connecting": "Ag ceangal...",
   "mute": "Mut",
   "camOff": "Ceamara Múch",

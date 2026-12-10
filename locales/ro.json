@@ -161,6 +161,8 @@
   "calling": "Se apelează...",
   "incoming": "Apel primit",
   "callSasLabel": "Cod de verificare a apelului — citiți-l unul altuia; trebuie să se potrivească pe ambele ecrane",
+  "callReconnecting": "Se reconectează…",
+  "callDropped": "Apelul s-a încheiat — conexiunea a fost pierdută",
   "connecting": "Se conectează...",
   "mute": "Dezactivează sunetul",
   "camOff": "Cameră oprită",

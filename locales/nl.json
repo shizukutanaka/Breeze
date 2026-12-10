@@ -160,6 +160,8 @@
   "calling": "Bellen...",
   "incoming": "Inkomende oproep",
   "callSasLabel": "Verificatiecode voor oproep — lees deze aan elkaar voor; deze moet op beide schermen overeenkomen",
+  "callReconnecting": "Opnieuw verbinden…",
+  "callDropped": "Gesprek beëindigd — de verbinding is verbroken",
   "connecting": "Verbinden...",
   "mute": "Dempen",
   "camOff": "Camera uit",

@@ -160,6 +160,8 @@
   "calling": "Hívás...",
   "incoming": "Bejövő hívás",
   "callSasLabel": "Hívásellenőrző kód — olvassátok fel egymásnak; mindkét képernyőn egyeznie kell",
+  "callReconnecting": "Újracsatlakozás…",
+  "callDropped": "A hívás véget ért — a kapcsolat megszakadt",
   "connecting": "Csatlakozás...",
   "mute": "Némítás",
   "camOff": "Kamera ki",

@@ -160,6 +160,8 @@
   "calling": "Ringer op...",
   "incoming": "Indgående opkald",
   "callSasLabel": "Opkaldsbekræftelseskode — læs den højt for hinanden; den skal stemme på begge skærme",
+  "callReconnecting": "Genopretter forbindelse…",
+  "callDropped": "Opkaldet sluttede — forbindelsen gik tabt",
   "connecting": "Forbinder...",
   "mute": "Slå lyd fra",
   "camOff": "Kamera fra",

@@ -161,6 +161,8 @@
   "calling": "Ho letsetsa ...",
   "incoming": "Mohala o kenang",
   "callSasLabel": "Khoutu ea netefatso ea letsetsa — e bale ho e mong; E tlameha ho lumellana le li-skrini ka bobeli",
+  "callReconnecting": "E hokela hape…",
+  "callDropped": "Mohala o fedile — kgokahano e lahlehile",
   "connecting": "Ho hokahanya ...",
   "mute": "Semumu",
   "unmute": "Tlosa semumu",

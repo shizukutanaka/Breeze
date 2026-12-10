@@ -160,6 +160,8 @@
   "calling": "Appel en cours...",
   "incoming": "Appel entrant",
   "callSasLabel": "Code de vérification d'appel — lisez-vous-le mutuellement ; il doit correspondre sur les deux écrans",
+  "callReconnecting": "Reconnexion en cours…",
+  "callDropped": "Appel terminé : la connexion a été perdue",
   "connecting": "Connexion...",
   "mute": "Couper le son",
   "camOff": "Caméra désactivée",

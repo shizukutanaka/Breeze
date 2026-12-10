@@ -118,6 +118,8 @@
   "calling": "Waea ana...",
   "incoming": "Waea taumai",
   "callSasLabel": "Waehere tohu whakamana — panuihia ki a raatau ano; me taurite ki nga mata e rua",
+  "callReconnecting": "E tūhono anō ana…",
+  "callDropped": "Kua mutu te waea — kua ngaro te hononga",
   "connecting": "Tūhono ana...",
   "mute": "Wahangu",
   "camOff": "Whakaweto te kamera",

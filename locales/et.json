@@ -118,6 +118,8 @@
   "calling": "Helistan...",
   "incoming": "Sissetulev kõne",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Ühendatakse uuesti…",
+  "callDropped": "Kõne lõppes — ühendus katkes",
   "connecting": "Ühendumine...",
   "mute": "Tumm",
   "camOff": "Kaamera välja lülitatud",

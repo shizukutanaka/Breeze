@@ -160,6 +160,8 @@
   "calling": "Soitetaan...",
   "incoming": "Saapuva puhelu",
   "callSasLabel": "Puhelun vahvistuskoodi — lukekaa se toisillenne; sen on täsmättävä molemmilla näytöillä",
+  "callReconnecting": "Yhdistetään uudelleen…",
+  "callDropped": "Puhelu päättyi — yhteys katkesi",
   "connecting": "Yhdistetään...",
   "mute": "Mykistä",
   "camOff": "Kamera pois",

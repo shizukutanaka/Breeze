@@ -160,6 +160,8 @@
   "calling": "Ringer...",
   "incoming": "Inkommande samtal",
   "callSasLabel": "Samtalsverifieringskod — läs den för varandra; den måste stämma på båda skärmarna",
+  "callReconnecting": "Återansluter…",
+  "callDropped": "Samtalet avslutades — anslutningen bröts",
   "connecting": "Ansluter...",
   "mute": "Tysta",
   "camOff": "Kamera av",

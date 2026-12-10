@@ -160,6 +160,8 @@
   "calling": "Aranıyor...",
   "incoming": "Gelen arama",
   "callSasLabel": "Arama doğrulama kodu — birbirinize okuyun; her iki ekranda da eşleşmelidir",
+  "callReconnecting": "Yeniden bağlanılıyor…",
+  "callDropped": "Arama sona erdi — bağlantı koptu",
   "connecting": "Bağlanıyor...",
   "mute": "Sessize al",
   "camOff": "Kamerayı Kapat",

@@ -118,6 +118,8 @@
   "calling": "Kāhea ʻia...",
   "incoming": "Kahea komo",
   "callSasLabel": "Kāhea i ka helu hōʻoia - heluhelu i kekahi i kekahi; pono e kūlike ma nā pale ʻelua",
+  "callReconnecting": "Ke hoʻohui hou nei…",
+  "callDropped": "Ua pau ke kelepona — ua nalowale ka pilina",
   "connecting": "Ke hoʻohui nei...",
   "mute": "Kamaʻilio",
   "camOff": "Paʻi kiʻi kiʻi",

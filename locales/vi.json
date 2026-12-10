@@ -160,6 +160,8 @@
   "calling": "Đang gọi...",
   "incoming": "Cuộc gọi đến",
   "callSasLabel": "Mã xác minh cuộc gọi — đọc cho nhau nghe; nó phải khớp trên cả hai màn hình",
+  "callReconnecting": "Đang kết nối lại…",
+  "callDropped": "Cuộc gọi đã kết thúc — mất kết nối",
   "connecting": "Đang kết nối...",
   "mute": "Tắt tiếng",
   "camOff": "Tắt camera",

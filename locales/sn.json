@@ -161,6 +161,8 @@
   "calling": "Kufona ...",
   "incoming": "Kufona kunouya",
   "callSasLabel": "Call verification code — verenga kune mumwe nemumwe; Inofanira kuwirirana pane ese ari maviri skrini",
+  "callReconnecting": "Kubatanidzazve…",
+  "callDropped": "Kufona kwapera — kubatana kwarasika",
   "connecting": "Kubatanidza ...",
   "mute": "Mbeveve",
   "unmute": "Unmute",

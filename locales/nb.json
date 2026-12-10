@@ -160,6 +160,8 @@
   "calling": "Ringer …",
   "incoming": "Innkommende anrop",
   "callSasLabel": "Verifiseringskode for anrop — les den for hverandre; den må stemme på begge skjermer",
+  "callReconnecting": "Kobler til på nytt…",
+  "callDropped": "Samtalen er avsluttet — forbindelsen gikk tapt",
   "connecting": "Kobler til …",
   "mute": "Demp",
   "camOff": "Kamera av",

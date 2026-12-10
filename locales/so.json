@@ -161,6 +161,8 @@
   "calling": "Wacaya...",
   "incoming": "Wicitaan soo galaya",
   "callSasLabel": "Koodhka xaqiijinta wicitaanka — is akhri midba midka kale; Waa inuu ku habboon yahay labada shaashadood",
+  "callReconnecting": "Dib ayuu isku xirayaa…",
+  "callDropped": "Wicitaankii wuu dhammaaday — xiriirkii wuu go'ay",
   "connecting": "Isku xirnaanta...",
   "mute": "Aamusi",
   "unmute": "Fur aamuska",

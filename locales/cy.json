@@ -165,6 +165,8 @@
   "calling": "Yn galw...",
   "incoming": "Galwad i mewn",
   "callSasLabel": "Cod dilysu galwadau — ei ddarllen i'w gilydd; rhaid iddo gydweddu â'r ddwy sgrin",
+  "callReconnecting": "Yn ailgysylltu…",
+  "callDropped": "Daeth yr alwad i ben — collwyd y cysylltiad",
   "connecting": "Cysylltu...",
   "mute": "Tewi",
   "unmute": "Dad-dewi",

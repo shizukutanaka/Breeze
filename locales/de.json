@@ -160,6 +160,8 @@
   "calling": "Anrufen...",
   "incoming": "Eingehender Anruf",
   "callSasLabel": "Anruf-Verifizierungscode — lesen Sie ihn sich gegenseitig vor; er muss auf beiden Bildschirmen übereinstimmen",
+  "callReconnecting": "Verbindung wird wiederhergestellt…",
+  "callDropped": "Anruf beendet — die Verbindung ist abgebrochen",
   "connecting": "Verbinden...",
   "mute": "Stummschalten",
   "camOff": "Kamera aus",

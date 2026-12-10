@@ -161,6 +161,8 @@
   "calling": "A ligar...",
   "incoming": "Chamada recebida",
   "callSasLabel": "código de verificação de chamada — lê-lo uns aos outros; tem de coincidir em ambos os ecrãs",
+  "callReconnecting": "A religar…",
+  "callDropped": "A chamada terminou — a ligação perdeu-se",
   "connecting": "A conectar...",
   "mute": "Mude",
   "unmute": "Desativar o mudo",

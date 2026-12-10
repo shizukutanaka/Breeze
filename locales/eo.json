@@ -161,6 +161,8 @@
   "calling": "Calling...",
   "incoming": "Venanta telefonvoko",
   "callSasLabel": "Do not translate the keyword between brackets",
+  "callReconnecting": "Rekonektante…",
+  "callDropped": "La voko finiĝis — la konekto perdiĝis",
   "connecting": "Konektante...",
   "mute": "Silentigi",
   "unmute": "Malsilentigi",

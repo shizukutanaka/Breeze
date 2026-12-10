@@ -118,6 +118,8 @@
   "calling": "Trucant...",
   "incoming": "Crida entrant",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "S'està tornant a connectar…",
+  "callDropped": "La trucada ha acabat: s'ha perdut la connexió",
   "connecting": "S' està connectant...",
   "mute": "Silenci",
   "camOff": "Càmera apagada",

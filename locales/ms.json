@@ -159,6 +159,8 @@
   "calling": "Memanggil...",
   "incoming": "Panggilan masuk",
   "callSasLabel": "Kod pengesahan panggilan — bacakan antara satu sama lain; ia mesti sepadan pada kedua-dua skrin",
+  "callReconnecting": "Menyambung semula…",
+  "callDropped": "Panggilan tamat — sambungan terputus",
   "connecting": "Menyambung...",
   "mute": "Senyap",
   "camOff": "Kamera Mati",

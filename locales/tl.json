@@ -160,6 +160,8 @@
   "calling": "Tumatawag...",
   "incoming": "Papasok na tawag",
   "callSasLabel": "Verification code ng tawag — basahin ito sa isa't isa; dapat itong magkatugma sa dalawang screen",
+  "callReconnecting": "Muling kumokonekta…",
+  "callDropped": "Natapos ang tawag — nawala ang koneksyon",
   "connecting": "Kumokonekta...",
   "mute": "I-mute",
   "camOff": "I-off ang Camera",

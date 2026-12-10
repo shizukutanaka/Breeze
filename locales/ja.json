@@ -159,6 +159,8 @@
   "calling": "発信中...",
   "incoming": "着信",
   "callSasLabel": "通話確認コード — お互いに読み上げて、両方の画面で一致するか確認してください",
+  "callReconnecting": "再接続しています…",
+  "callDropped": "通話が終了しました — 接続が切れました",
   "connecting": "接続中...",
   "mute": "ミュート",
   "unmute": "ミュート解除",

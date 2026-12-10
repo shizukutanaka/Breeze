@@ -161,6 +161,8 @@
   "calling": "Po thërras...",
   "incoming": "Thirrje hyrëse",
   "callSasLabel": "Kodi i verifikimit të thirrjes — lexoje njëri-tjetrin; Duhet të përputhet në të dy ekranet",
+  "callReconnecting": "Po rilidhet…",
+  "callDropped": "Thirrja përfundoi — lidhja u humb",
   "connecting": "Duke u lidhur...",
   "mute": "Mute",
   "unmute": "Çaktivizo mute",

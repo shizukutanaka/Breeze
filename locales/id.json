@@ -165,6 +165,8 @@
   "calling": "Memanggil...",
   "incoming": "Panggilan masuk",
   "callSasLabel": "Kode verifikasi panggilan — bacakan satu sama lain; kode harus sama di kedua layar",
+  "callReconnecting": "Menyambung ulang…",
+  "callDropped": "Panggilan berakhir — koneksi terputus",
   "connecting": "Menghubungkan...",
   "mute": "Bisukan",
   "unmute": "Bunyikan",

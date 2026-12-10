@@ -161,6 +161,8 @@
   "calling": "Bel tans...",
   "incoming": "Inkomende oproep",
   "callSasLabel": "Bel verifiëringskode — lees dit aan mekaar; dit moet op albei skerms ooreenstem",
+  "callReconnecting": "Herkoppel tans…",
+  "callDropped": "Oproep beëindig — die verbinding is verloor",
   "connecting": "Koppel tans...",
   "mute": "Demp",
   "unmute": "Ontdemp",

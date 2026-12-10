@@ -163,6 +163,8 @@
   "calling": "'Ga ghairm...",
   "incoming": "Tha glaoch a' tighinn a-steach",
   "callSasLabel": "Còd dearbhaidh glaoidhean — leugh e ri a chéile; feumaidh e co-ionnan ri an dà sgrìn",
+  "callReconnecting": "Ag ath-cheangal…",
+  "callDropped": "Chrìochnaich an gairm — chaidh an ceangal a chall",
   "connecting": "A' ceangal...",
   "mute": "Mùch",
   "unmute": "Cuir air an fhuaim",

@@ -118,6 +118,8 @@
   "calling": "Се јавувам...",
   "incoming": "Влезен повик",
   "callSasLabel": "Call verification code — read it to each other; it must match on both screens",
+  "callReconnecting": "Повторно поврзување…",
+  "callDropped": "Повикот заврши — врската се изгуби",
   "connecting": "Поврзувам...",
   "mute": "Замолчи",
   "camOff": "Камера исклучена",
