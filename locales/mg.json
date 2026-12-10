@@ -713,6 +713,8 @@
   "compressOff": "Miala (kalitao tany am-boalohany)",
   "compressLossless": "Tsy very (fanovàna habe ihany)",
   "compressAuto": "Auto (WebP adaptif)",
+  "imgCompressLabel": "Haben'ny sary rehefa mandefa",
+  "helpSetImgCompress": "Ny Auto (safidy fototra) dia manafohy sary lehibe alohan'ny handefasana azy — 1920px ny sakany na ny haavony raha be indrindra, amin'ny kalitao avo — mba handalovany amin'ny fifandraisana miadana sy ao ambanin'ny fetran'ny haben'ny relay. Ny sary latsaky ny 100KB sy ny GIF dia alefa araka ny maha-izy azy foana. Ny Lossless dia manafohy sary lehibe loatra ihany, tsy misy fatiantoka kalitao. Ny Off dia mandefa ny rakitra tany am-boalohany foana.",
   "toastDeliveryFailed": "Tsy nahomby ny fandefasana hafatra rehefa nanandrana in-3. Ampiasao ny /retry handefasana indray.",
   "retryDLQ": "Manandrana hafatra tsy nahomby...",
   "retryDLQEmpty": "Tsy misy hafatra tsy mety andrana indray.",

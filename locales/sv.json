@@ -647,6 +647,8 @@
   "compressOff": "Av (originalkvalitet)",
   "compressLossless": "Förlustfri (endast storleksändring)",
   "compressAuto": "Auto (adaptiv WebP)",
+  "imgCompressLabel": "Bildstorlek vid sändning",
+  "helpSetImgCompress": "Auto (standard) förminskar stora foton före sändning — högst 1920 px i bredd eller höjd, med kvaliteten hög — så att de kommer igenom på långsamma anslutningar och under reläets storleksgräns. Foton under 100 KB och GIF:ar skickas alltid som de är. Förlustfritt förminskar bara för stora foton, utan kvalitetsförlust. Av skickar alltid originalfilen.",
   "toastDeliveryFailed": "Meddelandeleverans misslyckades efter 3 försök. Använd /retry för att skicka igen.",
   "retryDLQ": "Försöker skicka misslyckade meddelanden igen...",
   "retryDLQEmpty": "Inga misslyckade meddelanden att försöka igen.",

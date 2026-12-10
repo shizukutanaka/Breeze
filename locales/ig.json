@@ -645,6 +645,8 @@
   "compressOff": "Gbanyụọ (àgwà mbụ)",
   "compressLossless": "Enweghị mfu (gbanwee nha naanị)",
   "compressAuto": "Akpaka (WebP na-agbanwe)",
+  "imgCompressLabel": "Nha onyonyo mgbe ị na-ezipu",
+  "helpSetImgCompress": "Auto (ndabara) na-ebelata foto buru ibu tupu izipu — ihe ruru 1920px n'obosara ma ọ bụ n'ịdị elu, na ogo dị elu — ka ha wee gafee na njikọ nwayọ ma n'okpuru oke nha nke relay. A na-ezipu foto ndị dị n'okpuru 100KB na GIF mgbe niile ka ha dị. Lossless na-ebelata naanị foto buru oke ibu, na-enweghị mfu ogo ọ bụla. Gbanyụọ na-ezipu faịlụ mbụ mgbe niile.",
   "toastDeliveryFailed": "Nnyefe ozi dara mgbe anwale 3 gasịrị. Jiri /retry zipu ọzọ.",
   "retryDLQ": "Na-anwa ozi dara ọzọ...",
   "retryDLQEmpty": "Enweghị ozi dara ịnwa ọzọ.",

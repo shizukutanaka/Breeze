@@ -711,6 +711,8 @@
   "compressOff": "Off (kualitas asli)",
   "compressLossless": "Lossless (mung ukurane)",
   "compressAuto": "Otomatis (WebP adaptif)",
+  "imgCompressLabel": "Ukuran gambar nalika ngirim",
+  "helpSetImgCompress": "Otomatis (gawan) nyilikake foto gedhe sadurunge dikirim — paling gedhe 1920px ambane utawa dhuwure, kanthi kualitas tetep dhuwur — supaya bisa liwat ing sambungan alon lan ing sangisore wates ukuran relay. Foto ing ngisor 100KB lan GIF tansah dikirim apa anane. Lossless mung nyilikake foto sing kegedhen, tanpa ngurangi kualitas. Mati tansah ngirim berkas asline.",
   "toastDeliveryFailed": "Pangiriman pesen gagal sawise 3 upaya. Gunakake /retry kanggo ngirim maneh.",
   "retryDLQ": "Nyoba maneh pesen sing gagal...",
   "retryDLQEmpty": "Ora ana pesen sing gagal kanggo nyoba maneh.",

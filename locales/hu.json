@@ -647,6 +647,8 @@
   "compressOff": "Ki (eredeti minőség)",
   "compressLossless": "Veszteségmentes (csak átméretezés)",
   "compressAuto": "Automatikus (adaptív WebP)",
+  "imgCompressLabel": "Képméret küldéskor",
+  "helpSetImgCompress": "Az Automatikus (alapértelmezett) lekicsinyíti a nagy fotókat küldés előtt — legfeljebb 1920 px szélesre vagy magasra, magas minőségben —, hogy lassú kapcsolaton is átmenjenek, és a relé méretkorlátja alatt maradjanak. A 100 KB alatti fotók és a GIF-ek mindig változatlanul kerülnek elküldésre. A Veszteségmentes csak a túlméretes fotókat kicsinyíti, minőségromlás nélkül. A Kikapcsolva mindig az eredeti fájlt küldi.",
   "toastDeliveryFailed": "Az üzenet kézbesítése 3 próbálkozás után sikertelen. Az újraküldéshez használd: /retry.",
   "retryDLQ": "Sikertelen üzenetek újrapróbálása...",
   "retryDLQEmpty": "Nincsenek újrapróbálandó sikertelen üzenetek.",

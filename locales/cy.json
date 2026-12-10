@@ -588,6 +588,8 @@
   "compressOff": "Diffodd ( ansawdd gwreiddiol)",
   "compressLossless": "Digolled (newid maint yn unig)",
   "compressAuto": "Awto (Addasol WebP)",
+  "imgCompressLabel": "Maint y ddelwedd wrth anfon",
+  "helpSetImgCompress": "Mae Awtomatig (y rhagosodiad) yn crebachu lluniau mawr cyn eu hanfon — hyd at 1920px o led neu daldra, gan gadw'r ansawdd yn uchel — fel y gallant basio drwy gysylltiadau araf ac o dan derfyn maint y ras gyfnewid. Mae lluniau o dan 100KB a GIFs bob amser yn cael eu hanfon fel y maent. Mae Di-golled yn crebachu lluniau rhy fawr yn unig, heb golli ansawdd. Mae Diffodd bob amser yn anfon y ffeil wreiddiol.",
   "toastDeliveryFailed": "Methodd anfon neges ar ôl 3 ymgais. Defnyddiwch /retry eto.",
   "retryDLQ": "Ceisio negeseuon wedi'u methu eto...",
   "retryDLQEmpty": "Dim negeseuon wedi'u methu i geisio eto.",

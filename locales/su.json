@@ -711,6 +711,8 @@
   "compressOff": "Pareum (kualitas asli)",
   "compressLossless": "Lossless (ukuranana wungkul)",
   "compressAuto": "Otomatis (WebP adaptif)",
+  "imgCompressLabel": "Ukuran gambar nalika ngirim",
+  "helpSetImgCompress": "Otomatis (standar) ngaleutikkeun foto gedé saméméh dikirim — paling gedé 1920px lébar atawa jangkung, kalayan kualitas tetep luhur — sangkan bisa liwat dina sambungan laun jeung di handap wates ukuran relay. Foto di handap 100KB jeung GIF sok dikirim sakumaha ayana. Lossless ngan ngaleutikkeun foto anu kacida gedéna, tanpa ngurangan kualitas. Pareum sok ngirim berkas aslina.",
   "toastDeliveryFailed": "Pangiriman pesen gagal saatos 3 usaha. Paké /retry ka resend.",
   "retryDLQ": "Nyobian deui pesen anu gagal...",
   "retryDLQEmpty": "Henteu aya pesen anu gagal pikeun dicobian deui.",

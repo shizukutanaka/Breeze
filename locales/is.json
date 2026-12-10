@@ -711,6 +711,8 @@
   "compressOff": "Út (fyrirgangsgæði)",
   "compressLossless": "Tapalaus (eingöngu stærð)",
   "compressAuto": "Sjálfvirkt (viðvirkt WebP)",
+  "imgCompressLabel": "Myndastærð við sendingu",
+  "helpSetImgCompress": "Sjálfvirkt (sjálfgefið) minnkar stórar myndir fyrir sendingu — mest 1920 px á breidd eða hæð, með gæðin há — svo þær komist í gegn á hægum tengingum og undir stærðarmörkum endurvarpans. Myndir undir 100 KB og GIF eru alltaf sendar óbreyttar. Taplaust minnkar aðeins of stórar myndir, án nokkurs gæðataps. Slökkt sendir alltaf upprunalegu skrána.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "@ info: status",
   "retryDLQEmpty": "Engar mislukkaðar bréf til að nýta aftur.",

@@ -586,6 +586,8 @@
   "compressOff": "Mitfi (il-kwalità oriġinali)",
   "compressLossless": "Bla telf (risid biss)",
   "compressAuto": "Automotive (adaptive WebP)",
+  "imgCompressLabel": "Daqs tal-immaġni meta tibgħat",
+  "helpSetImgCompress": "Awtomatiku (in-nuqqas) jiċkien ritratti kbar qabel ma jintbagħtu — l-aktar 1920px wisa' jew għoli, bil-kwalità għolja — biex jgħaddu fuq konnessjonijiet bil-mod u taħt il-limitu tad-daqs tar-relay. Ritratti taħt il-100KB u GIFs dejjem jintbagħtu kif inhuma. Lossless jiċkien biss ritratti kbar wisq, mingħajr telf ta' kwalità. Mitfi jibgħat dejjem il-fajl oriġinali.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "L-immarkar lura fallut messaġġi...",
   "retryDLQEmpty": "L-ebda messaġġi fallew biex jerġgħu jitressqu lura.",

@@ -27,6 +27,19 @@ export function storedFontScale() {
   } catch { return 'standard'; }
 }
 
+// Image size when sending (Settings → Display): the same localStorage
+// key the /compress command writes ('brz-img-compress'). No stored
+// choice means 'auto' — large photos are shrunk before sending so they
+// survive slow links and the relay size limit. The send path re-reads
+// the key on every send, so a change here takes effect immediately.
+export const IMG_COMPRESS_MODES = Object.freeze(['auto', 'lossless', 'off']);
+export function storedImgCompress() {
+  try {
+    const v = localStorage.getItem('brz-img-compress');
+    return IMG_COMPRESS_MODES.includes(v) ? v : 'auto';
+  } catch { return 'auto'; }
+}
+
 export function createSettingsView(deps) {
   // The settings panel used to render into #msg-messages (the chat log,
   // role="log"): it stacked into the conversation, never entered history,
@@ -64,7 +77,7 @@ export function createSettingsView(deps) {
       hideTyping: deps.privacyHideTyping(), relayOnly: settings.relayOnly, ktBlock: settings.ktBlockOnTamper,
       showPeerName: settings.showPeerName !== false, callHistoryLog: settings.callHistoryLog !== false,
       notifSound: localStorage.getItem('brz-notif-sound') !== '0', sendSound: localStorage.getItem('brz-send-sound') !== '0',
-      fontSize: storedFontScale(),
+      fontSize: storedFontScale(), imgCompress: storedImgCompress(),
       focus: deps._focusActive(), focusStrict: settings.focusStrict, autoLock: localStorage.getItem('brz-autolock') === '1', vaultIdleMinutes: deps.idleLock?.minutes(),
       notifPerm: typeof Notification !== 'undefined' && Notification.permission === 'granted', notificationPrivacy: notificationMode(), autoBackup: settings.autoBackup !== false,
       fanout: deps._fanoutCount(), powerMode: ['auto', 'normal', 'saver', 'emergency'].includes(settings.powerMode) ? settings.powerMode : 'auto',
@@ -166,6 +179,7 @@ export function createSettingsView(deps) {
       const s = cb.dataset.setting;
       if (s === 'notification-privacy') { try { saveNotificationMode(cb.value); } catch (e) { cb.value = notificationMode(); deps._dbg(e, 'notification-setting'); } return; }
       if (s === 'font-size') { const v = FONT_SCALES.includes(cb.value) ? cb.value : 'standard'; try { localStorage.setItem('brz-font-size', v); } catch (e) { deps._dbg(e, 'font-size-setting'); } applyFontScale(v); return; }
+      if (s === 'img-compress') { const v = IMG_COMPRESS_MODES.includes(cb.value) ? cb.value : 'auto'; try { localStorage.setItem('brz-img-compress', v); } catch (e) { deps._dbg(e, 'img-compress-setting'); } return; }
       if (!s) return;
       deps.haptic.tap();
       // One sensible default each — a menu of durations was a requirement nobody asked for.

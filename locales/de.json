@@ -647,6 +647,8 @@
   "compressOff": "Aus (Originalqualität)",
   "compressLossless": "Verlustfrei (nur Größe ändern)",
   "compressAuto": "Auto (adaptives WebP)",
+  "imgCompressLabel": "Bildgröße beim Senden",
+  "helpSetImgCompress": "Auto (Standard) verkleinert große Fotos vor dem Senden — höchstens 1920 px breit oder hoch, bei hoher Qualität — damit sie über langsame Verbindungen und unter der Größenbegrenzung des Relays durchkommen. Fotos unter 100 KB und GIFs werden immer unverändert gesendet. Verlustfrei verkleinert nur übergroße Fotos, ohne Qualitätsverlust. Aus sendet immer die Originaldatei.",
   "toastDeliveryFailed": "Nachrichtenzustellung nach 3 Versuchen fehlgeschlagen. Mit /retry erneut senden.",
   "retryDLQ": "Fehlgeschlagene Nachrichten werden erneut versucht...",
   "retryDLQEmpty": "Keine fehlgeschlagenen Nachrichten zum Wiederholen.",

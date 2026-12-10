@@ -584,6 +584,8 @@
   "compressOff": "Às (càireamh tùsail)",
   "compressLossless": "Gun chaill (atharrachadh a-mhàin)",
   "compressAuto": "Fèin-obrachail (WebP oireasach)",
+  "imgCompressLabel": "Meud an deilbh nuair a chuirear",
+  "helpSetImgCompress": "Lùghdaichidh Fèin-obrachail (an bun-roghainn) dealbhan mòra mus cuir thu iad — 1920px de leud no àirde aig a' char as motha, leis a' chàileachd àrd — gus an tèid iad tro cheanglaichean slaodach agus fo chrìoch meud an t-sealaidheadair. Thèid dealbhan fo 100KB agus GIFs a chur mar a tha iad an-còmhnaidh. Lùghdaichidh Gun Chall dealbhan ro-mhòra a-mhàin, gun chall càileachd sam bith. Cuiridh Dheth am faidhle tùsail an-còmhnaidh.",
   "toastDeliveryFailed": "Dh'fhàillig seachad na teachdaireachd an dèidh 3 dhut. Cleachd /retry gus an ath-dhèanamh.",
   "retryDLQ": "A' feuchainn ri teachdaireachdan...",
   "retryDLQEmpty": "Cha deach teachdaireachd a dh'fhàillig le feuchainn air ais.",

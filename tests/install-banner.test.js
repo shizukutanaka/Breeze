@@ -352,7 +352,7 @@ describe('index.html boot storage guards', () => {
 
     expect(() => vm.runInNewContext(slices.wallpaper, context)).not.toThrow();
     expect(messagesEl.style.background).toBeUndefined();
-    expect(vm.runInNewContext(slices.imageCompress + '\n;_imgCompress', context)).toBe('off');
+    expect(vm.runInNewContext(slices.imageCompress + '\n;_imgCompress', context)).toBe('auto');
     expect(() => vm.runInNewContext(slices.compact, context)).not.toThrow();
     expect(classes.has('compact')).toBe(false);
   });

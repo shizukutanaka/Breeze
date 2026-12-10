@@ -2365,6 +2365,8 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     compressOff: 'Off (original quality)',
     compressLossless: 'Lossless (resize only)',
     compressAuto: 'Auto (adaptive WebP)',
+    imgCompressLabel: 'Image size when sending',
+    helpSetImgCompress: 'Auto (the default) shrinks large photos before sending — at most 1920px wide or tall, with quality kept high — so they get through on slow connections and under the relay size limit. Photos under 100KB and GIFs are always sent as-is. Lossless only shrinks oversized photos, without any quality loss. Off always sends the original file.',
     toastDeliveryFailed: 'Message delivery failed after 3 attempts. Use /retry to resend.',
     retryDLQ: 'Retrying failed messages...',
     retryDLQEmpty: 'No failed messages to retry.',
@@ -10615,12 +10617,24 @@ async function initMessenger(dbName) {
   // v3.6: Auto-compress images before send (saves P2P bandwidth, fits relay 192KB limit)
   // v3.6: Image compression setting (user preference)
   // 'off' = send original (no quality loss), 'auto' = adaptive, 'lossless' = resize only (quality 1.0)
-  let _imgCompress = 'off';
-  try { _imgCompress = localStorage.getItem('brz-img-compress') || 'off'; } catch {}
+  // Default is 'auto' (D2): with no stored choice, large photos used to go
+  // out untouched because the default was 'off' and the only way to change
+  // it was the /compress slash command — on a slow link an original-size
+  // photo then stalls or hits the relay size limit. A stored choice (the
+  // Settings select and /compress write the same key) always wins.
+  let _imgCompress = 'auto';
+  try { _imgCompress = localStorage.getItem('brz-img-compress') || 'auto'; } catch {}
+  // Re-read on every send so a Settings change takes effect immediately,
+  // not after a reload.
+  function _imgCompressMode() {
+    try { const v = localStorage.getItem('brz-img-compress'); if (v === 'off' || v === 'auto' || v === 'lossless') return v; } catch {}
+    return 'auto';
+  }
 
   async function _compressImage(file) {
     // v3.6: Respect user preference — 'off' = no compression at all
-    if (_imgCompress === 'off') return file;
+    const mode = _imgCompressMode();
+    if (mode === 'off') return file;
     if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
     if (file.size < 100 * 1024) return file; // Under 100KB: skip
     try {
@@ -10629,7 +10643,7 @@ async function initMessenger(dbName) {
       let w = bmp.width, h = bmp.height;
       const needsResize = w > maxDim || h > maxDim;
       // 'lossless' mode: only resize if oversized, keep max quality + original format
-      if (_imgCompress === 'lossless' && !needsResize) { bmp.close(); return file; }
+      if (mode === 'lossless' && !needsResize) { bmp.close(); return file; }
       if (needsResize) {
         const ratio = Math.min(maxDim / w, maxDim / h);
         w = Math.round(w * ratio);
@@ -10640,8 +10654,8 @@ async function initMessenger(dbName) {
       ctx.drawImage(bmp, 0, 0, w, h);
       bmp.close();
       // Lossless: keep original format at quality 1.0; Auto: adaptive WebP
-      const outType = _imgCompress === 'lossless' ? (file.type || 'image/png') : 'image/webp';
-      const quality = _imgCompress === 'lossless' ? 1.0 : (_adaptiveConfig.imageQuality || 0.85);
+      const outType = mode === 'lossless' ? (file.type || 'image/png') : 'image/webp';
+      const quality = mode === 'lossless' ? 1.0 : (_adaptiveConfig.imageQuality || 0.85);
       const blob = await canvas.convertToBlob({ type: outType, quality });
       // Only use compressed if actually smaller
       if (blob.size < file.size) {

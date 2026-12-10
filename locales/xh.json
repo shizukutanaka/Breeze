@@ -581,6 +581,8 @@
   "compressOff": "Ngaphandle (umgangatho woqobo)",
   "compressLossless": "Ayinakulahleka (tshintsha ubungakanani kuphela)",
   "compressAuto": "I-Auto (i-WebP eguquguqukayo)",
+  "imgCompressLabel": "Ubungakanani bomfanekiso xa kuthunyelwa",
+  "helpSetImgCompress": "I-Auto (esisiseko) iyazinciphisa iifoto ezinkulu ngaphambi kokuba zithunyelwe — ubuninzi be-1920px ububanzi okanye ubude, umgangatho ugcinwe uphezulu — ukuze zidlule kuqhagamshelo olucothayo nangaphantsi komda wobungakanani be-relay. Iifoto ezingaphantsi kwe-100KB kunye nee-GIF zihlala zithunyelwa njengoko zinjalo. I-Lossless inciphisa kuphela iifoto ezinkulu kakhulu, ngaphandle kokulahlekelwa ngumgangatho. Ukucima kuhlala kuthumela ifayile yokuqala.",
   "toastDeliveryFailed": "Ukuhanjiswa komyalezo akuphumelelanga emva kwemizamo emi-3. Sebenzisa /retry ukubuyisela kwakhona.",
   "retryDLQ": "Ukuzama kwakhona imiyalezo engaphumelelanga...",
   "retryDLQEmpty": "Akukho miyalezo ingaphumelelanga emayizama kwakhona.",

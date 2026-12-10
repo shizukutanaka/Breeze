@@ -580,6 +580,8 @@
   "compressOff": "Neniam (orina kvalito)",
   "compressLossless": "Sendemand (refiks nur)",
   "compressAuto": "Aŭtomate (aptive WebP)",
+  "imgCompressLabel": "Bildgrando dum sendado",
+  "helpSetImgCompress": "Aŭtomata (la defaŭlta) ŝrumpigas grandajn fotojn antaŭ sendado — maksimume 1920 px larĝe aŭ alte, kun alta kvalito — por ke ili trapasu malrapidajn konektojn kaj sub la grandlimon de la relajso. Fotoj sub 100 KB kaj GIF-oj ĉiam sendiĝas kiaj ili estas. Senperda ŝrumpigas nur tro grandajn fotojn, sen kvalita perdo. Malŝaltita ĉiam sendas la originalan dosieron.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Reprovante malsukcesis mesaĝojn...",
   "retryDLQEmpty": "No failed messages to retry.",

@@ -13,6 +13,7 @@ export const SETTINGS_HELP_MAP = Object.freeze({
     'font-size': 'helpSetFontSize',
     'hide-rr': 'helpSetHideRr',
     'hide-typing': 'helpSetHideTyping',
+    'img-compress': 'helpSetImgCompress',
     'kt-block': 'helpSetKtBlock',
     'mesh-relay-enabled': 'helpSetMeshRelayEnabled',
     'mesh-relay-persist': 'helpSetMeshRelayPersist',

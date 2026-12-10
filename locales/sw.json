@@ -647,6 +647,8 @@
   "compressOff": "Imezimwa (ubora wa asili)",
   "compressLossless": "Bila hasara (badilisha ukubwa tu)",
   "compressAuto": "Otomatiki (WebP inayobadilika)",
+  "imgCompressLabel": "Ukubwa wa picha wakati wa kutuma",
+  "helpSetImgCompress": "Auto (chaguo-msingi) hupunguza picha kubwa kabla ya kutuma — hadi 1920px upana au urefu, ubora ukiwa wa juu — ili zipite kwenye miunganisho ya polepole na chini ya kikomo cha ukubwa wa relay. Picha zilizo chini ya 100KB na GIF hutumwa kama zilivyo kila wakati. Lossless hupunguza picha kubwa kupita kiasi tu, bila kupoteza ubora. Zima hutuma faili asili kila wakati.",
   "toastDeliveryFailed": "Ufikishaji wa ujumbe umeshindwa baada ya majaribio 3. Tumia /retry kutuma tena.",
   "retryDLQ": "Inajaribu tena ujumbe ulioshindwa...",
   "retryDLQEmpty": "Hakuna ujumbe ulioshindwa wa kujaribu tena.",

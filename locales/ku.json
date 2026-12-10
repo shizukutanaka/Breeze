@@ -581,6 +581,8 @@
   "compressOff": "Off (kalîteya orîjînal)",
   "compressLossless": "Winda (tenê ji nû ve mezinkirin)",
   "compressAuto": "Otomatîk (WebP adaptîf)",
+  "imgCompressLabel": "Mezinahiya wêneyê dema şandinê",
+  "helpSetImgCompress": "Otomatîk (berdest) wêneyên mezin berî şandinê biçûk dike — herî zêde 1920px firehî an bilindahî, bi kalîteya bilind — da ku ew di girêdanên hêdî re derbas bibin û di bin sînorê mezinahiya relayê de bin. Wêneyên di bin 100KB de û GIF her tim wekî xwe têne şandin. Bêwindahî tenê wêneyên pir mezin biçûk dike, bêyî windakirina kalîteyê. Girtî her tim pelê resen dişîne.",
   "toastDeliveryFailed": "Piştî 3 ceribandinan teslîmkirina peyamê bi ser neket. Ji bo /retry ji nû ve bişînin bikar bînin.",
   "retryDLQ": "Ji nû ve ceribandina peyamên têkçûyî...",
   "retryDLQEmpty": "Ji bo careke din ceribandinê peyamên têkçûyî tune ne.",

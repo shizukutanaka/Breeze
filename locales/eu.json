@@ -711,6 +711,8 @@
   "compressOff": "Itzalita (jatorrizko kalitatea)",
   "compressLossless": "Galerarik gabe (aldatu bakarrik)",
   "compressAuto": "Auto (webP moldakorra)",
+  "imgCompressLabel": "Irudiaren tamaina bidaltzean",
+  "helpSetImgCompress": "Automatikoak (lehenetsia) argazki handiak txikitzen ditu bidali aurretik — gehienez 1920 px zabal edo altu, kalitatea altu mantenduz — konexio moteletatik eta errelearen tamaina-mugaren azpitik pasa daitezen. 100 KB azpiko argazkiak eta GIFak beti dauden bezala bidaltzen dira. Galerarik gabeak argazki handiegiak bakarrik txikitzen ditu, kalitaterik galdu gabe. Desaktibatuta dagoenean beti jatorrizko fitxategia bidaltzen da.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Huts egin du mezuak berriro hasieratzean...",
   "retryDLQEmpty": "Huts egin du mezurik gabe berriro saiatzeko.",

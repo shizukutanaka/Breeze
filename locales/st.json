@@ -581,6 +581,8 @@
   "compressOff": "Off (boleng ba mantlha)",
   "compressLossless": "Lossless (resize feela)",
   "compressAuto": "Auto (WebP e feto-fetohang)",
+  "imgCompressLabel": "Boholo ba setshwantsho ha ho romelwa",
+  "helpSetImgCompress": "Auto (ya kamehla) e fokotsa dinepe tse kgolo pele di romelwa — boholo ba 1920px ka bophara kapa ka bolelele, boleng bo le hodimo — hore di fete dikamanong tse diehang le ka tlasa moedi wa boholo ba relay. Dinepe tse ka tlasa 100KB le di-GIF di romelwa kamehla jwaloka ha di le. Lossless e fokotsa dinepe tse kgolo haholo feela, ho se tahlehelo ya boleng. Off e romela faele ya pele kamehla.",
   "toastDeliveryFailed": "Ho romelloa ha melaetsa ho ile ha hloleha ka mor'a liteko tse 3. Sebelisa /retry ho khutlisa.",
   "retryDLQ": "Ho khutlisa melaetsa e hlileng ...",
   "retryDLQEmpty": "Ha ho na melaetsa e hlōlehileng ea ho leka hape.",

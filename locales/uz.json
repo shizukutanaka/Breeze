@@ -647,6 +647,8 @@
   "compressOff": "O'chirilgan (asl sifat)",
   "compressLossless": "Yo'qotishsiz (faqat o'lchamni o'zgartirish)",
   "compressAuto": "Avtomatik (moslashuvchan WebP)",
+  "imgCompressLabel": "Yuborishda rasm o'lchami",
+  "helpSetImgCompress": "Avto (standart) katta fotolarni yuborishdan oldin kichraytiradi — eng ko'pi 1920px kenglik yoki balandlik, sifat yuqori saqlangan holda — ular sekin ulanishlardan o'tishi va rele o'lcham chegarasidan oshmasligi uchun. 100KB dan kichik fotolar va GIFlar har doim boricha yuboriladi. Yo'qotishsiz rejim faqat haddan tashqari katta fotolarni sifatini yo'qotmasdan kichraytiradi. O'chirilgan har doim asl faylni yuboradi.",
   "toastDeliveryFailed": "Xabar 3 ta urinishdan keyin yetkazilmadi. Qayta yuborish uchun /retry dan foydalaning.",
   "retryDLQ": "Muvaffaqiyatsiz xabarlar qayta urinilmoqda...",
   "retryDLQEmpty": "Qayta urinish uchun muvaffaqiyatsiz xabarlar yo'q.",

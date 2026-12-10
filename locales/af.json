@@ -580,6 +580,8 @@
   "compressOff": "Af (oorspronklike kwaliteit)",
   "compressLossless": "Ongekose (vergroot slegs)",
   "compressAuto": "Outo (adaptive WebP)",
+  "imgCompressLabel": "Prentgrootte wanneer gestuur",
+  "helpSetImgCompress": "Outo (die verstek) verklein groot foto's voordat dit gestuur word — hoogstens 1920 px breed of hoog, met die gehalte hoog — sodat dit deur stadige verbindings en onder die aflosgroottebeperking kom. Foto's onder 100 KB en GIF's word altyd net so gestuur. Verliesloos verklein net oorgroot foto's, sonder enige gehalteverlies. Af stuur altyd die oorspronklike lêer.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Herprobeer gevaal boodskappe...",
   "retryDLQEmpty": "Geen boodskappe is probeer om weer te probeer nie.",

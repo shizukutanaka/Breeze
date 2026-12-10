@@ -717,6 +717,8 @@
   "compressOff": "(cáilíocht bhunaidh)",
   "compressLossless": "Gan chaill (athmhéid amháin)",
   "compressAuto": "Uathoibríoch (Gréasán Gréasáin)",
+  "imgCompressLabel": "Méid na híomhá agus í á seoladh",
+  "helpSetImgCompress": "Laghdaíonn Uathoibríoch (an réamhshocrú) grianghraif mhóra sula seoltar iad — 1920px ar leithead nó ar airde ar a mhéad, leis an gcáilíocht ard — ionas go dtéann siad trí naisc malla agus faoi theorainn mhéide an athsheachadáin. Seoltar grianghraif faoi 100KB agus GIFanna mar atá siad i gcónaí. Ní laghdaíonn Gan Chaillteanas ach grianghraif rómhóra, gan aon chaillteanas cáilíochta. Seolann Múchta an comhad bunaidh i gcónaí.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Theip ar athchóiriú teachtaireachtaí...",
   "retryDLQEmpty": "Níl aon teachtaireacht ann le hathfhill.",

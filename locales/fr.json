@@ -647,6 +647,8 @@
   "compressOff": "Désactivée (qualité d'origine)",
   "compressLossless": "Sans perte (redimensionnement seul)",
   "compressAuto": "Auto (WebP adaptatif)",
+  "imgCompressLabel": "Taille de l'image à l'envoi",
+  "helpSetImgCompress": "Auto (par défaut) réduit les grandes photos avant l'envoi — 1920 px de large ou de haut au maximum, avec une qualité élevée — pour qu'elles passent sur les connexions lentes et sous la limite de taille du relais. Les photos de moins de 100 Ko et les GIF sont toujours envoyés tels quels. Sans perte ne réduit que les photos surdimensionnées, sans perte de qualité. Désactivé envoie toujours le fichier d'origine.",
   "toastDeliveryFailed": "Échec de distribution du message après 3 tentatives. Utilisez /retry pour renvoyer.",
   "retryDLQ": "Nouvelle tentative pour les messages échoués...",
   "retryDLQEmpty": "Aucun message échoué à réessayer.",

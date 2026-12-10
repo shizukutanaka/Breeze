@@ -647,6 +647,8 @@
   "compressOff": "Av (original kvalitet)",
   "compressLossless": "Tapsfri (bare endre størrelse)",
   "compressAuto": "Auto (adaptiv WebP)",
+  "imgCompressLabel": "Bildestørrelse ved sending",
+  "helpSetImgCompress": "Auto (standard) krymper store bilder før sending — høyst 1920 px i bredden eller høyden, med kvaliteten holdt høy — slik at de kommer gjennom på trege forbindelser og under releets størrelsesgrense. Bilder under 100 KB og GIF-er sendes alltid som de er. Tapsfri krymper bare for store bilder, uten kvalitetstap. Av sender alltid originalfilen.",
   "toastDeliveryFailed": "Meldingslevering mislyktes etter 3 forsøk. Bruk /retry for å sende på nytt.",
   "retryDLQ": "Prøver mislykkede meldinger på nytt …",
   "retryDLQEmpty": "Ingen mislykkede meldinger å prøve på nytt.",

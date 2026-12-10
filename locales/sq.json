@@ -581,6 +581,8 @@
   "compressOff": "Off (cilësia origjinale)",
   "compressLossless": "Pa humbje (vetëm ndryshim madhësie)",
   "compressAuto": "Auto (WebP adaptiv)",
+  "imgCompressLabel": "Madhësia e imazhit kur dërgohet",
+  "helpSetImgCompress": "Automatike (e paracaktuar) zvogëlon fotot e mëdha para dërgimit — më së shumti 1920 px gjerësi ose lartësi, me cilësi të lartë — që të kalojnë në lidhje të ngadalta dhe nën kufirin e madhësisë së relesë. Fotot nën 100 KB dhe GIF-et dërgohen gjithmonë siç janë. Pa humbje zvogëlon vetëm fotot tepër të mëdha, pa humbje cilësie. E fikur dërgon gjithmonë skedarin origjinal.",
   "toastDeliveryFailed": "Dorëzimi i mesazheve dështoi pas 3 përpjekjesh. Përdor /retry për ta dërguar përsëri.",
   "retryDLQ": "Të provoj përsëri mesazhe të dështuara...",
   "retryDLQEmpty": "Nuk ka mesazhe të dështuara për t'u provuar përsëri.",

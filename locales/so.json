@@ -581,6 +581,8 @@
   "compressOff": "Off (tayada asalka ah)",
   "compressLossless": "Lumin (kaliya beddel cabbirka)",
   "compressAuto": "Auto (WebP la qabsasho)",
+  "imgCompressLabel": "Cabbirka sawirka marka la dirayo",
+  "helpSetImgCompress": "Auto (asalka) wuu yareeyaa sawirrada waaweyn ka hor inta aan la dirin — ugu badnaan 1920px ballac ama dherer, tayaduna ay sareyso — si ay ugu gudbaan xiriirrada gaabiska ah iyo xadka cabbirka relay-ga hoostiisa. Sawirrada ka yar 100KB iyo GIF-yada had iyo jeer waxaa loo diraa sida ay yihiin. Lossless wuxuu yareeyaa oo keliya sawirrada aadka u waaweyn, isagoon tayada waxba ka dhimin. Off had iyo jeer wuxuu diraa faylka asalka ah.",
   "toastDeliveryFailed": "Gaarsiinta fariinta ayaa ku guuldareysatay kadib 3 isku day. Isticmaal /retry si aad mar kale u dirto.",
   "retryDLQ": "Mar kale isku dayga fariimaha fashilmay...",
   "retryDLQEmpty": "Ma jiraan farriimo fashilmay oo dib loo isku dayo.",

@@ -645,6 +645,8 @@
   "compressOff": "Mati (kualiti asal)",
   "compressLossless": "Tanpa hilang (ubah saiz sahaja)",
   "compressAuto": "Auto (WebP adaptif)",
+  "imgCompressLabel": "Saiz imej semasa menghantar",
+  "helpSetImgCompress": "Auto (lalai) mengecilkan foto besar sebelum dihantar — paling besar 1920px lebar atau tinggi, dengan kualiti dikekalkan tinggi — supaya ia lolos pada sambungan perlahan dan di bawah had saiz geganti. Foto di bawah 100KB dan GIF sentiasa dihantar seadanya. Lossless hanya mengecilkan foto yang terlalu besar, tanpa kehilangan kualiti. Mati sentiasa menghantar fail asal.",
   "toastDeliveryFailed": "Penghantaran mesej gagal selepas 3 percubaan. Gunakan /retry untuk hantar semula.",
   "retryDLQ": "Mencuba semula mesej yang gagal...",
   "retryDLQEmpty": "Tiada mesej gagal untuk dicuba semula.",

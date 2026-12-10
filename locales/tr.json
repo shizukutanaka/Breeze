@@ -647,6 +647,8 @@
   "compressOff": "Kapalı (orijinal kalite)",
   "compressLossless": "Kayıpsız (yalnızca yeniden boyutlandır)",
   "compressAuto": "Otomatik (uyarlanabilir WebP)",
+  "imgCompressLabel": "Gönderirken resim boyutu",
+  "helpSetImgCompress": "Otomatik (varsayılan), büyük fotoğrafları göndermeden önce küçültür — en fazla 1920 px genişlik veya yükseklik, kalite yüksek tutularak — böylece yavaş bağlantılarda ve röle boyut sınırının altında geçerler. 100 KB altındaki fotoğraflar ve GIF'ler her zaman olduğu gibi gönderilir. Kayıpsız, yalnızca aşırı büyük fotoğrafları kalite kaybı olmadan küçültür. Kapalı her zaman orijinal dosyayı gönderir.",
   "toastDeliveryFailed": "Mesaj teslimi 3 denemeden sonra başarısız oldu. Yeniden göndermek için /retry kullanın.",
   "retryDLQ": "Başarısız mesajlar yeniden deneniyor...",
   "retryDLQEmpty": "Yeniden denenecek başarısız mesaj yok.",

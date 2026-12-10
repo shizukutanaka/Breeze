@@ -581,6 +581,8 @@
   "compressOff": "Etenn (kalite orijinal)",
   "compressLossless": "Lossless (sèlman redimansyon)",
   "compressAuto": "Auto (WebP adaptatif)",
+  "imgCompressLabel": "Gwosè imaj lè w ap voye",
+  "helpSetImgCompress": "Oto (pa defo) redui gwo foto yo anvan yo voye yo — 1920px lajè oswa wotè maksimòm, ak kalite a wo — pou yo ka pase nan koneksyon lan yo ak anba limit gwosè relè a. Foto ki anba 100KB ak GIF yo toujou voye jan yo ye a. Lossless redui sèlman foto ki twò gwo, san okenn pèt kalite. Off toujou voye fichye orijinal la.",
   "toastDeliveryFailed": "Livrezon mesaj la echwe apre 3 tantativ. Sèvi /retry pou voye ankò.",
   "retryDLQ": "Ap eseye mesaj ki echwe ankò...",
   "retryDLQEmpty": "Pa gen okenn mesaj ki echwe pou eseye ankò.",

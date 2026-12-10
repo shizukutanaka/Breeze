@@ -581,6 +581,8 @@
   "compressOff": "Off (calidad original) .",
   "compressLossless": "Mana chinkachiyniyuq (tamañota tikraylla) .",
   "compressAuto": "Auto (WebP adaptativo) nisqa.",
+  "imgCompressLabel": "Rikch'a sayaynin apachishpa",
+  "helpSetImgCompress": "Auto (ñawpaq kaq) hatun fotokunata apachinapaq ñawpaqninpi huch'uyyachin — 1920px mast'asqa icha sayaq atipanapaq, sumaq kayta hatunpi waqaychaspa — chaylla tinkuykunapi, relay sayaypa saywanpa ukhunpi chayanankupaq. 100KB urapi fotokuna GIFkunapas imayna kashanku chayllapuni apachikunku. Losslessqa hatunllaña fotokunata huch'uyyachin, mana ima sumaq kay chinkachispa. Wisch'asqaqa kikin archivo ñawpaq kaqta apachin sapa kuti.",
   "toastDeliveryFailed": "Willayta apachiyqa 3 kuti kallpachakuymanta mana atirqanchu. /retry nisqawan musuqmanta apachiy.",
   "retryDLQ": "Mana atisqa willakuykunata wakmanta ruwayta munaspa...",
   "retryDLQEmpty": "Mana pantasqa willaykuna wakmanta kallpachakunapaq.",

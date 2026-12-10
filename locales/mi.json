@@ -713,6 +713,8 @@
   "compressOff": "Weto (kounga taketake)",
   "compressLossless": "Ngarokore (whakaahua anake)",
   "compressAuto": "Aunoa (Tukutuku urutau)",
+  "imgCompressLabel": "Te rahi o te atahanga ina tukuna",
+  "helpSetImgCompress": "Ka whakaiti te Aunoa (te taunoa) i ngā whakaahua nui i mua i te tuku — 1920px te whānui, te teitei rānei i te mōrahi, me te kounga teitei — kia puta ai i ngā hononga pōturi, i raro hoki i te tepe rahi o te relay. Ka tukuna tonutia ngā whakaahua i raro i te 100KB me ngā GIF i tō rātou āhua. Ka whakaiti anake te Lossless i ngā whakaahua nui rawa, me te kore e heke te kounga. Ka tukuna tonutia e Weto te kōnae taketake.",
   "toastDeliveryFailed": "I rahua te tuku karere i muri i te 3 nganatanga. Whakamahia /retry ki te tuku ano.",
   "retryDLQ": "Kei te ngana ano i nga karere i rahua...",
   "retryDLQEmpty": "Karekau he karere i rahua ki te ngana ano.",

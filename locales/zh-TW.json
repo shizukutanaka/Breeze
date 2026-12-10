@@ -556,6 +556,8 @@
   "compressOff": "關閉（原始畫質）",
   "compressLossless": "無損（僅調整尺寸）",
   "compressAuto": "自動（自適應 WebP）",
+  "imgCompressLabel": "傳送時的圖片大小",
+  "helpSetImgCompress": "自動（預設）會在傳送前縮小大型照片——寬度或高度不超過 1920px，並保持較高畫質——以便在慢速連線下也能傳送，並控制在中繼的大小限制內。小於 100KB 的照片和 GIF 一律原樣傳送。無損僅縮小過大的照片，不損失任何畫質。關閉則一律傳送原始檔案。",
   "toastDeliveryFailed": "嘗試 3 次後仍無法傳送。請用 /retry 重新傳送。",
   "retryDLQ": "重新傳送失敗的訊息中...",
   "retryDLQEmpty": "沒有需要重試的失敗訊息。",

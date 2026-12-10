@@ -32,7 +32,7 @@ function inlineEnglish() {
 describe('settings help coverage', () => {
   it('covers every data-setting control rendered in the settings panel', () => {
     const rendered = [...panel.matchAll(/data-setting="([^"]+)"/g)].map((m) => m[1]).sort();
-    expect(rendered.length).toBe(24);
+    expect(rendered.length).toBe(25);
     expect([...new Set(rendered)].sort()).toEqual(Object.keys(SETTINGS_HELP_MAP.settings).sort());
   });
 
@@ -59,7 +59,7 @@ describe('settings help translations', () => {
   const localeFiles = readdirSync(join(root, 'locales')).filter((f) => f.endsWith('.json')).sort();
 
   it('defines every description key in the inline English dictionary', () => {
-    expect(helpKeys.length).toBe(43);
+    expect(helpKeys.length).toBe(44);
     for (const key of helpKeys) {
       expect(typeof EN[key], `${key} missing from inline English`).toBe('string');
       expect(EN[key].trim().length, `${key} empty in inline English`).toBeGreaterThan(0);

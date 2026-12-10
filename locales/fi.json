@@ -647,6 +647,8 @@
   "compressOff": "Pois (alkuperäinen laatu)",
   "compressLossless": "Häviötön (vain koon muutos)",
   "compressAuto": "Automaattinen (mukautuva WebP)",
+  "imgCompressLabel": "Kuvan koko lähetettäessä",
+  "helpSetImgCompress": "Automaattinen (oletus) pienentää suuret kuvat ennen lähetystä — enintään 1920 px leveitä tai korkeita, laatu korkeana — jotta ne kulkevat hitailla yhteyksillä ja releen kokorajan alla. Alle 100 kt:n kuvat ja GIF:t lähetetään aina sellaisinaan. Häviötön pienentää vain liian suuria kuvia, laadun heikkenemättä. Pois päältä lähettää aina alkuperäisen tiedoston.",
   "toastDeliveryFailed": "Viestin toimitus epäonnistui 3 yrityksen jälkeen. Lähetä uudelleen komennolla /retry.",
   "retryDLQ": "Yritetään epäonnistuneita viestejä uudelleen...",
   "retryDLQEmpty": "Ei uudelleen yritettäviä epäonnistuneita viestejä.",

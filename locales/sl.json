@@ -584,6 +584,8 @@
   "compressOff": "Izključeno (izvirna kakovost)",
   "compressLossless": "Brez izgube (samo za spremembo velikosti)",
   "compressAuto": "Samodejno (prilagodljivo spletno mesto)",
+  "imgCompressLabel": "Velikost slike ob pošiljanju",
+  "helpSetImgCompress": "Samodejno (privzeto) pomanjša velike fotografije pred pošiljanjem — največ 1920 px v širino ali višino, ob visoki kakovosti — da pridejo skozi tudi pri počasnih povezavah in pod omejitvijo velikosti releja. Fotografije pod 100 KB in GIF-i se vedno pošljejo takšne, kot so. Brez izgub pomanjša samo prevelike fotografije, brez izgube kakovosti. Izklopljeno vedno pošlje izvirno datoteko.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Ponovljanje neuspešnih sporočil...",
   "retryDLQEmpty": "Ni uspelo ponoviti sporočil.",

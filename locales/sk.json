@@ -715,6 +715,8 @@
   "compressOff": "Mimo (pôvodná kvalita)",
   "compressLossless": "Strata (len veľkosť)",
   "compressAuto": "Auto (adaptívny WebP)",
+  "imgCompressLabel": "Veľkosť obrázka pri odosielaní",
+  "helpSetImgCompress": "Automaticky (predvolené) zmenší veľké fotografie pred odoslaním — najviac 1920 px na šírku alebo výšku, vo vysokej kvalite — aby prešli pomalým pripojením a vošli sa pod limit veľkosti relé. Fotografie pod 100 KB a GIFy sa vždy odosielajú tak, ako sú. Bezstratový režim zmenšuje iba príliš veľké fotografie, bez straty kvality. Vypnuté vždy odosiela pôvodný súbor.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Zneuctenie nevydarených správ...",
   "retryDLQEmpty": "Žiadne nevydarené správy na opakovanie.",

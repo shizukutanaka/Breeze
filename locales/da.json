@@ -647,6 +647,8 @@
   "compressOff": "Fra (original kvalitet)",
   "compressLossless": "Tabsfri (kun tilpas størrelse)",
   "compressAuto": "Auto (adaptiv WebP)",
+  "imgCompressLabel": "Billedstørrelse ved afsendelse",
+  "helpSetImgCompress": "Auto (standard) formindsker store fotos før afsendelse — højst 1920 px i bredden eller højden, med kvaliteten holdt høj — så de kommer igennem på langsomme forbindelser og under relæets størrelsesgrænse. Fotos under 100 KB og GIF'er sendes altid, som de er. Tabsfri formindsker kun for store fotos, uden kvalitetstab. Fra sender altid den originale fil.",
   "toastDeliveryFailed": "Beskedlevering mislykkedes efter 3 forsøg. Brug /retry for at sende igen.",
   "retryDLQ": "Prøver mislykkede beskeder igen...",
   "retryDLQEmpty": "Ingen mislykkede beskeder at prøve igen.",

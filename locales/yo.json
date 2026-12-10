@@ -645,6 +645,8 @@
   "compressOff": "Pa (dídára àtilẹ̀bá)",
   "compressLossless": "Láìsí ìpàdánù (yí ìwọ̀n padà nìkan)",
   "compressAuto": "Láìfọwọ́kan (WebP tí ó báramu)",
+  "imgCompressLabel": "Ìwọ̀n àwòrán nígbà tí a bá ń ránṣẹ́",
+  "helpSetImgCompress": "Auto (àdápé) máa ń dínkù àwọn fọ́tò ńlá kí a tó ránṣẹ́ wọn — tó pọ̀ jù 1920px ní fífẹ̀ tàbí ní gíga, pẹ̀lú dídára gíga — kí wọ́n lè kọjá lórí àwọn ìsopọ̀ tí ó lọ́ra àti lábẹ́ ìwọ̀n ìdènà relay. Àwọn fọ́tò tí ó wà lábẹ́ 100KB àti GIF máa ń ránṣẹ́ bí wọ́n ṣe wà nígbà gbogbo. Lossless máa ń dínkù àwọn fọ́tò tí ó tóbi jù nìkan, láìsí ìpàdánù dídára kankan. Off máa ń ránṣẹ́ fáìlì àtilẹ̀bá nígbà gbogbo.",
   "toastDeliveryFailed": "Ìfiránṣẹ́ ìránṣẹ́ kùnà lẹ́yìn ìgbìyànjú 3. Lo /retry láti tún firánṣẹ́.",
   "retryDLQ": "Ń tún gbìyànjú àwọn ìránṣẹ́ tí ó kùnà...",
   "retryDLQEmpty": "Kò sí ìránṣẹ́ tí ó kùnà láti tún gbìyànjú.",

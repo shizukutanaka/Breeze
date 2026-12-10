@@ -649,6 +649,8 @@
   "compressOff": "Dezactivată (calitate originală)",
   "compressLossless": "Fără pierderi (doar redimensionare)",
   "compressAuto": "Automată (WebP adaptiv)",
+  "imgCompressLabel": "Dimensiunea imaginii la trimitere",
+  "helpSetImgCompress": "Automat (implicit) micșorează fotografiile mari înainte de trimitere — cel mult 1920 px lățime sau înălțime, cu calitatea ridicată — pentru a trece prin conexiuni lente și sub limita de dimensiune a releului. Fotografiile sub 100 KB și GIF-urile sunt trimise întotdeauna așa cum sunt. Fără pierderi micșorează doar fotografiile prea mari, fără pierdere de calitate. Dezactivat trimite întotdeauna fișierul original.",
   "toastDeliveryFailed": "Livrarea mesajului a eșuat după 3 încercări. Folosește /retry pentru retrimitere.",
   "retryDLQ": "Se reîncearcă mesajele eșuate...",
   "retryDLQEmpty": "Niciun mesaj eșuat de reîncercat.",

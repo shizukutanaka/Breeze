@@ -647,6 +647,8 @@
   "compressOff": "Tắt (chất lượng gốc)",
   "compressLossless": "Không mất dữ liệu (chỉ thay đổi kích thước)",
   "compressAuto": "Tự động (WebP thích ứng)",
+  "imgCompressLabel": "Kích thước hình ảnh khi gửi",
+  "helpSetImgCompress": "Tự động (mặc định) thu nhỏ ảnh lớn trước khi gửi — tối đa 1920px chiều rộng hoặc chiều cao, giữ chất lượng cao — để chúng đi qua được kết nối chậm và dưới giới hạn kích thước của relay. Ảnh dưới 100KB và GIF luôn được gửi nguyên trạng. Không mất dữ liệu chỉ thu nhỏ ảnh quá lớn, không làm giảm chất lượng. Tắt luôn gửi tệp gốc.",
   "toastDeliveryFailed": "Gửi tin nhắn thất bại sau 3 lần thử. Dùng /retry để gửi lại.",
   "retryDLQ": "Đang thử lại tin nhắn thất bại...",
   "retryDLQEmpty": "Không có tin nhắn thất bại để thử lại.",

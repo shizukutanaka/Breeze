@@ -713,6 +713,8 @@
   "compressOff": "Off (orihinal nga kalidad)",
   "compressLossless": "Lossless (resize lang)",
   "compressAuto": "Awtomatiko (adaptive WebP)",
+  "imgCompressLabel": "Gidak-on sa hulagway kon ipadala",
+  "helpSetImgCompress": "Ang Auto (default) mokunhod sa dagkong mga litrato sa dili pa ipadala — hangtod sa 1920px ang gilapdon o kataas, taas ang kalidad — aron makalusot sa hinay nga mga koneksyon ug ubos sa limit sa gidak-on sa relay. Ang mga litrato nga ubos sa 100KB ug mga GIF kanunay ipadala ingon sa ila. Ang Lossless mokunhod lamang sa sobra kadako nga mga litrato, walay pagkawala sa kalidad. Ang Off kanunay mopadala sa orihinal nga file.",
   "toastDeliveryFailed": "Ang pagpadala sa mensahe napakyas human sa 3 ka pagsulay. Gamita ang /retry aron ipadala pag-usab.",
   "retryDLQ": "Gisulayan pag-usab ang mga pakyas nga mensahe...",
   "retryDLQEmpty": "Walay napakyas nga mga mensahe nga sulayan pag-usab.",

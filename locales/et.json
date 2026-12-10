@@ -711,6 +711,8 @@
   "compressOff": "Väljas (originaalkvaliteet)",
   "compressLossless": "Kahjudeta (ainult suuruse muutmine)",
   "compressAuto": "Automaatne (kohandatav WebP)",
+  "imgCompressLabel": "Pildi suurus saatmisel",
+  "helpSetImgCompress": "Automaatne (vaikimisi) vähendab suuri fotosid enne saatmist — kuni 1920 px laiust või kõrgust, kvaliteeti kõrgel hoides — et need läbiksid aeglased ühendused ja jääksid relee suurusepiiri alla. Alla 100 KB fotod ja GIF-id saadetakse alati muutmata. Kadudeta režiim vähendab ainult liiga suuri fotosid, kvaliteeti kaotamata. Väljas saadab alati originaalfaili.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Läbikukkunud kirjade uuesti proovimine...",
   "retryDLQEmpty": "Ei mingeid nurjunud sõnumeid, mida uuesti proovida.",

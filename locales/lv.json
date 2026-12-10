@@ -713,6 +713,8 @@
   "compressOff": "Izslēgts (oriģinālā kvalitāte)",
   "compressLossless": "Bez zaudējumu (tikai izmērs)",
   "compressAuto": "Auto (parastā WebP)",
+  "imgCompressLabel": "Attēla izmērs sūtot",
+  "helpSetImgCompress": "Automātiski (noklusējums) samazina lielus fotoattēlus pirms nosūtīšanas — ne vairāk kā 1920 px platumā vai augstumā, saglabājot augstu kvalitāti — lai tie izietu cauri lēniem savienojumiem un ietilptu releja izmēra limitā. Fotoattēli zem 100 KB un GIF vienmēr tiek sūtīti tādi, kādi tie ir. Bezzudumu režīms samazina tikai pārāk lielus fotoattēlus, nezaudējot kvalitāti. Izslēgts vienmēr sūta oriģinālo failu.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "Neizdevīgie ziņojumi atkārtojami...",
   "retryDLQEmpty": "Nav neveiksmes vēstuļu, lai atkārtotu.",

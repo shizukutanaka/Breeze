@@ -581,6 +581,8 @@
   "compressOff": "Kuchokera (khalidwe loyambirira)",
   "compressLossless": "Lossless (resize okha)",
   "compressAuto": "Auto (WebP yosinthika)",
+  "imgCompressLabel": "Kukula kwa chithunzi potumiza",
+  "helpSetImgCompress": "Auto (chosasinthika) imachepetsa zithunzi zazikulu musanatumize — mpaka 1920px m'lifupi kapena m'kutalika, ndi khalidwe lapamwamba — kuti zizidutsa pa kulumikizana kochedwa ndi pansi pa malire a kukula kwa relay. Zithunzi zochepera 100KB ndi ma GIF zimatumizidwa monga zilili nthawi zonse. Lossless imachepetsa zithunzi zazikulu kwambiri zokha, popanda kutaya khalidwe. Off imatumiza fayilo yoyambirira nthawi zonse.",
   "toastDeliveryFailed": "Kutumiza uthenga kunalephera pambuyo pa kuyesa kwa 3. Gwiritsani ntchito /retry kuti mubwezeretse.",
   "retryDLQ": "Kuyesanso mauthenga olephera...",
   "retryDLQEmpty": "Palibe mauthenga olephera kuti ayesenso.",

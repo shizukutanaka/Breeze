@@ -711,6 +711,8 @@
   "compressOff": "Desactivat (qualitat original)",
   "compressLossless": "Sense pèrdues (només redimensiona)",
   "compressAuto": "Auto (WebP adat)",
+  "imgCompressLabel": "Mida de la imatge en enviar",
+  "helpSetImgCompress": "Automàtic (el valor per defecte) redueix les fotos grans abans d'enviar-les — com a màxim 1920 px d'amplada o d'alçada, amb la qualitat alta — perquè passin per connexions lentes i per sota del límit de mida del relé. Les fotos de menys de 100 KB i els GIF sempre s'envien tal com són. Sense pèrdues només redueix les fotos massa grans, sense perdre qualitat. Desactivat envia sempre el fitxer original.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "S' està intentant els missatges fallats...",
   "retryDLQEmpty": "No failed messages to retry.",

@@ -580,6 +580,8 @@
   "compressOff": "Ut (originale kwaliteit)",
   "compressLossless": "Losse (allinnich grutte)",
   "compressAuto": "Auto (adaptive WebP)",
+  "imgCompressLabel": "Ofbyldgrutte by ferstjoeren",
+  "helpSetImgCompress": "Auto (standert) ferlytset grutte foto's foar it ferstjoeren — op syn meast 1920 px breed of heech, mei hege kwaliteit — sadat se troch trage ferbiningen en ûnder de gruttebeheining fan it relay komme. Foto's ûnder 100 KB en GIF's wurde altyd ferstjoerd sa't se binne. Ferliesleas ferlytset allinnich te grutte foto's, sûnder kwaliteitsferlies. Ut stjoert altyd it orizjinele bestân.",
   "toastDeliveryFailed": "Message delivery failed after 3 attempts. Use /retry to resend.",
   "retryDLQ": "It besykjen om te begjinne mei it mislearre berjocht...",
   "retryDLQEmpty": "Der binne gjin net- lêzen berjochten",
