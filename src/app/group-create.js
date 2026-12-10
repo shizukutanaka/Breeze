@@ -45,10 +45,11 @@ export function createGroupCreate(D) {
       }
 
       const groupId = 'g_' + D.uid();
-      await D.dbPut('contacts', {
+      const record = {
         id: groupId, name, isGroup: true, members,
         addedAt: Date.now(), unread: 0, pubB64: '', createdBy: D.myId()
-      });
+      };
+      await D.dbPut('contacts', record);
       D.auditLog('group', 'Created group: ' + name + ' (' + members.length + ' members)');
       await D.renderContacts();
 
@@ -59,7 +60,9 @@ export function createGroupCreate(D) {
         if (!encrypted) { D.dbg(null, 'encrypt failed for invite to ' + m.id?.slice(0, 8)); continue; }
         await D.relaySend(m.id, { to: m.id, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: encrypted, ts: Date.now(), isGroupInvite: true }, m.pubB64);
       }
-
+      // The caller (add panel) opens the new group's conversation with
+      // this record; other callers ignore it.
+      return record;
     } catch(_e) { D.dbg(_e, 'createGroup'); }
   }
 

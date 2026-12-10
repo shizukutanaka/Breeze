@@ -75,6 +75,64 @@ describe('add-contact dialog keyboard submission', () => {
   });
 });
 
+describe('add-contact panel opens the new conversation (first-success path)', () => {
+  const RECORD = { id: 'peer00000001', pubB64: 'PEERKEY', name: 'Peer' };
+  function form(dispatchResult) {
+    const nodes = new Map();
+    const node = selector => {
+      if (!nodes.has(selector)) nodes.set(selector, {
+        classList: { remove: vi.fn(), add: vi.fn() }, focus: vi.fn(), appendChild: vi.fn(),
+        handlers: {}, value: '', addEventListener(type, fn) { this.handlers[type] = fn; },
+      });
+      return nodes.get(selector);
+    };
+    const dlg = { querySelector: node, close: vi.fn(), remove: vi.fn() };
+    const dispatch = vi.fn(async () => dispatchResult);
+    const openConversation = vi.fn(async () => {});
+    const invite = vi.fn(() => ({ url: 'https://breeze.example/?add=@alice', msg: 'M' }));
+    globalThis.__breezeQR = { generateQR: vi.fn(() => ({})) };
+    const start = html.indexOf('function _showAddContactPanel(');
+    const source = html.slice(start, html.indexOf('async function resolveAndAdd(', start));
+    new Function('_makeDialog', 'safeSetHTML', 'esc', 't', '_showDialog', '_wireDialogDismiss', '_deviceScanButton', '_dispatchAddInput', 'shareInvite', 'generateInviteMessage', 'openConversation', source + '\n_showAddContactPanel();')(
+      () => [dlg, 'title'], vi.fn(), s => s, s => s, vi.fn(), vi.fn(), vi.fn(), dispatch, vi.fn(), invite, openConversation,
+    );
+    return { node, dlg, dispatch, openConversation };
+  }
+  const flush = async () => { await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0)); };
+
+  it('opens the conversation with the record the dispatch returns (typed add, Enter)', async () => {
+    const { node, dlg, dispatch, openConversation } = form(RECORD);
+    node('[data-choice="add"]').onclick();
+    node('.add-input').value = 'peer-key';
+    node('.add-input').handlers.keydown({ key: 'Enter', preventDefault: vi.fn() });
+    await flush();
+    expect(dispatch).toHaveBeenCalledWith('peer-key');
+    expect(dlg.close).toHaveBeenCalledOnce();
+    expect(openConversation).toHaveBeenCalledOnce();
+    expect(openConversation).toHaveBeenCalledWith(RECORD);
+  });
+
+  it('opens the group conversation after a group: dispatch resolves a record', async () => {
+    const GROUP = { id: 'g_1', name: 'Team', isGroup: true, members: [] };
+    const { node, dispatch, openConversation } = form(GROUP);
+    node('[data-choice="group"]').onclick();
+    node('.group-input').value = 'Team';
+    node('.group-input').handlers.keydown({ key: 'Enter', preventDefault: vi.fn() });
+    await flush();
+    expect(dispatch).toHaveBeenCalledWith('group:Team');
+    expect(openConversation).toHaveBeenCalledWith(GROUP);
+  });
+
+  it('does not navigate when nothing was added (dispatch resolves null)', async () => {
+    const { node, openConversation } = form(null);
+    node('[data-choice="add"]').onclick();
+    node('.add-input').value = 'peer-key';
+    node('.add-input').handlers.keydown({ key: 'Enter', preventDefault: vi.fn() });
+    await flush();
+    expect(openConversation).not.toHaveBeenCalled();
+  });
+});
+
 describe('add-contact surface wiring (deployed inline)', () => {
   it('defines the dispatch and the panel exactly once', () => {
     expect(html.match(/async function _dispatchAddInput\(/g)).toHaveLength(1);
