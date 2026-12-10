@@ -112,7 +112,7 @@
 |---|---|---|---|
 | テキスト送信 | 会話を開く → `#msg-input` に入力 → `#b-msg-send` または Enter | `sendMessage`（index.html） | E2EE（Double Ratchet、inline mirror of `src/crypto/ratchet.js`） |
 | Markdown 書式 | 入力欄で `**太字**` `*斜体*` `~~取消~~` `` `code` `` ` ```block``` ` `\|\|spoiler\|\|` `@mention` | `/help` 出力に記載 | |
-| 返信 | バブル右スワイプ／メニュー「返信」／ダブルクリック／`/reply` | `startReply`、返信プレビューバーの `data-action="close-reply"` で取消 | |
+| 返信 | バブル右スワイプ／メニュー「返信」／ダブルクリック／`/reply` | `startReply`、`_setReply`、プレビュー描画 `_renderReplyPreview`、返信プレビューバーの `data-action="close-reply"` で取消 | 会話を切り替えると返信先は下書きテキストと一緒に会話ごとに保持され（`_replyDrafts`、アカウント別キー `brz-reply-drafts-*`）、戻った時に復元される。復元時は対象メッセージを再取得し `_setReply` の検証（出所・削除済み・ブロック）を通し、失効していれば保持を捨てる。送信成功時とプレビューの×ボタンでは保持も消える |
 | 編集 | メニュー「編集」（自分のメッセージ） | `startEdit`、wire type `edit` | |
 | 削除 | メニュー「削除」 | `deleteMsg`、wire type `delete` | |
 | リアクション | メニュー「リアクション」/自分のバブルをダブルクリック | `toggleReaction` `showReactPicker`、wire type `reaction`、`/reactions` | |

@@ -116,7 +116,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
   const fn = new Function(
     'activeContact', '_isSending', '_DOM', 'document', 'window', 'localStorage',
     't', 'showToast', '_dbg', '_replyTo', '_disappearTimer', '_noReplyNeeded', '_updateNrnButton',
-    '_drafts', '_persistDrafts', 'appendMsg', 'playSendSound', 'haptic',
+    '_drafts', '_persistDrafts', '_replyDrafts', '_persistReplyDrafts', 'appendMsg', 'playSendSound', 'haptic',
     'correctedNow', '_lastSendTs', 'myId', 'myName', 'myPubB64',
     'dbPut', 'dbGet', 'isGroupAdmin', '_isSecondaryDevice',
     'distributeSenderKey', 'encryptGroupMsg', 'encryptFor', 'API', 'postAPIRaw',
@@ -134,7 +134,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     { getItem: () => null, setItem: () => {} },
     (k) => k, () => {}, () => {},
     null, 0, false, () => {},
-    {}, () => {}, () => {}, () => {}, { send() {} },
+    {}, () => {}, {}, () => {}, () => {}, () => {}, { send() {} },
     () => TS, 0, 'meId00000001', 'Me', 'MEPUBMEPUBME',
     async () => true, async () => null, () => true, false,
     async (gid, pub) => { calls.skDist.push(pub); },
