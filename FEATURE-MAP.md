@@ -443,6 +443,7 @@
 | 設定キー | 表示名 | 備考 |
 |---|---|---|
 | `font-size` | `fontSizeLabel` | select: standard/large/xlarge（`fontSizeStandard` 等）。保存は localStorage `brz-font-size`（`_settings` ではない）。実体は index.html の `html[data-font-scale]` による `--fs-*` 6変数の上書きで、レイアウト寸法には触れない。適用は `settings-view.js` の `applyFontScale`／`storedFontScale`、起動時にも bridge 経由で即適用 |
+| `img-compress` | `imgCompressLabel` | select: auto/lossless/off（`compressAuto` 等）。保存は localStorage `brz-img-compress`（`_settings` ではない）。未保存時の既定は `auto`（D2: 既定 off＋変更手段が `/compress` コマンドのみで、低速回線で原寸写真が詰まる実害への対処）。送信ごとに index.html の `_imgCompressMode()` が読み直すため、設定変更は再読み込みなしで効く。`/compress` コマンドも同じキーを書く。読み取りは `settings-view.js` の `storedImgCompress`／`IMG_COMPRESS_MODES` |
 
 ---
 

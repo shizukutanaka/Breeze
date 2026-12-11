@@ -194,6 +194,71 @@ describe('contact verification persistence', () => {
   });
 });
 
+describe('deferred verification re-prompt', () => {
+  // A user who skipped the safety-number check at first contact used to
+  // have no way back from the conversation itself: label() renders ''
+  // for an unverified 1:1 contact and paintHeader only ever painted the
+  // changed-key warning. These tests pin the quiet re-prompt.
+  function headerHarness(D) {
+    const created = [];
+    const inserted = [];
+    const parent = { parentElement: { querySelector: () => null }, insertAdjacentElement: vi.fn((pos, el) => { inserted.push({ pos, el }); }) };
+    const header = { querySelector: () => null, appendChild: vi.fn(), closest: () => parent };
+    D.active = () => bob; D.header = () => header; D.safeSetHTML = vi.fn();
+    vi.stubGlobal('document', {
+      createElement: () => {
+        const el = { firstElementChild: {}, dataset: {}, className: '', textContent: '', type: '', onclick: null };
+        created.push(el);
+        return el;
+      },
+    });
+    return { created, inserted };
+  }
+  it('offers a quiet verify prompt under the header for an unverified 1:1 contact', async () => {
+    const { api, D } = setup();
+    const { inserted } = headerHarness(D);
+    try {
+      await api.paintHeader(bob);
+      expect(inserted).toHaveLength(1);
+      expect(inserted[0].pos).toBe('afterend');
+      expect(inserted[0].el.dataset.verificationPrompt).toBe('bob');
+      expect(inserted[0].el.dataset.verificationWarning).toBeUndefined();
+      expect(inserted[0].el.textContent).toBe('cvVerifyPrompt');
+      expect(inserted[0].el.className).toContain('color-t3');
+      expect(typeof inserted[0].el.onclick).toBe('function');
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it('shows no prompt once the contact is verified', async () => {
+    const { api, D } = setup();
+    await api.verify(bob, 'safety-number');
+    const { inserted } = headerHarness(D);
+    try {
+      await api.paintHeader(bob);
+      expect(inserted).toHaveLength(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it('shows the changed-key warning instead of the prompt when keys changed', async () => {
+    const { api, D } = setup();
+    await api.invalidate(bob.id);
+    const { inserted } = headerHarness(D);
+    try {
+      await api.paintHeader(bob);
+      expect(inserted).toHaveLength(1);
+      expect(inserted[0].el.dataset.verificationWarning).toBe('bob');
+      expect(inserted[0].el.dataset.verificationPrompt).toBeUndefined();
+      expect(inserted[0].el.className).toContain('color-r');
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it('shows no prompt for a group conversation', async () => {
+    const { api, D } = setup();
+    const { inserted } = headerHarness(D);
+    try {
+      await api.paintHeader({ id: 'group', isGroup: true, members: [bob] });
+      expect(inserted).toHaveLength(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+});
+
 describe('deployed verification hooks', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const load = (name, end, deps) => {
