@@ -1103,6 +1103,7 @@
   "menuPoll": "Luo kysely",
   "skipToContent": "Siirry sisältöön",
   "contactInfo": "Contact info",
+  "messageSelf": "Lähetä viesti itsellesi",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

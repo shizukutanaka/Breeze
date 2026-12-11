@@ -454,6 +454,7 @@
   "menuMute": "Tilkynningar",
   "menuPoll": "Búa til kynningu",
   "contactInfo": "_Letur:",
+  "messageSelf": "Senda þér skilaboð",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Nöfn ūitt fyrir ūær.",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

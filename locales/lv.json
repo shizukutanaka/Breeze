@@ -456,6 +456,7 @@
   "menuMute": "Paziņojumi izslēdz",
   "menuPoll": "Izveidot aptauja",
   "contactInfo": "Kontakta informācija",
+  "messageSelf": "Sūtīt ziņu sev",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Tavs uzvārds viņiem",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

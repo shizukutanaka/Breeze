@@ -1103,6 +1103,7 @@
   "menuPoll": "ድምጽ መስጫ ፍጠር",
   "skipToContent": "ወደ ይዘቱ ዝለል",
   "contactInfo": "Contact info",
+  "messageSelf": "ለራስዎ መልእክት ይላኩ",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

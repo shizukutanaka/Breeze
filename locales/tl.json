@@ -1103,6 +1103,7 @@
   "menuPoll": "Gumawa ng poll",
   "skipToContent": "Lumaktaw sa nilalaman",
   "contactInfo": "Contact info",
+  "messageSelf": "Magpadala ng mensahe sa sarili",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

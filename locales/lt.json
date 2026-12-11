@@ -458,6 +458,7 @@
   "menuMute": "Pranešimai išstumti",
   "menuPoll": "Sukurti apklausą",
   "contactInfo": "Kontaktinės informacijos",
+  "messageSelf": "Siųsti žinutę sau",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Tavo pavadinimas jiems",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

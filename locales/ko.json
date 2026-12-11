@@ -1096,6 +1096,7 @@
   "menuPoll": "투표 만들기",
   "skipToContent": "콘텐츠로 건너뛰기",
   "contactInfo": "Contact info",
+  "messageSelf": "나에게 메시지 보내기",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

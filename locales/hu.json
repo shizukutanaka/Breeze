@@ -1103,6 +1103,7 @@
   "menuPoll": "Szavazás létrehozása",
   "skipToContent": "Ugrás a tartalomra",
   "contactInfo": "Contact info",
+  "messageSelf": "Üzenet magadnak",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

@@ -1103,6 +1103,7 @@
   "menuPoll": "একটি পোল তৈরি করুন",
   "skipToContent": "বিষয়বস্তুতে যান",
   "contactInfo": "Contact info",
+  "messageSelf": "নিজেকে বার্তা পাঠান",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

@@ -2144,6 +2144,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     menuMute: 'Mute notifications',
     menuPoll: 'Create a poll',
     contactInfo: 'Contact info',
+    messageSelf: 'Message yourself',
     peerNameLabel: 'Name they set for themselves',
     nicknameLabel: 'Your nickname for them',
     nicknameLocalNote: 'Nicknames are stored only on this device. They are never sent to the contact or the relay.',
@@ -8262,7 +8263,7 @@ async function initMessenger(dbName) {
   async function _enterMainUI() {
     _DOM.get('msg-setup').classList.add('hidden');
     _DOM.get('msg-main').classList.remove('hidden');
-    _DOM.get('msg-input-bar').classList.remove('hidden');
+    // The composer stays hidden until openConversation (nothing to send to on the talk list).
     _DOM.get('msg-my-name').textContent = myName;
     _updateServerGate();
     _armRelayPinGate(); // step 4 follow-up: this session's first calls hold for the pin verdict (checkRelayPin runs inside _startLiveSession below)
@@ -8984,6 +8985,10 @@ async function initMessenger(dbName) {
       if (text) _drafts[activeContact.id] = text;
       else delete _drafts[activeContact.id];
       _persistDrafts();
+    } else {
+      // Arriving from the talk list: adopt text left in the composer as this conversation's draft.
+      const stray = _DOM.get('msg-input')?.value?.trim();
+      if (stray) { _drafts[contact.id] = stray; _persistDrafts(); }
     }
     // Snapshot the input NOW: the draft restore below runs after awaits, and anything the
     // user types in that gap must never be clobbered (fast type-after-click loses text — E2E-found).
@@ -13716,6 +13721,7 @@ async function initMessenger(dbName) {
   // only on this device and is never sent to the contact or relay.
   function showContactInfo(contact) {
     if (!contact || contact.isGroup) return;
+    const isSelf = contact.id === myId;
     const [dlg, titleId] = _makeDialog();
     const peerName = contactPeerName(contact);
     safeSetHTML(dlg, `<div class="modal-title" id="${titleId}">${esc(t('contactInfo'))}</div>
@@ -13729,6 +13735,7 @@ async function initMessenger(dbName) {
       <div class="modal-actions">
         <button class="btn btn-o btn-sm" value="cancel">${t('cancel')}</button>
         ${contact.nameLocked ? '<button class="btn btn-o btn-sm" value="clear">' + t('nicknameClear') + '</button>' : ''}
+        ${isSelf ? '<button class="btn btn-g btn-sm" value="selfmsg">' + t('messageSelf') + '</button>' : ''}
         <button class="btn btn-g btn-sm" value="ok">${t('profileSave')}</button>
       </div>`);
     _showDialog(dlg);
@@ -13737,6 +13744,9 @@ async function initMessenger(dbName) {
     let done = false;
     const close = () => { if (done) return; done = true; if (dlg.open) dlg.close(); dlg.remove(); };
     _wireDialogDismiss(dlg, close);
+    // Own item: always offer the way into the self conversation, whichever entry opened this dialog.
+    const selfBtn = dlg.querySelector('[value="selfmsg"]');
+    if (selfBtn) selfBtn.onclick = () => { close(); openConversation(contact); };
     dlg.querySelector('[value="ok"]').onclick = async () => {
       const v = input.value.trim();
       close();

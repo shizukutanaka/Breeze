@@ -454,6 +454,7 @@
   "menuMute": "Изключване на уведомления",
   "menuPoll": "Създаване на анкета",
   "contactInfo": "Информация за контакти",
+  "messageSelf": "Съобщение до себе си",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Твоят псевдоним за тях",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

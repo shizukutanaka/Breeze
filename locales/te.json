@@ -1103,6 +1103,7 @@
   "menuPoll": "పోల్ సృష్టించండి",
   "skipToContent": "కంటెంట్‌కు దాటవేయండి",
   "contactInfo": "Contact info",
+  "messageSelf": "మీకు మీరే సందేశం పంపండి",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

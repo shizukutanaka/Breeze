@@ -454,6 +454,7 @@
   "menuMute": "Mututu jakinarazpenak",
   "menuPoll": "Sortu galdeketa",
   "contactInfo": "Kontaktuaren informazioa",
+  "messageSelf": "Bidali mezu bat zeuri",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Zure goitizena beraientzat",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",
