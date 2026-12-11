@@ -1103,6 +1103,7 @@
   "menuPoll": "ایجاد نظرسنجی",
   "skipToContent": "پرش به محتوا",
   "contactInfo": "Contact info",
+  "messageSelf": "به خودتان پیام دهید",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

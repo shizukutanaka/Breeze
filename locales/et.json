@@ -454,6 +454,7 @@
   "menuMute": "Tummide märguanded",
   "menuPoll": "Loo küsitlus",
   "contactInfo": "Kontaktandmed",
+  "messageSelf": "Saada endale sõnum",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Sinu hüüdnimi nende jaoks",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

@@ -1096,6 +1096,7 @@
   "menuPoll": "建立投票",
   "skipToContent": "跳至內容",
   "contactInfo": "Contact info",
+  "messageSelf": "傳訊息給自己",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

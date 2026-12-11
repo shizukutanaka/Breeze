@@ -84,17 +84,24 @@ export function createGroupCreate(D) {
       const invite = await D.invitation?.({ type: 'group_invite', groupId, name, members: [{ id: D.myId(), pubB64: D.myPubB64(), name: D.myName(), caps: gcaps }] });
       await D.renderContacts();
 
-      // Generate and share invite link
+      // Show the invite link; never write it to the clipboard unasked.
+      // The copy happens only from the explicit button in the panel.
       const joinUrl = D.origin() + D.pathname() + '?join=' + data.token + (invite?.protectionInvite ? '&invite=' + encodeURIComponent(JSON.stringify(invite)) : '');
-      D.clipboardWrite(joinUrl);
 
       const [box, d] = D.cmdPanel('import-result');
       D.safeSetHTML(d, `<div class="i-title-g">${D.t('groupCreated', D.esc(name))}</div>
          <div class="i-mb12">${D.t('shareInvite')}</div>
          <div class="i-mono-box">${D.esc(joinUrl)}</div>
-         <div class="i-g12">${D.t('clipboardCopied')}</div>`);
+         <button type="button" class="btn btn-g btn-sm grp-copy-link">${D.t('copy')}</button>`);
       box.replaceChildren();
       box.appendChild(d);
+      // Wire the copy button BEFORE the share await below: a pending
+      // share sheet suspends this function (same hazard as the poll).
+      const copyBtn = d.querySelector('.grp-copy-link');
+      if (copyBtn) copyBtn.onclick = async () => {
+        try { await D.clipboardWrite(joinUrl); D.showToast(D.t('clipboardCopied'), 'success'); }
+        catch(e) { D.dbg(e, 'grp-copy'); }
+      };
 
       startGroupMemberPoll(data.token, groupId); // creator otherwise only learns of joiners on next boot —
       // MUST precede the share await: a pending share sheet suspends this function,

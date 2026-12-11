@@ -454,6 +454,7 @@
   "menuMute": "Исцртај известувања",
   "menuPoll": "Креирај анкета",
   "contactInfo": "Информација за контакт",
+  "messageSelf": "Испрати порака до себе",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Твојот нарек за нив.",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

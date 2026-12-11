@@ -1103,6 +1103,7 @@
   "menuPoll": "ഒരു പോൾ സൃഷ്ടിക്കുക",
   "skipToContent": "ഉള്ളടക്കത്തിലേക്ക് പോകുക",
   "contactInfo": "Contact info",
+  "messageSelf": "നിങ്ങൾക്ക് തന്നെ സന്ദേശം അയയ്ക്കുക",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

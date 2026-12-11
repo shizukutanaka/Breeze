@@ -1110,6 +1110,7 @@
   "menuPoll": "Napravi anketu",
   "skipToContent": "Preskoči na sadržaj",
   "contactInfo": "Contact info",
+  "messageSelf": "Пошаљите поруку себи",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

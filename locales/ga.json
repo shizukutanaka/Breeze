@@ -460,6 +460,7 @@
   "menuMute": "Fógairt",
   "menuPoll": "Cruthaigh vótaíocht",
   "contactInfo": "Eolas teagmhála",
+  "messageSelf": "Teachtaireacht chugat féin",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Do leasainm dóibh",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

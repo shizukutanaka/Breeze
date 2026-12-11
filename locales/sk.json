@@ -458,6 +458,7 @@
   "menuMute": "Upozornenia stlmiť",
   "menuPoll": "Vytvorte prieskum",
   "contactInfo": "Kontaktné informácie",
+  "messageSelf": "Napísať sebe",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Tvoja prezývka pre nich",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

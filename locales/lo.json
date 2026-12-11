@@ -452,6 +452,7 @@
   "menuMute": "ປິດສຽງການແຈ້ງເຕືອນ",
   "menuPoll": "ສ້າງແບບສຳຫຼວດ",
   "contactInfo": "ຂໍ້ມູນຕິດຕໍ່",
+  "messageSelf": "ສົ່ງຂໍ້ຄວາມຫາຕົວເອງ",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "ຊື່ຫຼິ້ນຂອງເຈົ້າສໍາລັບພວກເຂົາ",
   "nicknameLocalNote": "ຊື່ຫຼິ້ນຖືກເກັບໄວ້ໃນອຸປະກອນນີ້ເທົ່ານັ້ນ. ພວກມັນບໍ່ເຄີຍຖືກສົ່ງໄປຫາຜູ້ຕິດຕໍ່ຫຼື relay.",

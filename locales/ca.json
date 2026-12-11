@@ -454,6 +454,7 @@
   "menuMute": "Silenci les notificacions",
   "menuPoll": "Crea una sonda",
   "contactInfo": "Informació del contacte",
+  "messageSelf": "Envia't un missatge",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "El teu sobrenom per a ells",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",

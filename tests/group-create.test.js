@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createGroupCreate } from '../src/app/group-create.js';
 
 function harness(selection, contacts = [
@@ -74,5 +74,64 @@ describe('group member picker', () => {
     await create();
     expect(deps.dbg).toHaveBeenCalledWith(error, 'createGroup');
     expect(deps.relaySend).not.toHaveBeenCalled();
+  });
+});
+
+// Invite-link creation used to write the join URL to the clipboard as a
+// side effect of creating the group — a clipboard write the user never
+// asked for (and a "Copied to clipboard" line claiming it happened). The
+// link is now only shown; copying takes the explicit button in the panel.
+function inviteHarness() {
+  const button = { onclick: null };
+  const panel = { html: '', querySelector: vi.fn(() => button) };
+  const box = { replaceChildren: vi.fn(), appendChild: vi.fn() };
+  const deps = {
+    hasApi: () => true,
+    groupV5: () => false, authorCaps: () => [],
+    postAPIRaw: vi.fn(async () => ({ ok: true, json: async () => ({ token: 'tok123' }) })),
+    groupCreateAuth: vi.fn(async () => ({})),
+    myId: () => 'me', myPubB64: () => 'my-key', myName: () => 'Me',
+    dbPut: vi.fn(async () => {}), dbGet: vi.fn(async () => null),
+    invitation: vi.fn(async () => null),
+    renderContacts: vi.fn(async () => {}),
+    origin: () => 'https://example.com', pathname: () => '/',
+    clipboardWrite: vi.fn(async () => {}),
+    cmdPanel: vi.fn(() => [box, panel]),
+    safeSetHTML: vi.fn((el, html) => { el.html = html; }),
+    esc: s => s, t: key => key,
+    share: vi.fn(async () => {}),
+    showToast: vi.fn(), dbg: vi.fn(),
+    pushInterval: vi.fn(), minMs: () => 60000,
+    powerOff: () => false, powerFloorMs: () => 0,
+  };
+  return { deps, button, panel, createLink: () => createGroupCreate(deps).createGroupInviteLink('Team') };
+}
+
+describe('group invite link clipboard', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('shows the link without copying it, and copies only from the panel button', async () => {
+    const { deps, button, panel, createLink } = inviteHarness();
+    await createLink();
+    expect(deps.clipboardWrite).not.toHaveBeenCalled();
+    expect(panel.html).toContain('https://example.com/?join=tok123');
+    expect(panel.html).toContain('grp-copy-link');
+    expect(panel.html).not.toContain('i-g12'); // the old static "copied" claim is gone
+    expect(typeof button.onclick).toBe('function');
+    await button.onclick();
+    expect(deps.clipboardWrite).toHaveBeenCalledTimes(1);
+    expect(deps.clipboardWrite).toHaveBeenCalledWith('https://example.com/?join=tok123');
+    expect(deps.showToast).toHaveBeenCalledWith('clipboardCopied', 'success');
+  });
+
+  it('reports a failed button copy instead of claiming success', async () => {
+    const { deps, button, createLink } = inviteHarness();
+    const error = new Error('clipboard denied');
+    deps.clipboardWrite.mockRejectedValue(error);
+    await createLink();
+    await button.onclick();
+    expect(deps.dbg).toHaveBeenCalledWith(error, 'grp-copy');
+    expect(deps.showToast).not.toHaveBeenCalledWith('clipboardCopied', 'success');
   });
 });

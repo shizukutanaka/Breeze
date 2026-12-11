@@ -1103,6 +1103,7 @@
   "menuPoll": "Criar uma enquete",
   "skipToContent": "Pular para o conteúdo",
   "contactInfo": "Contact info",
+  "messageSelf": "Enviar mensagem para você mesmo",
   "peerNameLabel": "Name they set for themselves",
   "nicknameLabel": "Your nickname for them",
   "nicknameLocalNote": "Nicknames are stored only on this device. They are never sent to the contact or the relay.",
