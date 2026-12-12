@@ -47,7 +47,7 @@ const H = {
   phraseRestore: null, onPhraseRestore: null, kitPayload: null, reloads: 0, audits: [],
 };
 const GLOBAL_KEYS = ['t', 'showToast', 'showPrompt', 'showConfirm', '_dbg', 'MS', 'CONFIG', 'API',
-  'postAPIRaw', 'arr', 'u8', 'encrypt', 'decrypt', '_promptRecoveryPhraseRestore', '_promptSimpleRecoveryRestore', 'location'];
+  'postAPIRaw', 'arr', 'u8', 'encrypt', 'decrypt', '_promptRecoveryPhraseRestore', '_promptSimpleRecoveryRestore', 'location', 'sliceNoSplit'];
 const savedGlobals = {};
 
 beforeAll(() => {
@@ -65,6 +65,8 @@ beforeAll(() => {
   globalThis.u8 = (a) => new Uint8Array(a);
   globalThis.encrypt = encrypt;
   globalThis.decrypt = decrypt;
+  // The deployed helper from index.html, verbatim semantics.
+  globalThis.sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
   globalThis._promptRecoveryPhraseRestore = async () => { H.onPhraseRestore?.(); return H.phraseRestore; };
   globalThis._promptSimpleRecoveryRestore = async () => H.simpleCreds;
   globalThis.location = { reload: () => { H.reloads++; } };
