@@ -208,6 +208,12 @@ function buildCreate(db, { promptAnswer = 'drill-pass', api = null } = {}) {
   return { ...api2, toasts, shown };
 }
 
+// The deployed helper from index.html, verbatim semantics: truncating a
+// string must never split a surrogate pair. restoreFromPhrase resolves it
+// from the global scope in production; the factory below receives it as a
+// parameter instead.
+const sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
+
 // Build the real restoreFromPhrase + createRecoveryKit out of index.html.
 function buildRestoreFns(db, { promptResult = null, promptNewAnswer = 'kit-pass', domValues = {}, api = null, postAPIRaw = null } = {}) {
   const toasts = [];
@@ -226,7 +232,7 @@ function buildRestoreFns(db, { promptResult = null, promptNewAnswer = 'kit-pass'
     sliceBackup('async function createRecoveryKit()', '// ===== Backup & Restore (module end)'),
   ].join('\n');
   const factory = new Function('db', '_dbg', 'showToast', 't', '_DOM', '_promptRecoveryPhraseRestore',
-    '_promptRecoveryPhraseNew', 'downloadBlob', 'API', 'postAPIRaw', 'authFields', 'MS', 'location', 'setTimeout', 'expired', 'filterBackupExpiry',
+    '_promptRecoveryPhraseNew', 'downloadBlob', 'API', 'postAPIRaw', 'authFields', 'MS', 'location', 'setTimeout', 'expired', 'filterBackupExpiry', 'sliceNoSplit',
     src + '; return { restoreFromPhrase, createRecoveryKit };');
   const api2 = factory(
     db, () => {}, (msg, type) => { toasts.push({ msg, type }); }, (k) => k,
@@ -240,7 +246,7 @@ function buildRestoreFns(db, { promptResult = null, promptNewAnswer = 'kit-pass'
     { SEC: 1000 },
     { reload: () => { reloads++; } },
     (fn, delay) => { timers.push({ fn, delay }); return timers.length; },
-    expired, filterBackupExpiry,
+    expired, filterBackupExpiry, sliceNoSplit,
   );
   return { ...api2, toasts, timers, downloads, shown, reloadCount: () => reloads };
 }

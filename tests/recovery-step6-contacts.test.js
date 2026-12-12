@@ -85,7 +85,7 @@ const dbGetAllFrom = (db) => (store) => new Promise(r => {
 
 // ── Harness ──────────────────────────────────────────────────────────
 const H = { toasts: [], promptAnswers: [], downloads: [], renders: 0, audits: [] };
-const GLOBAL_KEYS = ['t', 'showToast', 'showPrompt', '_dbg', 'CONFIG', 'MS', 'encrypt', 'decrypt', 'downloadBlob'];
+const GLOBAL_KEYS = ['t', 'showToast', 'showPrompt', '_dbg', 'CONFIG', 'MS', 'encrypt', 'decrypt', 'downloadBlob', 'sliceNoSplit'];
 const savedGlobals = {};
 beforeAll(() => {
   for (const k of GLOBAL_KEYS) savedGlobals[k] = globalThis[k];
@@ -97,6 +97,9 @@ beforeAll(() => {
   globalThis.MS = { SEC: 1000 };
   globalThis.encrypt = encrypt;
   globalThis.decrypt = decrypt;
+  // The deployed helper from index.html, verbatim semantics: truncating a
+  // string must never split a surrogate pair.
+  globalThis.sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
   // downloadBlob is fire-and-forget in production (the caller does not
   // await it), so the capture must push SYNCHRONOUSLY; the blob's text is
   // read through `ready` by the assertions that need it.
@@ -282,6 +285,28 @@ describe('step 6 — encrypted contacts import', () => {
     expect(capped.name).toHaveLength(64);
     expect(capped.notes).toHaveLength(1024);
     expect(H.toasts.at(-1).msg).toBe('toastContactsImported:1:1');
+  });
+
+  it('field caps never split a surrogate pair at the boundary', async () => {
+    const dbB = mockDb();
+    const toolsB = makeTools(dbB);
+    const emoji = '\u{1F600}'; // one code point, two UTF-16 code units
+    const legacy = JSON.stringify({
+      contacts: [{
+        id: 'emoji000001', pubB64: 'TE9ORw==',
+        name: 'a'.repeat(63) + emoji + 'zzz',
+        alias: 'b'.repeat(31) + emoji,
+        notes: 'c'.repeat(1023) + emoji,
+        labels: ['d'.repeat(31) + emoji],
+      }],
+    });
+    await toolsB.importContactsFile(fileOf(legacy));
+    const stored = dbB._stores.contacts.get('emoji000001');
+    expect(stored).toBeDefined();
+    expect(stored.name).toBe('a'.repeat(63));
+    expect(stored.alias).toBe('b'.repeat(31));
+    expect(stored.notes).toBe('c'.repeat(1023));
+    expect(stored.labels).toEqual(['d'.repeat(31)]);
   });
 });
 

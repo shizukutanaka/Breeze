@@ -14,9 +14,10 @@ import { expired, liveRecords, filterBackupExpiry } from './disappearing.js';
 // phrase restore needs (it adopts the restored signing key and id for the
 // immediately following alias claim, exactly as the inline code did).
 // Top-level app globals (t, showToast, showPrompt, _dbg, _DOM, MS, CONFIG,
-// API, postAPIRaw, arr, u8, encrypt, decrypt, downloadBlob, generatePoW and
-// the recovery prompt dialogs) resolve from the global scope, exactly as
-// they did inline. Behaviour is unchanged — this is a move, not a rewrite.
+// API, postAPIRaw, arr, u8, encrypt, decrypt, downloadBlob, generatePoW,
+// sliceNoSplit and the recovery prompt dialogs) resolve from the global
+// scope, exactly as they did inline. Behaviour is unchanged — this is a
+// move, not a rewrite.
 // ============================================================================
 
 export function createBackupTools(D) {
@@ -306,11 +307,11 @@ export function createBackupTools(D) {
         const existing = await dbGet('contacts', contactId);
         if (existing) { skipped++; continue; }
         // Cap every field to the same limits enforced at normal add/edit time
-        const safeName = typeof c.name === 'string' ? c.name.slice(0, 64) : 'Contact';
-        const safeAlias = typeof c.alias === 'string' ? c.alias.slice(0, 32) : null;
-        const safeNotes = typeof c.notes === 'string' ? c.notes.slice(0, 1024) : null;
+        const safeName = typeof c.name === 'string' ? sliceNoSplit(c.name, 64) : 'Contact';
+        const safeAlias = typeof c.alias === 'string' ? sliceNoSplit(c.alias, 32) : null;
+        const safeNotes = typeof c.notes === 'string' ? sliceNoSplit(c.notes, 1024) : null;
         const safeLabels = Array.isArray(c.labels)
-          ? c.labels.filter(l => typeof l === 'string').map(l => l.slice(0, 32)).slice(0, 20) : [];
+          ? c.labels.filter(l => typeof l === 'string').map(l => sliceNoSplit(l, 32)).slice(0, 20) : [];
         const safeMembers = Array.isArray(c.members) ? c.members.slice(0, CONFIG.GROUP_MAX) : [];
         const safeAddedAt = (typeof c.addedAt === 'number' && Number.isFinite(c.addedAt)) ? c.addedAt : Date.now();
         await dbPut('contacts', { id: contactId, pubB64: c.pubB64, name: safeName,
@@ -404,7 +405,7 @@ export function createBackupTools(D) {
     let m;
     try { m = await seedH.deriveIdentityMaterial(entropy, res.passphrase || ''); }
     catch(e) { _dbg(e, 'phrase-derive'); showToast(t('toastRecoveryUnavailable'), 'error'); return; }
-    const name = (typeof res.name === 'string' ? res.name : '').trim().slice(0, 64) || 'Anonymous';
+    const name = sliceNoSplit((typeof res.name === 'string' ? res.name : '').trim(), 64) || 'Anonymous';
     const aliasWanted = (typeof res.alias === 'string' ? res.alias : '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
     // The passphrase guard: BIP39 cannot detect a wrong PASSPHRASE (it
     // silently derives a different, empty account — every mnemonic wallet
