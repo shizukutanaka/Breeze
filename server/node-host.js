@@ -119,9 +119,15 @@ const UPGRADE_KEEP = new Set([
   'upgrade', 'connection', 'sec-websocket-key', 'sec-websocket-version',
   'sec-websocket-protocol', 'sec-websocket-extensions',
 ]);
-// Matches _worker.js MAX_BODY_BYTES: cap buffering at the HTTP boundary so a
-// large or chunked POST cannot exhaust Node RAM before the worker sees it.
+// Matches _worker.js MAX_BODY_BYTES / MAX_BACKUP_BODY_BYTES: cap buffering
+// at the HTTP boundary so a large or chunked POST cannot exhaust Node RAM
+// before the worker sees it. The worker admits a larger ceiling on the two
+// backup upload paths only (a cloud backup carries the full message
+// history), so the host applies the same per-path split — a flat 512KB here
+// made cloud backup fail at this boundary for every Node-hosted relay.
 const MAX_BODY_BYTES = 524288;
+const MAX_BACKUP_BODY_BYTES = 6 * 1024 * 1024;
+const BACKUP_UPLOAD_PATHS = new Set(['/api/backup/upload', '/api/backup/simple-upload']);
 
 async function toFetchRequest(req, { trustProxy, forUpgrade = false }) {
   const host = req.headers.host || 'localhost';
@@ -137,19 +143,25 @@ async function toFetchRequest(req, { trustProxy, forUpgrade = false }) {
   headers.set('CF-Connecting-IP', clientIp(req, trustProxy));
   let body;
   if (req.method !== 'GET' && req.method !== 'HEAD') {
+    // Same per-path split as the worker's router: the backup upload paths
+    // get the backup ceiling, every other path keeps the 512KB cap.
+    const maxBodyBytes = BACKUP_UPLOAD_PATHS.has(String(req.url || '').split('?')[0])
+      ? MAX_BACKUP_BODY_BYTES : MAX_BODY_BYTES;
     const contentLength = parseInt(req.headers['content-length'] || '0', 10);
-    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    if (Number.isFinite(contentLength) && contentLength > maxBodyBytes) {
       const err = new Error('Request too large');
       err.code = 'BODY_TOO_LARGE';
+      err.maxBytes = maxBodyBytes;
       throw err;
     }
     const chunks = [];
     let total = 0;
     for await (const chunk of req) {
       total += chunk.length;
-      if (total > MAX_BODY_BYTES) {
+      if (total > maxBodyBytes) {
         const err = new Error('Request too large');
         err.code = 'BODY_TOO_LARGE';
+        err.maxBytes = maxBodyBytes;
         throw err;
       }
       chunks.push(chunk);
@@ -200,7 +212,7 @@ export function createRelayServer({ env, trustProxy = false } = {}) {
             'Connection': 'close',
           });
         }
-        res.end(JSON.stringify({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: MAX_BODY_BYTES }));
+        res.end(JSON.stringify({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: e.maxBytes ?? MAX_BODY_BYTES }));
         req.resume();
         return;
       }

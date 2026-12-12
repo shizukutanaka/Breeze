@@ -430,6 +430,43 @@ describe('node host — request body size cap (OOM DoS guard)', () => {
     expect(body.max).toBe(524288);
     await host.close();
   });
+
+  it('admits backup upload bodies above 512KB on the two backup upload routes (worker parity)', async () => {
+    const host = await boot(join(tmp, 'body-limit-backup.db'));
+    // 1MB of backup payload: over the flat 512KB cap, under the 6MB backup
+    // ceiling the worker applies to these two routes. A flat cap here made
+    // cloud backup fail at the host boundary for every Node-hosted relay.
+    const backup = 'x'.repeat(1024 * 1024);
+    for (const [path, payload] of [
+      ['/api/backup/upload', { userId: 'backupuser1', backup }],
+      ['/api/backup/simple-upload', { locator: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', backup, pub: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }],
+    ]) {
+      const res = await fetch(host.base + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      expect(res.status).not.toBe(413);
+      expect(res.status).toBe(403); // backup storage is opt-in; reaching this proves the host admitted the body
+      expect((await res.json()).code).toBe('BACKUP_DISABLED');
+    }
+    await host.close();
+  });
+
+  it('still rejects backup uploads above the 6MB backup ceiling with 413 and the backup max', async () => {
+    const host = await boot(join(tmp, 'body-limit-backup-max.db'));
+    const big = 'x'.repeat(6 * 1024 * 1024 + 1);
+    const res = await fetch(host.base + '/api/backup/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: big,
+    });
+    expect(res.status).toBe(413);
+    const body = await res.json();
+    expect(body.code).toBe('BODY_TOO_LARGE');
+    expect(body.max).toBe(6 * 1024 * 1024);
+    await host.close();
+  });
 });
 
 // Round-7 re-audit: the fragment queue was bounded by BYTES only. A

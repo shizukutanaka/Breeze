@@ -112,12 +112,26 @@ function usageQuotaConfig(env) {
   };
 }
 
+// Truncate to at most maxLen UTF-16 code units WITHOUT splitting a surrogate
+// pair: a plain slice() can cut an astral character (emoji etc.) in half at
+// the boundary, leaving a lone high surrogate that renders as U+FFFD. Drop
+// the dangling half instead. The index.html sanStr twin must stay identical —
+// challenge digests bind the sanitized output on both sides.
+function sliceNoSplit(s, maxLen) {
+  const out = s.slice(0, maxLen);
+  if (out.length) {
+    const last = out.charCodeAt(out.length - 1);
+    if (last >= 0xD800 && last <= 0xDBFF) return out.slice(0, -1);
+  }
+  return out;
+}
+
 function sanitizeString(val, maxLen = MAX_STRING_LEN) {
   if (typeof val !== 'string') return '';
   // Strip C0 controls (except \t/\n kept by callers' own handling) and the bidi
   // controls U+202A–U+202E / U+2066–U+2069: a display name carrying RLO renders
   // reversed, enabling Trojan-Source-style name spoofing (D27).
-  return val.slice(0, maxLen).replace(/[\x00-\x08\x0a-\x0c\x0d\x0e-\x1f\u202a-\u202e\u2066-\u2069]/g, '');
+  return sliceNoSplit(val, maxLen).replace(/[\x00-\x08\x0a-\x0c\x0d\x0e-\x1f\u202a-\u202e\u2066-\u2069]/g, '');
 }
 
 function validateUserId(id) {
@@ -389,6 +403,9 @@ export default {
     // Reject oversized requests. Fast-path: check Content-Length header early to avoid
     // reading a large body. Belt-and-suspenders: also check actual body size after reading
     // (Content-Length can be omitted or spoofed to bypass the header-only check).
+    // The after-read check compares BYTE length: String.length counts UTF-16 code
+    // units, so a body of 3-byte characters would otherwise slip up to ~3x the cap
+    // past it (the node host counts chunk bytes — the cap must mean bytes on both).
     const maxBodyBytes = (path === '/api/backup/upload' || path === '/api/backup/simple-upload') ? MAX_BACKUP_BODY_BYTES : MAX_BODY_BYTES;
     const contentLength = parseInt(request.headers.get('Content-Length') || '0');
     if (contentLength > maxBodyBytes) {
@@ -396,7 +413,7 @@ export default {
     }
     let bodyText;
     try { bodyText = await request.text(); } catch { return json({ error: 'Invalid body', code: 'INVALID_BODY' }, 400, request); }
-    if (bodyText.length > maxBodyBytes) {
+    if (new TextEncoder().encode(bodyText).byteLength > maxBodyBytes) {
       return json({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: maxBodyBytes }, 413, request);
     }
 
@@ -5293,6 +5310,46 @@ const CF_PROXY_ALLOWLIST = Object.freeze([
   { method: 'PUT',  re: /^\/accounts\/[a-zA-Z0-9_-]{1,64}\/workers\/subdomain$/ },
 ]);
 
+// cf-proxy body cap, applied to BOTH the forwarded request and the upstream
+// response. Grounding: the only large legitimate payload on this route is
+// the Worker script upload (PUT .../workers/scripts/breeze) — the client
+// sends the bundled worker source as multipart form data, and that source
+// is this file itself (~340KB today) plus a small metadata part. Every
+// other allowlisted call (token verify, account/KV lists, subdomain) is
+// small JSON in both directions. 1 MiB leaves ~3x headroom over today's
+// upload while keeping per-request memory bounded on a route whose only
+// local auth check is the Bearer <redacted>'s shape (the 30/min/IP limit
+// above still applies).
+const CF_PROXY_MAX_BODY_BYTES = 1024 * 1024; // 1 MiB
+
+// Read a Request/Response body as an ArrayBuffer, returning null when it
+// exceeds cap bytes. Streams chunk by chunk and cancels on overflow, so an
+// oversized (or Content-Length-lying) body is never fully buffered.
+async function readBodyCapped(res, cap) {
+  const stream = res?.body;
+  if (!stream || typeof stream.getReader !== 'function') {
+    const buf = await res.arrayBuffer();
+    return buf.byteLength > cap ? null : buf;
+  }
+  const reader = stream.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > cap) {
+      try { await reader.cancel(); } catch { /* best effort */ }
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.byteLength; }
+  return out.buffer;
+}
+
 async function handleCloudflareProxy(request, url) {
   const cfPath = url.pathname.slice('/api/cf-proxy'.length);
   const method = (request.method || 'GET').toUpperCase();
@@ -5322,7 +5379,17 @@ async function handleCloudflareProxy(request, url) {
   if (ct && (method === 'POST' || method === 'PUT')) headers['Content-Type'] = ct;
   const init = { method, headers };
   if (method === 'POST' || method === 'PUT') {
-    init.body = await request.arrayBuffer();
+    // Cap BEFORE forwarding: reject on a truthful Content-Length without
+    // reading, and stream-cap the actual read for omitted/lying headers.
+    const reqLen = parseInt(request.headers.get('Content-Length') || '0', 10);
+    if (Number.isFinite(reqLen) && reqLen > CF_PROXY_MAX_BODY_BYTES) {
+      return json({ success: false, errors: [{ message: 'Request body too large' }], messages: [], result: null }, 413, request);
+    }
+    const reqBody = await readBodyCapped(request, CF_PROXY_MAX_BODY_BYTES);
+    if (reqBody === null) {
+      return json({ success: false, errors: [{ message: 'Request body too large' }], messages: [], result: null }, 413, request);
+    }
+    init.body = reqBody;
   }
   let upstream;
   try {
@@ -5330,7 +5397,14 @@ async function handleCloudflareProxy(request, url) {
   } catch (e) {
     return json({ success: false, errors: [{ message: e?.message || 'Upstream Cloudflare API error' }], messages: [], result: null }, 502, request);
   }
-  const body = await upstream.arrayBuffer();
+  const upLen = parseInt(upstream.headers.get('Content-Length') || '0', 10);
+  if (Number.isFinite(upLen) && upLen > CF_PROXY_MAX_BODY_BYTES) {
+    return json({ success: false, errors: [{ message: 'Upstream response too large' }], messages: [], result: null }, 502, request);
+  }
+  const body = await readBodyCapped(upstream, CF_PROXY_MAX_BODY_BYTES);
+  if (body === null) {
+    return json({ success: false, errors: [{ message: 'Upstream response too large' }], messages: [], result: null }, 502, request);
+  }
   const outHeaders = {
     ...corsHeaders(request),
     'Content-Type': upstream.headers.get('Content-Type') || 'application/json',
