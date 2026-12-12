@@ -862,6 +862,93 @@ describe('same-origin /api/cf-proxy worker route and proxyBase client wiring', (
       globalThis.fetch = origFetch;
     }
   });
+
+  it('rejects cf-proxy request bodies over the 1MiB cap without calling upstream', async () => {
+    const origFetch = globalThis.fetch;
+    let upstreamCalls = 0;
+    globalThis.fetch = async () => { upstreamCalls++; throw new Error('must not be called'); };
+    try {
+      const res = await worker.fetch(new Request('https://breeze.test/api/cf-proxy/accounts/acct1/workers/scripts/breeze', {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + TOKEN, 'CF-Connecting-IP': '198.51.100.21', 'Content-Type': 'multipart/form-data; boundary=x' },
+        body: 'x'.repeat(1024 * 1024 + 1),
+      }), {});
+      expect(res.status).toBe(413);
+      expect((await res.json()).success).toBe(false);
+      expect(upstreamCalls).toBe(0);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('rejects cf-proxy request bodies over the cap when streamed without Content-Length', async () => {
+    const origFetch = globalThis.fetch;
+    let upstreamCalls = 0;
+    globalThis.fetch = async () => { upstreamCalls++; throw new Error('must not be called'); };
+    try {
+      const stream = new ReadableStream({
+        start(c) {
+          const chunk = new Uint8Array(256 * 1024).fill(0x78);
+          for (let i = 0; i < 5; i++) c.enqueue(chunk); // 1.25MiB total, no Content-Length
+          c.close();
+        },
+      });
+      const res = await worker.fetch(new Request('https://breeze.test/api/cf-proxy/accounts/acct1/workers/scripts/breeze', {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + TOKEN, 'CF-Connecting-IP': '198.51.100.22', 'Content-Type': 'multipart/form-data; boundary=x' },
+        body: stream,
+        duplex: 'half',
+      }), {});
+      expect(res.status).toBe(413);
+      expect((await res.json()).success).toBe(false);
+      expect(upstreamCalls).toBe(0);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('rejects upstream responses over the 1MiB cap', async () => {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response('x'.repeat(1024 * 1024 + 1), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    try {
+      const res = await worker.fetch(new Request('https://breeze.test/api/cf-proxy/user/tokens/verify', {
+        method: 'GET',
+        headers: { Authorization: 'Bearer ' + TOKEN, 'CF-Connecting-IP': '198.51.100.23' },
+      }), {});
+      expect(res.status).toBe(502);
+      expect((await res.json()).success).toBe(false);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('forwards a within-cap worker script upload (the legitimate large payload)', async () => {
+    const origFetch = globalThis.fetch;
+    const forwarded = [];
+    globalThis.fetch = async (url, init) => {
+      forwarded.push({ url, init });
+      return new Response(JSON.stringify({ success: true, result: { id: 'breeze' }, errors: [], messages: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+    try {
+      const res = await worker.fetch(new Request('https://breeze.test/api/cf-proxy/accounts/acct1/workers/scripts/breeze', {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + TOKEN, 'CF-Connecting-IP': '198.51.100.24', 'Content-Type': 'multipart/form-data; boundary=x' },
+        body: 'x'.repeat(600 * 1024),
+      }), {});
+      expect(res.status).toBe(200);
+      expect(forwarded).toHaveLength(1);
+      expect(forwarded[0].url).toBe('https://api.cloudflare.com/client/v4/accounts/acct1/workers/scripts/breeze');
+      expect(forwarded[0].init.body.byteLength).toBe(600 * 1024);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 });
 
 describe('cloudflare linking wiring', () => {

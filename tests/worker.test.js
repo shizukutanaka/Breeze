@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Solve a difficulty-N PoW puzzle for testing (brute-force; keep N small — see mockKV).
 // challenge defaults to "${pub}:breeze-test" (no timestamp → freshness check skipped).
 async function solvePoW(pub, difficulty = 8, challenge) {
@@ -47,6 +52,7 @@ import worker, {
   handleTurn,
   turnProviderMode,
   validateUserId,
+  sanitizeString,
   handleKtLogGet,
   handlePushUnsubscribe,
   handlePreKeyFetchBatch,
@@ -150,6 +156,35 @@ describe('routing & request validation (export default fetch)', () => {
     expect((await res.json()).code).toBe('BODY_TOO_LARGE');
   });
 
+  it('rejects bodies over the cap in BYTES even when the character count is under it (multibyte)', async () => {
+    // 200,000 three-byte characters: String.length ~200,011 (< 512KB) but
+    // ~600,011 bytes (> 512KB). The after-read check must count bytes, not
+    // UTF-16 code units. A streamed body carries no Content-Length, so the
+    // header fast-path cannot catch this — the after-read check has to.
+    const text = `{"pad":"${'あ'.repeat(200000)}"}`;
+    const stream = new ReadableStream({
+      start(c) { c.enqueue(new TextEncoder().encode(text)); c.close(); },
+    });
+    const req = new Request('https://breeze.test/api/presence', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.3' },
+      body: stream,
+      duplex: 'half',
+    });
+    const res = await worker.fetch(req, makeEnv());
+    expect(res.status).toBe(413);
+    expect((await res.json()).code).toBe('BODY_TOO_LARGE');
+  });
+
+  it('admits multibyte bodies whose BYTE length is under the cap', async () => {
+    // 100,000 three-byte characters = ~300,011 bytes < 512KB: the size
+    // guard must stay silent and let the request reach the handler.
+    const res = await worker.fetch(apiRequest('/api/presence', { userId: 'abc12345', pad: 'あ'.repeat(100000) }, { 'CF-Connecting-IP': '203.0.113.4' }), makeEnv());
+    expect(res.status).not.toBe(413);
+    const body = await res.json().catch(() => ({}));
+    expect(body.code).not.toBe('BODY_TOO_LARGE');
+  });
+
   it('admits backup upload bodies above 512KB on the two backup upload routes only', async () => {
     const backup = 'x'.repeat(1024 * 1024);
     for (const [path, body] of [
@@ -222,6 +257,50 @@ describe('userId validation helper', () => {
 
   it('accepts the base64url alphabet (+, /, =, _, -) in addition to alphanumeric', () => {
     expect(validateUserId('aA0+/=_-xx')).toBeTruthy(); // all allowed special chars
+  });
+});
+
+describe('sanitizeString truncation (surrogate-pair safe)', () => {
+  const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+  it('does not split a surrogate pair at the truncation boundary', () => {
+    // slice(0, 3) of 'ab😀cd' keeps only the emoji's high half — the
+    // dangling half must be dropped, not stored (it renders as U+FFFD).
+    const out = sanitizeString('ab\u{1F600}cd', 3);
+    expect(out).toBe('ab');
+    expect(LONE_SURROGATE.test(out)).toBe(false);
+  });
+
+  it('keeps an astral character that fits exactly', () => {
+    expect(sanitizeString('ab\u{1F600}', 4)).toBe('ab\u{1F600}');
+  });
+
+  it('drops the dangling half at a name-length boundary (64)', () => {
+    const out = sanitizeString('x'.repeat(63) + '\u{1F600}' + 'y', 64);
+    expect(out).toBe('x'.repeat(63));
+    expect(LONE_SURROGATE.test(out)).toBe(false);
+  });
+
+  it('still strips control and bidi characters', () => {
+    expect(sanitizeString('a\u202Eb\u0007c', 10)).toBe('abc');
+    expect(sanitizeString(42)).toBe('');
+  });
+
+  it('the index.html sanStr twin produces identical output', () => {
+    // Challenge digests bind the sanitized output on BOTH sides, so the
+    // client twin must truncate identically — extract the real twin from
+    // index.html and compare behaviour, not just source shape.
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    const m = html.match(/const sliceNoSplit = [^\n]*\n\s*const sanStr = [^\n]*/);
+    expect(m).not.toBeNull();
+    const sanStr = new Function(`${m[0]}\nreturn sanStr;`)();
+    const cases = [
+      ['ab\u{1F600}cd', 3], ['ab\u{1F600}', 4],
+      ['x'.repeat(63) + '\u{1F600}y', 64], ['a\u202Eb', 10],
+      ['plain name', 64], ['', 64],
+    ];
+    for (const [v, n] of cases) expect(sanStr(v, n)).toBe(sanitizeString(v, n));
+    expect(sanStr(42, 64)).toBe('');
   });
 });
 
