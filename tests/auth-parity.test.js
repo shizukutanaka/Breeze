@@ -18,6 +18,9 @@ const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 // index.html plus that module.
 const BACKUP_MOD = fs.readFileSync(path.join(ROOT, 'src', 'app', 'backup.js'), 'utf8');
 const DEVICE_MOD = fs.readFileSync(path.join(ROOT, 'src', 'app', 'device-alerts.js'), 'utf8');
+// The alias claim (and its breeze-alias-set/-delete challenges) moved
+// with the profile subsystem into src/app/profile.js (2026-12-13).
+const PROFILE_MOD = fs.readFileSync(path.join(ROOT, 'src', 'app', 'profile.js'), 'utf8');
 const WORKER = fs.readFileSync(path.join(ROOT, '_worker.js'), 'utf8');
 
 // `breeze-…` template literals with slots normalized to {}. A trailing ':' is
@@ -33,7 +36,7 @@ function skeletons(src) {
   return out;
 }
 
-const clientSkels = skeletons(INDEX + '\n' + BACKUP_MOD + '\n' + DEVICE_MOD);
+const clientSkels = skeletons(INDEX + '\n' + BACKUP_MOD + '\n' + DEVICE_MOD + '\n' + PROFILE_MOD);
 const workerSkels = skeletons(WORKER);
 
 // Ops whose verification lives on main — exact skeleton parity required.
@@ -125,11 +128,11 @@ describe('auth-challenge parity (index.html ↔ _worker.js)', () => {
   it('alias/delete signs the sanitized alias (worker hashes clean, not raw)', () => {
     // clean = toLowerCase + charset strip + slice(0,20) — the client must apply
     // the same transform inside the slot or a mixed-case alias never verifies.
-    expect(INDEX).toMatch(/breeze-alias-delete:\$\{[^`]*\.toLowerCase\(\)\.replace\(\/\[\^a-z0-9_\]\/g, ''\)\.slice\(0, 20\)\}/);
+    expect(INDEX + '\n' + PROFILE_MOD).toMatch(/breeze-alias-delete:\$\{[^`]*\.toLowerCase\(\)\.replace\(\/\[\^a-z0-9_\]\/g, ''\)\.slice\(0, 20\)\}/);
   });
 
   it('alias/set signs the worker-sanitized alias (no 20-cap — worker rejects >20)', () => {
-    const sets = INDEX.match(/breeze-alias-set:\$\{[^`]*\}:\$\{[^}]*\}/g) || [];
+    const sets = (INDEX + '\n' + PROFILE_MOD).match(/breeze-alias-set:\$\{[^`]*\}:\$\{[^}]*\}/g) || [];
     expect(sets.length).toBeGreaterThan(0);
     for (const s of sets) {
       expect(s, s).toMatch(/toLowerCase\(\)\.replace\(\/\[\^a-z0-9_\]\/g, ''\)/);

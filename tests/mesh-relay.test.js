@@ -171,6 +171,8 @@ describe('mesh relay stage 2: typed envelopes', () => {
   it('sanitizeRelayFlags keeps only allowlisted true flags', () => {
     expect(sanitizeRelayFlags({ isSafety: true })).toEqual({ isSafety: true });
     expect(sanitizeRelayFlags({ isLocation: true, isSticker: true })).toEqual({ isLocation: true, isSticker: true });
+    expect(sanitizeRelayFlags({ isContactCard: true })).toEqual({ isContactCard: true });
+    expect(sanitizeRelayFlags({ isContactCard: 1 })).toEqual({});
     expect(sanitizeRelayFlags({ isSafety: false, isVoice: true, isFile: true })).toEqual({});
     expect(sanitizeRelayFlags({ isSafety: 'true' })).toEqual({});
     expect(sanitizeRelayFlags(null)).toEqual({});

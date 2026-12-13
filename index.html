@@ -1525,8 +1525,8 @@ import { createSoundHelper } from './src/app/sound.js';
 window.__breezeSound = createSoundHelper();
 import { createShareTools } from './src/app/share.js';
 window.__breezeShare = { createShareTools };
-import { createContactCardTools } from './src/app/contact-card.js';
-window.__breezeContactCard = { createContactCardTools };
+import { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD } from './src/app/contact-card.js';
+window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import { createAppOutbox } from './src/app/outbox.js';
@@ -2189,7 +2189,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     cvBlocked: "Sending blocked: a contact’s keys changed. Compare safety numbers and re-verify, or turn off strict mode in /verify.",
     cvAuditChanged: "Contact verification invalidated:",
     cvAuditVerified: "Contact verified:",
-    ccTitle: 'Contact card', ccIntro: 'Exchange this JSON card directly with another device. Breeze never uploads it to a server.', ccExportMine: 'Export my card', ccImport: 'Import card', ccExportStored: 'Re-export contact card', ccNoStored: 'No imported card is stored for this contact.', ccExported: 'Contact card exported.', ccImported: 'Contact card imported.', ccMailIdentity: 'Email-side identity', ccInvalidJson: 'The contact card is not valid JSON.', ccTooLarge: 'The contact card is too large (64 KiB maximum).', ccUnsupportedVersion: 'This contact card version is not supported.', ccNoSections: 'The contact card has neither a Breeze nor a Kaname identity.', ccInvalidField: 'The contact card field {0} is invalid.', ccNoBreeze: 'This card has no Breeze identity to add as a chat contact.', ccSafetyMismatch: 'The Breeze safety number does not match the public key.', ccKeyConflict: 'A different key is already saved for this contact ID.',
+    ccTitle: 'Contact card', ccIntro: 'Exchange this JSON card directly with another device. Breeze never uploads it to a server.', ccExportMine: 'Export my card', ccImport: 'Import card', ccExportStored: 'Re-export contact card', ccNoStored: 'No imported card is stored for this contact.', ccExported: 'Contact card exported.', ccImported: 'Contact card imported.', ccMailIdentity: 'Email-side identity', ccInvalidJson: 'The contact card is not valid JSON.', ccTooLarge: 'The contact card is too large (64 KiB maximum).', ccUnsupportedVersion: 'This contact card version is not supported.', ccNoSections: 'The contact card has neither a Breeze nor a Kaname identity.', ccInvalidField: 'The contact card field {0} is invalid.', ccNoBreeze: 'This card has no Breeze identity to add as a chat contact.', ccSafetyMismatch: 'The Breeze safety number does not match the public key.', ccKeyConflict: 'A different key is already saved for this contact ID.', aliasCardBody: 'Others can find you by a @name instead of a long key. Claim a name to be discoverable — optional, and changeable later in your profile.', aliasCardPlaceholder: 'yourname', aliasClaimBtn: 'Claim @name', profileAliasLabel: 'Breeze ID (@name)', profileAliasHint: 'Others can add you by this name instead of your key. Unset means key-only.', aliasSetBtn: 'Set ID', menuIntroduce: 'Introduce a contact', ccPickHint: 'Pick a contact to introduce to {0}. They get a contact card they can add with one tap.', ccCardLabel: '📇 Contact card: {0}', ccAddBtn: 'Add contact', ccOwnCard: 'This is your own contact card.', ccPeerNoCap: 'That app does not support contact cards yet.', ccIntroGroup: 'Contact introductions work in one-to-one chats.', ccNoContactsToIntro: 'No other contacts to introduce yet.',
     vaultTitle: 'Vault locked',
     vaultIdleLabel: 'Vault auto-lock after inactivity', vaultIdleMinutes: '{0} min', vaultIdleOff: 'Off', vaultIdleHelp: 'Default: 10 minutes. Activity in any unlocked tab resets all tabs. Power-saving timer floors can delay the check by up to 10 minutes. A suspended browser cannot lock until it resumes.',
     vaultUnlock: 'Enter the separate vault passphrase',
@@ -5971,6 +5971,7 @@ async function initMessenger(dbName) {
     caps.push(CAPS_STICKER); // stage 5 step 5: sticker distribution is always offered
     caps.push(CAPS_LOC); // stage 5 step 6: location sharing is always offered
     caps.push(CAPS_SAFETY); // safety check-in: broadcast statuses are always offered
+    caps.push(CAPS_CONTACT_CARD); // contact introduction: v1 cards may be sent into a 1:1 conversation
     caps.push(CAPS_MESH_TYPED); // mesh stage 2: typed envelopes may ride the peer mesh to/from this build
     // Stage-3 step 5 (plan D5): advertise 'pqxdh' only behind the flag AND only
     // when this bundle actually carries the signed PQ pair — never advertise a
@@ -6240,6 +6241,7 @@ async function initMessenger(dbName) {
   const CAPS_LOC = 'loc-v1'; // must match src/app/location.js (CAPS_LOC)
   const CAPS_SAFETY = 'safety-v1'; // must match src/app/safety-checkin.js (CAPS_SAFETY)
   const CAPS_MESH_TYPED = 'mesh-typed-v1'; // mesh stage 2: this build carries typed envelopes (safety/location/sticker) over the peer mesh and honours their routing flags on delivery
+  const CAPS_CONTACT_CARD = 'contact-card-v1'; // must match src/app/contact-card.js (CAPS_CONTACT_CARD)
 
   function _parsePeerCaps(bundle) {
     if (!bundle) return [];
@@ -8428,6 +8430,8 @@ async function initMessenger(dbName) {
     if (!_atRestIsWrapped(await dbGet('identity', 'keys'))) {
       _showKeywrapCard();
     }
+    // Alias surfacing (brief item 3, shape 1): offer the @name claim once, here.
+    if (!myAlias && (globalThis.__brzApiReady?.() ?? !!API)) _profileUI?.showAliasCard();
     // Register as account if first time
     if (getAccounts().length === 0) {
       saveAccounts([{ id: '0', name: myName, avatar: '🌊', dbName: dbName, createdAt: Date.now() }]);
@@ -9089,7 +9093,7 @@ async function initMessenger(dbName) {
           forwarded: m.forwarded, bookmarked: m.bookmarked, failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt,
           verified: m.verified, tampered: m.tampered, authorVerified: m.authorVerified,
           replyCount: _replyCounts[m.msgId] || 0,
-          poll: m.isPoll ? (() => { try { return JSON.parse(m.text); } catch { return null; } })() : null,
+          poll: m.isPoll ? (() => { try { return JSON.parse(m.text); } catch { return null; } })() : null, contactCard: m.contactCard || null,
         });
       }
     };
@@ -9487,6 +9491,10 @@ async function initMessenger(dbName) {
     // v3.1: Poll message
     else if (meta.poll) {
       content += renderPollHtml(meta.poll, meta.msgId);
+    }
+    // Introduced contact card (contactCardHtml re-validates; '' if malformed).
+    else if (meta.contactCard) {
+      content += globalThis.__breezeContactCard?.contactCardHtml?.(meta.contactCard, meta.msgId, t, esc) || '';
     }
     // Text message with markdown + links
     else {
@@ -10948,8 +10956,8 @@ async function initMessenger(dbName) {
   // Chat header: in-chat search + the conversation menu. The menu is a
   // door onto the EXISTING commands (no parallel implementations): each
   // item runs its slash command through the input's own dispatch, except
-  // search (opens the search bar directly) and poll (needs a question,
-  // so it seeds the input and lets the user type it).
+  // search (opens the search bar), poll (seeds the input) and introduce
+  // (opens the contact-card picker directly; 1:1 conversations only).
   _DOM.get('b-msg-search')?.addEventListener('click', () => openSearchBar());
   _DOM.get('b-msg-menu')?.addEventListener('click', async (ev) => {
     if (!activeContact) return;
@@ -10962,7 +10970,7 @@ async function initMessenger(dbName) {
       ...(activeContact.isGroup ? [] : [{ label: t('contactInfo'), action: 'info' }]),
       { label: t('menuMute'), action: 'mute' },
       { label: t('pin'), action: 'pin' },
-      { label: t('menuPoll'), action: 'poll' },
+      { label: t('menuPoll'), action: 'poll' }, ...(activeContact.isGroup ? [] : [{ label: t('menuIntroduce'), action: 'introduce' }]),
     ]);
     btn?.setAttribute('aria-expanded', 'false');
     if (action === 'search') openSearchBar();
@@ -10974,6 +10982,7 @@ async function initMessenger(dbName) {
       const input = _DOM.get('msg-input');
       if (input) { input.value = '/poll '; input.focus(); }
     }
+    else if (action === 'introduce') _contactCards?.showIntroducePicker().catch(e2 => _dbg(e2, 'introduce-picker'));
   });
 
   // Clear conversation
@@ -11095,6 +11104,8 @@ async function initMessenger(dbName) {
     refreshSelfCard: () => { renderSelfCard().catch(e => _dbg(e, 'self-card-refresh')); },
     domGet: (id) => _DOM.get(id), dbg: _dbg, downscaleAvatar: (f) => _downscaleAvatar(f),
     myId: () => myId, myName: () => myName, myPubB64: () => myPubB64, setMyName: (v) => { myName = v; }, hasSession: (id) => getSession(id).then(s => !!s),
+    myAlias: () => myAlias, setMyAlias: (v) => { myAlias = v; }, generatePoW, postAPIRaw, authFields, signMessage, cmdOutput,
+    homeWire: () => _myHomeWire(), apiReady: () => (globalThis.__brzApiReady?.() ?? !!API), powDifficulty: () => CONFIG.POW_DIFFICULTY,
   }); globalThis.__breezeSettingsHelp?.installSettingsHelp({ t, esc, safeSetHTML, makeDialog: () => _makeDialog(), showDialog: (d) => _showDialog(d), wireDialogDismiss: (d, c) => _wireDialogDismiss(d, c), domGet: (id) => _DOM.get(id) }); globalThis.__breezeCloudflare?.createCloudflareLink({ t, esc, dbPut, dbGet, dbDel, showToast, safeSetHTML, domGet: (id) => _DOM.get(id), fetch: (u, o) => globalThis.__breezeMock?.enabled?.() ? fetchT(u, o) : fetch(u, o), proxyBase: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? ((globalThis.__brzApiBase?.() || '') ? (globalThis.__brzApiBase?.() || '') + '/cf-proxy' : null) : (API || (location.origin + '/api')) + '/cf-proxy', dbg: _dbg, onServerReady: async (dep) => { if (!dep?.serverUrl) return; const res = await attestNewRelay(dep.serverUrl).catch(() => null); if (!res || res.error || !res.relayKey) { if (res?.error !== 'duplicate') showToast(t(_relayAddErrorKey(res?.error)), 'error', 8000); return; } let label = ''; try { label = new URL(res.url).host; } catch { label = res.url; } await addHomeRelay({ url: res.url, pin: res.relayKey, label, health: res.health }); showToast(t('relayAdded', res.url), 'success'); if (myId) { _lastPreKeyCheck = 0; checkAndReplenishPreKeys(); maybeStartMailboxWs(); } } }).install();
   const _turnFetch = globalThis.__breezeTurn?.createTurnFetcher({
     apiReady: () => (globalThis.__brzApiReady?.() ?? !!API), postTurn: (body) => postAPIRaw('/turn', body),
@@ -11712,6 +11723,12 @@ async function initMessenger(dbName) {
           renderContacts();
           return;
         }
+        // Contact introduction self-sync (receiveCardCopy; invalid drops).
+        if (msg.isContactCard) {
+          if (!await _contactCards?.receiveCardCopy(syncText, target, syncId, msg)) return;
+          renderContacts();
+          return;
+        }
         await dbPut('messages', { msgId: syncId, contactId: target.id, text: syncText, mine: true, ts: msg.ts, synced: true, disappearAt: msg.disappearAt });
         target.lastMsg = syncText.slice(0, 40); target.lastMsgAt = msg.ts; target.lastDisappearAt = msg.disappearAt;
         await dbPut('contacts', target);
@@ -12044,6 +12061,9 @@ async function initMessenger(dbName) {
       } catch(e) { _dbg(e, 'sticker'); }
       return;
     }
+
+    // === Contact introduction (brief item 3, shape 2): receiveCard owns it. ===
+    if (msg.isContactCard) { await _contactCards?.receiveCard(msg); return; }
 
     // === Location message (stage 5 step 6) ===
     if (msg.isLocation) {
@@ -13970,6 +13990,9 @@ async function initMessenger(dbName) {
     // removes it too (the command's own passphrase dialog takes over).
     if (e.target.closest('[data-action="dismiss-card"]')) { e.target.closest('.nudge-card')?.remove(); return; }
     if (e.target.closest('[data-action="keywrap-open"]')) { e.target.closest('.nudge-card')?.remove(); _runCommand('/keywrap'); return; }
+    const aliasClaimBtn = e.target.closest('[data-action="alias-claim"]');
+    if (aliasClaimBtn) { _profileUI?.claimFromCard(aliasClaimBtn).catch(err => _dbg(err, 'alias-card-claim')); return; }
+    const ccAddBtn = e.target.closest('[data-action="cc-add"]'); if (ccAddBtn) { _contactCards?.addFromMessage(ccAddBtn.dataset.msgid || '').catch(err => _dbg(err, 'cc-add')); return; }
     // Bottom tab bar (mobile list view)
     if (e.target.closest('[data-action="tab-chats"]')) { _showChatsTab(); return; } if (e.target.closest('[data-action="tab-calls"]')) { _showCallsTab(); return; }
     if (e.target.closest('[data-action="tab-contacts"]')) { _showContactsTab(); return; }
@@ -14190,8 +14213,18 @@ async function initMessenger(dbName) {
   // and writes local files/IndexedDB records through these closure deps.
   const _contactCards = globalThis.__breezeContactCard?.createContactCardTools({
     identityPub: () => myPubB64, myName: () => myName, activeContact: () => activeContact,
-    dbGet, dbPut, addContact, renderContacts, downloadBlob, auditLog,
+    dbGet, dbPut, dbGetAll, addContact, renderContacts, downloadBlob, auditLog,
     t, esc, safeSetHTML, showToast, dbg: _dbg,
+    // Introduction sends ride the same host transports as stickers.
+    encryptFor, relaySend, appendMsg, decryptFrom,
+    offerMesh: (c, payload, ts, flags) => _offerPeerRelay(c, payload, ts, flags),
+    fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
+    fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids), correctedNow: () => correctedNow(),
+    lastSendTs: () => _lastSendTs, setLastSendTs: (v) => { _lastSendTs = v; },
+    signal: _ac.signal, renderContactsThrottled: () => _renderContactsThrottled(),
+    playSendSound: () => playSendSound(), hapticSend: () => haptic.send(), playNotif: () => playNotif(),
+    displayName: (c) => contactDisplayName(c), shouldAlert: (c, m) => _shouldAlert(c, m),
+    replayHas: (id) => _replayCache.has(id), replayAdd: (id) => _replayCache.add(id), myId: () => myId, myPubB64: () => myPubB64,
   });
 
   const _offlinePairing = globalThis.__breezeOfflinePairing?.createOfflinePairing({
@@ -15441,46 +15474,14 @@ async function initMessenger(dbName) {
     }
     if (val.startsWith('/alias ')) {
       e.preventDefault(); clearInput();
-      const newAlias = val.slice(7).trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-      if (!newAlias || newAlias.length < 3 || newAlias.length > 20) {
+      // The claim lives in profile.js (claimAlias, shared with the card
+      // and the profile panel); only the usage panel stays here.
+      const status = _profileUI ? await _profileUI.claimAlias(val.slice(7).trim()) : 'offline';
+      if (status === 'invalid') {
         const [box, d] = _cmdPanelEl('chat-empty');
         d.textContent = t('uiUsageAlias');
         box.appendChild(d); box.scrollTop = box.scrollHeight;
         return;
-      }
-      if ((globalThis.__brzApiReady?.() ?? !!API)) {
-        try {
-          const oldAlias = myAlias; // captured before overwrite — released below on success
-          // v3.5 SPEC: Proof-of-Work required for alias registration (anti-spam)
-          showToast(t('toastPoW'), 'info');
-          const powToken = await generatePoW(myPubB64 + ':' + newAlias + ':' + Date.now(), CONFIG.POW_DIFFICULTY);
-          const resp = await postAPIRaw('/alias/set', { alias: newAlias, pub: myPubB64, name: myName, pow: powToken, userId: myId, relays: _myHomeWire(),
-            ...(await authFields(ts => `breeze-alias-set:${newAlias.toLowerCase().replace(/[^a-z0-9_]/g, '')}:${ts}`)) });
-          if (resp.ok) {
-            myAlias = newAlias;
-            const id = await dbGet('identity', 'keys');
-            if (id) { id.alias = newAlias; await dbPut('identity', id, 'keys'); }
-            showToast(t('toastAliasSet', newAlias), 'success');
-            // Release the OLD @handle so it doesn't squat on the relay forever (no TTL —
-            // "aliases are permanent" per handleAliasSet). /api/alias/delete exists for
-            // exactly this ("release a vanity alias without deleting the account") but the
-            // client never called it: renaming left every previous @handle unreclaimable,
-            // still resolving to a now-orphaned identity, with no way to release it short
-            // of the full /wipe. Best-effort — the rename itself already succeeded.
-            if (oldAlias && oldAlias !== newAlias) {
-              try {
-                const delTs = Date.now();
-                // Worker signs over `clean` — lowercase + charset strip + 20-char cap —
-                // so a raw alias with uppercase/invalid chars never verifies (SIG_INVALID).
-                const delSig = await signMessage(`breeze-alias-delete:${oldAlias.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20)}:${delTs}`);
-                if (delSig) await postAPIRaw('/alias/delete', { alias: oldAlias, userId: myId, ts: delTs, sig: delSig });
-              } catch(relErr) { _dbg(relErr, 'alias-release'); }
-            }
-          } else {
-            const d = await resp.json().catch(() => ({}));
-            showToast(d.error || t('toastAliasTaken'), 'error');
-          }
-        } catch(er) { showToast(t('toastServerError'), 'error'); _dbg(er); }
       }
     }
 

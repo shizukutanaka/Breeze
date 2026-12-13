@@ -137,6 +137,11 @@ export function createProfileUI(D) {
         <div class="pf-photo-row"><input type="text" class="pf-id i-input-full" readonly value="${D.esc(D.myPubB64())}">
           <button type="button" class="btn btn-g btn-sm pf-copy-id">${D.esc(D.t('copy'))}</button>
         </div>
+        <label class="i-tiny-meta">${D.esc(D.t('profileAliasLabel'))}</label>
+        <div class="pf-photo-row"><input type="text" class="pf-alias i-input-full" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" value="${D.esc(D.myAlias ? D.myAlias() : '')}" placeholder="yourname">
+          <button type="button" class="btn btn-g btn-sm pf-alias-set">${D.esc(D.t('aliasSetBtn'))}</button>
+        </div>
+        <div class="i-tiny-meta">${D.esc(D.t('profileAliasHint'))}</div>
         <div class="dlg-btns">
           <button class="btn btn-o btn-sm" value="cancel">${D.esc(D.t('cancel'))}</button>
           <button class="btn btn-g btn-sm" value="ok">${D.esc(D.t('profileSave'))}</button>
@@ -158,6 +163,19 @@ export function createProfileUI(D) {
       dlg.querySelector('.pf-copy-id').onclick = async () => {
         try { await navigator.clipboard.writeText(D.myPubB64()); D.showToast(D.t('toastCopied'), 'success'); }
         catch(e) { D.dbg(e, 'profile-copy-id'); idInput.select(); }
+      };
+      // The alias claim is its own network operation (PoW + signed
+      // registration on the home relay), NOT part of the profile save
+      // below: it runs immediately on this button and claimAlias owns
+      // validation, persistence and the toasts. An 'invalid' result is
+      // the one case claimAlias stays silent on (the /alias command
+      // shows its usage panel instead), so the usage line is
+      // surfaced here.
+      const aliasInput = dlg.querySelector('.pf-alias');
+      dlg.querySelector('.pf-alias-set').onclick = async () => {
+        const status = await claimAlias(aliasInput.value);
+        if (status === 'ok') aliasInput.value = D.myAlias ? D.myAlias() : aliasInput.value;
+        else if (status === 'invalid') D.showToast(D.t('uiUsageAlias'), 'error');
       };
       const fileInput = dlg.querySelector('.pf-file');
       dlg.querySelector('.pf-choose').onclick = () => fileInput.click();
@@ -216,5 +234,84 @@ export function createProfileUI(D) {
       for (const c of contacts) if (await _sendProfileTo(c)) sent++;
       return sent;
     }
-  return { showPanel: _showProfilePanel, sendTo: _sendProfileTo, myProfile: _myProfile, setDisplayName: _setDisplayName };
+    // THE alias claim path — the /alias command, the post-setup card
+    // and the profile panel above all claim through here, so
+    // validation, the PoW + signed registration, persistence and the
+    // old-handle release exist exactly once. Returns a status string;
+    // every outcome except 'invalid' is toasted here (the /alias
+    // command shows its usage panel for 'invalid' instead).
+    async function claimAlias(rawAlias) {
+      const newAlias = String(rawAlias || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+      if (!newAlias || newAlias.length < 3 || newAlias.length > 20) return 'invalid';
+      if (!D.apiReady()) return 'offline';
+      try {
+        const oldAlias = D.myAlias(); // captured before overwrite — released below on success
+        // v3.5 SPEC: Proof-of-Work required for alias registration (anti-spam)
+        D.showToast(D.t('toastPoW'), 'info');
+        const powToken = await D.generatePoW(D.myPubB64() + ':' + newAlias + ':' + Date.now(), D.powDifficulty());
+        const resp = await D.postAPIRaw('/alias/set', { alias: newAlias, pub: D.myPubB64(), name: D.myName(), pow: powToken, userId: D.myId(), relays: D.homeWire(),
+          ...(await D.authFields(ts => `breeze-alias-set:${newAlias.toLowerCase().replace(/[^a-z0-9_]/g, '')}:${ts}`)) });
+        if (resp.ok) {
+          D.setMyAlias(newAlias);
+          const id = await D.dbGet('identity', 'keys');
+          if (id) { id.alias = newAlias; await D.dbPut('identity', id, 'keys'); }
+          D.showToast(D.t('toastAliasSet', newAlias), 'success');
+          // Release the OLD @handle so it doesn't squat on the relay forever (no TTL —
+          // "aliases are permanent" per handleAliasSet). /api/alias/delete exists for
+          // exactly this ("release a vanity alias without deleting the account"):
+          // renaming would otherwise leave every previous @handle unreclaimable,
+          // still resolving to a now-orphaned identity. Best-effort — the rename
+          // itself already succeeded.
+          if (oldAlias && oldAlias !== newAlias) {
+            try {
+              const delTs = Date.now();
+              // Worker signs over `clean` — lowercase + charset strip + 20-char cap —
+              // so a raw alias with uppercase/invalid chars never verifies (SIG_INVALID).
+              const delSig = await D.signMessage(`breeze-alias-delete:${oldAlias.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20)}:${delTs}`);
+              if (delSig) await D.postAPIRaw('/alias/delete', { alias: oldAlias, userId: D.myId(), ts: delTs, sig: delSig });
+            } catch(relErr) { D.dbg(relErr, 'alias-release'); }
+          }
+          return 'ok';
+        }
+        const d = await resp.json().catch(() => ({}));
+        D.showToast(d.error || D.t('toastAliasTaken'), 'error');
+        return 'taken';
+      } catch(er) { D.showToast(D.t('toastServerError'), 'error'); D.dbg(er); return 'error'; }
+    }
+    // Document-delegation entry for the post-setup alias card: claim
+    // the typed @name. The card retires on success / no-relay (the
+    // profile panel keeps the entry either way) and stays, with the
+    // reason toasted, on failure so the name can be fixed.
+    async function claimFromCard(btn) {
+      const card = btn.closest('.nudge-card');
+      const input = card?.querySelector('.alias-card-input');
+      const status = await claimAlias(input?.value || '');
+      if (status === 'ok' || status === 'offline') card?.remove();
+      else if (status === 'invalid') D.showToast(D.t('uiUsageAlias'), 'error');
+      return status;
+    }
+    // Alias surfacing (discovery brief item 3, shape 1): the @name
+    // system existed but was buried behind a slash command, so almost
+    // nobody claimed one and invite links carried raw keys. Shown
+    // once, right after setup, as a persistent card like the keywrap
+    // tip — claiming is optional and the card dismisses without
+    // consequence (the host's delegation handles the buttons).
+    function showAliasCard() {
+      const d = D.cmdOutput('cmd-panel nudge-card');
+      const msg = document.createElement('span');
+      msg.textContent = D.t('aliasCardBody');
+      const input = document.createElement('input');
+      input.type = 'text'; input.className = 'field alias-card-input';
+      input.maxLength = 20; input.autocomplete = 'off'; input.autocapitalize = 'none'; input.spellcheck = false;
+      input.placeholder = D.t('aliasCardPlaceholder'); input.setAttribute('aria-label', D.t('profileAliasLabel'));
+      const actions = document.createElement('div');
+      actions.className = 'nudge-actions';
+      const go = document.createElement('button');
+      go.className = 'btn btn-g btn-sm'; go.dataset.action = 'alias-claim'; go.textContent = D.t('aliasClaimBtn');
+      const dismiss = document.createElement('button');
+      dismiss.className = 'btn btn-o btn-sm'; dismiss.dataset.action = 'dismiss-card'; dismiss.textContent = D.t('dismiss');
+      actions.append(go, dismiss);
+      d.append(msg, input, actions);
+    }
+  return { showPanel: _showProfilePanel, sendTo: _sendProfileTo, myProfile: _myProfile, setDisplayName: _setDisplayName, claimAlias, claimFromCard, showAliasCard };
 }

@@ -11,6 +11,11 @@ import { createFingerprint } from '../crypto/fingerprint.js';
 export const CONTACT_CARD_FORMAT = 'mi-contact-card';
 export const CONTACT_CARD_VERSION = 1;
 export const CONTACT_CARD_MAX_BYTES = 64 * 1024;
+// Capability advertised in the prekey bundle: a peer without it would
+// render an introduced card's ciphertext as raw text, so introductions
+// are offered only to peers that advertise it (same posture as
+// stickers). Must match the literal in index.html (CAPS_CONTACT_CARD).
+export const CAPS_CONTACT_CARD = 'contact-card-v1';
 
 const fingerprint = createFingerprint();
 const encoder = new TextEncoder();
@@ -158,6 +163,19 @@ export function contactCardErrorKey(err) {
   return ['ccInvalidField', err.field || 'card'];
 }
 
+// Bubble HTML for a stored introduction card (the host's render path
+// calls this). Re-validates — the stored record is peer-supplied and
+// the name lands in HTML — and returns '' for anything malformed; the
+// add button's import re-verifies the safety number before anything
+// is stored as a contact.
+export function contactCardHtml(card, msgId, t, esc) {
+  const v = validateContactCard(card);
+  if (!v.ok || !v.card?.breeze) return '';
+  const name = v.card.name || t('newContact');
+  const safety = v.card.breeze.safety_number || '';
+  return `<div class="poll-card"><div class="poll-q">📇 ${esc(name)}</div><div class="i-tiny-meta">${esc(t('safetyNumber'))}: ${esc(safety)}</div><button type="button" class="btn btn-g btn-sm" data-action="cc-add" data-msgid="${esc(msgId || '')}">${esc(t('ccAddBtn'))}</button></div>`;
+}
+
 export function createContactCardTools(D) {
   const clone = value => JSON.parse(JSON.stringify(value));
   const tellError = err => {
@@ -245,6 +263,134 @@ export function createContactCardTools(D) {
     input.click();
   }
 
+  // Introduce one of my contacts to the person in the open 1:1
+  // conversation (discovery brief item 3, shape 2): the introduced
+  // contact's v1 card rides this conversation's E2EE channel as a typed
+  // envelope (isContactCard), like a sticker. The card is the same
+  // self-verifying object the file flow uses — the receiver's tap runs
+  // it through importCardText, safety-number check included — and no
+  // directory or server-side list is created anywhere. 1:1 only: group
+  // transport has no per-member card routing, so groups are refused
+  // rather than silently degraded.
+  async function sendIntroduction(target) {
+    const active = D.activeContact?.();
+    if (!active || active.isGroup || !active.pubB64) { D.showToast(D.t('ccIntroGroup'), 'error'); return fail('no-active'); }
+    if (!target?.pubB64 || target.isGroup || target.id === active.id) return fail('bad-target');
+    const myId = D.myId(), myPubB64 = D.myPubB64();
+    const valid = () => !D.signal?.aborted && D.myId() === myId && D.myPubB64() === myPubB64
+      && D.activeContact()?.id === active.id && D.activeContact()?.pubB64 === active.pubB64 && !D.activeContact()?.blocked;
+    try {
+      const capsById = await D.fetchMemberCapsBatch([active.id]);
+      if (!valid()) return fail('cancelled');
+      if (!(capsById[active.id] || []).includes(CAPS_CONTACT_CARD)) { D.showToast(D.t('ccPeerNoCap'), 'error'); return fail('no-cap'); }
+      const card = await buildBreezeContactCard({ identityPub: target.pubB64, name: D.displayName?.(target) || target.name || '', fingerprint: D.fingerprint });
+      const wire = serializeContactCard(card);
+      const enc = await D.encryptFor(wire, active.pubB64);
+      if (!valid()) return fail('cancelled');
+      if (!enc) { D.showToast(D.t('toastSendFail'), 'error'); return fail('encrypt'); }
+      let ts = D.correctedNow();
+      const lastTs = D.lastSendTs();
+      if (ts <= lastTs) ts = lastTs + 1;
+      D.setLastSendTs(ts);
+      const msgId = myId + ':' + ts;
+      const label = D.t('ccCardLabel', card.name || D.t('newContact'));
+      await D.dbPut('messages', { msgId, contactId: active.id, text: label, mine: true, ts, contactCard: card });
+      if (!valid()) return fail('cancelled');
+      D.appendMsg(label, true, ts, null, null, { msgId, contactCard: card });
+      await D.relaySend(active.id, { to: active.id, from: myId, fromPub: myPubB64, fromName: D.myName(), payload: enc, ts, isContactCard: true }, active.pubB64, active, false, valid);
+      // The mesh overlay may carry the same ciphertext (mailbox deposit
+      // above stays the guarantee). Best-effort, like stickers.
+      if (D.offerMesh) {
+        try { await D.offerMesh(active, enc, ts, { isContactCard: true }); }
+        catch (e) { D.dbg(e, 'contact-card-mesh-offer'); }
+      }
+      if (!valid()) return fail('cancelled');
+      D.fanOut(active, wire, ts, { isContactCard: true }, { isContactCard: true, sfFor: active.id, sfPub: active.pubB64, sfName: active.name }, valid);
+      active.lastMsg = label; active.lastMsgAt = ts;
+      const stored = await D.dbGet('contacts', active.id).catch(() => null);
+      if (stored) { stored.lastMsg = label; stored.lastMsgAt = ts; await D.dbPut('contacts', stored); }
+      D.renderContactsThrottled?.();
+      D.playSendSound?.(); D.hapticSend?.();
+      return { ok: true, card };
+    } catch (e) { D.dbg(e, 'contact-card-introduce'); D.showToast(D.t('toastSendFail'), 'error'); return fail('send'); }
+  }
+
+  async function showIntroducePicker() {
+    const active = D.activeContact?.();
+    if (!active || active.isGroup || !active.pubB64) { D.showToast(D.t('ccIntroGroup'), 'error'); return fail('no-active'); }
+    const all = (await D.dbGetAll('contacts').catch(() => [])) || [];
+    const targets = all.filter(c => c && !c.isGroup && !c.blocked && c.pubB64 && c.id !== active.id);
+    if (!targets.length) { D.showToast(D.t('ccNoContactsToIntro'), 'info'); return fail('empty'); }
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay overlay-dark';
+    const rows = targets.map(c => `<button class="btn btn-o btn-sm" type="button" data-pick="${D.esc(c.id)}">${D.esc(D.displayName?.(c) || c.name || c.id)}</button>`).join('');
+    D.safeSetHTML(overlay, `<div class="modal"><div class="modal-title">${D.esc(D.t('menuIntroduce'))}</div><div class="i-desc12">${D.esc(D.t('ccPickHint', D.displayName?.(active) || active.name || ''))}</div><div class="i-flex-c">${rows}<button class="btn btn-o btn-sm" type="button" data-act="close">${D.esc(D.t('close'))}</button></div></div>`);
+    const close = () => overlay.remove();
+    overlay.onclick = ev => { if (ev.target === overlay) close(); };
+    overlay.querySelector('[data-act="close"]').onclick = close;
+    overlay.querySelectorAll('[data-pick]').forEach(btn => {
+      btn.onclick = async () => { const target = targets.find(c => c.id === btn.dataset.pick); close(); if (target) await sendIntroduction(target); };
+    });
+    document.body.appendChild(overlay);
+    return { ok: true };
+  }
+
+  // Receive side of an introduction: the host hands over an envelope
+  // flagged isContactCard plus the sender's contact record. Decrypt,
+  // verify (parseContactCard re-derives the safety number from the
+  // key), dedupe, store. Fail-closed — an undecryptable or invalid
+  // card renders as NOTHING, and the stored card is only an offer:
+  // the contact is added when the user taps it (addFromMessage).
+  async function receiveCard(msg) {
+    const contact = await D.dbGet('contacts', msg.from).catch(() => null);
+    if (!contact) return fail('unknown-sender');
+    try {
+      const decrypted = await D.decryptFrom(msg.payload, contact.pubB64);
+      if (!decrypted) return fail('decrypt');
+      const parsed = await parseContactCard(decrypted, { fingerprint: D.fingerprint });
+      if (!parsed.ok || !parsed.card?.breeze) return fail('invalid-card');
+      const msgId = msg.from + ':' + msg.ts;
+      if (D.replayHas(msgId)) return fail('replay');
+      D.replayAdd(msgId);
+      if (await D.dbGet('messages', msgId)) return fail('duplicate');
+      const card = parsed.card;
+      const label = D.t('ccCardLabel', card.name || D.t('newContact'));
+      await D.dbPut('messages', { msgId, contactId: msg.from, text: label, mine: false, ts: msg.ts, contactCard: card });
+      contact.lastMsg = label; contact.lastMsgAt = msg.ts;
+      if (D.activeContact()?.id !== msg.from) { contact.unread = (contact.unread || 0) + 1; if (D.shouldAlert(contact, label)) D.playNotif(); }
+      await D.dbPut('contacts', contact);
+      if (D.activeContact()?.id === msg.from) D.appendMsg(label, false, msg.ts, null, null, { msgId, contactCard: card });
+      D.renderContactsThrottled?.();
+      return { ok: true, card };
+    } catch (e) { D.dbg(e, 'contact-card-recv'); return fail('recv'); }
+  }
+
+  // Self-sync copy of an introduction I sent from another device:
+  // store the card shape, never the raw card JSON as a text bubble.
+  // Returns false for an invalid card so the host drops the copy.
+  async function receiveCardCopy(syncText, target, syncId, msg) {
+    const parsed = await parseContactCard(syncText, { fingerprint: D.fingerprint });
+    if (!parsed.ok || !parsed.card?.breeze) return false;
+    const label = D.t('ccCardLabel', parsed.card.name || D.t('newContact'));
+    await D.dbPut('messages', { msgId: syncId, contactId: target.id, text: label, mine: true, ts: msg.ts, contactCard: parsed.card, synced: true });
+    target.lastMsg = label; target.lastMsgAt = msg.ts;
+    await D.dbPut('contacts', target);
+    if (D.activeContact()?.id === target.id) D.appendMsg(label, true, msg.ts, null, null, { msgId: syncId, contactCard: parsed.card, synced: true });
+    return true;
+  }
+
+  // Tap on a rendered card bubble: run the stored card through the
+  // same import path as a card file (validation + safety-number check
+  // included). My own card introduced back to me is a noted no-op,
+  // never a self-contact.
+  async function addFromMessage(msgId) {
+    const rec = await D.dbGet('messages', msgId || '');
+    const card = rec?.contactCard;
+    if (!card) return fail('no-card');
+    if (card.breeze?.identity_pub === D.identityPub()) { D.showToast(D.t('ccOwnCard'), 'info'); return fail('own-card'); }
+    return importCardText(JSON.stringify(card));
+  }
+
   function showPanel() {
     const overlay = document.createElement('div');
     overlay.className = 'overlay overlay-dark';
@@ -260,5 +406,5 @@ export function createContactCardTools(D) {
     document.body.appendChild(overlay);
   }
 
-  return { exportMine, exportStored, importCardText, importCardFile, pickImportFile, showPanel };
+  return { exportMine, exportStored, importCardText, importCardFile, pickImportFile, showPanel, showIntroducePicker, sendIntroduction, receiveCard, receiveCardCopy, addFromMessage };
 }

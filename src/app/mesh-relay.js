@@ -42,13 +42,14 @@ const DEFAULT_MAX_PAYLOAD_CHARS = 65536;
 const DEFAULT_MAX_TOTAL = 200;
 
 // Stage 2: typed payloads (safety / location / sticker) ride the mesh too.
-// The only part of a typed envelope that travels OUTSIDE the ciphertext is
-// its routing flag set — the same flags the mailbox deposit already exposes
-// to the relay server — so the holder learns the envelope's KIND, never its
+// Contact-card introductions (2026-12-13) ride the same way. The only part
+// of a typed envelope that travels OUTSIDE the ciphertext is its routing
+// flag set — the same flags the mailbox deposit already exposes to the
+// relay server — so the holder learns the envelope's KIND, never its
 // content. The list is a strict allowlist: an unknown or malformed flag is
 // stripped, never forwarded, so a holder (or a buggy sender) cannot reroute
 // an envelope into a receive branch the sender never chose.
-export const RELAY_FLAG_KEYS = ['isSafety', 'isLocation', 'isSticker'];
+export const RELAY_FLAG_KEYS = ['isSafety', 'isLocation', 'isSticker', 'isContactCard'];
 
 export function sanitizeRelayFlags(f) {
   if (!f || typeof f !== 'object' || Array.isArray(f)) return {};

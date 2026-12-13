@@ -1778,6 +1778,7 @@ async function handleMsgSend(body, ip, env, request) {
   // Stage 5 flags, same fallback reasoning as nrn: without these the
   // recipient renders the control payload as raw text.
   if (body.isSticker === true) msg.isSticker = true;
+  if (body.isContactCard === true) msg.isContactCard = true;
   if (body.isProfile === true) msg.isProfile = true;
   if (body.isLocation === true) msg.isLocation = true;
   // SHARE_PLAN stage 6 step 2: the sender's asserted home relays, so
