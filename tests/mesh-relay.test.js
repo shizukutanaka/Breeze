@@ -354,3 +354,72 @@ describe('mesh relay deployed wiring', () => {
     expect(html).toContain('meshRelayHeldNow: "Messages held for offline peers: {0}"');
   });
 });
+
+describe('mesh relay multi-hold offer (decision 2026-12-13 #1: up to 3 holders, still 1 hop)', () => {
+  function extractFunction(name) {
+    const match = html.match(new RegExp(`(?:async\\s+)?function\\s+${name}\\s*\\(`));
+    expect(match, `function ${name} present in index.html`).toBeTruthy();
+    const start = match.index;
+    const open = html.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < html.length; i++) {
+      if (html[i] === '{') depth++;
+      else if (html[i] === '}') { depth--; if (depth === 0) return html.slice(start, i + 1); }
+    }
+    throw new Error(`unbalanced braces extracting ${name}`);
+  }
+
+  function offerHarness(peerDefs) {
+    const sent = [];
+    const peers = {};
+    for (const [pub, def] of Object.entries(peerDefs)) {
+      peers[pub] = {
+        connected: def.connected !== false,
+        dc: { readyState: def.readyState || 'open', send: (data) => { if (def.throws) throw new Error('dc closed'); sent.push([pub, JSON.parse(data)]); } },
+      };
+    }
+    globalThis.__breezeMeshRelay = { sanitizeRelayFlags };
+    const offer = new Function('_meshRelay', 'peers', '_dbg', '_fetchMemberCapsBatch', 'CAPS_MESH_TYPED',
+      `${extractFunction('_offerPeerRelay')}; return _offerPeerRelay;`)(
+      {}, peers, () => {}, async () => ({}), 'mesh-typed-v1');
+    return { offer, sent };
+  }
+
+  const contact = { id: 'target1', pubB64: 'TARGETPUB' };
+
+  it('offers a copy to up to 3 connected holders, not just the first', async () => {
+    const { offer, sent } = offerHarness({ A: {}, B: {}, C: {}, D: {}, E: {} });
+    await expect(offer(contact, 'ciphertext', 123)).resolves.toBe(true);
+    expect(sent).toHaveLength(3);
+    expect(new Set(sent.map(([pub]) => pub)).size).toBe(3);
+    for (const [, msg] of sent) {
+      expect(msg.type).toBe('peer_relay_request');
+      expect(msg.targetId).toBe('target1');
+      expect(msg.payload).toBe('ciphertext');
+    }
+  });
+
+  it('never offers to the target itself or to peers that are not fully connected', async () => {
+    const { offer, sent } = offerHarness({ TARGETPUB: { connected: false }, A: { connected: false }, B: { readyState: 'connecting' }, C: {} });
+    await expect(offer(contact, 'ciphertext', 123)).resolves.toBe(true);
+    expect(sent.map(([pub]) => pub)).toEqual(['C']);
+  });
+
+  it('a failed send does not stop the remaining offers', async () => {
+    const { offer, sent } = offerHarness({ A: { throws: true }, B: {}, C: {}, D: {} });
+    await expect(offer(contact, 'ciphertext', 123)).resolves.toBe(true);
+    expect(sent.map(([pub]) => pub)).toEqual(['B', 'C', 'D']);
+  });
+
+  it('offers nothing when the target is directly connected', async () => {
+    const { offer, sent } = offerHarness({ TARGETPUB: {}, A: {} });
+    await expect(offer(contact, 'ciphertext', 123)).resolves.toBe(false);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('returns false when no holder candidate is connected', async () => {
+    const { offer, sent } = offerHarness({ A: { connected: false } });
+    await expect(offer(contact, 'ciphertext', 123)).resolves.toBe(false);
+    expect(sent).toHaveLength(0);
+  });
+});
