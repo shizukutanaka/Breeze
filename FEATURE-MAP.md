@@ -22,7 +22,7 @@
 
 | 画面 | 到達方法 | 識別子 |
 |---|---|---|
-| セットアップ画面（初回） | アカウント未作成で起動 | `#msg-setup`、名前入力 `#msg-name-random`（生成名を prefill）、開始 `#b-msg-setup-random`（唯一の主ボタン）、復元トグル `#b-msg-setup-restore-toggle`（展開で `#setup-restore-more`: フレーズ作成 `#b-msg-setup` / 復元 `#b-msg-setup-restore` / フレーズ `#b-msg-setup-phrase` / シンプル復元 `#b-msg-setup-simple-restore`）。エイリアス入力は初回画面に無く、後から `/alias` で設定 |
+| セットアップ画面（初回） | アカウント未作成で起動 | `#msg-setup`、名前入力 `#msg-name-random`（生成名を prefill）、開始 `#b-msg-setup-random`（唯一の主ボタン）、復元トグル `#b-msg-setup-restore-toggle`（展開で `#setup-restore-more`: フレーズ作成 `#b-msg-setup` / 復元 `#b-msg-setup-restore` / フレーズ `#b-msg-setup-phrase` / シンプル復元 `#b-msg-setup-simple-restore`）。作成直後、エイリアス（@名前）取得カードが任意で出る（入力欄＋「@名前を取得」／閉じる）。後から `/alias` とプロフィール画面の Breeze ID 行でも設定可 |
 | サーバーゲート（全画面オーバーレイ） | サーバー未設定のままメイン画面へ入った時 | `#msg-server-gate`、ボタン `.server-gate-local`（主） / `.server-gate-add` / `.server-gate-clipboard`（条件付き） / `.server-gate-join` |
 | メイン画面 | セットアップ完了後 | `#msg-main`。サイドバー `#msg-sidebar` + チャット領域 `.chat-area` |
 | 会話画面 | サイドバーの連絡先をクリック（`openConversation`） | ヘッダ `#msg-conv-header`、メッセージ一覧 `#msg-messages`、入力バー `#msg-input-bar` |
@@ -147,6 +147,7 @@
 | 名前の混乱警告 | 自動（表示名の confusable 検出） | `src/app/lookalike-names.js`（`__breezeNames`） | |
 | 並べ替え/検索 | `#contact-filter`、`/sort` | contact-list.js の filter/sort | |
 | 連絡先カード（外部連携） | `/card` `/card export` `/card import` `/card export-contact` | `src/app/contact-card.js`（`__breezeContactCard`） | Breeze × Kaname 連携カード v1 |
+| 連絡先の紹介 | 1:1 会話ヘッダーメニュー「連絡先を紹介」→ 紹介先ピッカー | `src/app/contact-card.js`（`showIntroducePicker`／`sendIntroduction`、`isContactCard` 封筒） | 相手が `contact-card-v1` を広告する時のみ送信。受信カードはタップで `/card import` と同じ検証（安全番号再計算）を経て追加 |
 | 連絡先エクスポート/インポート | `/contacts export` `/contacts import` | `src/app/import-parsers.js`（`__breezeImportParsers`） | |
 
 ### 2.3 グループ

@@ -117,7 +117,12 @@ describe('two independent relays, no invite, no default relay', () => {
 describe('stage 6 step 2 client wiring', () => {
   it('alias registrations publish the home list', () => {
     expect(html).toContain('function _myHomeWire()');
-    expect(html.split('relays: _myHomeWire()').length - 1).toBe(2);
+    // Two registrations publish the home list: prekey upload in
+    // index.html, and the alias claim — which moved with the profile
+    // subsystem into src/app/profile.js, where the same list arrives
+    // as the homeWire dep (2026-12-13).
+    const profileMod = readFileSync(new URL('../src/app/profile.js', import.meta.url), 'utf8');
+    expect((html.split('relays: _myHomeWire()').length - 1) + (profileMod.split('relays: D.homeWire()').length - 1)).toBe(2);
   });
 
   it('direct envelopes assert homes only for multi-relay accounts', () => {

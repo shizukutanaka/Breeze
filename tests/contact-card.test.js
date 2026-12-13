@@ -7,6 +7,8 @@ import {
   serializeContactCard,
   parseContactCard,
   createContactCardTools,
+  contactCardHtml,
+  CAPS_CONTACT_CARD,
 } from '../src/app/contact-card.js';
 import { createFingerprint } from '../src/crypto/fingerprint.js';
 
@@ -157,10 +159,113 @@ describe('contact-card factory registration', () => {
   });
 });
 
+describe('contact introduction (in-conversation card delivery)', () => {
+  const peer = { id: 'peer00000001', pubB64: otherPub, name: 'Peer' };
+  const target = { id: pub.slice(0, 12), pubB64: pub, name: 'Alice' };
+
+  function introDeps({ caps = [CAPS_CONTACT_CARD], active = peer } = {}) {
+    const messages = new Map(), contacts = new Map([[peer.id, { ...peer }], [target.id, { ...target }]]);
+    const sent = [], appended = [], replay = new Set();
+    let sendTs = 1000;
+    const d = {
+      identityPub: () => otherPub, myName: () => 'Me', myId: () => 'me0000000001', myPubB64: () => otherPub,
+      activeContact: () => active,
+      dbGet: async (store, id) => (store === 'messages' ? messages.get(id) : contacts.get(id)) || null,
+      dbPut: async (store, value) => { (store === 'messages' ? messages : contacts).set(value.msgId || value.id, structuredClone(value)); return true; },
+      dbGetAll: async () => [...contacts.values()],
+      addContact: async () => {}, renderContacts: () => {}, downloadBlob: () => {}, auditLog: () => {},
+      t: interp, esc: (x) => String(x), safeSetHTML: () => {}, showToast: () => {}, dbg: () => {},
+      fingerprint: fastFingerprint,
+      encryptFor: async (text) => 'enc:' + text,
+      decryptFrom: async (payload) => (payload.startsWith('enc:') ? payload.slice(4) : null),
+      relaySend: async (...args) => { sent.push(args); return true; },
+      offerMesh: async () => {}, fanOut: () => {},
+      fetchMemberCapsBatch: async (ids) => Object.fromEntries(ids.map((id) => [id, caps])),
+      correctedNow: () => 2000, lastSendTs: () => sendTs, setLastSendTs: (v) => { sendTs = v; },
+      appendMsg: (...args) => appended.push(args),
+      signal: { aborted: false }, renderContactsThrottled: () => {},
+      playSendSound: () => {}, hapticSend: () => {}, playNotif: () => {},
+      displayName: (c) => c.name, shouldAlert: () => false,
+      replayHas: (id) => replay.has(id), replayAdd: (id) => replay.add(id),
+    };
+    return { d, messages, contacts, sent, appended };
+  }
+
+  it('advertises the contact-card-v1 capability literal', () => {
+    expect(CAPS_CONTACT_CARD).toBe('contact-card-v1');
+  });
+
+  it('sends an introduction as a typed isContactCard envelope and stores the card bubble', async () => {
+    const { d, messages, sent } = introDeps();
+    const tools = createContactCardTools(d);
+    const res = await tools.sendIntroduction({ ...target });
+    expect(res.ok).toBe(true);
+    expect(sent).toHaveLength(1);
+    expect(sent[0][1].isContactCard).toBe(true);
+    const stored = [...messages.values()];
+    expect(stored).toHaveLength(1);
+    expect(stored[0].contactCard.breeze.identity_pub).toBe(pub);
+    expect(stored[0].text).toBe('ccCardLabel:Alice');
+  });
+
+  it('refuses to send when the peer does not advertise the capability', async () => {
+    const { d, messages, sent } = introDeps({ caps: [] });
+    const tools = createContactCardTools(d);
+    const res = await tools.sendIntroduction({ ...target });
+    expect(res).toMatchObject({ ok: false, code: 'no-cap' });
+    expect(sent).toHaveLength(0);
+    expect(messages.size).toBe(0);
+  });
+
+  it('refuses introductions in a group conversation', async () => {
+    const { d } = introDeps({ active: { id: 'g1', isGroup: true, pubB64: otherPub } });
+    const tools = createContactCardTools(d);
+    expect((await tools.sendIntroduction({ ...target })).ok).toBe(false);
+  });
+
+  it('receives a valid card, stores it as an offer, and drops an invalid one silently', async () => {
+    const { d, messages } = introDeps();
+    const tools = createContactCardTools(d);
+    const card = await buildBreezeContactCard({ identityPub: pub, name: 'Alice', fingerprint: fastFingerprint });
+    const wire = serializeContactCard(card);
+    const ok = await tools.receiveCard({ from: peer.id, payload: 'enc:' + wire, ts: 5000 });
+    expect(ok.ok).toBe(true);
+    const stored = [...messages.values()];
+    expect(stored).toHaveLength(1);
+    expect(stored[0].contactCard.breeze.identity_pub).toBe(pub);
+    expect(stored[0].mine).toBe(false);
+    const bad = await tools.receiveCard({ from: peer.id, payload: 'enc:{"format":"nope"}', ts: 6000 });
+    expect(bad.ok).toBe(false);
+    expect(messages.size).toBe(1);
+    const replayed = await tools.receiveCard({ from: peer.id, payload: 'enc:' + wire, ts: 5000 });
+    expect(replayed).toMatchObject({ ok: false, code: 'replay' });
+  });
+
+  it('renders the card bubble escaped, and nothing for a malformed record', () => {
+    const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return buildBreezeContactCard({ identityPub: pub, name: '<b>Alice</b>', fingerprint: fastFingerprint }).then((card) => {
+      const html = contactCardHtml(card, 'm1', interp, escHtml);
+      expect(html).toContain('&lt;b&gt;Alice&lt;/b&gt;');
+      expect(html).toContain('data-action="cc-add"');
+      expect(html).toContain('data-msgid="m1"');
+      expect(contactCardHtml({ nope: true }, 'm2', interp, escHtml)).toBe('');
+      expect(contactCardHtml(null, 'm3', interp, escHtml)).toBe('');
+    });
+  });
+
+  it('treats my own card introduced back to me as a no-op', async () => {
+    const { d, messages } = introDeps();
+    const tools = createContactCardTools(d);
+    const mine = await buildBreezeContactCard({ identityPub: otherPub, name: 'Me', fingerprint: fastFingerprint });
+    messages.set('m9', { msgId: 'm9', contactCard: mine });
+    expect(await tools.addFromMessage('m9')).toMatchObject({ ok: false, code: 'own-card' });
+  });
+});
+
 describe('index.html contact-card wiring', () => {
   it('bridges the deployed module and exposes the three slash command paths', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-    expect(html).toContain('window.__breezeContactCard = { createContactCardTools }');
+    expect(html).toContain('window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD }');
     expect(html).toContain('const _contactCards =');
     expect(html).toContain("val === '/card export'");
     expect(html).toContain("val === '/card import'");
