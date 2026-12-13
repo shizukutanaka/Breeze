@@ -222,7 +222,7 @@ closed-by-default packaging is the Docker path above.
 | P2P messaging | ✓ | WebRTC DataChannel |
 | Voice/video calls | ✓ | WebRTC + free STUN |
 | TURN relay | ✓ | Open Relay (20GB/month free) |
-| Groups (1,000 members) | ✓ | Sender Key O(1) |
+| Groups (100 members) | ✓ | Sender Key O(1) |
 | File transfer | ✓ | Up to 50MB via P2P |
 | 108 languages | ✓ | English built in + 107 locale files, auto-detected |
 | Offline/PWA | ✓ | Service Worker |
