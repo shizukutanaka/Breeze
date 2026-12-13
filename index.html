@@ -13565,8 +13565,8 @@ async function initMessenger(dbName) {
   }
 
   // Offer an already-encrypted envelope to the peer mesh for an offline
-  // contact: the first connected peer (other than the target) is asked to
-  // hold it until the target connects to them. The mailbox deposit remains
+  // contact: up to three connected peers (other than the target) are asked
+  // to hold a copy until the target connects to them. The mailbox deposit remains
   // the delivery guarantee; this is only an overlay. Stage 2: typed
   // envelopes (flags non-empty) are offered ONLY when both the target and
   // the candidate holder advertise mesh-typed-v1 — an older holder would
@@ -13589,15 +13589,17 @@ async function initMessenger(dbName) {
       catch(e) { _dbg(e, 'mesh-typed-caps'); }
       if (!(caps?.[contact.id] || []).includes(CAPS_MESH_TYPED)) return false;
     }
+    let offered = 0; // Multi-hold (decision 2026-12-13 #1): up to 3 holders, still 1 hop — holders never re-forward.
     for (const [pubB64, p] of candidates) {
+      if (offered >= 3) break;
       if (typed && !(caps?.[pubB64.slice(0, 12)] || []).includes(CAPS_MESH_TYPED)) continue;
       try {
         p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: contact.id, payload, ts, ...(typed ? { flags: cleanFlags } : {}) }));
         _dbg(null, 'Peer relay request sent via ' + pubB64.slice(0, 8));
-        return true;
+        offered++;
       } catch(e) { _dbg(e); }
     }
-    return false;
+    return offered > 0;
   }
 
   // Deliver held messages when target comes online
