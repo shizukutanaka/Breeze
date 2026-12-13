@@ -37,7 +37,7 @@ const API_ENDPOINTS = new Set([
   '/health', '/relay/attest', '/prekey/upload', '/prekey/fetch', '/prekey/status', '/prekey/fetch/batch',
   '/msg/send', '/msg/poll', '/sealed/send', '/sealed/poll', '/sealed/ack', '/signal', '/presence',
   '/alias/get', '/alias/set', '/alias/delete', '/ktlog/get', '/group/create', '/group/info', '/group/join',
-  '/group/rename', '/group/kick', '/group/admin', '/group/leave', '/turn', '/abuse/record', '/abuse/report',
+  '/group/rename', '/group/posting', '/group/kick', '/group/admin', '/group/leave', '/turn', '/abuse/record', '/abuse/report',
   '/push/subscribe', '/push/unsubscribe', '/backup/upload', '/backup/download', '/backup/simple-upload', '/backup/simple-download', '/backup/simple-delete', '/drop/create', '/drop/read',
   '/account/delete', '/account/activity', '/device/set', '/device/list', '/group/transfer', '/group/delete', '/cf-proxy',
 ]);
@@ -229,7 +229,12 @@ export function createMockApi({ nativeFetch } = {}) {
       }
       case '/group/info': {
         const g = groups.get(body.token);
-        return g ? json({ name: g.name, members: g.members, creatorName: g.creatorName, creatorId: g.creatorId, admins: g.admins, epoch: g.epoch, createdAt: g.createdAt }) : json({ error: 'not found' }, 404);
+        return g ? json({ name: g.name, members: g.members, creatorName: g.creatorName, creatorId: g.creatorId, admins: g.admins, announceOnly: g.announceOnly === true, epoch: g.epoch, createdAt: g.createdAt }) : json({ error: 'not found' }, 404);
+      }
+      case '/group/posting': {
+        const g = groups.get(body.token);
+        if (g) g.announceOnly = body.announceOnly === true;
+        return json({ ok: true, announceOnly: g ? g.announceOnly === true : body.announceOnly === true });
       }
       case '/group/join':
       case '/group/rename':

@@ -137,6 +137,23 @@ export function createGroupCreate(D) {
 
         const oldCount = group.members?.length || 0;
         const newMembers = safeMemberList(data.members);
+        // Moderation state rides the same poll: creatorId / admins /
+        // announceOnly are relay-record facts (group/info), and a member's
+        // client can only gate sending and receiving on them if they are
+        // synced into the local record even when the roster itself did not
+        // change (an announce-only toggle adds no members). The ids land
+        // in relay* fields, never createdBy/admins: group-protection
+        // discards relay-supplied creator fields at ingress because they
+        // must not authorize a protection anchor; the relay* copy drives
+        // only the announce-only posting gate.
+        let metaChanged = false;
+        if (typeof data.creatorId === 'string' && data.creatorId && group.relayCreatorId !== data.creatorId) { group.relayCreatorId = data.creatorId; metaChanged = true; }
+        if (Array.isArray(data.admins)) {
+          const syncedAdmins = data.admins.filter(id => typeof id === 'string');
+          if (JSON.stringify(syncedAdmins) !== JSON.stringify(Array.isArray(group.relayAdmins) ? group.relayAdmins : [])) { group.relayAdmins = syncedAdmins; metaChanged = true; }
+        }
+        if (typeof data.announceOnly === 'boolean' && group.announceOnly !== data.announceOnly) { group.announceOnly = data.announceOnly; metaChanged = true; }
+        if (metaChanged && newMembers.length <= oldCount) await D.dbPut('contacts', group);
         if (newMembers.length > oldCount) {
           if (D.admitRoster && !await D.admitRoster(group, newMembers)) return;
           group.members = newMembers;
@@ -181,6 +198,12 @@ export function createGroupCreate(D) {
         const next = safeMemberList(data.members);
         if (!D.admitRoster || await D.admitRoster(existing, next)) {
           existing.members = next;
+          // Same moderation sync as the member poll: the join response now
+          // carries the relay record's creator/admins/posting mode, into
+          // the relay* fields (never createdBy/admins — see the poll).
+          if (typeof data.creatorId === 'string' && data.creatorId) existing.relayCreatorId = data.creatorId;
+          if (Array.isArray(data.admins)) existing.relayAdmins = data.admins.filter(id => typeof id === 'string');
+          if (typeof data.announceOnly === 'boolean') existing.announceOnly = data.announceOnly;
           await D.dbPut('contacts', existing);
         }
       } else {
@@ -188,6 +211,9 @@ export function createGroupCreate(D) {
           id: groupId, name: typeof data.name === 'string' ? data.name.slice(0, 64) : 'Group',
           isGroup: true, joinToken: token,
           members: safeMemberList(data.members),
+          ...(typeof data.creatorId === 'string' && data.creatorId ? { relayCreatorId: data.creatorId } : {}),
+          ...(Array.isArray(data.admins) ? { relayAdmins: data.admins.filter(id => typeof id === 'string') } : {}),
+          ...(data.announceOnly === true ? { announceOnly: true } : {}),
           addedAt: Date.now(), unread: 0, pubB64: ''
         });
       }

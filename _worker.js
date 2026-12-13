@@ -277,7 +277,7 @@ export default {
         // instead of probing each endpoint or hard-coding a minimum server version.
         capabilities: [
           'account-delete', 'group-leave', 'group-delete', 'group-admin',
-          'group-transfer', 'group-rename', 'msg-disappear-enforce',
+          'group-transfer', 'group-rename', 'group-posting', 'msg-disappear-enforce',
           'sealed-sender', 'franking', 'prekey-x3dh', 'push-manage',
           'batch-alias', 'group-caps', 'ktlog-get', 'push-unsubscribe', 'prekey-fetch-batch', 'prekey-status', 'alias-delete', 'alias-auth', 'backup-auth', 'push-auth', 'drop-server-id', 'group-auth', 'group-ban', 'queue-auth', 'prekey-auth', 'plain-deprecation', 'delete-sweep', 'relay-attest', 'prekey-home', 'backup-simple', 'presence-auth', ...(billingEnabled(env) ? ['billing-pass'] : []),
         ],
@@ -359,6 +359,7 @@ export default {
         '/api/group/admin': 10,
         '/api/group/transfer': 5,
         '/api/group/rename': 10,
+        '/api/group/posting': 10,
         '/api/group/leave': 10,
         '/api/group/delete': 5,
         '/api/account/delete': 3,
@@ -508,6 +509,7 @@ export default {
         case '/api/group/admin':      return await handleGroupAdmin(body, env, request);
         case '/api/group/transfer':   return await handleGroupTransfer(body, env, request);
         case '/api/group/rename':     return await handleGroupRename(body, env, request);
+        case '/api/group/posting':    return await handleGroupPosting(body, env, request);
         case '/api/group/leave':      return await handleGroupLeave(body, env, request);
         case '/api/group/delete':     return await handleGroupDelete(body, env, request);
         case '/api/account/delete':   return await handleAccountDelete(body, env, request);
@@ -1707,6 +1709,26 @@ async function handleMsgSend(body, ip, env, request) {
   const msgTs = ts || now;
   if (Math.abs(now - msgTs) > TIMEOUT_MS.REQ_TS) return json({ error: 'Timestamp out of range', code: 'INVALID_TIMESTAMP' }, 400, request);
 
+  // Announce-only groups (host-only posting, handleGroupPosting): on this
+  // path the relay can see the group id and the sender id, so it refuses a
+  // non-admin's content post outright instead of storing copies every
+  // receiver would drop. Only content posts are gated — group-call control
+  // (gctl) keeps flowing, because members must still be able to join and
+  // answer calls in an announce-only group. Groups without a relay record
+  // (local groups, legacy ids) resolve to no record and are unaffected;
+  // the sealed path is opaque by design and is gated by the synced
+  // clients (see handleGroupPosting).
+  if (isGroupSK && !body.gctl && typeof groupId === 'string' && groupId.startsWith('g_')) {
+    const grpToken = groupId.slice(2);
+    if (/^[a-z0-9]{12}$/.test(grpToken)) {
+      const grpRaw = await kvGet(env, `grp:${grpToken}`);
+      const grp = grpRaw ? safeJsonParse(grpRaw) : null;
+      if (grp && grp.announceOnly === true && grp.creatorId !== from && !(Array.isArray(grp.admins) && grp.admins.includes(from))) {
+        return json({ error: 'Group is announce-only', code: 'ANNOUNCE_ONLY' }, 403, request);
+      }
+    }
+  }
+
   // v3.6: In-memory dedup (saves 1 KV write per message — critical for free tier)
   // Trade-off: duplicate detection is per-isolate (~5min window), not global.
   // Client-side _replayCache provides secondary dedup layer.
@@ -2854,7 +2876,7 @@ async function handleGroupJoin(body, env, request) {
         g => { const m = g.members.find(mm => mm.id === memberId); return !!m && m.pub === memberPub && m.name === newName && JSON.stringify(m.caps || null) === JSON.stringify(newCaps || null); },
         g => { const m = g.members.find(mm => mm.id === memberId); if (!m) return; m.pub = memberPub; m.name = newName; if (newCaps) m.caps = newCaps; });
     }
-    return json({ ok: true, name: group.name, members: group.members, epoch: group.epoch | 0, alreadyMember: true, refreshed: changed }, 200, request);
+    return json({ ok: true, name: group.name, members: group.members, epoch: group.epoch | 0, alreadyMember: true, refreshed: changed, creatorId: group.creatorId, admins: Array.isArray(group.admins) ? group.admins : [], announceOnly: group.announceOnly === true }, 200, request);
   }
 
   // Max 100 members per group (matches README and UI cap)
@@ -2887,7 +2909,7 @@ async function handleGroupJoin(body, env, request) {
       : json({ error: 'Group is full', code: 'GROUP_FULL' }, 400, request);
   }
 
-  return json({ ok: true, name: group.name, members: group.members, epoch: group.epoch | 0 }, 200, request);
+  return json({ ok: true, name: group.name, members: group.members, epoch: group.epoch | 0, creatorId: group.creatorId, admins: Array.isArray(group.admins) ? group.admins : [], announceOnly: group.announceOnly === true }, 200, request);
 }
 
 async function handleGroupInfo(body, env, request) {
@@ -2915,9 +2937,14 @@ async function handleGroupInfo(body, env, request) {
   }
   // Expose creatorId + admins so clients can render moderation badges and gate the
   // kick/admin UI to the right members (the server still re-authorizes every action).
+  // announceOnly rides along: it is the relay record's posting mode (see
+  // handleGroupPosting), and every member's client syncs it from here to gate
+  // sending and receiving — a flag only the toggling admin's device knew about
+  // would restrict nobody else.
   return json({
     name: group.name, members: group.members, creatorName: group.creatorName,
     creatorId: group.creatorId, admins: Array.isArray(group.admins) ? group.admins : [],
+    announceOnly: group.announceOnly === true,
     epoch: group.epoch | 0, createdAt: group.createdAt,
   }, 200, request);
 }
@@ -3207,6 +3234,56 @@ async function handleGroupRename(body, env, request) {
     g => g.name === group.name,
     g => { g.name = group.name; });
   return json({ ok: true, name: group.name }, 200, request);
+}
+
+// Announce-only (host-only posting) — the server half of a flag that used to
+// exist only on one device: the client's /admin announce command set
+// `announceOnly` on the admin's own local record, so no other member's client
+// ever learned of it, nothing synced it, and nothing enforced it — any member
+// could keep posting from their own client and every receiver accepted it.
+// The relay record is now the source of truth: the creator OR any promoted
+// admin toggles the mode here (the same authorization set as kick/rename),
+// group/info and group/join surface it so every client syncs the flag into
+// its local record, and handleMsgSend refuses non-admin group posts on the
+// path where the relay can see the group id. Sealed v2 envelopes are opaque
+// to the relay by design, so on that path the synced client gates (send-side
+// refusal + receive-side drop) are the enforcement — the same tiering the
+// group author signatures use. No epoch bump: the posting mode is an
+// authorization label, not key material.
+async function handleGroupPosting(body, env, request) {
+  const { token, adminId } = body;
+  if (!token || !adminId || typeof body.announceOnly !== 'boolean') return json({ error: 'token, adminId, announceOnly (boolean) required', code: 'MISSING_FIELDS' }, 400, request);
+  if (typeof token !== 'string' || token.length > 128 || !/^[a-z0-9]+$/.test(token)) return json({ error: 'invalid token', code: 'INVALID_TOKEN' }, 400, request);
+  if (!validateUserId(adminId)) return json({ error: 'invalid userId', code: 'INVALID_USER_ID' }, 400, request);
+  const announceOnly = body.announceOnly;
+  // Bind the target mode so a signed "off" cannot be flipped into an "on"
+  // (locking every member out) or the reverse by the relay in transit.
+  const pAuth = await checkGroupAuth(env, request, 'posting', token, adminId, body.ts, body.sig, announceOnly ? 'on' : 'off');
+  if (pAuth) return pAuth;
+
+  const data = await kvGet(env, `grp:${token}`);
+  if (!data) return json({ error: 'Group not found', code: 'NOT_FOUND' }, 404, request);
+  const group = safeJsonParse(data);
+  if (!group || !Array.isArray(group.members)) return json({ error: 'Group not found', code: 'NOT_FOUND' }, 404, request);
+
+  // Authorization: the creator OR any promoted admin (same set as kick/rename).
+  const admins = Array.isArray(group.admins) ? group.admins : [];
+  if (group.creatorId !== adminId && !admins.includes(adminId)) {
+    return json({ error: 'Admin permission required', code: 'FORBIDDEN' }, 403, request);
+  }
+  if ((group.announceOnly === true) === announceOnly) return json({ ok: true, announceOnly }, 200, request);
+
+  group.announceOnly = announceOnly;
+  const saved = await kvPut(env, `grp:${token}`, JSON.stringify(group), { expirationTtl: TTL.MONTH });
+  if (!saved) return json({ error: 'Failed to save posting mode', code: 'STORE_FAILED' }, 500, request);
+  // Lost-write verify (grpVerifyRepair header): a clobbered toggle leaves the
+  // old mode on record while the admin saw success — members keep posting
+  // into a group everyone believes is announce-only, or stay locked out of
+  // one that was just reopened.
+  await grpVerifyRepair(env, token,
+    g => (g.announceOnly === true) === announceOnly,
+    g => { g.announceOnly = announceOnly; });
+  return json({ ok: true, announceOnly }, 200, request);
 }
 
 // Member SELF-removal — the voluntary counterpart to kick. Without this a member
@@ -5736,6 +5813,7 @@ export {
   handleGroupAdmin,
   handleGroupTransfer,
   handleGroupRename,
+  handleGroupPosting,
   handleGroupLeave,
   handleGroupDelete,
   handleAccountDelete,

@@ -5793,7 +5793,27 @@ async function initMessenger(dbName) {
   // v3.3: ENTERPRISE — GROUP ADMIN ROLES (creator = admin: rename, kick, set announce-only)
   function isGroupAdmin(group) {
     if (!group?.isGroup) return false;
-    return group.createdBy === myId || group.admins?.includes(myId);
+    // relay* fields count for posting/moderation UX only: a joined record
+    // carries no local createdBy (group-protection discards relay creator
+    // fields at ingress), and the relay re-authorizes every admin action.
+    return group.createdBy === myId || group.admins?.includes(myId)
+      || group.relayCreatorId === myId || group.relayAdmins?.includes(myId);
+  }
+
+  // Signed group-moderation POST shared by the /admin subcommands (rename /
+  // kick / promote / demote / posting): signs
+  // `breeze-group-<action>:<token>:<myId>:<ts>:<bind>` and posts to
+  // /group/<path> with token + adminId filled in. Returns the response
+  // (kick reads its epoch), or null when offline, tokenless, or failed.
+  async function _groupAdminPost(path, action, bind, fields) {
+    if (!(globalThis.__brzApiReady?.() ?? !!API) || !activeContact?.joinToken) return null;
+    try {
+      const ts = Date.now();
+      const sig = await signMessage(`breeze-group-${action}:${activeContact.joinToken}:${myId}:${ts}:${bind}`);
+      const body = { token: activeContact.joinToken, adminId: myId, ...fields, ts };
+      if (sig) body.sig = sig;
+      return await postAPIRaw('/group/' + path, body);
+    } catch(e) { _dbg(e, 'server-' + action); return null; }
   }
 
   async function checkRemoteWipe() { const b = _dataLifecycle(); if (b) return b.checkRemoteWipe(); _dlMiss('checkRemoteWipe'); if (++_dlState.wipeRetries <= 6) setTimeout(() => { checkRemoteWipe().catch(e => _dbg(e, 'wipe-retry')); }, 5 * MS.SEC); }
@@ -11932,6 +11952,11 @@ async function initMessenger(dbName) {
         try { const ctl = JSON.parse(text); if (ctl && ctl.gctl) { if (author) await author.commit(null); _gcall.route(group, member, ctl); } } catch(e) { _dbg(e, 'gctl'); }
         return;
       }
+      // Announce-only (host-only posting): a non-admin's content post is
+      // dropped on receipt — receivers enforce the mode the relay record
+      // carries (synced via group/info), not just the sender's own client.
+      // Call control above and own-message signals are not content posts.
+      if (group.announceOnly && member.id !== group.createdBy && member.id !== group.relayCreatorId && !(Array.isArray(group.admins) && group.admins.includes(member.id)) && !(Array.isArray(group.relayAdmins) && group.relayAdmins.includes(member.id))) return;
       const existingGroupMsg = await dbGet('messages', msgId); if (existingGroupMsg) { if (ackOut && (!author?.verified || existingGroupMsg.authorTuple === author.tuple)) ackOut.stored = true; return; }
       const senderContact = await dbGet('contacts', member.id);
       const senderName = (senderContact?.pubB64 === member.pubB64 && typeof senderContact.name === 'string')
@@ -14303,6 +14328,9 @@ async function initMessenger(dbName) {
         const mode = sub.slice(9).trim() === 'on';
         activeContact.announceOnly = mode;
         await dbPut('contacts', activeContact);
+        // Server-backed groups: mirror the mode to the relay record (the
+        // source of truth members sync from group/info) — see handleGroupPosting.
+        await _groupAdminPost('posting', 'posting', mode ? 'on' : 'off', { announceOnly: mode });
         auditLog('group', (mode ? 'Enabled' : 'Disabled') + ' announce-only for ' + activeContact.name);
         d.textContent = t('uiAnnounceOnly') + ' ' + (mode ? t('uiAnnounceOn') : t('uiAnnounceOff'));
       } else if (sub.startsWith('rename ')) {
@@ -14311,15 +14339,7 @@ async function initMessenger(dbName) {
           activeContact.name = newName;
           await dbPut('contacts', activeContact);
           _setConvName(activeContact);
-          if ((globalThis.__brzApiReady?.() ?? !!API) && activeContact.joinToken) {
-            try {
-              const renTs = Date.now();
-              const renSig = await signMessage(`breeze-group-rename:${activeContact.joinToken}:${myId}:${renTs}:${newName}`);
-              const renBody = { token: activeContact.joinToken, adminId: myId, name: newName, ts: renTs };
-              if (renSig) renBody.sig = renSig;
-              await postAPIRaw('/group/rename', renBody);
-            } catch(e) { _dbg(e, 'server-rename'); }
-          }
+          await _groupAdminPost('rename', 'rename', newName, { name: newName });
           auditLog('group', 'Renamed group to ' + newName);
           d.textContent = t('uiGroupRenamed', newName);
           renderContacts();
@@ -14330,18 +14350,10 @@ async function initMessenger(dbName) {
           const member = activeContact.members.find(m => m.name?.toLowerCase() === target.toLowerCase());
           if (member) {
             let newEpoch = null; // v3.3: server-side kick (was `groupToken`, never set; groups store `joinToken` — E2E-found)
-            if ((globalThis.__brzApiReady?.() ?? !!API) && activeContact.joinToken) {
-              try {
-                const kickTs = Date.now();
-                const kickSig = await signMessage(`breeze-group-kick:${activeContact.joinToken}:${myId}:${kickTs}:${member.id}`);
-                const kickBody = { token: activeContact.joinToken, kickId: member.id, adminId: myId, ts: kickTs };
-                if (kickSig) kickBody.sig = kickSig;
-                const kickResp = await postAPIRaw('/group/kick', kickBody);
-                if (kickResp.ok) {
-                  const kickData = await kickResp.json().catch(() => ({}));
-                  newEpoch = (typeof kickData.epoch === 'number') ? kickData.epoch : null;
-                }
-              } catch(e) { _dbg(e, 'server-kick'); }
+            const kickResp = await _groupAdminPost('kick', 'kick', member.id, { kickId: member.id });
+            if (kickResp?.ok) {
+              const kickData = await kickResp.json().catch(() => ({}));
+              newEpoch = (typeof kickData.epoch === 'number') ? kickData.epoch : null;
             }
             activeContact.members = activeContact.members.filter(m => m.id !== member.id);
             if (activeContact.admins) activeContact.admins = activeContact.admins.filter(id => id !== member.id);
@@ -14372,15 +14384,7 @@ async function initMessenger(dbName) {
             if (!activeContact.admins) activeContact.admins = [];
             if (!activeContact.admins.includes(member.id)) activeContact.admins.push(member.id);
             await dbPut('contacts', activeContact);
-            if ((globalThis.__brzApiReady?.() ?? !!API) && activeContact.joinToken) {
-              try {
-                const proTs = Date.now();
-                const proSig = await signMessage(`breeze-group-admin:${activeContact.joinToken}:${myId}:${proTs}:promote:${member.id}`);
-                const proBody = { token: activeContact.joinToken, adminId: myId, targetId: member.id, action: 'promote', ts: proTs };
-                if (proSig) proBody.sig = proSig;
-                await postAPIRaw('/group/admin', proBody);
-              } catch(e) { _dbg(e, 'server-promote'); }
-            }
+            await _groupAdminPost('admin', 'admin', 'promote:' + member.id, { targetId: member.id, action: 'promote' });
             auditLog('group', 'Promoted ' + member.name + ' to admin in ' + activeContact.name);
             d.textContent = t('promotedAdmin', contactDisplayName(member));
           } else { d.textContent = t('uiMemberNotFound', target); }
@@ -14392,15 +14396,7 @@ async function initMessenger(dbName) {
           if (member) {
             if (activeContact.admins) activeContact.admins = activeContact.admins.filter(id => id !== member.id);
             await dbPut('contacts', activeContact);
-            if ((globalThis.__brzApiReady?.() ?? !!API) && activeContact.joinToken) {
-              try {
-                const demTs = Date.now();
-                const demSig = await signMessage(`breeze-group-admin:${activeContact.joinToken}:${myId}:${demTs}:demote:${member.id}`);
-                const demBody = { token: activeContact.joinToken, adminId: myId, targetId: member.id, action: 'demote', ts: demTs };
-                if (demSig) demBody.sig = demSig;
-                await postAPIRaw('/group/admin', demBody);
-              } catch(e) { _dbg(e, 'server-demote'); }
-            }
+            await _groupAdminPost('admin', 'admin', 'demote:' + member.id, { targetId: member.id, action: 'demote' });
             auditLog('group', 'Demoted ' + member.name + ' in ' + activeContact.name);
             d.textContent = t('demotedAdmin', contactDisplayName(member));
           } else { d.textContent = t('uiMemberNotFound', target); }

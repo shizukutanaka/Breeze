@@ -13,9 +13,12 @@ const html = read('index.html');
 const page = read('docs/COMPARISON.md');
 
 describe('comparison page claims match the code', () => {
-  it('group maximum 1,000', () => {
-    expect(html).toContain('GROUP_MAX: 1000');
-    expect(page).toContain('groups up to 1,000');
+  it('group maximum 100 (the relay cap is the effective limit)', () => {
+    // The signboard follows the effective limit: the relay refuses group
+    // creation/join past 100 members, whatever the client's technical
+    // CONFIG.GROUP_MAX headroom is (decision brief 4, option 2, 2026-12-13).
+    expect(read('_worker.js')).toContain('Max 100 members');
+    expect(page).toContain('groups up to 100');
   });
 
   it('call signalling is E2EE by default', () => {

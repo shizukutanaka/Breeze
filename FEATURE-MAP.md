@@ -161,7 +161,7 @@
 | グループ通話 | グループ会話で `#b-msg-call` | `src/app/group-call.js`（`__breezeGCall`） | フルメッシュ小規模 |
 | グループファイル | 通常の添付と同じ | `src/app/group-file.js`（`__breezeGroupFile`） | |
 | リンク端末への配信 | 自動 | `src/app/group-live.js`（`__breezeGroupLive`） | |
-| グループの人数上限 | （作成・参加時に自動判定） | クライアント `CONFIG.GROUP_MAX`、Worker の `GROUP_FULL` | クライアント側の上限は 1,000 人（`CONFIG.GROUP_MAX: 1000`）だが、通常の置き場所（Cloudflare Worker）は作成時（`Max 100 members`）・参加時（`Group is full`）とも 100 人で締め切るため、**実効上限は 100 人**。README 等の看板（最大1,000人）とは食い違っている。上限そのものの変更は mi の判断待ち（判断材料4）で、この地図では現行コードの実効値を正とする |
+| グループの人数上限 | （作成・参加時に自動判定） | クライアント `CONFIG.GROUP_MAX`、Worker の `GROUP_FULL` | クライアント側の技術上限は 1,000 人（`CONFIG.GROUP_MAX: 1000`）だが、通常の置き場所（Cloudflare Worker）は作成時（`Max 100 members`）・参加時（`Group is full`）とも 100 人で締め切るため、**実効上限は 100 人**。README 等の看板は判断材料4の mi の決定（2026-12-13、選択肢2）で実効上限の100人に是正済み |
 
 ### 2.4 通話
 
