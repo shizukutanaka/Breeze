@@ -119,7 +119,7 @@
 | 転送 | メニュー「転送」 | `forwardMsg`、選択 UI `#fwd-filter` `#fwd-list` `#fwd-send` | |
 | ピン留め | メニュー「ピン」／`/pin`、一覧は `/pins` | `pinMsg`、バナー `#pin-banner` | |
 | ブックマーク | メニュー「ブックマーク」／`/bookmarks` | `bookmarkMsg` | |
-| 投票 | `/poll 質問 \| 選択肢…`／会話メニュー「投票」 | wire type `poll` / `poll_vote` | |
+| 投票 | `/poll 質問 \| 選択肢…`／会話メニュー「投票」 | 個人: `poll` / `poll_vote`、グループ: Sender Key で暗号化した `gpoll` | |
 | 消えるメッセージ | ヘッダ `#b-msg-timer`／`/timer` | `src/app/disappearing.js`（`__breezeDisappearing`）、capability `expiry-v1` | |
 | 予約送信 | `/schedule 5m メッセージ`（list/cancel あり） | コマンド `/schedule`、実行層 `src/app/scheduled-send.js`（`__breezeScheduledSend`） | |
 | メッセージリクエスト | サイドバー `#b-msg-requests` | `src/app/message-requests.js`（`__breezeRequests`）、`REQUEST_LIMITS` | 未知の送信者の受信箱 |
@@ -480,6 +480,7 @@
 | `group-call.js` | グループ音声通話（小規模フルメッシュ） | `__breezeGCall` |
 | `group-create.js` | グループ作成フロー | `__breezeGroupCreate` |
 | `group-file.js` | グループファイル転送 | `__breezeGroupFile` |
+| `group-polls.js` | グループ投票の送受信・再送・集計、投票カードの表示 | `__breezeGroupPolls` |
 | `group-live.js` | グループ通信のリンク端末へのライブ配信 | `__breezeGroupLive` |
 | `group-protection.js` | グループ保護ホスト（署名検証の強制） | `__breezeGroupProtection` |
 | `history-sync.js` | 暗号化された会話履歴の端末間同期（チャンク） | `__breezeHistory` |

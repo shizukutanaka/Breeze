@@ -126,6 +126,20 @@ describe('pinned authors, strict negotiation and compatibility', () => {
     expect(h.deps.establishPin).toHaveBeenCalledOnce();
     expect(h.stores.identity.get('ga-policy:' + h.group.id).proofs[A.pubB64]).toBe(A.sigPub);
   });
+  it('consumes a signed vote without reassigning the original poll to the voter', async () => {
+    const h = setup(), poll = await h.envelope(A), vote = await h.envelope(C);
+    await h.bob.receive(poll, {}, h.deliver);
+    const original = h.stores.messages.get('message');
+    expect(original.authorTuple).toBeTruthy();
+    const mutate = vi.fn(auth => auth.commit({ ...original, text: 'updated' }, { mutation: true }));
+    await h.bob.receive(vote, {}, mutate);
+    await h.bob.receive(vote, {}, mutate);
+    expect(mutate).toHaveBeenCalledOnce();
+    expect(h.stores.messages.get('message')).toEqual({ ...original, text: 'updated' });
+    const ack = {};
+    await h.bob.receive(poll, ack, h.deliver);
+    expect(ack.stored).toBe(true);
+  });
   it.each(['group', 'author', 'ciphertext', 'counter', 'epoch', 'reserialization', 'signature', 'version'])('rejects altered %s before delivery', async what => {
     const h = setup(), msg = await h.envelope();
     if (what === 'group') { msg.groupId = 'g_other'; h.stores.contacts.set('g_other', { ...h.group, id: 'g_other' }); }

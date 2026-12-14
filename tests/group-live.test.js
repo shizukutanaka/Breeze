@@ -70,7 +70,7 @@ function harness({ devices = {}, ownDevices = [], secondary = false, epoch = 7 }
     myName: () => 'Me',
     relaySend: async (to, payload, sealPub) => { deposits.push({ to, payload, sealPub }); },
     encryptFor: async (text, pub) => 'ENC[' + pub + '](' + text + ')',
-    getSenderKey: async () => ({ v: 5, chainKey: 'CK', epoch: state.epoch }),
+    getSenderKey: async () => ({ v: 5, chainKey: 'CK', counter: 12, epoch: state.epoch }),
     groupRatchetV5: () => true,
     skRedistEvery: () => 25,
     poolMap: async (items, n, fn) => Promise.all(items.map(fn)),
@@ -140,7 +140,7 @@ describe('distributeKey — sender keys reach member devices on the root cadence
     expect(deposits[0].sealPub).toBe(DEV_A1);
     expect(deposits[0].payload.payload).toContain('ENC[' + DEV_A1 + ']');
     expect(JSON.parse(deposits[0].payload.payload.slice(('ENC[' + DEV_A1 + '](').length, -1)))
-      .toMatchObject({ type: 'sender_key', groupId: 'g1', v: 5, epoch: 7 });
+      .toMatchObject({ type: 'sender_key', groupId: 'g1', v: 5, epoch: 7, counter: 12 });
   });
 });
 

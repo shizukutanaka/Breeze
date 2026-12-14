@@ -9,6 +9,7 @@ const ASSETS = ['/src/app/scheduled-send.js', '/src/app/outbox.js', '/src/app/di
   // (pqxdh.js → pq.js → mlkem.js/bytes.js, already listed).
   '/src/crypto/pqkey.js', '/src/crypto/mlkem.js', '/src/crypto/bytes.js',
   '/src/crypto/pqxdh.js', '/src/crypto/pq.js', '/src/crypto/fingerprint.js', '/src/app/safety-number.js',
+  '/src/app/group-polls.js',
   '/src/app/group-author.js', '/src/app/group-protection.js', '/src/app/vault.js', '/src/app/vault-history.js', '/src/app/vault-browser.js', '/src/app/contact-verify.js',
   // Recovery plan step 3: the account-seed facade and its vendored BIP39
   // wordlist — precached so a first offline boot can still create a

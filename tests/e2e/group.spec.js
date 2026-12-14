@@ -4,7 +4,7 @@
 // screen, contact click, compose, send). Exercises createGroup/createGroupInviteLink/
 // processJoinToken/startGroupMemberPoll/encryptGroupMsg/distributeSenderKey end to end.
 import { test, expect } from '@playwright/test';
-import { createIdentity, openAddContact } from './helpers.mjs';
+import { createIdentity, openAddContact, readMessages } from './helpers.mjs';
 import { createHash } from 'node:crypto';
 
 // Distinct synthetic CF-Connecting-IP per context — see messaging.spec.js for why: without
@@ -58,6 +58,48 @@ async function waitForMemberCount(page, n) {
     expect(group?.members?.length || 0).toBeGreaterThanOrEqual(n);
   }).toPass({ timeout: 20_000, intervals: [1000] });
 }
+
+test('group polls retry one failed deposit, exchange votes and survive reload', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexts = await Promise.all([211, 212].map(n => browser.newContext({
+    ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block',
+  })));
+  try {
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    await createIdentity(alice, 'Poll host');
+    const link = await createGroupWithInviteLink(alice, 'Poll group');
+    await joinGroup(bob, 'Voter', link, 'Poll group');
+    const row = page => page.locator('#msg-contacts .contact:not(.self-card)').filter({ hasText: 'Poll group' });
+    await row(alice).click();
+    await waitForMemberCount(alice, 2);
+    await alice.route('**/api/sealed/send', route => route.fulfill({ json: { ack: false } }));
+    await alice.locator('#msg-input').fill('/poll Lunch? | Ramen | Curry');
+    await alice.locator('#b-msg-send').click();
+    await expect(alice.locator('.toast-error')).toBeVisible({ timeout: 15_000 });
+    const polls = async page => (await readMessages(page)).filter(m => m.isPoll);
+    const [failed] = await polls(alice);
+    expect(failed.failed).toBe(true);
+    expect(await polls(bob)).toEqual([]);
+    await alice.unroute('**/api/sealed/send');
+    await alice.reload();
+    await row(alice).click();
+    await alice.locator('.poll-card ~ .msg-status.failed').click();
+    await expect(alice.locator('.msg-status.deposited, .msg-status.delivered')).toBeVisible({ timeout: 15_000 });
+    await expect(bob.locator('.poll-q')).toContainText('Lunch?', { timeout: 20_000 });
+    expect(await polls(bob)).toMatchObject([{ msgId: failed.msgId, contactId: failed.contactId, mine: false }]);
+    await bob.locator('.poll-opt').nth(1).click();
+    await expect(alice.locator('.poll-opt').nth(1)).toContainText('100%', { timeout: 20_000 });
+    await alice.locator('.poll-opt').first().click();
+    await expect(bob.locator('.poll-opt').first()).toContainText('50%', { timeout: 20_000 });
+    for (const page of [alice, bob]) {
+      await page.reload();
+      await row(page).click();
+      await expect(page.locator('.poll-opt.voted')).toContainText('50%');
+      expect(await polls(page)).toMatchObject([{ msgId: failed.msgId }]);
+      await expect(page.locator('#msg-messages')).not.toContainText('gpoll');
+    }
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
 
 test('group invite link: creator and joiner exchange a Sender-Key message', async ({ browser }) => {
   const aliceCtx = await browser.newContext(ctxOpts('203.0.113.11'));

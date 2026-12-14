@@ -73,7 +73,8 @@ describe('S04 — clickable message affordances are keyboard-operable', () => {
     expect(html).toContain('data-action="retry-msg" role="button" tabindex="0"');
     expect(html).toContain('data-action="reply-scroll" role="button" tabindex="0"');
     expect(html).toContain('data-action="react" role="button" tabindex="0"');
-    expect(html).toContain('data-action="vote" role="button" tabindex="0"');
+    const polls = readFileSync(new URL('../src/app/group-polls.js', import.meta.url), 'utf8');
+    expect(polls).toContain('data-action="vote" role="button" tabindex="0"');
   });
 
   it('the DOM-patched retry status gets the same attributes, and loses them on success', () => {

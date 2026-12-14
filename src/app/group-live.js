@@ -80,7 +80,7 @@ export function createGroupLive(D) {
 
   function senderKeyPayload(sk, groupId) {
     return (D.groupRatchetV5() && sk.v === 5)
-      ? { type: 'sender_key', groupId, chainKey: sk.chainKey, epoch: sk.epoch, v: 5 }
+      ? { type: 'sender_key', groupId, chainKey: sk.chainKey, counter: sk.counter, epoch: sk.epoch, v: 5 }
       : { type: 'sender_key', groupId, key: sk.raw, epoch: sk.epoch };
   }
 

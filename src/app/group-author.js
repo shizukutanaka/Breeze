@@ -261,8 +261,9 @@ export function createGroupAuthor(D) {
         const auth = {
           verified: hasSignature, tuple, counter: p?.c,
           replay: state ? { key: replayKey, value: state } : null,
-          commit: async record => {
-            if (record && hasSignature) { record.authorTuple = tuple; state.ids[p.c] = record.msgId; }
+          commit: async (record, { mutation = false } = {}) => {
+            // A vote updates an existing poll; its author tuple still identifies the creator's message.
+            if (record && hasSignature && !mutation) { record.authorTuple = tuple; state.ids[p.c] = record.msgId; }
             if (!await D.commit(record, auth)) throw new Error('group author commit failed');
             auth.accepted = true;
           },

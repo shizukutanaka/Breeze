@@ -13,11 +13,12 @@ function pollWorld(records, contacts = [peer, group], putResult = true) {
   const D = {
     dbGetAll: vi.fn(async () => structuredClone(records)),
     dbGet: vi.fn(async (_s, id) => contacts.find(c => c.id === id)),
-    dbPut: vi.fn(async () => putResult), document: { querySelector: vi.fn(() => ({})) },
-    safeSetHTML: vi.fn(), renderPollHtml: vi.fn(() => 'poll'),
+    dbPut: vi.fn(async () => putResult), document: { querySelector: vi.fn(() => ({ querySelector: () => ({}) })) },
+    activeContact: peer, safeMsgId: id => id, _safeReplace: vi.fn(), renderPollHtml: vi.fn(() => 'poll'),
   };
   const run = new AsyncFunction('D', 'msg', 'contact',
-    'const { dbGetAll, dbGet, dbPut, document, safeSetHTML, renderPollHtml } = D;\n' +
+    'const { dbGetAll, dbGet, dbPut, document, activeContact, safeMsgId, _safeReplace, renderPollHtml } = D;\n' +
+    slice('function repaintPoll(', 'function renderPollHtml(') +
     slice("if (msg.type === 'poll_vote') {", '// v3 Peer Relay'));
   return { D, vote: (extra = {}) => run(D, { type: 'poll_vote', pollId: 'poll-1', optionIndex: 1, userId: 'forged', ...extra }, peer) };
 }
@@ -30,14 +31,21 @@ describe('direct poll vote conversation and membership binding', () => {
     const saved = w.D.dbPut.mock.calls[0][1];
     expect(saved.contactId).toBe('alice');
     expect(JSON.parse(saved.text).options.map(o => o.votes)).toEqual([[], ['alice']]);
-    expect(w.D.safeSetHTML).toHaveBeenCalledTimes(1);
+    expect(w.D._safeReplace).toHaveBeenCalledTimes(1);
+  });
+  it('saves a vote without repainting a different conversation', async () => {
+    const w = pollWorld([poll()]);
+    w.D.activeContact = group;
+    await w.vote();
+    expect(w.D.dbPut).toHaveBeenCalledOnce();
+    expect(w.D.document.querySelector).not.toHaveBeenCalled();
   });
   it('does not let a direct-conversation vote target a group even when the peer is a group member', async () => {
     for (const g of [group, { ...group, members: [] }, { ...group, kicked: true }]) {
       const w = pollWorld([poll({ contactId: 'g_one' })], [peer, g]);
       await w.vote();
       expect(w.D.dbPut).not.toHaveBeenCalled();
-      expect(w.D.safeSetHTML).not.toHaveBeenCalled();
+      expect(w.D._safeReplace).not.toHaveBeenCalled();
     }
   });
   it('ignores foreign, deleted, missing and malformed polls without touching DOM', async () => {
@@ -50,7 +58,7 @@ describe('direct poll vote conversation and membership binding', () => {
   it.each([-1, 2, 0.5, '1', null])('leaves an existing vote unchanged for invalid option %j', async optionIndex => {
     const w = pollWorld([poll()]); await w.vote({ optionIndex });
     expect(w.D.dbPut).not.toHaveBeenCalled();
-    expect(w.D.safeSetHTML).not.toHaveBeenCalled();
+    expect(w.D._safeReplace).not.toHaveBeenCalled();
   });
   it('rechecks contact admission and refuses blocked, absent or replaced contact keys', async () => {
     for (const contacts of [[], [{ ...peer, blocked: true }], [{ ...peer, pubB64: 'changed' }]]) {
@@ -60,7 +68,7 @@ describe('direct poll vote conversation and membership binding', () => {
   });
   it('does not paint a vote when storage fails', async () => {
     const w = pollWorld([poll()], [peer], false); await w.vote();
-    expect(w.D.safeSetHTML).not.toHaveBeenCalled();
+    expect(w.D._safeReplace).not.toHaveBeenCalled();
     w.D.dbGet.mockRejectedValueOnce(Error('store unavailable'));
     await expect(w.vote()).rejects.toThrow('store unavailable');
   });
