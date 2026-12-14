@@ -229,6 +229,7 @@
 | キーラップ/ボルト | `/keywrap` `/vault` | `src/app/vault.js`（`__breezeVault`）、`vault-history.js`、`vault-browser.js` | アプリロック。アイドルロック設定 `vault-idle-lock`（`src/app/idle-lock.js`） |
 | 履歴移転（端末間） | `/history` | `src/app/history-sync.js`（`__breezeHistory`） | 暗号化チャンク |
 | 履歴エクスポート/インポート | `/export [json\|csv\|html\|all]` `/import` | `src/app/history-tools.js`（`__breezeHistoryTools`）、`src/app/import-parsers.js` | LINE/WhatsApp 等のパーサ |
+| 会話ファイル（Breeze × Kaname） | 会話メニュー、`/export eml`、`/import`、設定の移行パネル | `transcript-ui.js` → `transcript-exchange.js` → `transcript-eml.js`（`__breezeHistoryTools` 経由） | 端末上で .eml を書き出し・閲覧 |
 | GDPR エクスポート | `/gdpr` | history-tools.js 内 | |
 
 ### 2.9 サーバー追加・管理

@@ -50,9 +50,9 @@ export function createShareTools(D) {
 
   // /import: pick a history file and hand it to importChat, which owns the
   // no-open-conversation refusal and the parse/import behaviour.
-  function pickImportFile() {
+  function pickImportFile(accept = '.txt,.json,.zip') {
     const input = document.createElement('input');
-    input.type = 'file'; input.accept = '.txt,.json,.zip';
+    input.type = 'file'; input.accept = accept;
     input.onchange = async (ev) => { if (ev.target.files[0]) await D.importChat(ev.target.files[0]); };
     input.click();
   }
@@ -71,6 +71,7 @@ export function createShareTools(D) {
       <button class="btn btn-o i-w100 i-mb8" data-act="qr">${esc(t('btnInviteQr'))}</button>
       <button class="btn btn-o i-w100 i-mb8" data-act="group">${esc(t('btnGroupInvite'))}</button>
       <button class="btn btn-o i-w100 i-mb8" data-act="import">${esc(t('btnImportHistory'))}</button>
+      <button class="btn btn-o i-w100 i-mb8" data-act="eml">${esc(t('transcript.open'))}</button>
       <button class="btn btn-o i-w100" data-act="close">${esc(t('uiClose'))}</button>`);
     safeSetHTML(dlg.querySelector('[data-guide]'), t('migrateHtml'));
     document.body.appendChild(dlg);
@@ -87,6 +88,7 @@ export function createShareTools(D) {
     dlg.querySelector('[data-act="qr"]').onclick = () => { close(); showInviteQR(); };
     dlg.querySelector('[data-act="group"]').onclick = () => { close(); createGroupInvite(); };
     dlg.querySelector('[data-act="import"]').onclick = () => { close(); pickImportFile(); };
+    dlg.querySelector('[data-act="eml"]').onclick = () => { close(); pickImportFile('.eml,message/rfc822'); };
     dlg.querySelector('[data-act="close"]').onclick = () => close();
   }
 
