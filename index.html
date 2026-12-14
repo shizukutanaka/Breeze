@@ -557,6 +557,7 @@ input:focus, textarea:focus, select:focus, .field:focus { background: var(--s3);
 .i-mb8 { margin-bottom: var(--sp-2) }
 .i-op0 { opacity: 0 }
 .i-scroll-300 { max-height: 300px; overflow-y: auto }
+dialog.transcript-reader { max-width: 620px; overflow-wrap: anywhere } .i-transcript-body { white-space: pre-wrap; line-height: 1.5; user-select: text }
 .i-pad-unlock { padding: var(--sp-2) var(--sp-5) }
 .i-border-err { border-color: var(--r) }
 .i-border-reset { border-color: var(--b1) }
@@ -10728,7 +10729,9 @@ async function initMessenger(dbName) {
     showToast(t(_noReplyNeeded ? 'nrnOn' : 'nrnOff'), 'info');
   });
 
-  // v3.5: Drag-and-drop file upload
+  // Both drop listeners use the same surface. Only the import handler may
+  // consume an email, even if a recipient is selected.
+  const isEml = file => /\.eml$/i.test(file.name) || file.type === 'message/rfc822';
   (() => {
     const chatArea = _DOM.get('msg-messages');
     const dropOverlay = _DOM.get('drop-overlay');
@@ -10747,7 +10750,7 @@ async function initMessenger(dbName) {
       e.preventDefault(); dragCounter = 0;
       dropOverlay.classList.remove('active');
       const file = e.dataTransfer?.files?.[0];
-      if (!file || !activeContact) return;
+      if (!file || !activeContact || isEml(file)) return;
       const maxSize = CONFIG.FILE_MAX;
       if (file.size > maxSize) { showToast(t('toastMax50MB'), 'error'); return; }
       if (isBlockedFile(file.name)) { showToast(t('toastBlockedFile'), 'error'); return; }
@@ -10948,11 +10951,7 @@ async function initMessenger(dbName) {
     }
   }, { signal: _ac.signal });
 
-  // Chat header: in-chat search + the conversation menu. The menu is a
-  // door onto the EXISTING commands (no parallel implementations): each
-  // item runs its slash command through the input's own dispatch, except
-  // search (opens the search bar), poll (seeds the input) and introduce
-  // (opens the contact-card picker directly; 1:1 conversations only).
+  // Chat header menu: reuse the existing commands and file pickers.
   _DOM.get('b-msg-search')?.addEventListener('click', () => openSearchBar());
   _DOM.get('b-msg-menu')?.addEventListener('click', async (ev) => {
     if (!activeContact) return;
@@ -10966,6 +10965,8 @@ async function initMessenger(dbName) {
       { label: t('menuMute'), action: 'mute' },
       { label: t('pin'), action: 'pin' },
       { label: t('menuPoll'), action: 'poll' }, ...(activeContact.isGroup ? [] : [{ label: t('menuIntroduce'), action: 'introduce' }]),
+      { label: t('transcript.export'), action: 'export-eml' },
+      { label: t('transcript.open'), action: 'open-eml' },
     ]);
     btn?.setAttribute('aria-expanded', 'false');
     if (action === 'search') openSearchBar();
@@ -10973,6 +10974,8 @@ async function initMessenger(dbName) {
     else if (action === 'info') showContactInfo(activeContact);
     else if (action === 'mute') _runCommand('/mute');
     else if (action === 'pin') _runCommand('/pin');
+    else if (action === 'export-eml') _runCommand('/export eml');
+    else if (action === 'open-eml') _shareTools?.pickImportFile('.eml,message/rfc822');
     else if (action === 'poll') {
       const input = _DOM.get('msg-input');
       if (input) { input.value = '/poll '; input.focus(); }
@@ -13163,8 +13166,8 @@ async function initMessenger(dbName) {
       e.preventDefault(); msgArea.classList.remove('drag-active');
       const file = e.dataTransfer?.files?.[0];
       if (!file) return;
-      // Chat import (txt/json)
-      if (file.name.endsWith('.txt') || file.name.endsWith('.json')) {
+      // A dropped transcript is for local reading, not delivery to this chat.
+      if (isEml(file) || file.name.endsWith('.txt') || file.name.endsWith('.json')) {
         await importChat(file);
         return;
       }
@@ -14173,6 +14176,7 @@ async function initMessenger(dbName) {
 
   const _historyTools = globalThis.__breezeHistoryTools?.createHistoryTools({
     vault: _vault, dbGet, dbGetAll, dbGetByIndex, dbPut, openConversation, auditLog, contactDisplayName,
+    locales: _I, signal: _ac.signal, myId: () => myId, myPubB64: () => myPubB64, isEml,
     db: () => db, activeContact: () => activeContact, myName: () => myName, myAlias: () => myAlias,
   });
   const importChat = _historyTools?.importChat || (async () => {});
@@ -14463,10 +14467,7 @@ async function initMessenger(dbName) {
 
     if (val === '/import') {
       e.preventDefault(); clearInput();
-      const input = document.createElement('input');
-      input.type = 'file'; input.accept = '.txt,.json,.zip';
-      input.onchange = async (ev) => { if (ev.target.files[0]) await importChat(ev.target.files[0]); };
-      input.click();
+      _shareTools?.pickImportFile('.txt,.json,.zip,.eml,message/rfc822');
       return;
     }
 

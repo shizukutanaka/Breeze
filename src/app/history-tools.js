@@ -1,5 +1,8 @@
+import { downloadTranscript, installTranscriptLocales, openTranscript } from './transcript-ui.js';
+
 // Chat-history tools extracted from initMessenger; live account bindings arrive via deps.
 export function createHistoryTools(D) {
+  if (D.locales) installTranscriptLocales(D.locales);
   const displayName = c => (D.contactDisplayName ? D.contactDisplayName(c) : c.name);
   // GDPR data export (Art. 15/20): identity summary, contacts, message
   // metadata (text truncated to 200 chars, no keys, no file bodies).
@@ -34,6 +37,7 @@ export function createHistoryTools(D) {
   const detectAndParse = (text) => globalThis.__breezeImportParsers?.detectAndParse(text) || { source: 'Unknown', msgs: [] };
 
   async function importChat(file) {
+    if (D.isEml?.(file)) return openTranscript(file, D.signal);
     try {  
       if (!D.activeContact()) { showToast(t('toastOpenChat'), 'error'); return; }
       const text = await file.text();
@@ -69,6 +73,7 @@ export function createHistoryTools(D) {
   }
 
   async function exportChat(val) {
+    if (val.slice(7).trim() === 'eml') return downloadTranscript(D);
     if (D.vault?.enabled()) {
       const data = await D.vault.backup();
       downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'breeze-vault-backup.json', { vault: true });
