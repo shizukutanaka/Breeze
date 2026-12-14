@@ -28,11 +28,22 @@ test('unconfirmed group files remain failed across reload and retry the same rec
     await alice.reload(); await row().click();
     await expect(alice.locator('.msg-status.failed')).toBeVisible();
     await alice.unroute('**/api/sealed/send');
+    // Reload clears the key distribution cache, so this message advances Bob
+    // past the key that encrypted the failed attachment.
+    const newer = 'Still waiting for the attachment';
+    await alice.locator('#msg-input').fill(newer);
+    await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('#msg-messages')).toContainText(newer, { timeout: 20_000 });
+    expect((await readMessages(bob)).filter(m => m.fileData)).toHaveLength(0);
     await alice.locator('.msg-status.failed').click();
     await expect(alice.locator('.msg-status.deposited, .msg-status.delivered, .msg-status.read').last()).toBeVisible();
     await expect.poll(async () => (await readMessages(alice)).find(m => m.msgId === failed.msgId)?.failed).toBe(false);
     expect((await readMessages(alice)).filter(m => m.fileData)).toEqual([expect.objectContaining({ msgId: failed.msgId, fileData: failed.fileData, ts: failed.ts })]);
-    await expect.poll(async () => (await readMessages(bob)).filter(m => m.fileData).length, { timeout: 20_000 }).toBe(1);
+    await expect.poll(async () => (await readMessages(bob)).filter(m => m.fileData), { timeout: 20_000 }).toEqual([
+      expect.objectContaining({ msgId: failed.msgId, fileData: failed.fileData, ts: failed.ts }),
+    ]);
+    await alice.reload();
+    await expect(row()).toContainText(newer);
   } finally { for (const c of contexts) await c.close(); }
 });
 

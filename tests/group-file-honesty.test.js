@@ -8,9 +8,10 @@ function harness({ relays = [false], direct = false, encrypt = async () => 'ciph
   const rows = new Map(), appended = [], toasts = [], statuses = [];
   const contact = { id: 'group', isGroup: true, members: relays.map((_, i) => ({ id: 'member' + i, pubB64: 'pub' + i })) };
   const relaySend = vi.fn(async id => relays[Number(id.slice(6))]);
+  const distributeSenderKey = vi.fn(async () => {});
   const deps = { myId: 'alice', myPubB64: 'alice-pub', myName: 'Alice', _expiryModule: null, _groupLive: null,
     _isSecondaryDevice: false, peers: direct ? { pub0: { connected: true, dc: { readyState: 'open', send: vi.fn() } } } : {},
-    distributeSenderKey: async () => {}, encryptGroupMsg: encrypt, _groupAuthor: { sign: async () => ({}) },
+    distributeSenderKey, encryptGroupMsg: encrypt, _groupAuthor: { sign: async () => ({}) },
     _dbg: vi.fn(), _poolMap: async (xs, n, fn) => Promise.all(xs.map(fn)), relaySend,
     _directAck: { expect: () => Promise.resolve(true) }, CONFIG: { PROTOCOL_VERSION: 5 }, _p2pDirectStat: vi.fn(), updateMsgStatus: vi.fn(),
   };
@@ -18,13 +19,14 @@ function harness({ relays = [false], direct = false, encrypt = async () => 'ciph
   const transport = new Function('D', `const {${Object.keys(deps).join(',')}} = D;${html.slice(start, html.indexOf('  // Devices of a CONTACT', start))};return _sendGroupTransport;`)(deps);
   const D = { correctedNow: () => 1000, lastTs: () => 0, setLastTs() {}, myId: () => 'alice', myName: () => 'Alice',
     compressImage: async f => f, bufToB64: ab => Buffer.from(ab).toString('base64'), sendGroupTransport: transport,
-    dbPut: vi.fn(async (store, row) => { rows.set(row.msgId, { ...row }); return true; }), dbGet: async () => null,
+    dbPut: vi.fn(async (store, row) => { if (store === 'messages') rows.set(row.msgId, { ...row }); return true; }),
+    dbGet: vi.fn(async (store, id) => store === 'contacts' && id === contact.id ? structuredClone(contact) : null),
     appendMsg: (...args) => appended.push(args), updateMsgStatus: async (ts, state, id, msgId) => {
       statuses.push(state); const row = rows.get(msgId); row.failed = state === 'failed'; row.dep = state === 'deposited';
     }, renderContacts() {}, showToast: (...args) => toasts.push(args), t: x => x, dbg: vi.fn(),
   };
   const file = new File(['private group attachment'], 'private.txt', { type: 'text/plain' });
-  return { D, rows, appended, toasts, statuses, relaySend, contact, send: retry => sendGroupFile(D, contact, retry ? null : file, retry) };
+  return { D, rows, appended, toasts, statuses, relaySend, distributeSenderKey, contact, send: retry => sendGroupFile(D, contact, retry ? null : file, retry) };
 }
 
 describe('confirmed group file handoff', () => {
@@ -59,8 +61,9 @@ describe('confirmed group file handoff', () => {
     h.relaySend.mockResolvedValue(true); expect(await h.send(record)).toBe(true);
     expect(h.rows.size).toBe(1); expect(h.appended).toHaveLength(1);
     expect(h.rows.get(record.msgId)).toMatchObject({ failed: false, fileData: record.fileData, ts: record.ts });
-    expect(h.relaySend.mock.calls[0][1].payload).toBe(h.relaySend.mock.calls[1][1].payload);
-    expect(encryptions).toBe(1);
+    expect(record.groupRetry).toBeUndefined();
+    expect(h.relaySend.mock.calls.map(call => call[1].payload)).toEqual(['cipher-1', 'cipher-2']);
+    expect(h.distributeSenderKey).toHaveBeenLastCalledWith('group', 'pub0', true, 1);
   });
   it('serializes concurrent retry clicks', async () => {
     const h = harness(); await h.send(); const record = { ...h.rows.get('alice:1000') }; let release;
@@ -68,17 +71,49 @@ describe('confirmed group file handoff', () => {
     const first = h.send(record); await vi.waitFor(() => expect(release).toBeTypeOf('function'));
     expect(await h.send(record)).toBe(false); release(true); expect(await first).toBe(true); expect(h.rows.size).toBe(1);
   });
-  it('replays encrypted sender keys only to current members on retry', async () => {
+  it('ignores legacy cached envelopes and redistributes only to the current roster', async () => {
     const h = harness(); await h.send(); const record = { ...h.rows.get('alice:1000') };
-    record.groupRetry.keys = [
+    record.groupRetry = { payload: 'old-file', keys: [
       { pub: 'pub0', envelope: { to: 'member0', payload: 'encrypted-key', isSenderKey: true } },
-      { pub: 'former-pub', envelope: { to: 'former', payload: 'old-key', isSenderKey: true } },
-    ];
+    ] };
+    const current = { ...h.contact, members: [{ id: 'member1', pubB64: 'pub1' }], lastMsg: 'newer', lastMsgAt: 2000 };
+    h.D.dbGet.mockResolvedValue(current);
+    h.distributeSenderKey.mockClear();
     h.relaySend.mockClear(); h.relaySend.mockResolvedValue(true);
     expect(await h.send(record)).toBe(true);
-    expect(h.relaySend.mock.calls.map(call => call[0])).toEqual(['member0', 'member0']);
-    expect(h.relaySend.mock.calls[0][1].payload).toBe('encrypted-key');
-    expect(h.relaySend.mock.calls[1][1].payload).toBe(record.groupRetry.payload);
+    expect(h.distributeSenderKey.mock.calls).toEqual([['group', 'pub1', true, 1]]);
+    expect(h.relaySend.mock.calls.map(call => call[0])).toEqual(['member1']);
+    expect(h.relaySend.mock.calls[0][1].payload).toBe('cipher');
+    expect(current).toMatchObject({ lastMsg: 'newer', lastMsgAt: 2000 });
+  });
+  it('preserves authenticated expiry and refuses retries after expiry, deletion or group removal', async () => {
+    const encrypt = vi.fn(async () => 'cipher');
+    const h = harness({ encrypt }), ts = Date.now();
+    h.D.correctedNow = () => ts;
+    h.D.prepare = async () => ({ meta: { ts, msgId: 'alice:' + ts, authenticated: true, disappearAt: ts + 30000 } });
+    await h.send();
+    const record = { ...h.rows.get('alice:' + ts) };
+    await h.send(record);
+    expect(encrypt.mock.calls[1][1]).toEqual(encrypt.mock.calls[0][1]);
+    for (const patch of [{ disappearAt: ts - 1 }, { deleted: true }, { failed: false }, { msgId: 'other:' + ts }]) {
+      expect(await h.send({ ...record, ...patch })).toBe(false);
+    }
+    h.D.dbGet.mockResolvedValue(null);
+    expect(await h.send(record)).toBe(false);
+    expect(encrypt).toHaveBeenCalledTimes(2);
+  });
+  it('checks posting permission again when an attachment is retried', async () => {
+    const h = harness();
+    await h.send();
+    const record = h.rows.get('alice:1000');
+    h.D.dbGet.mockResolvedValue({ ...h.contact, announceOnly: true });
+    h.relaySend.mockClear();
+    expect(await h.send(record)).toBe(false);
+    expect(h.relaySend).not.toHaveBeenCalled();
+    expect(h.toasts.at(-1)).toEqual(['toastAnnounceOnlySend', 'error']);
+    h.D.dbGet.mockResolvedValue({ ...h.contact, announceOnly: true, relayAdmins: ['alice'] });
+    h.relaySend.mockResolvedValue(true);
+    expect(await h.send(record)).toBe(true);
   });
 });
 
