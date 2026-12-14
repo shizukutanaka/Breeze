@@ -1506,6 +1506,7 @@ window.__breezeLocation = { sanitizeLoc, buildLocationPayload, parseLocationPayl
 window.__breezeLocationUI = { createLocationShare };
 import { CAPS_SAFETY as _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload } from './src/app/safety-checkin.js';
 window.__breezeSafety = { CAPS_SAFETY: _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload };
+import * as groupPolls from './src/app/group-polls.js'; window.__breezeGroupPolls = groupPolls;
 import { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX } from './src/app/group-file.js'; window.__breezeGroupFile = { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX };
 import { planLiveTargets, createGroupLive } from './src/app/group-live.js'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
 import { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields } from './src/app/group-author.js'; window.__breezeGroupAuthor = { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields };
@@ -5962,7 +5963,7 @@ async function initMessenger(dbName) {
     if (globalThis.__breezeContactVerify?.negotiatedSafetyNumber) caps.push('safety-number-v2');
     if (CONFIG.X3DH_V5_ENABLED) caps.push(CAPS_X3DH_V5);
     if (CONFIG.GROUP_RATCHET_V5) caps.push(CAPS_GROUP_V5);
-    if (typeof _groupAuthor !== 'undefined' && _groupAuthor?.supported()) caps.push('group-author-sig-v1');
+    if (typeof _groupAuthor !== 'undefined' && _groupAuthor?.supported()) caps.push(...groupContentCaps());
     if (CONFIG.SEAL_V2_ENABLED) caps.push(CAPS_SEAL_V2);
     if (CONFIG.MULTI_RELAY_ENABLED) caps.push(CAPS_MULTI_RELAY);
     if (CONFIG.CALL_E2E_SIGNAL) caps.push(CAPS_CALL_E2E);
@@ -6262,6 +6263,7 @@ async function initMessenger(dbName) {
   }
   const CAPS_GROUP_V5 = 'group-v5';
   const CAPS_GROUP_AUTHOR_SIG = 'group-author-sig-v1';
+  function groupContentCaps() { return globalThis.__breezeGroupPolls ? [CAPS_GROUP_AUTHOR_SIG, globalThis.__breezeGroupPolls.GROUP_POLL_CAP] : [CAPS_GROUP_AUTHOR_SIG]; }
   // Pure N-party AND rule, exact mirror of negotiate.js's negotiateGroup() — side-effect-free so it cross-tests cleanly.
   function _negotiateGroupCaps(localCaps, memberCapsList) {
     const norm = (c) => (Array.isArray(c) ? c.filter(x => typeof x === 'string') : []);
@@ -7060,20 +7062,22 @@ async function initMessenger(dbName) {
     if (activeContact?.id === contactId && input.value === '') input.value = draft;
   }
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
-  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, cached) {
+  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, cached, { kind, redistribute = false } = {}) {
     if (canSend && !canSend()) return false;
     if (_expiryModule?.expired(expiry, correctedNow())) return false;
     const members = (contact.members || []).filter(m => m.id !== myId);
     const keys = cached?.keys || [];
     if (!cached) {
-      for (const m of members) { const envelope = await distributeSenderKey(contact.id, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist')); if (requireAck && envelope) keys.push({ pub: m.pubB64, envelope }); await _groupLive?.distributeKey(contact.id, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev')); }
-      await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
+      for (const m of members) { const envelope = await distributeSenderKey(contact.id, m.pubB64, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist')); if (onEncrypted && requireAck && envelope) keys.push({ pub: m.pubB64, envelope }); await _groupLive?.distributeKey(contact.id, m, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist-dev')); }
+      await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length, redistribute).catch(e => _dbg(e, 'sk-dist-own'));
     } else {
       await _poolMap(keys.filter(key => members.some(m => m.id === key.envelope.to && m.pubB64 === key.pub)), 8, async key => { try { if (!canSend || canSend()) await relaySend(key.envelope.to, key.envelope, key.pub, undefined, true, canSend); } catch (err) { _dbg(err, 'group-file-key-retry'); } });
     }
-    const groupCiphertext = cached?.payload || await encryptGroupMsg(contact.id, wireText);
+    let groupCiphertext = cached?.payload || await encryptGroupMsg(contact.id, wireText);
     if (!groupCiphertext) return false;
+    if (kind) groupCiphertext = JSON.stringify({ ...JSON.parse(groupCiphertext), kind });
     let authorFields = cached?.authorFields; try { if (!authorFields) authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
+    if (kind && !authorFields?.authorSig) return false;
     if (onEncrypted) await onEncrypted(groupCiphertext, authorFields, keys);
     if (canSend && !canSend()) return false;
     const waits = new Map();
@@ -8012,7 +8016,7 @@ async function initMessenger(dbName) {
   }
 
   // Distribute sender key to a specific group member (via 1:1 encrypted channel).
-  // v5 sends { chainKey, epoch, v:5 } so the receiver can initialize their hash ratchet.
+  // A redistributed v5 chain key starts at the sender's current counter, not zero.
   // Stage 5 step 3: tracked per (group, member) — redistribute on first sight, epoch change,
   // roster change, or every SK_REDIST_EVERY sends. Device copies: group-live.js (wave 10).
   const _skDist = new Map();
@@ -8024,7 +8028,7 @@ async function initMessenger(dbName) {
       const rec = _skDist.get(dkey);
       if (!force && rec && rec.epoch === sk.epoch && rec.count < CONFIG.SK_REDIST_EVERY && (!rosterSize || rec.roster === rosterSize)) { rec.count++; return rec.wire; }
       const skPayload = (CONFIG.GROUP_RATCHET_V5 && sk.v === 5)
-        ? { type: 'sender_key', groupId, chainKey: sk.chainKey, epoch: sk.epoch, v: 5 }
+        ? { type: 'sender_key', groupId, chainKey: sk.chainKey, counter: sk.counter, epoch: sk.epoch, v: 5 }
         : { type: 'sender_key', groupId, key: sk.raw, epoch: sk.epoch };
       Object.assign(skPayload, await _groupAuthor?.capability(groupId));
       const encrypted = await encryptFor(JSON.stringify(skPayload), memberPubB64);
@@ -9490,6 +9494,7 @@ async function initMessenger(dbName) {
     }
     // v3.1: Poll message
     else if (meta.poll) {
+      text = '📊 ' + meta.poll.question;
       content += renderPollHtml(meta.poll, meta.msgId);
     }
     // Introduced contact card (contactCardHtml re-validates; '' if malformed).
@@ -9517,10 +9522,11 @@ async function initMessenger(dbName) {
     else if (isMine && meta.ack) statusTitle = t('delivered');
     else if (isMine && meta.dep) statusTitle = t('deposited');
     else if (isMine) statusTitle = t('sent');
-    const statusHtml = isMine ? `<span class="msg-status ${statusClass}" title="${statusTitle}"${meta.failed ? ' data-action="retry-msg" role="button" tabindex="0"' : ''}>${statusIcon}</span>` : '';
+    const statusHtml = meta.pendingPoll ? '<span class="msg-status">…</span>' : isMine ? `<span class="msg-status ${statusClass}" title="${statusTitle}"${meta.failed ? ' data-action="retry-msg" role="button" tabindex="0"' : ''}>${statusIcon}</span>` : '';
     // v3.3: Reply count (how many messages quote this one)
     const replyCountHtml = meta.replyCount > 0 ? `<span class="reply-count" data-action="reply-scroll" role="button" tabindex="0" title="${t('replyCountLabel', meta.replyCount)}">${meta.replyCount} 💬</span>` : '';
     safeSetHTML(d, content + editMark + sigMark + timerBadge + statusHtml + replyCountHtml + `<span class="ts" title="${fullDate}">${time}</span>` + reactionsHtml);
+    if (meta.poll) globalThis.__breezeGroupPolls?.sizePollBars(d);
     // v3.2: Copy text button (hover to show)
     if (text && !meta.deleted) {
       const cpBtn = document.createElement('button');
@@ -9730,75 +9736,64 @@ async function initMessenger(dbName) {
     }
   };
 
-  // v3.1: POLLS
+  const _groupPolls = globalThis.__breezeGroupPolls?.createGroupPolls({
+    dbGet, dbPut, appendMsg, renderContacts, repaintPoll, updateMsgStatus, isGroupAdmin, t, showToast, dbg: _dbg,
+    lock: (id, work) => navigator.locks ? navigator.locks.request('breeze-poll:' + dbName + ':' + id, work) : work(),
+    activeId: () => activeContact?.id, accountId: () => _myAcctRoot?.slice(0, 12) || myId, name: () => myName,
+    now: correctedNow, nextTs: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
+    permit: c => _contactVerify.permit(c), prepare: (...args) => _expiry.prepare(...args), transport: _sendGroupTransport,
+  });
 
   async function createPoll(question, options) {
-    try {  
+    try {
       if (!activeContact) return;
+      const contact = { ...activeContact };
+      if (contact.isGroup) return _groupPolls?.send(contact.id, question, options);
       const pollId = myId + ':poll:' + Date.now();
       const pollData = { type: 'poll', pollId, question, options: options.map(o => ({ text: o, votes: [] })), creator: myId };
-      const ts = correctedNow();
-      const msgId = genMsgId();
-      await dbPut('messages', { msgId, contactId: activeContact.id, text: JSON.stringify(pollData), mine: true, ts, isPoll: true });
-      activeContact.lastMsg = '📊 ' + question.slice(0, 30);
-      activeContact.lastMsgAt = ts;
-      await dbPut('contacts', activeContact);
-      appendMsg(null, true, ts, null, null, { msgId, poll: pollData });
-      // Send via P2P/relay
-      const encrypted = await encryptFor(JSON.stringify(pollData), activeContact.pubB64);
+      const ts = correctedNow(), msgId = genMsgId(), text = JSON.stringify(pollData);
+      if (!await dbPut('messages', { msgId, contactId: contact.id, text, mine: true, ts, isPoll: true })) return;
+      contact.lastMsg = '📊 ' + question.slice(0, 30);
+      contact.lastMsgAt = ts;
+      await dbPut('contacts', contact);
+      if (activeContact?.id === contact.id) appendMsg(null, true, ts, null, null, { msgId, poll: pollData });
+      const encrypted = await encryptFor(text, contact.pubB64);
       if (!encrypted) { _dbg(null, 'encrypt failed'); return; }
-      const peer = peers[activeContact.pubB64];
+      const peer = peers[contact.pubB64];
       if (peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(JSON.stringify({ type: 'msg', payload: encrypted, ts }));
-      await relaySend(activeContact.id, { to: activeContact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts }, activeContact.pubB64);
+      await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts }, contact.pubB64);
       renderContacts();
-    
     } catch(_e) { _dbg(_e, 'createPoll'); }
   }
 
   window.votePoll = async function(msgId, optionIndex) {
-    const stored = await dbGet('messages', msgId);
-    if (!stored || !stored.isPoll) return;
-    const poll = JSON.parse(stored.text);
-    // Remove previous vote
-    for (const opt of poll.options) {
-      opt.votes = opt.votes.filter(v => v !== myId);
-    }
-    // Add vote
-    poll.options[optionIndex].votes.push(myId);
-    stored.text = JSON.stringify(poll);
-    await dbPut('messages', stored);
-    // Re-render poll
-    const el = document.querySelector(`[data-msgid="${msgId}"]`);
-    if (el) safeSetHTML(el, renderPollHtml(poll, msgId));
-    // Notify peer
-    if (activeContact) {
-      const voteMsg = { type: 'poll_vote', pollId: poll.pollId, optionIndex, userId: myId };
-      const peer = peers[activeContact.pubB64];
-      if (peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(JSON.stringify(voteMsg));
-    }
+    try {
+      if (!activeContact) return;
+      const contact = { ...activeContact };
+      if (contact.isGroup) return _groupPolls?.vote(contact.id, msgId, optionIndex);
+      const stored = await dbGet('messages', msgId);
+      if (!stored?.isPoll || stored.deleted || stored.contactId !== contact.id || contact.blocked) return;
+      const poll = JSON.parse(stored.text);
+      if (!Number.isInteger(optionIndex) || !poll.options[optionIndex]) return;
+      for (const opt of poll.options) opt.votes = opt.votes.filter(v => v !== myId);
+      poll.options[optionIndex].votes.push(myId);
+      stored.text = JSON.stringify(poll);
+      if (!await dbPut('messages', stored)) return;
+      repaintPoll(contact.id, poll, msgId);
+      const peer = peers[contact.pubB64];
+      if (peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(JSON.stringify({ type: 'poll_vote', pollId: poll.pollId, optionIndex, userId: myId }));
+    } catch(e) { _dbg(e, 'votePoll'); }
   };
 
-  function renderPollHtml(poll, msgId) {
-    // Cap to 20 options (prevent DOM bloat from a crafted poll with thousands of options)
-    const safeOptions = (Array.isArray(poll.options) ? poll.options : []).slice(0, 20);
-    const totalVotes = safeOptions.reduce((s, o) => s + (Array.isArray(o.votes) ? o.votes.length : 0), 0);
-    let html = `<div class="poll-card"><div class="poll-q">📊 ${esc(String(poll.question || '').slice(0, 200))}</div>`;
-    safeOptions.forEach((opt, i) => {
-      const safeVotes = Array.isArray(opt.votes) ? opt.votes : [];
-      const pct = totalVotes > 0 ? Math.round(safeVotes.length / totalVotes * 100) : 0;
-      const voted = safeVotes.includes(myId);
-      html += `<div class="poll-opt${voted ? ' voted' : ''}" data-action="vote" role="button" tabindex="0" data-msgid="${msgId}" data-idx="${i}">
-        <span class="i-flex1">${esc(String(opt.text || '').slice(0, 200))}</span>
-        <div class="i-flex2"><div class="poll-bar" style="width:${pct}%"></div></div>
-        <span class="poll-pct">${pct}%</span>
-        <span class="poll-pct">${safeVotes.length}</span>
-      </div>`;
-    });
-    html += `<div class="i-tiny-meta">${esc(t('pollVotes', totalVotes))}</div></div>`;
-    return html;
+  function repaintPoll(id, poll, msgId) {
+    if (activeContact?.id !== id) return;
+    const bubble = document.querySelector(`.msg[data-msgid="${safeMsgId(msgId)}"]`);
+    const card = bubble?.querySelector('.poll-card');
+    if (card) { _safeReplace(card, renderPollHtml(poll, msgId)); globalThis.__breezeGroupPolls?.sizePollBars(bubble); }
   }
-
-  // MESSAGE CONTEXT MENU (reply, edit, delete, forward, pin, react)
+  function renderPollHtml(poll, msgId) {
+    return globalThis.__breezeGroupPolls?.renderPollHtml(poll, msgId, activeContact?.isGroup && _myAcctRoot ? _myAcctRoot.slice(0, 12) : myId, esc, t) || '';
+  }
 
   function showMsgMenu(el, msg) {
     document.querySelectorAll('.ctx-menu').forEach(m => m.remove());
@@ -9809,7 +9804,7 @@ async function initMessenger(dbName) {
       [t('react'), () => { menu.remove(); showReactPicker(el, msg.msgId); }],
       [t('reply'), () => startReply(msg)],
       msg.text ? [t('copy'), async () => { try { await navigator.clipboard.writeText(msg.text); showToast(t('toastCopied'), 'success'); } catch { showToast(t('toastCopyFail'), 'error'); } }] : null,
-      msg.isMine ? [t('edit'), () => startEdit(msg)] : null,
+      msg.isMine && !el.querySelector('.poll-card') ? [t('edit'), () => startEdit(msg)] : null,
       msg.isMine ? [t('delete'), () => deleteMsg(msg), true] : null,
       [t('forward'), () => forwardMsg(msg)],
       [t('pin'), () => pinMsg(msg)],
@@ -11224,7 +11219,7 @@ async function initMessenger(dbName) {
     pushInterval: (h) => _intervals.push(h), minMs: () => MS.MIN,
     hasApi: () => (globalThis.__brzApiReady?.() ?? !!API), powerOff: () => _powerPresenceOff(), powerFloorMs: () => _powerPollFloorMs(),
     groupMax: () => CONFIG.GROUP_MAX, groupV5: () => CONFIG.GROUP_RATCHET_V5, capsGroupV5: () => CAPS_GROUP_V5,
-    authorCaps: () => _groupAuthor?.supported() ? [CAPS_GROUP_AUTHOR_SIG] : [],
+    authorCaps: () => _groupAuthor?.supported() ? groupContentCaps() : [],
     origin: () => location.origin, pathname: () => location.pathname,
     clipboardWrite: (text) => { navigator.clipboard?.writeText(text); },
     share: async (o) => { if (navigator.share) { try { await navigator.share(o); } catch(e) { _dbg(e); } } },
@@ -11788,10 +11783,13 @@ async function initMessenger(dbName) {
           const existingPeerSK = await dbGet('identity', peerKey);
           // Monotonic epoch guard: don't let a replayed/stale message undo a kick rotation.
           if (existingPeerSK && (existingPeerSK.epoch || 0) > (skMsg.epoch || 0)) return;
+          const counter = skMsg.counter ?? 0;
+          if (skMsg.v === 5 && (!Number.isInteger(counter) || counter < 0 || counter > 0xFFFFFFFF)) return;
           const skEntry = (skMsg.v === 5 && skMsg.chainKey)
-            ? { chainKey: skMsg.chainKey, counter: 0, epoch: skMsg.epoch || 0, v: 5, skipped: {} }
+            ? { chainKey: skMsg.chainKey, counter, epoch: skMsg.epoch || 0, v: 5, skipped: {} }
             : { raw: skMsg.key, counter: 0, epoch: skMsg.epoch || 0 };
-          await dbPut('identity', skEntry, peerKey);
+          const alreadyCurrent = skEntry.v === 5 && existingPeerSK?.v === 5 && existingPeerSK.epoch === skEntry.epoch && existingPeerSK.counter >= counter;
+          if (!alreadyCurrent) await dbPut('identity', skEntry, peerKey);
           await _groupAuthor?.bindCapability(skMsg.groupId, peerPub, skMsg);
           _dbg(null, 'Received sender key for group ' + skMsg.groupId);
         }
@@ -11912,7 +11910,7 @@ async function initMessenger(dbName) {
           const target = await dbGet('messages', targetMsgId);
           if (!target || target.contactId !== msg.groupId || target.deleted) return;
           if ((signal.type === 'edit' || signal.type === 'delete') && target.mine) return;
-          if (signal.type === 'edit' && typeof signal.text !== 'string') return;
+          if (signal.type === 'edit' && (target.isPoll || typeof signal.text !== 'string')) return;
           if ((signal.type === 'edit' || signal.type === 'delete') && !targetMsgId.startsWith(member.id + ':')) return;
           if (signal.type === 'edit') {
             const stored = target;
@@ -12012,7 +12010,11 @@ async function initMessenger(dbName) {
         _renderContactsThrottled();
         return;
       }
-      await author.commit({ msgId, contactId: msg.groupId, text, mine: false, ts: msg.ts, ...meta });
+      if (author?.kind === 'group-poll-v1') {
+        const poll = await _groupPolls?.receive(text, group, member, { ...meta, ts: msg.ts }, author, ackOut);
+        if (!poll) return;
+        meta.poll = poll; text = '📊 ' + poll.question;
+      } else await author.commit({ msgId, contactId: msg.groupId, text, mine: false, ts: msg.ts, ...meta });
       if (_expiryModule?.expired(meta, correctedNow())) return;
       if (ackOut) ackOut.stored = true;
       group.lastMsg = text.slice(0, 30);
@@ -12030,7 +12032,7 @@ async function initMessenger(dbName) {
         }
       }
       await dbPut('contacts', group);
-      if (activeContact?.id === msg.groupId) { meta._animate = true; appendMsg(text, false, msg.ts, null, null, meta); showSmartReplies(text); }
+      if (activeContact?.id === msg.groupId) { meta._animate = true; appendMsg(text, false, msg.ts, null, null, meta); if (!meta.poll) showSmartReplies(text); }
       _renderContactsThrottled();
       // v3.4: Broadcast to follower tabs
       broadcastToTabs('new-message', { contactId: msg.groupId, text, mine: false, ts: msg.ts, ...meta });
@@ -12639,8 +12641,7 @@ async function initMessenger(dbName) {
               if (Number.isInteger(msg.optionIndex) && msg.optionIndex >= 0 && poll.options[msg.optionIndex]) poll.options[msg.optionIndex].votes.push(voterId);
               pollMsg.text = JSON.stringify(poll);
               if (!await dbPut('messages', pollMsg)) return;
-              const el = document.querySelector(`[data-msgid="${pollMsg.msgId}"]`);
-              if (el) safeSetHTML(el, renderPollHtml(poll, pollMsg.msgId));
+              repaintPoll(contact.id, poll, pollMsg.msgId);
               return;
             }
             return;
@@ -13957,13 +13958,13 @@ async function initMessenger(dbName) {
       if (msgEl?.dataset.msgid) {
         (async () => {
           try {
+            const retryContact = { ...activeContact };
             const stored = await dbGet('messages', msgEl.dataset.msgid);
-            if (stored?.mine && stored.failed && stored.fileData && activeContact?.isGroup && stored.contactId === activeContact.id) {
-              await _sendGroupFile({ ...activeContact }, null, stored.ts, stored);
-              return;
-            }
-            if (stored && stored.mine && activeContact && !activeContact.isGroup) {
-              const retryContact = { ...activeContact };
+            if (!stored?.mine || !stored.failed || stored.contactId !== retryContact.id || activeContact?.id !== retryContact.id) return;
+            if (retryContact.isGroup) {
+              if (stored.isPoll) return _groupPolls?.send(retryContact.id, null, null, stored);
+              if (stored.fileData) await _sendGroupFile(retryContact, null, stored.ts, stored);
+            } else {
               const item = stored.fileData ? _outbox.get(retryContact.pubB64)?.find(entry => entry.meta?.msgId === stored.msgId) : queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
               if (!item) return;
               await flushOutbox(retryContact.pubB64, item);

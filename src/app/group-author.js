@@ -246,6 +246,8 @@ export function createGroupAuthor(D) {
       const hasSignature = msg.authorSig !== undefined || msg.authorSigV !== undefined;
       if (hasSignature && !await verifyGroupAuthor(msg.groupId, author, msg.payload, msg.authorSigV, msg.authorSig, await pinned(author, deviceRoot))) return;
       if (!hasSignature && (await policy(msg.groupId)).strict) return;
+      // Typed content requires an individual signature even under a legacy group policy.
+      if (!hasSignature && msg.isGroupSK && JSON.parse(msg.payload)?.kind !== undefined) return;
       return await serial('receive:' + msg.groupId + ':' + author, async () => {
         const p = hasSignature ? payloadNumbers(msg.payload) : null;
         const replayKey = 'ga-replay:' + msg.groupId + ':' + author;
@@ -259,10 +261,11 @@ export function createGroupAuthor(D) {
         const state = p ? (prior?.epoch === p.ep ? prior : { epoch: p.ep, high: p.c, seen: [], ids: {} }) : null;
         if (state) { state.high = Math.max(state.high, p.c); state.seen = [...state.seen.filter(c => c > state.high - WINDOW), p.c]; state.ids = Object.fromEntries(state.seen.map(c => [c, state.ids?.[c]])); }
         const auth = {
-          verified: hasSignature, tuple, counter: p?.c,
+          verified: hasSignature, tuple, counter: p?.c, kind: p?.kind,
           replay: state ? { key: replayKey, value: state } : null,
-          commit: async record => {
-            if (record && hasSignature) { record.authorTuple = tuple; state.ids[p.c] = record.msgId; }
+          commit: async (record, { mutation = false } = {}) => {
+            // A vote updates an existing poll; its author tuple still identifies the creator's message.
+            if (record && hasSignature && !mutation) { record.authorTuple = tuple; state.ids[p.c] = record.msgId; }
             if (!await D.commit(record, auth)) throw new Error('group author commit failed');
             auth.accepted = true;
           },
