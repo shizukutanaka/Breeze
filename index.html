@@ -5963,7 +5963,7 @@ async function initMessenger(dbName) {
     if (globalThis.__breezeContactVerify?.negotiatedSafetyNumber) caps.push('safety-number-v2');
     if (CONFIG.X3DH_V5_ENABLED) caps.push(CAPS_X3DH_V5);
     if (CONFIG.GROUP_RATCHET_V5) caps.push(CAPS_GROUP_V5);
-    if (typeof _groupAuthor !== 'undefined' && _groupAuthor?.supported()) caps.push('group-author-sig-v1');
+    if (typeof _groupAuthor !== 'undefined' && _groupAuthor?.supported()) caps.push(...groupContentCaps());
     if (CONFIG.SEAL_V2_ENABLED) caps.push(CAPS_SEAL_V2);
     if (CONFIG.MULTI_RELAY_ENABLED) caps.push(CAPS_MULTI_RELAY);
     if (CONFIG.CALL_E2E_SIGNAL) caps.push(CAPS_CALL_E2E);
@@ -6263,6 +6263,7 @@ async function initMessenger(dbName) {
   }
   const CAPS_GROUP_V5 = 'group-v5';
   const CAPS_GROUP_AUTHOR_SIG = 'group-author-sig-v1';
+  function groupContentCaps() { return globalThis.__breezeGroupPolls ? [CAPS_GROUP_AUTHOR_SIG, globalThis.__breezeGroupPolls.GROUP_POLL_CAP] : [CAPS_GROUP_AUTHOR_SIG]; }
   // Pure N-party AND rule, exact mirror of negotiate.js's negotiateGroup() — side-effect-free so it cross-tests cleanly.
   function _negotiateGroupCaps(localCaps, memberCapsList) {
     const norm = (c) => (Array.isArray(c) ? c.filter(x => typeof x === 'string') : []);
@@ -7061,20 +7062,22 @@ async function initMessenger(dbName) {
     if (activeContact?.id === contactId && input.value === '') input.value = draft;
   }
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
-  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, cached) {
+  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, cached, { kind, redistribute = false } = {}) {
     if (canSend && !canSend()) return false;
     if (_expiryModule?.expired(expiry, correctedNow())) return false;
     const members = (contact.members || []).filter(m => m.id !== myId);
     const keys = cached?.keys || [];
     if (!cached) {
-      for (const m of members) { const envelope = await distributeSenderKey(contact.id, m.pubB64, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist')); if (requireAck && envelope) keys.push({ pub: m.pubB64, envelope }); await _groupLive?.distributeKey(contact.id, m, false, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-dev')); }
-      await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length).catch(e => _dbg(e, 'sk-dist-own'));
+      for (const m of members) { const envelope = await distributeSenderKey(contact.id, m.pubB64, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist')); if (onEncrypted && requireAck && envelope) keys.push({ pub: m.pubB64, envelope }); await _groupLive?.distributeKey(contact.id, m, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist-dev')); }
+      await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length, redistribute).catch(e => _dbg(e, 'sk-dist-own'));
     } else {
       await _poolMap(keys.filter(key => members.some(m => m.id === key.envelope.to && m.pubB64 === key.pub)), 8, async key => { try { if (!canSend || canSend()) await relaySend(key.envelope.to, key.envelope, key.pub, undefined, true, canSend); } catch (err) { _dbg(err, 'group-file-key-retry'); } });
     }
-    const groupCiphertext = cached?.payload || await encryptGroupMsg(contact.id, wireText);
+    let groupCiphertext = cached?.payload || await encryptGroupMsg(contact.id, wireText);
     if (!groupCiphertext) return false;
+    if (kind) groupCiphertext = JSON.stringify({ ...JSON.parse(groupCiphertext), kind });
     let authorFields = cached?.authorFields; try { if (!authorFields) authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
+    if (kind && !authorFields?.authorSig) return false;
     if (onEncrypted) await onEncrypted(groupCiphertext, authorFields, keys);
     if (canSend && !canSend()) return false;
     const waits = new Map();
@@ -9653,7 +9656,6 @@ async function initMessenger(dbName) {
         else if (status === 'failed') { m.failed = true; changed = true; }
         else if (status === 'sent') { m.failed = false; m.dep = false; changed = true; }
       }
-      if (m.isPoll && !m.failed) delete m.groupRetry;
       if (changed && !await dbPut('messages', m)) return;
       if (activeContact?.id !== contactId) return;
       const box = _DOM.get('msg-messages');
@@ -9792,8 +9794,6 @@ async function initMessenger(dbName) {
   function renderPollHtml(poll, msgId) {
     return globalThis.__breezeGroupPolls?.renderPollHtml(poll, msgId, activeContact?.isGroup && _myAcctRoot ? _myAcctRoot.slice(0, 12) : myId, esc, t) || '';
   }
-
-  // MESSAGE CONTEXT MENU (reply, edit, delete, forward, pin, react)
 
   function showMsgMenu(el, msg) {
     document.querySelectorAll('.ctx-menu').forEach(m => m.remove());
@@ -11219,7 +11219,7 @@ async function initMessenger(dbName) {
     pushInterval: (h) => _intervals.push(h), minMs: () => MS.MIN,
     hasApi: () => (globalThis.__brzApiReady?.() ?? !!API), powerOff: () => _powerPresenceOff(), powerFloorMs: () => _powerPollFloorMs(),
     groupMax: () => CONFIG.GROUP_MAX, groupV5: () => CONFIG.GROUP_RATCHET_V5, capsGroupV5: () => CAPS_GROUP_V5,
-    authorCaps: () => _groupAuthor?.supported() ? [CAPS_GROUP_AUTHOR_SIG] : [],
+    authorCaps: () => _groupAuthor?.supported() ? groupContentCaps() : [],
     origin: () => location.origin, pathname: () => location.pathname,
     clipboardWrite: (text) => { navigator.clipboard?.writeText(text); },
     share: async (o) => { if (navigator.share) { try { await navigator.share(o); } catch(e) { _dbg(e); } } },
@@ -12010,7 +12010,7 @@ async function initMessenger(dbName) {
         _renderContactsThrottled();
         return;
       }
-      if (text.startsWith('{"gpoll":')) {
+      if (author?.kind === 'group-poll-v1') {
         const poll = await _groupPolls?.receive(text, group, member, { ...meta, ts: msg.ts }, author, ackOut);
         if (!poll) return;
         meta.poll = poll; text = '📊 ' + poll.question;

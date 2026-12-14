@@ -1,4 +1,7 @@
 import { encodeExpiry, expired } from './disappearing.js';
+import { GROUP_AUTHOR_CAP } from './group-author.js';
+
+export const GROUP_POLL_CAP = 'group-poll-v1';
 
 const label = value => typeof value === 'string' && value.trim() && value.length <= 200;
 function validQuestion(question, options) {
@@ -24,7 +27,19 @@ export function createGroupPolls(D) {
     if (!group?.isGroup || group.blocked || group.kicked || !group.members?.some(m => m.id !== D.accountId())) return fail();
     if (group.announceOnly && !D.isGroupAdmin(group)) return fail('toastAnnounceOnlySend');
     if (!await D.permit(group)) return fail('cvBlocked');
+    const unsupported = group.members.filter(m => m.id !== D.accountId() &&
+      (!Array.isArray(m.caps) || !m.caps.includes(GROUP_POLL_CAP) || !m.caps.includes(GROUP_AUTHOR_CAP)));
+    if (unsupported.length) {
+      const names = unsupported.map(m => m.name || m.id).join(', ');
+      D.showToast(D.t('menuPoll') + ' — ' + D.t('secNotAvail') + ': ' + names, 'error');
+      return false;
+    }
     return group;
+  }
+
+  function deliver(group, payload, meta, live, retry = false) {
+    return D.transport(group, payload, meta.ts, meta.msgId, null, meta, live, true, undefined,
+      { kind: GROUP_POLL_CAP, redistribute: retry });
   }
 
   async function send(groupId, question, options, retry) {
@@ -63,12 +78,8 @@ export function createGroupPolls(D) {
         }
         D.renderContacts();
       }
-      // Keep the exact ciphertext and key envelopes for a tap-to-retry:
-      // re-encryption would consume another sender-key counter.
-      const sent = await D.transport(group, prepared.wire, ts, msgId, async (payload, authorFields, keys) => {
-        if (retry?.groupRetry) return;
-        if (!await D.dbPut('messages', { ...record, groupRetry: { payload, authorFields, keys } })) throw new Error('poll retry persistence');
-      }, meta, () => !expired(meta, D.now()), true, retry?.groupRetry);
+      // Keep the logical ID and expiry, not a ciphertext from a potentially obsolete epoch.
+      const sent = await deliver(group, prepared.wire, meta, () => !expired(meta, D.now()), !!retry);
       await D.lock(msgId, () => D.updateMsgStatus(ts, sent ? 'deposited' : 'failed', groupId, msgId));
       return sent || fail();
     } catch (e) {
@@ -121,13 +132,14 @@ export function createGroupPolls(D) {
       if (!current || current.record.failed) return false;
       const body = wire(groupId, ts, { pollId, optionIndex });
       const { wire: payload, meta } = await D.prepare(group, body, ts);
-      const sent = await D.transport(group, payload, ts, meta.msgId, null, meta, () => !expired(current.record, D.now()), true);
+      const sent = await deliver(group, payload, meta, () => !expired(current.record, D.now()));
       if (!sent) return fail();
       return await applyVote(groupId, pollId, optionIndex, D.accountId(), ts) || fail();
     } catch (e) { D.dbg(e, 'group-vote'); return fail(); }
   }
 
   async function receive(text, group, member, meta, author, ackOut) {
+    if (!author?.verified || author.kind !== GROUP_POLL_CAP) return;
     let data;
     try { data = JSON.parse(text).gpoll; } catch { return; }
     if (!data || data.groupId !== group.id || data.ts !== meta.ts || !Number.isSafeInteger(data.ts)) return;

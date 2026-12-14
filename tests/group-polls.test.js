@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createGroupPolls } from '../src/app/group-polls.js';
+import { createGroupPolls, GROUP_POLL_CAP } from '../src/app/group-polls.js';
 
-const group = { id: 'g_test', isGroup: true, members: [{ id: 'alice' }, { id: 'bob' }] };
+const group = { id: 'g_test', isGroup: true, members: [{ id: 'alice' }, { id: 'bob', caps: [GROUP_POLL_CAP, 'group-author-sig-v1'] }] };
 const fields = { question: 'Lunch?', options: ['Soup', 'Salad'] };
 function harness(contact = group) {
   const messages = new Map();
@@ -20,7 +20,7 @@ function harness(contact = group) {
     renderContacts: vi.fn(), repaintPoll: vi.fn(), showToast: vi.fn(), t: k => k, dbg: vi.fn(),
   };
   const polls = createGroupPolls(D);
-  const author = { commit: vi.fn(async record => { if (record) await D.dbPut('messages', record); }) };
+  const author = { verified: true, kind: GROUP_POLL_CAP, commit: vi.fn(async record => { if (record) await D.dbPut('messages', record); }) };
   const receive = (data, ts = 105, id = 'bob', ack = {}) => polls.receive(
     JSON.stringify({ gpoll: { groupId: group.id, ts, ...data } }), group, { id }, { msgId: id + ':' + ts, ts }, author, ack);
   return { D, messages, polls, author, receive };
@@ -38,13 +38,9 @@ describe('group poll delivery', () => {
     expect(JSON.parse(wire).gpoll).toEqual({ ...fields, groupId: group.id, ts });
   });
 
-  it('retains the exact encrypted deposit on interruption and retries only in the original group', async () => {
+  it('re-encrypts a retry at the current key position but keeps the logical ID and group', async () => {
     const { D, polls, messages } = harness();
-    const cached = { payload: 'encrypted', authorFields: { authorSigV: 1 }, keys: [{ pub: 'bob' }] };
-    D.transport.mockImplementationOnce(async (_, wire, ts, id, save) => {
-      await save(cached.payload, cached.authorFields, cached.keys);
-      throw new Error('offline');
-    });
+    D.transport.mockRejectedValueOnce(new Error('offline'));
     expect(await polls.send(group.id, fields.question, fields.options)).toBe(false);
     expect(D.appendMsg.mock.calls[0][5].pendingPoll).toBe(true);
     expect(D.updateMsgStatus).toHaveBeenCalledWith(100, 'failed', group.id, 'alice:100');
@@ -52,8 +48,37 @@ describe('group poll delivery', () => {
     expect(await polls.send('g_other', null, null, retry)).toBe(false);
     expect(await polls.send(group.id, null, null, retry)).toBe(true);
     expect(D.transport).toHaveBeenCalledTimes(2);
-    expect(D.transport.mock.calls[1][8]).toEqual(cached);
+    expect(D.transport.mock.calls[1][8]).toBeUndefined();
+    expect(D.transport.mock.calls[1][9]).toEqual({ kind: GROUP_POLL_CAP, redistribute: true });
+    expect(D.transport.mock.calls[1].slice(1, 4)).toEqual(D.transport.mock.calls[0].slice(1, 4));
     expect(D.updateMsgStatus).toHaveBeenLastCalledWith(100, 'deposited', group.id, 'alice:100');
+    expect(messages.size).toBe(1);
+  });
+
+  it.each([undefined, [], ['group-author-sig-v1'], [GROUP_POLL_CAP]])('blocks a mixed roster before posting or voting: %j', async caps => {
+    const { D, polls, receive } = harness({ ...group, members: [...group.members, { id: 'legacy', caps }] });
+    await receive(fields);
+    expect(await polls.send(group.id, fields.question, fields.options)).toBe(false);
+    expect(await polls.vote(group.id, 'bob:105', 0)).toBe(false);
+    expect(D.showToast).toHaveBeenCalledWith(expect.stringContaining('legacy'), 'error');
+    expect(D.transport).not.toHaveBeenCalled();
+    expect(D.appendMsg).not.toHaveBeenCalled();
+  });
+
+  it('rejects unsigned, untyped and malformed poll content without acknowledging or changing any vote', async () => {
+    const { messages, receive, author } = harness();
+    const poll = await receive(fields, 100);
+    author.commit.mockClear();
+    for (const patch of [{ verified: false }, { verified: true, kind: undefined }]) {
+      Object.assign(author, patch);
+      const ack = {};
+      await receive(fields, 101, 'bob', ack);
+      await receive({ pollId: poll.pollId, optionIndex: 1 }, 102, 'bob', ack);
+      expect(ack.stored).toBeUndefined();
+    }
+    author.kind = GROUP_POLL_CAP;
+    await receive({ question: 'bad', options: [] });
+    expect(author.commit).not.toHaveBeenCalled();
     expect(messages.size).toBe(1);
   });
 

@@ -117,10 +117,10 @@ export function createGroupLive(D) {
   // member when the roster lists my account, and via ownPubs planning
   // here when it does not — myOtherDevices includes the root for a
   // secondary, so both directions are covered exactly once per cadence).
-  async function distributeOwnKey(groupId, rosterSize = 0) {
+  async function distributeOwnKey(groupId, rosterSize = 0, force = false) {
     let pubs = [];
     try { pubs = (await D.myOtherDevices()) || []; } catch(e) { D.dbg(e, 'live-own-devices'); }
-    await distributeKeyToPubs(groupId, pubs.filter(p => p && p !== D.myPubB64()), false, rosterSize);
+    await distributeKeyToPubs(groupId, pubs.filter(p => p && p !== D.myPubB64()), force, rosterSize);
   }
 
   // Deposit the SAME sender-key ciphertext into every planned device

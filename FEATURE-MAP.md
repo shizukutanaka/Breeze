@@ -119,7 +119,7 @@
 | 転送 | メニュー「転送」 | `forwardMsg`、選択 UI `#fwd-filter` `#fwd-list` `#fwd-send` | |
 | ピン留め | メニュー「ピン」／`/pin`、一覧は `/pins` | `pinMsg`、バナー `#pin-banner` | |
 | ブックマーク | メニュー「ブックマーク」／`/bookmarks` | `bookmarkMsg` | |
-| 投票 | `/poll 質問 \| 選択肢…`／会話メニュー「投票」 | 個人: `poll` / `poll_vote`、グループ: Sender Key で暗号化した `gpoll` | |
+| 投票 | `/poll 質問 \| 選択肢…`／会話メニュー「投票」 | 個人: `poll` / `poll_vote`、グループ: Sender Key で暗号化した `gpoll`（全員の `group-poll-v1` 対応と作成者・回答者の署名が必要） | |
 | 消えるメッセージ | ヘッダ `#b-msg-timer`／`/timer` | `src/app/disappearing.js`（`__breezeDisappearing`）、capability `expiry-v1` | |
 | 予約送信 | `/schedule 5m メッセージ`（list/cancel あり） | コマンド `/schedule`、実行層 `src/app/scheduled-send.js`（`__breezeScheduledSend`） | |
 | メッセージリクエスト | サイドバー `#b-msg-requests` | `src/app/message-requests.js`（`__breezeRequests`）、`REQUEST_LIMITS` | 未知の送信者の受信箱 |

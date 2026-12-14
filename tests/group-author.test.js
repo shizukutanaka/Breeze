@@ -126,6 +126,16 @@ describe('pinned authors, strict negotiation and compatibility', () => {
     expect(h.deps.establishPin).toHaveBeenCalledOnce();
     expect(h.stores.identity.get('ga-policy:' + h.group.id).proofs[A.pubB64]).toBe(A.sigPub);
   });
+  it('authenticates the content kind and refuses unsigned typed messages even in compatibility mode', async () => {
+    const h = setup();
+    const typed = JSON.stringify({ ...JSON.parse(payload()), kind: 'group-poll-v1' });
+    const message = await h.envelope(A, typed);
+    await h.bob.receive({ ...message, authorSigV: undefined, authorSig: undefined }, {}, h.deliver);
+    await h.bob.receive({ ...message, payload: payload() }, {}, h.deliver);
+    expect(h.deliver).not.toHaveBeenCalled();
+    await h.bob.receive(message, {}, h.deliver);
+    expect(h.deliver).toHaveBeenCalledWith(expect.objectContaining({ verified: true, kind: 'group-poll-v1' }));
+  });
   it('consumes a signed vote without reassigning the original poll to the voter', async () => {
     const h = setup(), poll = await h.envelope(A), vote = await h.envelope(C);
     await h.bob.receive(poll, {}, h.deliver);

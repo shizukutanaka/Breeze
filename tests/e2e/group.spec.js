@@ -83,8 +83,15 @@ test('group polls retry one failed deposit, exchange votes and survive reload', 
     await alice.unroute('**/api/sealed/send');
     await alice.reload();
     await row(alice).click();
+    // Reload clears the distribution cache. Advance the ratchet before retrying,
+    // and ensure ordinary text that looks like an internal poll stays visible.
+    const literal = '{"gpoll": false}';
+    await alice.locator('#msg-input').fill(literal);
+    await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('#msg-messages')).toContainText(literal, { timeout: 20_000 });
+    expect(await polls(bob)).toEqual([]);
     await alice.locator('.poll-card ~ .msg-status.failed').click();
-    await expect(alice.locator('.msg-status.deposited, .msg-status.delivered')).toBeVisible({ timeout: 15_000 });
+    await expect(alice.locator('.poll-card ~ .msg-status:is(.deposited, .delivered, .read)')).toBeVisible({ timeout: 15_000 });
     await expect(bob.locator('.poll-q')).toContainText('Lunch?', { timeout: 20_000 });
     expect(await polls(bob)).toMatchObject([{ msgId: failed.msgId, contactId: failed.contactId, mine: false }]);
     await bob.locator('.poll-opt').nth(1).click();
@@ -96,8 +103,37 @@ test('group polls retry one failed deposit, exchange votes and survive reload', 
       await row(page).click();
       await expect(page.locator('.poll-opt.voted')).toContainText('50%');
       expect(await polls(page)).toMatchObject([{ msgId: failed.msgId }]);
-      await expect(page.locator('#msg-messages')).not.toContainText('gpoll');
+      await expect(page.locator('#msg-messages')).toContainText(literal);
+      await expect(page.locator('#msg-messages')).not.toContainText('"gpoll":{');
     }
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
+
+test('group polls are blocked when a member supports signatures but not polls', async ({ browser }) => {
+  const contexts = await Promise.all([213, 214].map(n => browser.newContext({
+    ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block',
+  })));
+  try {
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    await bob.route('**/src/app/group-polls.js', async route => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace("'group-poll-v1'", "'unrelated-cap'");
+      await route.fulfill({ response, body });
+    });
+    await createIdentity(alice, 'Poll host');
+    const link = await createGroupWithInviteLink(alice, 'Mixed poll group');
+    await joinGroup(bob, 'Legacy', link, 'Mixed poll group');
+    await alice.locator('#msg-contacts .contact:not(.self-card)').filter({ hasText: 'Mixed poll group' }).click();
+    await waitForMemberCount(alice, 2);
+    await alice.locator('#msg-input').fill('/poll Lunch? | Ramen | Curry');
+    await alice.locator('#b-msg-send').click();
+    await expect(alice.locator('.toast-error')).toContainText('Legacy');
+    expect((await readMessages(alice)).filter(m => m.isPoll)).toEqual([]);
+    await alice.locator('#msg-input').fill('Lunch at noon');
+    await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('#msg-messages')).toContainText('Lunch at noon', { timeout: 20_000 });
+    await expect(bob.locator('#msg-messages')).not.toContainText('gpoll');
+    await expect(bob.locator('.poll-card')).toHaveCount(0);
   } finally { await Promise.all(contexts.map(c => c.close())); }
 });
 
