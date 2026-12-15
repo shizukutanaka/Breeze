@@ -1,6 +1,6 @@
 # LANE-CHECKPOINT
 
-状態: 完了（push 直前）
+状態: 完了（push 済み）
 
 済んだこと:
 - lane/breeze-name-slice-inventory を main 先端 3ec8ff62 から作成。
@@ -14,4 +14,4 @@
 - REPORT.md を作成し、全件分類表・選ばなかった案・ループへの還元を記録。
 
 次:
-- lane/breeze-name-slice-inventory を push するだけ。PR は作らない。
+- なし。PR は作らず、本体側の監査・取り込み待ち。
