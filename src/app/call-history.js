@@ -37,6 +37,11 @@ export const CALL_HISTORY_MAX = 200; // newest records kept; older ones are prun
 const DIRS = ['out', 'in', 'missed'];
 const MAX_DURATION_SEC = 86400; // 24h — a duration past this is corrupt, not a long call
 
+function sliceNoSplit(s, n) {
+  const o = s.slice(0, n);
+  return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o;
+}
+
 export function sanitizeCallRecord(r) {
   if (!r || typeof r !== 'object') return null;
   if (typeof r.contactId !== 'string' || !r.contactId) return null;
@@ -46,7 +51,7 @@ export function sanitizeCallRecord(r) {
   const durationSec = Number.isFinite(r.durationSec) ? Math.min(Math.max(0, Math.floor(r.durationSec)), MAX_DURATION_SEC) : 0;
   const rec = {
     contactId: r.contactId.slice(0, 128),
-    name: typeof r.name === 'string' ? r.name.slice(0, 64) : '',
+    name: typeof r.name === 'string' ? sliceNoSplit(r.name, 64) : '',
     dir: r.dir, video: !!r.video, ts, durationSec,
     seen: !!r.seen,
   };
