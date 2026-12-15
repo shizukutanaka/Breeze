@@ -11,6 +11,7 @@ import {
   seedConsent,
   enableDirectConnections,
   readMessages,
+  readOutbox,
   readMyPub,
   createRandomIdentity,
   openAddContact,
@@ -274,14 +275,14 @@ test('distribution build: server gate -> local room + invite landing -> in-perso
   }
 });
 
-// A and C already know each other. Only B is online for both legs of
-// the delivery, and B first pairs with C after the sender has left.
-test('offline relay carries a message between disconnected peers with its original ID', async ({ browser }) => {
+// A and C already know each other. D declines pickup. B carries both
+// messages, pairing with C only after the sender has left.
+test('offline relay falls back after a refusal and resumes without duplicate delivery', async ({ browser }) => {
   test.setTimeout(180_000);
   const contexts = [];
   const apiCalls = [];
-  async function phone(name) {
-    const context = await browser.newContext({ serviceWorkers: 'block' });
+  async function phone(name, locale = 'en-US') {
+    const context = await browser.newContext({ serviceWorkers: 'block', locale });
     contexts.push(context);
     context.setDefaultTimeout(10_000);
     await context.grantPermissions(['local-network-access', 'notifications'], { origin: releaseServer.url });
@@ -295,7 +296,7 @@ test('offline relay carries a message between disconnected peers with its origin
     await page.locator('#gate-customize').click();
     const pub = await createRandomIdentity(page, name, { navigate: false });
     await enableDirectConnections(page);
-    return { context, page, pub };
+    return { context, page, pub, locale };
   }
 
   async function pair(left, right) {
@@ -332,16 +333,16 @@ test('offline relay carries a message between disconnected peers with its origin
       await other.page.locator('[data-rv="input"]').fill(await output.inputValue());
       await other.page.locator('[data-rv="apply"]').click();
     }
-    for (const [{ page }, other] of sides) {
+    for (const [{ page, locale }, other] of sides) {
       await expect.poll(async () => (await readContact(page, other.pub)).contact?.offlinePairing?.state,
         { timeout: 30_000 }).toBe('paired');
       await page.locator('[data-rv="close"]').click();
-      await expect(page.locator('#msg-conv-status')).toContainText('Direct');
+      await expect(page.locator('#msg-conv-status')).toContainText(locale === 'ja-JP' ? /直接接続|P2P 直接/ : 'Direct');
     }
   }
 
   try {
-    const sender = await phone('Alice');
+    const sender = await phone('Alice', 'ja-JP');
     const holder = await phone('Bob');
     const recipient = await phone('Carol');
     await pair(sender, recipient);
@@ -357,7 +358,19 @@ test('offline relay carries a message between disconnected peers with its origin
     };
     await selectRecipient();
     const first = await send('Are you on the train?');
-    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('Delivery to Carol is unconfirmed');
+    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('Carolさんへの配達確認待ち（1件）');
+    const paused = await phone('Dana');
+    await paused.page.locator('#b-msg-settings').click();
+    await paused.page.locator('[data-setting="mesh-relay-enabled"]').uncheck();
+    await paused.page.locator('#b-settings-back').click();
+    await pair(sender, paused);
+    await expect.poll(async () => (await readOutbox(sender.page))[recipient.pub]?.[0]?.meshOffers,
+      { timeout: 12_000 }).toEqual([{ pub: paused.pub, held: false }]);
+    await paused.page.locator('#b-msg-settings').click();
+    await expect(paused.page.locator('[data-mesh-relay-held]')).toHaveText(/: 0$/);
+    await selectRecipient();
+    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('Breezeを開いておくと自動で再試行します');
+    await paused.page.close();
     await sender.page.reload();
     await expect(sender.page.locator('#msg-main')).toBeVisible();
     await holder.page.locator('#b-msg-settings').click();
@@ -369,8 +382,17 @@ test('offline relay carries a message between disconnected peers with its origin
     await holder.page.locator('#b-msg-settings').click();
     await expect(count).toHaveText(/: 1$/, { timeout: 12_000 });
     await selectRecipient();
+    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('うち1件は中継端末が受け付けました');
+    const enabled = holder.page.locator('[data-setting="mesh-relay-enabled"]');
+    await enabled.uncheck();
     const second = await send('See you at the station');
-    await expect(count).toHaveText(/: 2$/);
+    await expect.poll(async () => (await readOutbox(sender.page))[recipient.pub]?.[1]?.meshOffers,
+      { timeout: 12_000 }).toEqual([{ pub: holder.pub, held: false }]);
+    await expect(count).toHaveText(/: 1$/);
+    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('配達確認待ち（2件）。うち1件は中継端末が受け付けました');
+    await enabled.check();
+    await expect(count).toHaveText(/: 2$/, { timeout: 12_000 });
+    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('うち2件は中継端末が受け付けました');
     expect((await readMessages(holder.page)).some(m => [first.text, second.text].includes(m.text))).toBe(false);
     await sender.page.close();
     await holder.page.reload();
@@ -392,17 +414,22 @@ test('offline relay carries a message between disconnected peers with its origin
     // A carrier cannot confirm delivery. Once A and C meet again, C
     // should acknowledge both originals without creating another copy.
     sender.page = await sender.context.newPage();
+    await sender.page.setViewportSize({ width: 320, height: 568 });
     await sender.page.goto(releaseServer.url);
     await selectRecipient();
     const ids = [first.msgId, second.msgId];
     const confirmed = async () => (await readMessages(sender.page)).filter(m => ids.includes(m.msgId) && m.ack).length;
     expect(await confirmed()).toBe(0);
-    for (const { page } of [sender, recipient]) {
-      await page.locator('#msg-input').fill('/rendezvous');
-      await page.locator('#msg-input').press('Enter');
-    }
+    const hint = sender.page.locator('#msg-delivery-hint');
+    await expect(hint).toContainText('うち2件は中継端末が受け付けました');
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    await expect(sender.page.locator('#msg-input')).toBeInViewport({ ratio: 1 });
+    await hint.getByRole('button', { name: '接続コードを交換' }).click();
+    await recipient.page.locator('#msg-input').fill('/rendezvous');
+    await recipient.page.locator('#msg-input').press('Enter');
     await connect(sender, recipient);
     await expect.poll(confirmed, { timeout: 15_000 }).toBe(2);
+    await expect(sender.page.locator('#msg-delivery-hint')).toBeHidden();
     const history = await readMessages(recipient.page);
     for (const sent of [first, second]) {
       expect(history.filter(m => m.text === sent.text).map(m => m.msgId)).toEqual([sent.msgId]);

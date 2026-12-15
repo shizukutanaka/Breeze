@@ -118,6 +118,17 @@ export async function createIdentity(page, name, { navigate = true, alias = '' }
   return readMyPub(page);
 }
 
+export const readOutbox = page => page.evaluate(() => new Promise((resolve, reject) => {
+  const req = indexedDB.open('breeze-messenger');
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+    const db = req.result, tx = db.transaction('settings', 'readonly');
+    const get = tx.objectStore('settings').get('outbox');
+    tx.oncomplete = () => { resolve(get.result || {}); db.close(); };
+    tx.onerror = () => reject(tx.error);
+  };
+}));
+
 // Every stored message, with its body opened. Since D23 (C9) the 'messages' store holds
 // bodies sealed at rest ({ text: '', enc: { v, iv, ct } }) under the 'msgkey' keywrap slot
 // — a plaintext JWK while app-lock is off, which is how every spec runs — so reading

@@ -101,6 +101,42 @@ export function createMeshRelay(D = {}) {
   let writeChain = Promise.resolve();
   let expiryTimer;
 
+  // Count distinct contacts across the life of the message, including
+  // silent older clients. Only retry a previous contact after a refusal.
+  function candidates(peers, recipient, offers = []) {
+    const target = peers[recipient];
+    if (target?.connected && target.dc?.readyState === 'open') return [];
+    return Object.entries(peers).filter(([pub, peer]) => {
+      if (pub === recipient || !peer.connected || peer.pairingPending || peer.relayPaused || peer.dc?.readyState !== 'open') return false;
+      const previous = offers.find(o => o.pub === pub);
+      return previous ? previous.held === false : offers.length < 3;
+    });
+  }
+
+  function sendRequest(pub, peer, contact, payload, ts, flags) {
+    const { id: targetId, offers } = contact;
+    const index = offers?.findIndex(o => o.pub === pub);
+    if (offers && index < 0 && offers.length >= 3) return false;
+    const request = { type: 'peer_relay_request', targetId, payload, ts };
+    if (flags) request.flags = flags;
+    if (offers) request.report = true;
+    peer.dc.send(JSON.stringify(request));
+    if (offers && index < 0) offers.push({ pub });
+    else if (offers) offers[index] = { pub };
+    return true;
+  }
+
+  // This response describes pickup only. It is never a recipient ACK.
+  // A paused holder contacts only peers that actually asked it to hold.
+  function reportPickup(peer, request, result) {
+    if (request.report !== true || !Number.isSafeInteger(request.ts) || !validTargetId(request.targetId)) return;
+    if (!result.held && result.reason !== 'consent') return;
+    peer.refusedPickup = !result.held;
+    try {
+      peer.dc.send(JSON.stringify({ type: 'peer_relay_result', targetId: request.targetId, ts: request.ts, held: result.held }));
+    } catch (e) { dbg(e, 'mesh-relay-result'); }
+  }
+
   // Only one wakeup per batch. A tab resuming after sleep prunes by the
   // current time before reporting the count or forwarding anything.
   function changed(persist = true) {
@@ -264,7 +300,16 @@ export function createMeshRelay(D = {}) {
   }
 
   async function policyChanged() {
-    if (enabled()) for (const targetId of queues.keys()) D.forward?.(targetId);
+    if (enabled()) {
+      for (const targetId of queues.keys()) D.forward?.(targetId);
+      for (const peer of Object.values(D.peers?.() || {})) {
+        if (!peer.refusedPickup || !peer.connected || peer.pairingPending || peer.dc?.readyState !== 'open') continue;
+        try {
+          peer.dc.send(JSON.stringify({ type: 'peer_relay_ready' }));
+          peer.refusedPickup = false;
+        } catch (e) { dbg(e, 'mesh-relay-ready'); }
+      }
+    }
     if (persistEnabled()) {
       await schedulePersist();
       return;
@@ -279,7 +324,7 @@ export function createMeshRelay(D = {}) {
   function totalCount() { let n = 0; for (const entries of queues.values()) n += prune(entries).length; return n; }
 
   return {
-    accept, drain, dropTarget, load, policyChanged,
+    accept, drain, dropTarget, load, policyChanged, candidates, sendRequest, reportPickup,
     resetMemory() { clearTimeout(expiryTimer); queues.clear(); },
     async flush() { await writeChain; },
     count(targetId) { return prune(queues.get(targetId) || []).length; },

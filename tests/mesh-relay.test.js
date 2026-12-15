@@ -440,11 +440,41 @@ describe('mesh relay multi-hold offer (decision 2026-12-13 #1: up to 3 holders, 
     globalThis.__breezeMeshRelay = { sanitizeRelayFlags };
     const offer = new Function('_meshRelay', 'peers', '_dbg', '_fetchMemberCapsBatch', 'CAPS_MESH_TYPED',
       `${extractFunction('_offerPeerRelay')}; return _offerPeerRelay;`)(
-      {}, peers, () => {}, async () => ({}), 'mesh-typed-v1');
+      createMeshRelay(), peers, () => {}, async () => ({}), 'mesh-typed-v1');
     return { offer, sent };
   }
 
   const contact = { id: 'target1', pubB64: 'TARGETPUB' };
+
+  it('limits requests to three distinct contacts across reconnects, even without replies', async () => {
+    const message = { ...contact, offers: [] };
+    const first = offerHarness({ A: {} });
+    await first.offer(message, 'ciphertext', 123);
+    expect(first.sent[0][1].report).toBe(true);
+    const next = offerHarness({ A: {}, B: {}, C: {}, D: {} });
+    await next.offer(message, 'ciphertext', 123);
+    expect(next.sent.map(([pub]) => pub)).toEqual(['B', 'C']);
+    await expect(next.offer(message, 'ciphertext', 123)).resolves.toBe(false);
+    expect(message.offers.map(o => o.pub)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('reports refusal to the requester and only notifies that peer when pickup resumes', async () => {
+    const send = vi.fn();
+    const requester = { connected: true, dc: { readyState: 'open', send } };
+    const other = { connected: true, dc: { readyState: 'open', send: vi.fn() } };
+    let enabled = false;
+    const relay = createMeshRelay({ enabled: () => enabled, peers: () => ({ requester, other }) });
+    const data = request('ciphertext', { report: true });
+    relay.reportPickup(requester, JSON.parse(data), relay.accept(sender, data));
+    expect(JSON.parse(send.mock.calls[0][0])).toEqual({ type: 'peer_relay_result', ts: 123456, targetId: target, held: false });
+    expect(relay.total()).toBe(0);
+    enabled = true;
+    await relay.policyChanged();
+    await relay.policyChanged();
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(send.mock.calls[1][0])).toEqual({ type: 'peer_relay_ready' });
+    expect(other.dc.send).not.toHaveBeenCalled();
+  });
 
   it('offers a copy to up to 3 connected holders, not just the first', async () => {
     const { offer, sent } = offerHarness({ A: {}, B: {}, C: {}, D: {}, E: {} });

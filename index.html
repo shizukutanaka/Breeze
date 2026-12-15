@@ -2312,7 +2312,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     gateJoinedStarted: 'Joined on this device. Pair in person to connect.',
     gateJoinedRoomLabel: 'Room of {0} (joined)',
     gateJoinedRoomAnon: 'Inviter room (joined)',
-    gateJoinedHosting: 'Joined in person on this device', deliveryHintText: 'Delivery to {1} is unconfirmed ({0} queued). Breeze can ask connected contacts to carry encrypted messages. If you are together, connect directly.', deliveryHintAction: 'Pair in person', deliveryHintConnect: 'Exchange connection codes', hostWaitText: 'Your room is open. Joining happens on the other device only, so nothing appears here when someone joins. To start talking in person, pair face to face.', hostWaitAction: 'Pair in person', pushOffText: 'Notifications are not enabled on this server, so new messages will not wake this device while the app is closed. Ask the server operator to enable notifications.', pushOffRoomText: 'In this room, notifications cannot arrive while the app is closed. Open the app to check for new messages.', pushGuideBtn: 'I run this server myself', pushOffRoomBtn: 'Add your own server', pushGuideTitle: 'Enable notifications on your server', pushGuideText: 'Notifications need a VAPID key pair on the server. Generate a key pair, set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as secrets on your server, and restart it (the self-hosting guide has the exact steps). Until then this server cannot send notifications, and no setting on this device can change that.', settingsDisplay: 'Display', fontSizeLabel: 'Text size', fontSizeStandard: 'Standard', fontSizeLarge: 'Large', fontSizeXLarge: 'Extra large', helpSetFontSize: 'Changes the size of text everywhere in the app. Large and Extra large make messages and labels easier to read. Only the text grows — buttons, spacing and layout keep their size, so nothing is pushed off screen.', relayShareBtn: 'Share this server', relayShareTitle: 'Share your server', relayShareNote: 'Give this connection string (or the QR code) to someone you are helping. When they add it as their server, they can reach you through it. It contains the server address and its public key only — no password and no billing pass.', helpSetShareRelay: 'Shows this server\'s connection string and QR code so you can hand them to someone you are helping; they add it as their own server on their device. The string carries the address and public key only, and it is never placed inside invite links.',
+    gateJoinedHosting: 'Joined in person on this device', deliveryHintText: 'Delivery to {1} is unconfirmed ({0} queued). Keep Breeze open to retry automatically.', deliveryHintAccepted: 'Delivery to {1} is unconfirmed ({0} queued). A relay accepted {2}. No need to resend.', deliveryHintAction: 'Pair in person', deliveryHintConnect: 'Exchange connection codes', hostWaitText: 'Your room is open. Joining happens on the other device only, so nothing appears here when someone joins. To start talking in person, pair face to face.', hostWaitAction: 'Pair in person', pushOffText: 'Notifications are not enabled on this server, so new messages will not wake this device while the app is closed. Ask the server operator to enable notifications.', pushOffRoomText: 'In this room, notifications cannot arrive while the app is closed. Open the app to check for new messages.', pushGuideBtn: 'I run this server myself', pushOffRoomBtn: 'Add your own server', pushGuideTitle: 'Enable notifications on your server', pushGuideText: 'Notifications need a VAPID key pair on the server. Generate a key pair, set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as secrets on your server, and restart it (the self-hosting guide has the exact steps). Until then this server cannot send notifications, and no setting on this device can change that.', settingsDisplay: 'Display', fontSizeLabel: 'Text size', fontSizeStandard: 'Standard', fontSizeLarge: 'Large', fontSizeXLarge: 'Extra large', helpSetFontSize: 'Changes the size of text everywhere in the app. Large and Extra large make messages and labels easier to read. Only the text grows — buttons, spacing and layout keep their size, so nothing is pushed off screen.', relayShareBtn: 'Share this server', relayShareTitle: 'Share your server', relayShareNote: 'Give this connection string (or the QR code) to someone you are helping. When they add it as their server, they can reach you through it. It contains the server address and its public key only — no password and no billing pass.', helpSetShareRelay: 'Shows this server\'s connection string and QR code so you can hand them to someone you are helping; they add it as their own server on their device. The string carries the address and public key only, and it is never placed inside invite links.',
     relayRemoved: 'Home relay removed: {0}',
     relayFailover: "Relay {0} didn't answer — delivered via {1} instead.",
     relayRemoveConfirm: 'Remove {0} from your home relays? The relay keeps the data it already holds; it just stops receiving new copies.',
@@ -5029,7 +5029,7 @@ async function initMessenger(dbName) {
     get signal() { return _ac.signal; }, createIdentity: () => _runSetupCreate('random'),
     warnNoPush: () => { if (_pushHintRoomCase()) showToast(t('pushOffRoomText'), 'info', 8000); },
   }) || null;
-  const _serverHints = globalThis.__breezeServerHints?.createServerHints({ dom: id => _DOM.get(id), t, isNoDefault: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true, relayCount: () => homeRelays().length, hasRoom: () => !!_settings.localRoom, onBannerClick: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); }, getActiveContact: () => activeContact, isMock: () => !!globalThis.__breezeMock?.enabled?.(), contactHomes: c => Array.isArray(c?.home) ? c.home.length : 0, queuedFor: pub => _outbox.get(pub)?.length || 0, peerOpen: pub => { const p = peers[pub]; return !!(p?.connected && p.dc?.readyState === 'open'); }, openRendezvous: c => _rendezvous?.open(c), inputBar: () => _DOM.get('msg-input-bar'), roomJoined: () => !!_settings.localRoom?.joined, openPairing: () => _offlinePairing?.open(), pushState: () => ({ mockOn: !!globalThis.__breezeMock?.enabled?.(), permission: typeof Notification !== 'undefined' ? Notification.permission : '', roomJoined: !!_settings.localRoom?.joined, relays: homeRelays().map(r => ({ push: isOriginRelay(r) ? (window._serverFeatures ? !!window._serverFeatures.push : null) : (_relayHealthByUrl.get(r.url)?.features ? !!_relayHealthByUrl.get(r.url).features.push : null) })) }), openPushGuide: () => _showPushGuide(), openServerSettings: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); } }) || null;
+  const _serverHints = globalThis.__breezeServerHints?.createServerHints({ dom: id => _DOM.get(id), t, isNoDefault: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true, relayCount: () => homeRelays().length, hasRoom: () => !!_settings.localRoom, onBannerClick: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); }, getActiveContact: () => activeContact, isMock: () => !!globalThis.__breezeMock?.enabled?.(), contactHomes: c => Array.isArray(c?.home) ? c.home.length : 0, queuedFor: pub => _outbox.get(pub) || [], peerOpen: pub => { const p = peers[pub]; return !!(p?.connected && p.dc?.readyState === 'open'); }, openRendezvous: c => _rendezvous?.open(c), inputBar: () => _DOM.get('msg-input-bar'), roomJoined: () => !!_settings.localRoom?.joined, openPairing: () => _offlinePairing?.open(), pushState: () => ({ mockOn: !!globalThis.__breezeMock?.enabled?.(), permission: typeof Notification !== 'undefined' ? Notification.permission : '', roomJoined: !!_settings.localRoom?.joined, relays: homeRelays().map(r => ({ push: isOriginRelay(r) ? (window._serverFeatures ? !!window._serverFeatures.push : null) : (_relayHealthByUrl.get(r.url)?.features ? !!_relayHealthByUrl.get(r.url).features.push : null) })) }), openPushGuide: () => _showPushGuide(), openServerSettings: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); } }) || null;
   function _updateDeliveryHint() { return _serverHints?.updateDeliveryHint(); }
   // The push self-host guide: shown from the push hint when every own
   // relay reports notifications off. Plain createElement like the QR
@@ -8587,8 +8587,8 @@ async function initMessenger(dbName) {
         peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, stat: _p2pDirectStat,
         permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && c.pubB64 === pub && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
         canRelay: () => !_isOffline && (globalThis.__brzApiReady?.() ?? !!API),
-        meshAvailable: (ts, pub) => correctedNow() - ts < MS.HOUR && Object.entries(peers).some(([key, p]) =>
-          key !== pub && p.connected && !p.pairingPending && p.dc?.readyState === 'open'),
+        meshAvailable: (ts, pub, offers) => correctedNow() - ts < MS.HOUR && _meshRelay?.candidates(peers, pub, offers).length,
+        onPickup: pub => { if (activeContact?.pubB64 === pub) _updateDeliveryHint(); },
         offerMesh: (contact, encrypted, ts) => _offerPeerRelay(contact, encrypted, ts),
         homeMetadata: () => _settings.relays?.length ? { fromRelays: _myHomeWire() } : {},
         buildWire: _buildWire, homes: _resolveHomeCandidates, origin: isOriginRelay, verdict: _contactRelayVerdict,
@@ -12676,7 +12676,9 @@ async function initMessenger(dbName) {
             return;
           }
           // v3 Peer Relay: request to hold message for offline peer
-          if (msg.type === 'peer_relay_request') { handlePeerRelayRequest(contact, e.data); return; }
+          if (msg.type === 'peer_relay_request') { handlePeerRelayRequest(contact, e.data, peerState, msg); return; }
+          if (msg.type === 'peer_relay_result') { await _outboxDelivery?.meshResult(contact.pubB64, msg); return; }
+          if (msg.type === 'peer_relay_ready') { peerState.relayPaused = false; return; }
           // v3 Peer Relay: delivery of held message
           if (msg.type === 'peer_relay_deliver') {
             // Mesh stage 2: forward the typed-envelope routing flags (strictly
@@ -13579,6 +13581,7 @@ async function initMessenger(dbName) {
     save: snap => dbPut('settings', snap, 'mesh-relay:v1'),
     clear: () => dbDel('settings', 'mesh-relay:v1'),
     forward: deliverPeerRelayQueue,
+    peers: () => peers,
     onCount: count => {
       const label = _DOM.get('settings-view')?.querySelector('[data-mesh-relay-held]');
       if (label) label.textContent = t('meshRelayHeldNow', count);
@@ -13587,9 +13590,10 @@ async function initMessenger(dbName) {
     dbg: _dbg,
   }) || null;
 
-  function handlePeerRelayRequest(contact, data) {
+  function handlePeerRelayRequest(contact, data, peer, msg) {
     if (!_meshRelay) return;
     const held = _meshRelay.accept(contact, data);
+    _meshRelay.reportPickup(peer, msg, held);
     if (held.held) deliverPeerRelayQueue(held.targetId);
   }
 
@@ -13605,12 +13609,9 @@ async function initMessenger(dbName) {
   // safety caps posture. Untyped envelopes keep the stage-1 behaviour.
   async function _offerPeerRelay(contact, payload, ts, flags) {
     if (!_meshRelay || !payload) return false;
-    const targetPeer = peers[contact.pubB64];
-    if (targetPeer?.connected && targetPeer.dc?.readyState === 'open') return false;
     const cleanFlags = flags ? (globalThis.__breezeMeshRelay?.sanitizeRelayFlags(flags) || {}) : {};
     const typed = Object.keys(cleanFlags).length > 0;
-    const candidates = Object.entries(peers).filter(([pubB64, p]) =>
-      p.connected && !p.pairingPending && p.dc?.readyState === 'open' && pubB64 !== contact.pubB64);
+    const candidates = _meshRelay.candidates(peers, contact.pubB64, contact.offers);
     if (!candidates.length) return false;
     let caps = null;
     if (typed) {
@@ -13623,7 +13624,7 @@ async function initMessenger(dbName) {
       if (offered >= 3) break;
       if (typed && !(caps?.[pubB64.slice(0, 12)] || []).includes(CAPS_MESH_TYPED)) continue;
       try {
-        p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: contact.id, payload, ts, ...(typed ? { flags: cleanFlags } : {}) }));
+        if (!_meshRelay.sendRequest(pubB64, p, contact, payload, ts, typed ? cleanFlags : null)) continue;
         _dbg(null, 'Peer relay request sent via ' + pubB64.slice(0, 8));
         offered++;
       } catch(e) { _dbg(e); }

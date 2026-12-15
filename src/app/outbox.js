@@ -9,14 +9,37 @@ export function createReliableOutbox(D) {
   // Offer only a previously encrypted, persisted copy. A carrier cannot
   // settle an outbox item: that still takes a direct ACK or mailbox deposit.
   async function offerToMesh(peer, item) {
-    if (!await D.persist() || !alive(peer, item) || expired(item)) return;
+    if (!await D.persist() || !alive(peer, item) || expired(item) || item.meshOffers?.some(o => o.held)) return;
     try {
-      const contact = { id: peer.slice(0, 12), pubB64: peer };
+      item.meshOffers ??= [];
+      const contact = { id: peer.slice(0, 12), pubB64: peer, offers: item.meshOffers };
       if (await D.offerMesh(contact, item.env.payload, item.ts) && alive(peer, item)) {
-        item.meshOffered = true;
         await D.persist();
       }
     } catch (e) { D.log(e); }
+  }
+
+  // Only a holder that was sent this specific envelope can report pickup.
+  // The original stays queued for a direct ACK or a mailbox deposit.
+  async function meshResult(holder, msg) {
+    if (stopped || typeof msg.held !== 'boolean' || !Number.isSafeInteger(msg.ts)) return;
+    const carrier = D.peer(holder);
+    if (!carrier || carrier.pairingPending) return;
+    for (const [peer, items] of D.queue) {
+      if (peer.slice(0, 12) !== msg.targetId) continue;
+      const item = items.find(m => m.ts === msg.ts);
+      if (!item || item.failed || item.handoff || expired(item)) continue;
+      const offer = item.meshOffers?.find(o => o.pub === holder);
+      if (!offer || offer.held !== undefined) continue;
+      offer.held = msg.held;
+      if (msg.held) {
+        D.onPickup?.(peer);
+      } else {
+        carrier.relayPaused = true;
+      }
+      try { await D.persist(); } catch (e) { D.log(e); }
+      return;
+    }
   }
 
   async function run(peer) {
@@ -33,8 +56,10 @@ export function createReliableOutbox(D) {
         // With neither a mailbox nor a direct connection, polling is
         // not a delivery attempt. Check for a new carrier until expiry.
         const waiting = !item.handoff && D.waitingForRoute?.(peer);
-        const offer = !item.handoff && !item.meshOffered && item.env?.type === 'msg' &&
-          !item.env.isFile && item.env.payload && D.meshAvailable?.(item.ts, peer);
+        // Legacy meshOffered entries have no record of which contacts
+        // were asked, so keep their original one-batch limit.
+        const offer = !item.handoff && !item.meshOffered && !item.meshOffers?.some(o => o.held) && item.env?.type === 'msg' &&
+          !item.env.isFile && item.env.payload && D.meshAvailable?.(item.ts, peer, item.meshOffers);
         const exhausted = item.attempts >= cap || D.now() - item.ts > D.maxAge;
         if (waiting && !offer && !item.resetStatus && !exhausted) continue;
         if (!await D.permit(peer) || !alive(peer, item)) return;
@@ -102,7 +127,7 @@ export function createReliableOutbox(D) {
     item.resetStatus = true;
     return flush(peer);
   }
-  return { flush, retry, stop() { stopped = true; } };
+  return { flush, retry, meshResult, stop() { stopped = true; } };
 }
 
 export function createAppOutbox(D) {

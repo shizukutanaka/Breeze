@@ -151,7 +151,9 @@ export function createServerHints(deps) {
     updateHostHint();
     updatePushHint();
     const c = deps.getActiveContact();
-    const queued = c?.pubB64 ? deps.queuedFor(c.pubB64) : 0;
+    const queue = c?.pubB64 ? deps.queuedFor(c.pubB64) : [];
+    const pending = Array.isArray(queue) ? queue.filter(item => !item.failed && !item.handoff) : [];
+    const queued = typeof queue === 'number' ? queue : pending.length;
     // An invite adds the host, but cannot establish a direct connection.
     // Offer pairing before a guest has to send a message into an empty outbox.
     const guest = deps.isNoDefault() && deps.roomJoined() && !c?.sigPub;
@@ -166,7 +168,9 @@ export function createServerHints(deps) {
     if (!stuck && !needsPairing) { if (hint) hint.el.classList.add('hidden'); return; }
     if (!ensureHint()) return;
     const paired = !!(c.sigPub || c.offlinePairing?.state === 'paired');
-    hint.text.textContent = stuck ? deps.t('deliveryHintText', String(queued), c.name || '') : deps.t('gateJoinedRoomLabel', c.name || '');
+    const accepted = pending.filter(item => item.meshOffers?.some(o => o.held)).length;
+    const key = accepted ? 'deliveryHintAccepted' : 'deliveryHintText';
+    hint.text.textContent = stuck ? deps.t(key, String(queued), c.name || '', String(accepted)) : deps.t('gateJoinedRoomLabel', c.name || '');
     hint.btn.textContent = deps.t(paired ? 'deliveryHintConnect' : 'deliveryHintAction');
     hint.el.classList.remove('hidden');
   }

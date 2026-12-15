@@ -1,14 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createAppOutbox } from '../src/app/outbox.js';
+import { createMeshRelay } from '../src/app/mesh-relay.js';
 import { encodeExpiry } from '../src/app/disappearing.js';
 import { outboxWorld, NOW, PEER, ME } from './helpers/outbox-world.js';
 
 describe('reliable outbox', () => {
   it('waits offline, offers only ciphertext once, and keeps the original for confirmed delivery', async () => {
-    let carrier = false;
-    const offerMesh = vi.fn(async () => true);
-    const w = outboxWorld({ meshAvailable: () => carrier, offerMesh });
+    const relay = createMeshRelay();
+    const carrier = { connected: false, dc: { readyState: 'open', send: vi.fn() } };
+    const holders = { Bob: carrier };
+    const offerMesh = vi.fn((contact, payload, ts) => relay.sendRequest('Bob', carrier, contact, payload, ts));
+    const w = outboxWorld({
+      meshAvailable: (_, pub, offers) => relay.candidates(holders, pub, offers).length,
+      offerMesh,
+    });
     w.peer.connected = false;
     w.item.env = { type: 'msg', ts: NOW, payload: 'original' };
     for (let i = 0; i < 10; i++) {
@@ -17,12 +23,16 @@ describe('reliable outbox', () => {
     }
     expect(w.item.attempts).toBe(0);
     expect(offerMesh).not.toHaveBeenCalled();
-    carrier = true;
+    carrier.connected = true;
     await w.flush();
     await w.flush();
     expect(offerMesh).toHaveBeenCalledTimes(1);
-    expect(offerMesh).toHaveBeenCalledWith({ id: PEER.slice(0, 12), pubB64: PEER }, 'original', NOW);
-    expect(w.snapshots.at(-1)[0][1][0].meshOffered).toBe(true);
+    expect(offerMesh).toHaveBeenCalledWith({ id: PEER.slice(0, 12), pubB64: PEER, offers: [{ pub: 'Bob' }] }, 'original', NOW);
+    expect(w.snapshots.at(-1)[0][1][0].meshOffers).toEqual([{ pub: 'Bob' }]);
+    expect(w.item.meshOffers[0].held).toBeUndefined();
+    expect(JSON.parse(carrier.dc.send.mock.calls[0][0])).toEqual({
+      type: 'peer_relay_request', targetId: PEER.slice(0, 12), payload: 'original', ts: NOW, report: true,
+    });
     expect(w.records.get(w.item.meta.msgId).ack).toBeUndefined();
     expect(w.records.get(w.item.meta.msgId).dep).toBeUndefined();
     expect(w.queue.get(PEER)).toHaveLength(1);
@@ -31,6 +41,71 @@ describe('reliable outbox', () => {
     expect(w.peer.dc.send).toHaveBeenCalledWith(JSON.stringify(w.item.env));
     expect(w.records.get(w.item.meta.msgId).ack).toBe(true);
     expect(w.queue.get(PEER)).toHaveLength(0);
+  });
+
+  it('matches pickup to the offered carrier, target and time, with no delivery or mailbox credit', async () => {
+    const onPickup = vi.fn();
+    const w = outboxWorld({ onPickup });
+    w.item.meshOffers = [{ pub: 'Bob' }];
+    const result = { ts: NOW, targetId: PEER.slice(0, 12), held: true };
+    await w.delivery.meshResult('Eve', result);
+    await w.delivery.meshResult('Bob', { ...result, targetId: 'other' });
+    await w.delivery.meshResult('Bob', { ...result, ts: NOW + 1 });
+    await w.delivery.meshResult('Bob', { ...result, held: 'yes' });
+    expect(onPickup).not.toHaveBeenCalled();
+    expect(w.item.meshOffers[0].held).toBeUndefined();
+    await w.delivery.meshResult('Bob', result);
+    await w.delivery.meshResult('Bob', result);
+    expect(onPickup).toHaveBeenCalledTimes(1);
+    expect(onPickup).toHaveBeenCalledWith(PEER);
+    expect(w.snapshots.at(-1)[0][1][0].meshOffers).toEqual([{ pub: 'Bob', held: true }]);
+    expect(w.queue.get(PEER)).toHaveLength(1);
+    expect(w.records.get(w.item.meta.msgId).ack).toBeUndefined();
+    expect(w.records.get(w.item.meta.msgId).dep).toBeUndefined();
+  });
+
+  it('ignores late pickup results for expired messages', async () => {
+    const onPickup = vi.fn();
+    const w = outboxWorld({ onPickup });
+    w.item.meta.disappearAt = NOW + 1;
+    w.item.meshOffers = [{ pub: 'Bob' }];
+    w.advance(1);
+    await w.delivery.meshResult('Bob', { ts: NOW, targetId: PEER.slice(0, 12), held: true });
+    expect(w.item.meshOffers).toEqual([{ pub: 'Bob' }]);
+    expect(onPickup).not.toHaveBeenCalled();
+  });
+
+  it('can offer again after a previously declining carrier resumes', async () => {
+    const relay = createMeshRelay();
+    const bob = { connected: true, dc: { readyState: 'open', send: vi.fn() } };
+    const w = outboxWorld({
+      peer: pub => pub === 'Bob' ? bob : null,
+      meshAvailable: (_, pub, offers) => relay.candidates({ Bob: bob }, pub, offers).length,
+      offerMesh: (contact, payload, ts) => relay.sendRequest('Bob', bob, contact, payload, ts),
+    });
+    w.item.env = { type: 'msg', ts: NOW, payload: 'original' };
+    await w.flush();
+    const result = { ts: NOW, targetId: PEER.slice(0, 12), held: false };
+    await w.delivery.meshResult('Bob', result);
+    await w.flush();
+    expect(bob.dc.send).toHaveBeenCalledTimes(1);
+    expect(bob.relayPaused).toBe(true);
+    bob.relayPaused = false;
+    await w.flush();
+    expect(bob.dc.send).toHaveBeenCalledTimes(2);
+    await w.delivery.meshResult('Bob', { ...result, held: true });
+    expect(w.item.meshOffers).toHaveLength(1);
+    expect(w.item.meshOffers[0].held).toBe(true);
+    expect(w.item.attempts).toBe(0);
+  });
+
+  it.each([{ meshOffered: true }, { meshOffers: [{ pub: 'Bob', held: true }] }])('does not expand old or accepted offers after restart: %o', async saved => {
+    const offerMesh = vi.fn();
+    const w = outboxWorld({ peer: () => null, meshAvailable: () => true, offerMesh });
+    Object.assign(w.item, saved, { env: { type: 'msg', ts: NOW, payload: 'original' } });
+    await w.flush();
+    expect(offerMesh).not.toHaveBeenCalled();
+    expect(w.queue.get(PEER)).toHaveLength(1);
   });
 
   it('persists a manual retry while the only peer is still pairing', async () => {

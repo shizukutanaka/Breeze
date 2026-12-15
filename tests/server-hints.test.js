@@ -183,6 +183,24 @@ describe('createServerHints factory', () => {
     }
   });
 
+  it('counts confirmed pickups per conversation without counting failures or mailbox deposits', () => {
+    const { deps, chatCol, state } = makeDeps();
+    const hints = createServerHints(deps);
+    globalThis.document = { createElement: () => fakeEl() };
+    try {
+      state.queued = [{ meshOffers: [{ held: true }, { held: true }] }, { meshOffers: [{ held: false }] }, { failed: true }, { handoff: 'deposited' }];
+      hints.updateDeliveryHint();
+      const label = chatCol.children[0].children[0];
+      expect(label.textContent).toBe('deliveryHintAccepted:2,Alice,1');
+      state.contact = { name: 'Bob', pubB64: 'BOB' };
+      state.queued = [{ meshOffered: true }];
+      hints.updateDeliveryHint();
+      expect(label.textContent).toBe('deliveryHintText:1,Bob,0');
+    } finally {
+      delete globalThis.document;
+    }
+  });
+
   it('once paired, the delivery hint offers connection codes instead', () => {
     const { deps, chatCol, state } = makeDeps();
     state.contact = { pubB64: 'PUB', name: 'Alice', home: [], sigPub: 'SIG' };
@@ -305,7 +323,8 @@ describe('index.html wiring', () => {
     expect(html).toContain('refreshSignalPolls(); _updateDeliveryHint();');
   });
   it('EN keys exist in the inline English table', () => {
-    expect(html).toContain("deliveryHintText: 'Delivery to {1} is unconfirmed ({0} queued). Breeze can ask connected contacts to carry encrypted messages.");
+    expect(html).toContain("deliveryHintText: 'Delivery to {1} is unconfirmed ({0} queued). Keep Breeze open to retry automatically.");
+    expect(html).toContain("deliveryHintAccepted: 'Delivery to {1} is unconfirmed ({0} queued). A relay accepted {2}. No need to resend.");
     expect(html).toContain("deliveryHintAction: 'Pair in person'");
     expect(html).toContain("deliveryHintConnect: 'Exchange connection codes'");
     expect(html).toContain("hostWaitText: 'Your room is open.");
@@ -332,6 +351,7 @@ describe('locale keys', () => {
     for (const f of files) {
       const loc = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
       expect(loc.deliveryHintText, f).toBeTruthy();
+      expect(loc.deliveryHintAccepted, f).toContain('{2}');
       expect(loc.deliveryHintAction, f).toBeTruthy();
       expect(loc.deliveryHintConnect, f).toBeTruthy();
       expect(loc.hostWaitText, f).toBeTruthy();
@@ -349,7 +369,8 @@ describe('locale keys', () => {
     expect(ja.deliveryHintAction).toBe('対面ペアリング');
     expect(ja.deliveryHintConnect).toBe('接続コードを交換');
     expect(ja.deliveryHintText).toContain('{1}さんへの配達確認待ち（{0}件）');
-    expect(ja.deliveryHintText).toContain('近くにいる場合は直接つないでください');
+    expect(ja.deliveryHintText).toContain('Breezeを開いておくと自動で再試行します');
+    expect(ja.deliveryHintAccepted).toContain('うち{2}件は中継端末が受け付けました');
     expect(ja.hostWaitAction).toBe('対面ペアリング');
     expect(ja.pushGuideBtn).toBe('自分でサーバーを運用しています');
     expect(ja.pushOffRoomBtn).toBe('自分のサーバーを追加する');

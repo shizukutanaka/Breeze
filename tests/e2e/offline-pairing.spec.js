@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, enableDirectConnections, readMessages } from './helpers.mjs';
+import { createIdentity, enableDirectConnections, readMessages, readOutbox } from './helpers.mjs';
 import jsQR from 'jsqr';
 
 const readContact = (page, peer) => page.evaluate(peer => new Promise((resolve, reject) => {
@@ -13,16 +13,6 @@ const readContact = (page, peer) => page.evaluate(peer => new Promise((resolve, 
   };
 }), peer);
 const direct = page => page.evaluate(() => JSON.parse(localStorage.getItem('brz-p2p-direct') || '{}').directAck || 0);
-const readOutbox = page => page.evaluate(() => new Promise((resolve, reject) => {
-  const req = indexedDB.open('breeze-messenger');
-  req.onerror = () => reject(req.error);
-  req.onsuccess = () => {
-    const db = req.result, tx = db.transaction('settings', 'readonly');
-    const get = tx.objectStore('settings').get('outbox');
-    tx.oncomplete = () => { resolve(get.result || {}); db.close(); };
-    tx.onerror = () => reject(tx.error);
-  };
-}));
 async function send(from, to, text) {
   const before = await direct(from);
   await from.locator('#msg-input').fill(text); await from.locator('#b-msg-send').click();
