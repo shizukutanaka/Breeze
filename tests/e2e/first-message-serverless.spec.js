@@ -376,11 +376,35 @@ test('offline relay falls back after a refusal and resumes without duplicate del
     await holder.page.locator('#b-msg-settings').click();
     const count = holder.page.locator('[data-mesh-relay-held]');
     await expect(count).toHaveText(/: 0$/);
-    await holder.page.locator('[data-setting="mesh-relay-persist"]').check();
+    const persist = holder.page.locator('[data-setting="mesh-relay-persist"]');
+    await expect(persist).not.toBeChecked();
     await holder.page.locator('#b-settings-back').click();
     await pair(sender, holder);
     await holder.page.locator('#b-msg-settings').click();
     await expect(count).toHaveText(/: 1$/, { timeout: 12_000 });
+    await selectRecipient();
+    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('うち1件は中継端末が受け付けました');
+
+    // B closes before meeting C. A must recover the same ciphertext
+    // when the two reconnect, even after both have restarted.
+    const beforeRestart = (await readOutbox(sender.page))[recipient.pub][0];
+    await holder.page.reload();
+    await holder.page.locator('#b-msg-settings').click();
+    await expect(count).toHaveText(/: 0$/);
+    await persist.check();
+    await holder.page.locator('#b-settings-back').click();
+    await sender.page.reload();
+    for (const [phone, name] of [[sender, 'Bob'], [holder, 'Alice']]) {
+      await phone.page.locator('#msg-contacts .contact').filter({ hasText: name }).click();
+      await phone.page.locator('#msg-input').fill('/rendezvous');
+      await phone.page.locator('#msg-input').press('Enter');
+    }
+    await connect(sender, holder);
+    await holder.page.locator('#b-msg-settings').click();
+    await expect(count).toHaveText(/: 1$/, { timeout: 15_000 });
+    await expect.poll(async () => (await readOutbox(sender.page))[recipient.pub][0].meshOffers)
+      .toEqual(beforeRestart.meshOffers);
+    expect((await readOutbox(sender.page))[recipient.pub][0].env).toEqual(beforeRestart.env);
     await selectRecipient();
     await expect(sender.page.locator('#msg-delivery-hint')).toContainText('うち1件は中継端末が受け付けました');
     const enabled = holder.page.locator('[data-setting="mesh-relay-enabled"]');

@@ -8587,7 +8587,8 @@ async function initMessenger(dbName) {
         peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, stat: _p2pDirectStat,
         permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && c.pubB64 === pub && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
         canRelay: () => !_isOffline && (globalThis.__brzApiReady?.() ?? !!API),
-        meshAvailable: (ts, pub, offers) => correctedNow() - ts < MS.HOUR && _meshRelay?.candidates(peers, pub, offers).length,
+        meshFresh: ts => correctedNow() - ts < MS.HOUR,
+        meshAvailable: (ts, pub, offers) => _meshRelay?.candidates(peers, pub, offers).length,
         onPickup: pub => { if (activeContact?.pubB64 === pub) _updateDeliveryHint(); },
         offerMesh: (contact, encrypted, ts) => _offerPeerRelay(contact, encrypted, ts),
         homeMetadata: () => _settings.relays?.length ? { fromRelays: _myHomeWire() } : {},
@@ -12677,7 +12678,8 @@ async function initMessenger(dbName) {
           }
           // v3 Peer Relay: request to hold message for offline peer
           if (msg.type === 'peer_relay_request') { handlePeerRelayRequest(contact, e.data, peerState, msg); return; }
-          if (msg.type === 'peer_relay_result') { await _outboxDelivery?.meshResult(contact.pubB64, msg); return; }
+          if (msg.type === 'peer_relay_check') { _meshRelay?.checkPickup(contact, peerState, msg); return; }
+          if (msg.type === 'peer_relay_result') { if (peers[contact.pubB64]?.dc === ch) await _outboxDelivery?.meshResult(contact.pubB64, msg); return; }
           if (msg.type === 'peer_relay_ready') { peerState.relayPaused = false; return; }
           // v3 Peer Relay: delivery of held message
           if (msg.type === 'peer_relay_deliver') {
@@ -13569,10 +13571,8 @@ async function initMessenger(dbName) {
   // TURN CREDENTIALS — available to all users
   // TURN CREDENTIAL — available to all users for NAT traversal
 
-  // v3: PEER RELAY — All users relay for each other. ANTENNA_PLAN stage 1
-  // moves queue ownership, consent, limits and optional IndexedDB persistence
-  // into src/app/mesh-relay.js; index.html only wires the live settings and the
-  // DataChannel endpoints. The mailbox/outbox path remains the delivery guarantee.
+  // mesh-relay.js owns consent, storage and pickup checks. Delivery
+  // still depends on the sender's outbox and mailbox.
   const _meshRelay = globalThis.__breezeMeshRelay?.createMeshRelay({
     ttlMs: MS.HOUR,
     enabled: () => _settings.peerRelayEnabled !== false,

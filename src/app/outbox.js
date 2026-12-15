@@ -1,18 +1,53 @@
 export function createReliableOutbox(D) {
   const flights = new Map();
+  // A pickup receipt can outlive a memory-only copy. Check each receipt
+  // once per new channel, without persisting any connection state.
+  const checks = new WeakMap();
   const cap = 5;
   let stopped = false;
   const alive = (peer, item) => !stopped && D.queue.get(peer)?.includes(item);
   const expired = item => D.expired(item.meta, D.now());
+  const meshFresh = D.meshFresh ?? (() => true);
   const backoff = attempts => D.retryMs * 2 ** Math.min(Math.max(attempts - 1, 0), 3);
+
+  function channelChecks(dc) {
+    if (!checks.has(dc)) checks.set(dc, new WeakMap());
+    return checks.get(dc);
+  }
+
+  function needsCheck(offer) {
+    // A reconnect may also have interrupted the reply to a restore.
+    const interrupted = offer.restore && offer.held === undefined;
+    if (!offer.held && !interrupted) return false;
+    const p = D.peer(offer.pub);
+    return p?.connected && !p.pairingPending && !p.relayPaused && p.dc?.readyState === 'open' &&
+      !checks.get(p.dc)?.has(offer);
+  }
+
+  function canOffer(item) {
+    return !item.meshOffers?.some(o => o.held) || item.meshOffers.some(o => o.restore && o.held === false);
+  }
+
+  function checkPickups(peer, item) {
+    for (const offer of item.meshOffers) {
+      if (!needsCheck(offer)) continue;
+      const { dc } = D.peer(offer.pub);
+      try {
+        dc.send(JSON.stringify({ type: 'peer_relay_check', targetId: peer.slice(0, 12), ts: item.ts }));
+        channelChecks(dc).set(offer, 'pending');
+      } catch (e) { D.log(e); }
+    }
+  }
 
   // Offer only a previously encrypted, persisted copy. A carrier cannot
   // settle an outbox item: that still takes a direct ACK or mailbox deposit.
   async function offerToMesh(peer, item) {
-    if (!await D.persist() || !alive(peer, item) || expired(item) || item.meshOffers?.some(o => o.held)) return;
     try {
+      if (!await D.persist() || !alive(peer, item) || expired(item) || !meshFresh(item.ts)) return;
       item.meshOffers ??= [];
+      if (!canOffer(item)) return;
       const contact = { id: peer.slice(0, 12), pubB64: peer, offers: item.meshOffers };
+      if (item.meshOffers.some(o => o.restore)) contact.restoreAge = Math.max(0, D.now() - item.ts);
       if (await D.offerMesh(contact, item.env.payload, item.ts) && alive(peer, item)) {
         await D.persist();
       }
@@ -24,20 +59,27 @@ export function createReliableOutbox(D) {
   async function meshResult(holder, msg) {
     if (stopped || typeof msg.held !== 'boolean' || !Number.isSafeInteger(msg.ts)) return;
     const carrier = D.peer(holder);
-    if (!carrier || carrier.pairingPending) return;
+    if (!carrier?.connected || carrier.pairingPending || carrier.dc?.readyState !== 'open') return;
     for (const [peer, items] of D.queue) {
       if (peer.slice(0, 12) !== msg.targetId) continue;
       const item = items.find(m => m.ts === msg.ts);
-      if (!item || item.failed || item.handoff || expired(item)) continue;
+      if (!item || item.failed || item.handoff || expired(item) || !meshFresh(item.ts)) continue;
       const offer = item.meshOffers?.find(o => o.pub === holder);
-      if (!offer || offer.held !== undefined) continue;
+      if (!offer) continue;
+      const status = channelChecks(carrier.dc);
+      const checked = msg.check === true;
+      if (checked ? status.get(offer) !== 'pending' : offer.held !== undefined) continue;
+      status.set(offer, 'checked');
+      if (offer.held === msg.held) return;
       offer.held = msg.held;
-      if (msg.held) {
-        D.onPickup?.(peer);
-      } else {
-        carrier.relayPaused = true;
+      if (msg.held) delete offer.restore;
+      else {
+        if (checked) offer.restore = true;
+        if (!checked || msg.paused) carrier.relayPaused = true;
       }
+      if (msg.held || checked) D.onPickup?.(peer);
       try { await D.persist(); } catch (e) { D.log(e); }
+      if (checked && !msg.held && !carrier.relayPaused) return flush(peer);
       return;
     }
   }
@@ -58,10 +100,12 @@ export function createReliableOutbox(D) {
         const waiting = !item.handoff && D.waitingForRoute?.(peer);
         // Legacy meshOffered entries have no record of which contacts
         // were asked, so keep their original one-batch limit.
-        const offer = !item.handoff && !item.meshOffered && !item.meshOffers?.some(o => o.held) && item.env?.type === 'msg' &&
-          !item.env.isFile && item.env.payload && D.meshAvailable?.(item.ts, peer, item.meshOffers);
+        const eligible = !item.handoff && !item.meshOffered && item.env?.type === 'msg' &&
+          !item.env.isFile && item.env.payload && meshFresh(item.ts);
+        const check = eligible && waiting && item.meshOffers?.some(needsCheck);
+        const offer = eligible && canOffer(item) && D.meshAvailable?.(item.ts, peer, item.meshOffers);
         const exhausted = item.attempts >= cap || D.now() - item.ts > D.maxAge;
-        if (waiting && !offer && !item.resetStatus && !exhausted) continue;
+        if (waiting && !check && !offer && !item.resetStatus && !exhausted) continue;
         if (!await D.permit(peer) || !alive(peer, item)) return;
         if (item.resetStatus) {
           await D.status(peer, item, 'sent');
@@ -79,6 +123,7 @@ export function createReliableOutbox(D) {
           continue;
         }
         if (!item.handoff) {
+          if (check && !expired(item) && meshFresh(item.ts)) checkPickups(peer, item);
           if (offer) await offerToMesh(peer, item);
           if (waiting || !alive(peer, item) || expired(item)) continue;
           item.attempts = (item.attempts || 0) + 1;

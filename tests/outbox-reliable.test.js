@@ -75,6 +75,101 @@ describe('reliable outbox', () => {
     expect(onPickup).not.toHaveBeenCalled();
   });
 
+  it('checks an accepted pickup once on each new channel and restores only a missing copy', async () => {
+    const relay = createMeshRelay();
+    const sent = [];
+    const channel = () => ({ readyState: 'open', send: raw => sent.push(JSON.parse(raw)) });
+    const bob = { connected: true, dc: channel() };
+    const other = { connected: true, dc: { readyState: 'open', send: vi.fn() } };
+    const peers = { Other: other, Bob: bob };
+    const w = outboxWorld({
+      peer: pub => peers[pub],
+      meshAvailable: (_, pub, offers) => relay.candidates(peers, pub, offers).length,
+      offerMesh: (contact, payload, ts) => {
+        const candidates = relay.candidates(peers, contact.pubB64, contact.offers);
+        for (const [pub, peer] of candidates) relay.sendRequest(pub, peer, contact, payload, ts);
+        return candidates.length > 0;
+      },
+    });
+    w.item.env = { type: 'msg', ts: NOW, payload: 'original' };
+    w.item.meshOffers = [{ pub: 'Bob' }];
+    const targetId = PEER.slice(0, 12);
+    const result = { ts: NOW, targetId, held: true };
+    const missing = { ...result, check: true, held: false, paused: false };
+    await w.delivery.meshResult('Bob', result);
+    await w.delivery.meshResult('Bob', missing);
+    await w.flush();
+    expect(sent).toHaveLength(0);
+    bob.dc = channel();
+    await w.flush();
+    await w.flush();
+    expect(sent).toEqual([{ type: 'peer_relay_check', ts: NOW, targetId }]);
+    await w.delivery.meshResult('Bob', { ...result, check: true });
+    await w.delivery.meshResult('Bob', missing);
+    await w.flush();
+    expect(sent).toHaveLength(1);
+    bob.dc = channel();
+    await w.flush();
+    expect(sent[1]).toEqual(sent[0]);
+    w.advance(500);
+    await w.delivery.meshResult('Bob', missing);
+    expect(sent).toHaveLength(3);
+    await w.flush();
+    await w.flush();
+    expect(sent).toHaveLength(3);
+    expect(sent[2]).toEqual({ type: 'peer_relay_request', targetId, payload: 'original', ts: NOW, report: true, restoreAge: 500 });
+    // Lose the restore receipt. A new connection asks for status only.
+    bob.dc = channel();
+    await w.flush();
+    expect(sent[3]).toEqual(sent[0]);
+    await w.delivery.meshResult('Bob', { ...result, check: true });
+    await w.delivery.meshResult('Bob', result);
+    await w.flush();
+    expect(sent).toHaveLength(4);
+    expect(other.dc.send).not.toHaveBeenCalled();
+    expect(w.item.meshOffers).toEqual([{ pub: 'Bob', held: true }]);
+    expect(w.item.attempts).toBe(0);
+    expect(w.D.encrypt).not.toHaveBeenCalled();
+    expect(w.queue.get(PEER)).toHaveLength(1);
+  });
+
+  it('restores an existing holder without adding contacts when another holder is offline', async () => {
+    const relay = createMeshRelay();
+    const bob = { connected: true, dc: { readyState: 'open', send: vi.fn() } };
+    const peers = { Bob: bob, Other: { connected: true, dc: { readyState: 'open', send: vi.fn() } } };
+    const w = outboxWorld({
+      peer: pub => peers[pub],
+      meshAvailable: (_, pub, offers) => relay.candidates(peers, pub, offers).length,
+      offerMesh: (contact, payload, ts) => relay.sendRequest('Bob', bob, contact, payload, ts),
+    });
+    w.item.env = { type: 'msg', ts: NOW, payload: 'original' };
+    w.item.meshOffers = [{ pub: 'Bob', held: true }, { pub: 'Offline', held: true }];
+    await w.flush();
+    await w.delivery.meshResult('Bob', { ts: NOW, targetId: PEER.slice(0, 12), check: true, held: false, paused: true });
+    await w.flush();
+    expect(bob.dc.send).toHaveBeenCalledTimes(1);
+    expect(relay.candidates(peers, PEER, w.item.meshOffers)).toEqual([]);
+    bob.relayPaused = false;
+    expect(relay.candidates(peers, PEER, w.item.meshOffers).map(([pub]) => pub)).toEqual(['Bob']);
+    await w.flush();
+    expect(JSON.parse(bob.dc.send.mock.calls[1][0])).toMatchObject({ restoreAge: 0, payload: 'original' });
+  });
+
+  it.each(['expired', 'blocked', 'pairing', 'closed', 'too old'])('skips pickup checks when %s', async reason => {
+    const bob = { connected: true, pairingPending: reason === 'pairing',
+      dc: { readyState: reason === 'closed' ? 'closed' : 'open', send: vi.fn() } };
+    const w = outboxWorld({
+      peer: pub => pub === 'Bob' ? bob : null,
+      meshFresh: () => reason !== 'too old',
+      permit: async () => reason !== 'blocked',
+    });
+    w.item.env = { type: 'msg', ts: NOW, payload: 'original' };
+    w.item.meshOffers = [{ pub: 'Bob', held: true }];
+    if (reason === 'expired') w.item.meta.disappearAt = NOW;
+    await w.flush();
+    expect(bob.dc.send).not.toHaveBeenCalled();
+  });
+
   it('can offer again after a previously declining carrier resumes', async () => {
     const relay = createMeshRelay();
     const bob = { connected: true, dc: { readyState: 'open', send: vi.fn() } };

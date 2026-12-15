@@ -102,12 +102,15 @@ export function createMeshRelay(D = {}) {
   let expiryTimer;
 
   // Count distinct contacts across the life of the message, including
-  // silent older clients. Only retry a previous contact after a refusal.
+  // silent older clients. A missing copy gets first chance at the same holder.
   function candidates(peers, recipient, offers = []) {
     const target = peers[recipient];
     if (target?.connected && target.dc?.readyState === 'open') return [];
-    return Object.entries(peers).filter(([pub, peer]) => {
-      if (pub === recipient || !peer.connected || peer.pairingPending || peer.relayPaused || peer.dc?.readyState !== 'open') return false;
+    const available = Object.entries(peers).filter(([pub, peer]) =>
+      pub !== recipient && peer.connected && !peer.pairingPending && !peer.relayPaused && peer.dc?.readyState === 'open');
+    const restore = available.filter(([pub]) => offers.some(o => o.pub === pub && o.restore));
+    if (!restore.length && offers.some(o => o.held)) return [];
+    return (restore.length ? restore : available).filter(([pub]) => {
       const previous = offers.find(o => o.pub === pub);
       return previous ? previous.held === false : offers.length < 3;
     });
@@ -118,11 +121,12 @@ export function createMeshRelay(D = {}) {
     const index = offers?.findIndex(o => o.pub === pub);
     if (offers && index < 0 && offers.length >= 3) return false;
     const request = { type: 'peer_relay_request', targetId, payload, ts };
+    if (offers?.[index]?.restore) request.restoreAge = contact.restoreAge;
     if (flags) request.flags = flags;
     if (offers) request.report = true;
     peer.dc.send(JSON.stringify(request));
     if (offers && index < 0) offers.push({ pub });
-    else if (offers) offers[index] = { pub };
+    else if (offers) delete offers[index].held;
     return true;
   }
 
@@ -135,6 +139,17 @@ export function createMeshRelay(D = {}) {
     try {
       peer.dc.send(JSON.stringify({ type: 'peer_relay_result', targetId: request.targetId, ts: request.ts, held: result.held }));
     } catch (e) { dbg(e, 'mesh-relay-result'); }
+  }
+
+  function checkPickup(contact, peer, request) {
+    const { targetId, ts } = request;
+    if (!validTargetId(targetId) || !Number.isSafeInteger(ts) || ts <= 0) return;
+    const held = prune(queues.get(targetId)).some(e => !e.groupId && e.from === contact.id && e.sentAt === ts);
+    const paused = !enabled();
+    if (!held && paused) peer.refusedPickup = true;
+    try {
+      peer.dc.send(JSON.stringify({ type: 'peer_relay_result', targetId, ts, check: true, held, paused }));
+    } catch (e) { dbg(e, 'mesh-relay-check'); }
   }
 
   // Only one wakeup per batch. A tab resuming after sleep prunes by the
@@ -233,7 +248,11 @@ export function createMeshRelay(D = {}) {
     // Keep the sender's timestamp separately for the recipient's message
     // ID and authenticated expiry. Old snapshots only have ts.
     if (req.ts !== undefined && (!Number.isSafeInteger(req.ts) || req.ts <= 0)) return { held: false, reason: 'ts' };
-    const ts = req.groupId ? Math.min(req.ts, now()) : now();
+    // Count time already spent in transit against a restored copy,
+    // even when the two devices' wall clocks disagree.
+    const age = req.restoreAge ?? 0;
+    if (!Number.isSafeInteger(age) || age < 0 || age >= ttlMs) return { held: false, reason: 'expired' };
+    const ts = req.groupId ? Math.min(req.ts, now()) : now() - age;
     if (!validTs(ts)) return { held: false, reason: 'ts' };
     const from = req.groupId ? req.from : contact?.id;
     if (typeof from !== 'string' || !from || from.length > 64) return { held: false, reason: 'from' };
@@ -324,7 +343,7 @@ export function createMeshRelay(D = {}) {
   function totalCount() { let n = 0; for (const entries of queues.values()) n += prune(entries).length; return n; }
 
   return {
-    accept, drain, dropTarget, load, policyChanged, candidates, sendRequest, reportPickup,
+    accept, drain, dropTarget, load, policyChanged, candidates, sendRequest, reportPickup, checkPickup,
     resetMemory() { clearTimeout(expiryTimer); queues.clear(); },
     async flush() { await writeChain; },
     count(targetId) { return prune(queues.get(targetId) || []).length; },

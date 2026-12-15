@@ -42,6 +42,47 @@ const target = 'target000001';
 const request = (payload = 'ciphertext', extra = {}) => JSON.stringify({ type: 'peer_relay_request', targetId: target, payload, ts: 123456, ...extra });
 
 describe('mesh relay factory (src/app/mesh-relay.js)', () => {
+  it('checks only the requesting sender’s live copy without touching it or returning the ciphertext', async () => {
+    const { relay, flags, clock, store } = harness({ persist: true, ttlMs: 1000 });
+    const replies = [];
+    const peer = { dc: { send: raw => replies.push(JSON.parse(raw)) } };
+    const query = { targetId: target, ts: 123456 };
+    relay.accept(sender, request());
+    await relay.flush();
+    relay.resetMemory();
+    await relay.load();
+    relay.checkPickup(sender, peer, query);
+    expect(replies[0]).toEqual({ type: 'peer_relay_result', ...query, check: true, held: true, paused: false });
+    relay.checkPickup({ id: 'other' }, peer, query);
+    relay.checkPickup(sender, peer, { ...query, ts: 123457 });
+    relay.checkPickup(sender, peer, { ...query, targetId: 'other' });
+    expect(replies.slice(1).map(r => r.held)).toEqual([false, false, false]);
+    expect(relay.total()).toBe(1);
+    expect(store.state.writes).toBe(1);
+    clock.now += 1000;
+    flags.enabled = false;
+    relay.checkPickup(sender, peer, query);
+    expect(replies.at(-1)).toMatchObject({ held: false, paused: true });
+    flags.enabled = true;
+    await relay.policyChanged();
+    relay.resetMemory();
+  });
+
+  it('restores only the remaining lifetime even across different clocks and a further restart', async () => {
+    const { relay, clock } = harness({ persist: true, ttlMs: 1000 });
+    for (const restoreAge of [-1, '10', 1000, 1001]) {
+      expect(relay.accept(sender, request('bad', { restoreAge })).held).toBe(false);
+    }
+    expect(relay.accept(sender, request('original', { restoreAge: 900 })).held).toBe(true);
+    await relay.flush();
+    relay.resetMemory();
+    clock.now += 99;
+    expect(await relay.load()).toBe(1);
+    clock.now += 1;
+    expect(relay.count(target)).toBe(0);
+    relay.resetMemory();
+  });
+
   it('keeps unsent messages in order across a partial write and restart', async () => {
     const { relay, clock } = harness({ persist: true });
     for (const payload of ['one', 'two', 'three']) relay.accept(sender, request(payload));
