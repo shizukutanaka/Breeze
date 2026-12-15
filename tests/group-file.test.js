@@ -111,7 +111,7 @@ describe('sendGroupFile (fake deps)', () => {
       correctedNow: () => ++ts,
       lastTs: () => 0, setLastTs: () => {},
       myId: () => 'me', myName: () => 'Me',
-      sendGroupTransport: async (contact, wire, ts2, msgId, onEncrypted) => { calls.wires.push(wire); await onEncrypted(); return true; },
+      sendGroupTransport: async (contact, wire) => { calls.wires.push(wire); return true; },
       dbPut: async (store, rec) => { calls.stored.push([store, rec]); },
       dbGet: async () => null,
       appendMsg: (...a) => { calls.appended.push(a); },

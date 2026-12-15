@@ -63,12 +63,23 @@ const flights = new Set();
 export async function sendGroupFile(D, contact, file, retry) {
   let flight;
   try {
-    const snapshot = { ...contact };
+    const snapshot = retry ? await D.dbGet('contacts', contact.id) : { ...contact };
+    if (!snapshot?.isGroup || snapshot.blocked || snapshot.kicked) {
+      D.showToast(D.t('toastSendFail'), 'error');
+      return false;
+    }
+    const sender = D.myId();
+    if (snapshot.announceOnly && snapshot.createdBy !== sender && snapshot.relayCreatorId !== sender &&
+        !snapshot.admins?.includes(sender) && !snapshot.relayAdmins?.includes(sender)) {
+      D.showToast(D.t('toastAnnounceOnlySend'), 'error');
+      return false;
+    }
     const started = retry?.ts ?? D.correctedNow();
-    const policy = retry ? { meta: retry } : D.prepare ? await D.prepare(snapshot, '', started, 'file') : { meta: { msgId: D.myId() + ':' + started, ts: started } };
+    const policy = retry ? { meta: retry } : D.prepare ? await D.prepare(snapshot, '', started, 'file') : { meta: { msgId: sender + ':' + started, ts: started } };
     let clean;
     if (retry) {
-      if (retry.contactId !== contact.id || !retry.mine || retry.deleted) return false;
+      if (retry.contactId !== snapshot.id || !retry.mine || !retry.failed || retry.deleted ||
+          retry.msgId !== sender + ':' + started || expired(retry)) return false;
       clean = sanitizeGroupFile(JSON.parse(retry.fileData));
     } else {
       file = await D.compressImage(file);
@@ -80,27 +91,32 @@ export async function sendGroupFile(D, contact, file, retry) {
     let ts = started;
     if (!retry && !D.prepare && ts <= D.lastTs()) ts = D.lastTs() + 1;
     D.setLastTs(ts);
-    const msgId = retry?.msgId || D.myId() + ':' + ts;
+    const msgId = retry?.msgId || sender + ':' + ts;
     if (flights.has(msgId)) return false;
     flights.add(msgId); flight = msgId;
     const label = '📎 ' + clean.name;
     const fileData = JSON.stringify(clean);
-    if (expired(policy.meta)) return;
-    const wire = D.prepare ? encodeExpiry(groupTextForFile(clean), policy.meta, 'file') : groupTextForFile(clean);
+    if (expired(policy.meta) || D.myId() !== sender) return false;
+    const body = groupTextForFile(clean);
+    if (!body) { D.showToast(D.t('groupFileTooLarge'), 'error'); return false; }
+    const wire = encodeExpiry(body, policy.meta, 'file');
     const meta = { ...policy.meta, msgId, failed: true, senderName: D.myName() };
     const record = { ...meta, contactId: contact.id, text: label, mine: true, ts, fileData };
     if (!retry) {
       if (await D.dbPut('messages', record) === false) throw new Error('group file persistence failed');
       if (!D.activeId || D.activeId() === contact.id) D.appendMsg(label, true, ts, null, fileData, meta);
     }
-    const sent = await D.sendGroupTransport(snapshot, wire, ts, msgId, async (payload, authorFields, keys) => {
-      if (!retry?.groupRetry && await D.dbPut('messages', { ...record, groupRetry: { payload, authorFields, keys } }) === false) throw new Error('group file retry persistence failed');
-    }, policy.meta, undefined, true, retry?.groupRetry);
+    // After redistribution peers may no longer have the old message key. Retry
+    // the durable bytes at the current ratchet position, keeping ID and expiry.
+    const sent = await D.sendGroupTransport(snapshot, wire, ts, msgId, null, policy.meta,
+      () => D.myId() === sender && !expired(policy.meta), true, undefined, { redistribute: !!retry });
     await D.updateMsgStatus(ts, sent ? 'deposited' : 'failed', contact.id, msgId);
     if (!sent) D.showToast(D.t('toastSendFail'), 'error');
-    contact.lastMsg = label; contact.lastMsgAt = ts;
     const stored = await D.dbGet('contacts', contact.id).catch(() => null);
-    if (stored) { stored.lastMsg = label; stored.lastMsgAt = ts; stored.lastDisappearAt = policy.meta.disappearAt; await D.dbPut('contacts', stored); }
+    if (stored && !(stored.lastMsgAt > ts)) {
+      stored.lastMsg = label; stored.lastMsgAt = ts; stored.lastDisappearAt = policy.meta.disappearAt;
+      await D.dbPut('contacts', stored);
+    }
     D.renderContacts();
     return !!sent;
   } catch(e) { D.dbg(e, 'group-file-send'); D.showToast(D.t('toastSendFail'), 'error'); return false; }
