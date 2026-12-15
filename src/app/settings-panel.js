@@ -82,6 +82,7 @@ export function settingsPanelHtml(v) {
     + section(t('settingsBackup'),
       action('backup', 'archive', t('backupBtn'))
       + action('restore', 'arrow-down', t('restoreBtn'))
+      + action('backup-file', 'archive', t('backupFileBtn'))
       + action('restore-file', 'arrow-down', t('restoreFileBtn'))
       + check('auto-backup', 'check', t('autoBackupLabel'), v.autoBackup)
       + `<div class="settings-row settings-status-row">${ico('clock')}<span class="settings-row-label settings-status" data-autobackup-status>…</span></div>`

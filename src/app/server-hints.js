@@ -78,7 +78,7 @@ export function createServerHints(deps) {
       return;
     }
     const setup = deps.dom('msg-setup');
-    if (setup && banner.parentElement?.id === 'msg-main') setup.parentElement.insertBefore(banner, setup);
+    if (setup && banner.parentElement?.id === 'msg-main') setup.parentElement.insertBefore(banner, setup.nextSibling);
     banner.dataset.noDefault = '1'; banner.classList.remove('hidden'); banner.textContent = deps.t('serverNoDefault');
     banner.onclick = () => deps.onBannerClick();
   }
@@ -151,16 +151,22 @@ export function createServerHints(deps) {
     updateHostHint();
     updatePushHint();
     const c = deps.getActiveContact();
+    const queued = c?.pubB64 ? deps.queuedFor(c.pubB64) : 0;
+    // An invite adds the host, but cannot establish a direct connection.
+    // Offer pairing before a guest has to send a message into an empty outbox.
+    const guest = deps.isNoDefault() && deps.roomJoined() && !c?.sigPub;
     const stuck = deliveryStuck({
       isGroup: !!c?.isGroup, hasPub: !!c?.pubB64, mockOn: deps.isMock(),
       peerOpen: c?.pubB64 ? deps.peerOpen(c.pubB64) : false,
       relayCount: deps.relayCount(), contactHomes: c ? deps.contactHomes(c) : 0,
-      queued: c?.pubB64 ? deps.queuedFor(c.pubB64) : 0,
+      queued,
     });
-    if (!stuck) { if (hint) hint.el.classList.add('hidden'); return; }
+    const needsPairing = guest && c?.pubB64 && !c.isGroup && !deps.isMock() &&
+      !deps.peerOpen(c.pubB64) && !deps.relayCount() && !deps.contactHomes(c);
+    if (!stuck && !needsPairing) { if (hint) hint.el.classList.add('hidden'); return; }
     if (!ensureHint()) return;
     const paired = !!(c.sigPub || c.offlinePairing?.state === 'paired');
-    hint.text.textContent = deps.t('deliveryHintText', String(deps.queuedFor(c.pubB64)), c.name || '');
+    hint.text.textContent = stuck ? deps.t('deliveryHintText', String(queued), c.name || '') : deps.t('gateJoinedRoomLabel', c.name || '');
     hint.btn.textContent = deps.t(paired ? 'deliveryHintConnect' : 'deliveryHintAction');
     hint.el.classList.remove('hidden');
   }

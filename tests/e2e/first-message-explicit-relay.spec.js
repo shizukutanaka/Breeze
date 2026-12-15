@@ -9,7 +9,9 @@ import { test, expect } from '@playwright/test';
 import { startServer } from './server.mjs';
 import {
   seedConsent,
+  readMyPub,
   addServerViaGate,
+  confirmServer,
   createRandomIdentity,
   openAddContact,
 } from './helpers.mjs';
@@ -31,13 +33,46 @@ async function addAndOpenContact(page, pubB64) {
   await input.press('Enter');
   const contact = page.locator('#msg-contacts .contact:not(.self-card)');
   await expect(contact).toBeVisible();
-  await contact.click();
+  await expect(page.locator('#msg-input')).toBeVisible();
+  if (await page.evaluate(() => Notification.permission === 'default')) {
+    const explanation = page.getByRole('dialog', { name: 'Turn on notifications?' });
+    await explanation.getByRole('button', { name: 'Cancel', exact: true }).click();
+  }
 }
 
 async function say(page, text) {
   await page.locator('#msg-input').fill(text);
   await page.locator('#b-msg-send').click();
 }
+
+test('a group or bare alias invite points to server setup before creating an ID', async ({ page }) => {
+  await seedConsent(page);
+  for (const query of ['?join=group', '?add=@alice', '?join=group&add=Alice']) {
+    await page.goto(releaseServer.url + '/' + query);
+    const gate = page.locator('#msg-server-gate-panel');
+    await expect(gate).toBeVisible();
+    await expect(gate.locator('[data-i18n="gateServerDesc"]')).toBeVisible();
+    await expect(gate.locator('.server-gate-add')).toBeVisible();
+    await expect(gate.locator('.server-gate-join')).toBeHidden();
+    await expect(gate.locator('.server-gate-local')).toBeHidden();
+    await expect(gate.locator('#gate-customize')).toBeHidden();
+    expect(await readMyPub(page)).toBeFalsy();
+  }
+});
+
+test('adding a server after creating an ID still offers to invite a friend', async ({ page }) => {
+  await seedConsent(page);
+  await page.goto(releaseServer.url);
+  await page.locator('#msg-server-gate-panel .server-gate-local').click();
+  await page.locator('#b-msg-settings').click();
+  await page.locator('[data-action="add-relay"]').click();
+  const connectDialog = await confirmServer(page, releaseServer.url, releaseServer.relayId.fingerprint);
+  const invitePrompt = page.locator('dialog[open]').filter({ hasText: 'Server added' });
+  await expect(invitePrompt).toBeVisible({ timeout: 15_000 });
+  await invitePrompt.locator('button[value="cancel"]').click();
+  await expect(invitePrompt).toBeHidden();
+  await expect(connectDialog).toBeHidden();
+});
 
 test('distribution build: server gate -> add own relay -> pair -> first message and reply delivered', async ({ browser }) => {
   test.setTimeout(90_000);

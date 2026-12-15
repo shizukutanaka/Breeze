@@ -286,6 +286,13 @@ export function createOfflinePairing(D) {
         <div data-op="camera"></div><p data-op="status" role="status"></p><p data-op="fingerprint" class="mono"></p>
         <label><input type="checkbox" data-op="matches">${D.esc(D.t('opMatches'))}</label>
         <button class="btn btn-g btn-sm" data-op="confirm" disabled>${D.esc(D.t('opConfirm'))}</button>
+        <div data-op="next" hidden>
+          <div data-op="privacy" hidden>
+            <label><input type="checkbox" data-op="relay-only">${D.esc(D.t('relayOnly'))}</label>
+            <p class="settings-note">${D.esc(D.t('helpSetRelayOnly'))}</p>
+          </div>
+          <button class="btn btn-g" data-op="connect">${D.esc(D.t('deliveryHintConnect'))}</button>
+        </div>
         <button class="btn btn-o btn-sm" data-op="close">${D.esc(D.t('uiClose'))}</button>`);
       const el = key => dlg.querySelector(`[data-op="${key}"]`);
       for (const name of ['output', 'input']) {
@@ -303,19 +310,45 @@ export function createOfflinePairing(D) {
         try { await fn(); } catch(e) { D.log(e); el('status').textContent = D.t('opInvalid'); }
         finally { busy = false; if (!closed) el('confirm').disabled = !candidate || !el('matches').checked; }
       };
-      const load = () => run(async () => {
+      const reset = () => {
+        el('next').hidden = true; compare.hidden = true;
         candidate = null; el('matches').checked = false; el('fingerprint').textContent = '';
+        el('confirm').disabled = true;
+      };
+      const load = () => run(async () => {
+        reset();
         candidate = await inspect(el('input').value.trim());
         el('fingerprint').textContent = candidate.fingerprint; el('status').textContent = D.t('opCompare');
       });
       el('import').onclick = load;
-      el('input').oninput = () => { candidate = null; el('matches').checked = false; el('confirm').disabled = true; el('fingerprint').textContent = ''; };
+      el('input').oninput = reset;
       el('matches').onchange = () => { el('confirm').disabled = busy || !candidate || !el('matches').checked; };
       const compare = document.createElement('button'); compare.type = 'button'; compare.className = 'btn btn-o'; compare.textContent = D.t('safetyNumber'); compare.hidden = true; dlg.appendChild(compare);
       el('confirm').onclick = () => run(async () => {
         if (!candidate || !el('matches').checked) fail();
         const contact = await confirm(candidate); candidate = null; el('status').textContent = D.t('opConfirmed');
         compare.hidden = !D.compare; compare.onclick = async () => { try { dlg.close(); await D.compare?.(contact); } catch(e) { D.log(e); } };
+        if (closed || !D.connect || !pending(contact)) return;
+        // With no TURN server the default relay-only setting prevents direct
+        // pairing. Show the same explicit, browser-wide control as Settings.
+        const toggle = el('relay-only');
+        const connect = el('connect');
+        const localOnly = D.localOnly();
+        el('privacy').hidden = !localOnly;
+        toggle.checked = D.relayOnly();
+        connect.disabled = localOnly && toggle.checked;
+        toggle.onchange = () => {
+          D.setRelayOnly(toggle);
+          connect.disabled = D.relayOnly();
+        };
+        connect.onclick = () => run(async () => {
+          if (D.signal.aborted || closed) return;
+          dlg.close();
+          await D.connect(contact);
+        });
+        el('next').hidden = false;
+        (connect.disabled ? toggle : connect).focus({ preventScroll: true });
+        el('next').scrollIntoView({ block: 'center' });
       });
       el('copy').onclick = () => run(async () => { await navigator.clipboard.writeText(own.code); el('status').textContent = D.t('rvCopied'); });
       const canScan = !!D.qr?.startScan && typeof BarcodeDetector !== 'undefined';

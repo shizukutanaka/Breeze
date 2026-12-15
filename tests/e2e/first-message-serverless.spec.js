@@ -9,8 +9,8 @@ import { test, expect } from '@playwright/test';
 import { startServer } from './server.mjs';
 import {
   seedConsent,
+  readMyPub,
   createRandomIdentity,
-  enableDirectConnections,
   openAddContact,
 } from './helpers.mjs';
 
@@ -39,6 +39,102 @@ const readContact = (page, peer) => page.evaluate((peerPub) => new Promise((reso
   };
 }), peer);
 
+test('a new phone can restore a file from Settings without creating an account first', async ({ browser }) => {
+  const phone = { viewport: { width: 320, height: 568 }, locale: 'ja-JP', isMobile: true, hasTouch: true };
+  const source = await browser.newPage(phone);
+  const target = await browser.newPage(phone);
+  const pass = crypto.randomUUID();
+  try {
+    for (const page of [source, target]) {
+      await page.goto(releaseServer.url);
+      await page.locator('.consent-banner button').tap();
+    }
+    await source.locator('#msg-server-gate-panel .server-gate-local').tap();
+    await expect(source.locator('#msg-main')).toBeVisible();
+    const original = await readMyPub(source);
+    expect(original).toBeTruthy();
+    await source.locator('#b-msg-settings').tap();
+    await source.locator('[data-action="backup-file"]').tap();
+    await source.locator('dialog[open] .modal-input').fill(pass);
+    const download = source.waitForEvent('download');
+    await source.locator('dialog[open] [value="ok"]').tap();
+    const file = await (await download).path();
+
+    await target.locator('#gate-customize').tap();
+    await target.locator('#b-msg-setup-restore-toggle').tap();
+    expect(await readMyPub(target)).toBeFalsy();
+    const picker = target.waitForEvent('filechooser');
+    await target.locator('#b-msg-setup-restore').tap();
+    await (await picker).setFiles(file);
+    await target.locator('dialog[open] .modal-input').fill(pass);
+    await target.locator('dialog[open] [value="ok"]').tap();
+    await expect(target.locator('#msg-main')).toBeVisible({ timeout: 10_000 });
+    expect(await readMyPub(target)).toBe(original);
+  } finally {
+    await source.close();
+    await target.close();
+  }
+});
+
+test('fresh phones can host and join in one tap after consent, with no account form or notification prompt', async ({ browser }) => {
+  const phone = { viewport: { width: 320, height: 568 }, locale: 'ja-JP', isMobile: true, hasTouch: true };
+  const host = await browser.newPage(phone);
+  const guest = await browser.newPage(phone);
+  let inviteUrl, hostName;
+  try {
+    for (const page of [host, guest]) {
+      await page.goto(page === host ? releaseServer.url : inviteUrl);
+      const gate = page.locator('#msg-server-gate-panel');
+      const start = gate.locator(page === host ? '.server-gate-local' : '.server-gate-join');
+      await expect(start).toBeInViewport({ ratio: 1 });
+      const consent = page.locator('.consent-banner button');
+      await expect(consent).toHaveText('承認');
+      await consent.tap();
+      const name = await page.locator('#msg-name-random').inputValue();
+      expect(name).toBeTruthy();
+      await expect(gate).toContainText(name);
+      await start.tap();
+      await expect(page.locator('#msg-main')).toBeVisible();
+      await expect(page.locator('#msg-my-name')).toHaveText(name);
+      await expect(gate).toBeHidden();
+      await expect(page.locator('#msg-server-banner')).toBeHidden();
+      expect(await readMyPub(page)).toBeTruthy();
+      if (page === host) {
+        hostName = name;
+        await host.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: releaseServer.url });
+        await host.bringToFront();
+        const share = host.locator('#msg-contacts .empty-actions button');
+        const pair = host.locator('#msg-host-pair');
+        await expect(share).toBeInViewport({ ratio: 1 });
+        await expect(pair).toBeInViewport({ ratio: 1 });
+        await share.tap();
+        const invite = await host.evaluate(() => navigator.clipboard.readText());
+        inviteUrl = invite.split('\n').find(line => line.startsWith(releaseServer.url));
+        expect(inviteUrl).toBeTruthy();
+        expect(new URL(inviteUrl).searchParams.get('name')).toBe(hostName);
+        expect(new URL(inviteUrl).searchParams.get('add')).toBe(await readMyPub(host));
+        await pair.tap();
+        await expect(host.locator('[data-op="output"]')).toHaveValue(/^breeze-inv1z:/);
+        await guest.bringToFront();
+      }
+    }
+    await expect(guest.locator('#msg-conv-name')).toContainText(hostName);
+    await expect(guest.locator('#msg-input')).toBeVisible();
+    await expect(guest.locator('dialog[open]')).toHaveCount(0);
+    await guest.locator('#msg-delivery-hint button').tap();
+    await expect(guest.locator('[data-op="output"]')).toHaveValue(/^breeze-inv1z:/);
+    const pub = await readMyPub(guest);
+    await guest.reload();
+    await expect(guest.locator('#msg-main')).toBeVisible();
+    await expect(guest.locator('#msg-contacts .contact:not(.self-card)')).toHaveCount(1);
+    await expect(guest.locator('.consent-banner')).toHaveCount(0);
+    expect(await readMyPub(guest)).toBe(pub);
+  } finally {
+    await host.close();
+    await guest.close();
+  }
+});
+
 test('distribution build: server gate -> local room + invite landing -> in-person pairing -> first message delivered without any relay', async ({ browser }) => {
   test.setTimeout(180_000);
   const hostCtx = await browser.newContext({
@@ -64,15 +160,19 @@ test('distribution build: server gate -> local room + invite landing -> in-perso
       });
     }
 
-    // 1. Host boots the distribution build, sees the gate, starts a local room ("on this device").
+    // Use the custom-name route for both peers. It must allow restore before creating any ID.
     await host.goto(releaseServer.url + '/');
     expect(await host.evaluate(() => window.__BREEZE_NO_DEFAULT_SERVER__)).toBe(true);
     await expect(host.locator('#msg-server-gate-panel')).toBeVisible();
     await expect(host.locator('#b-msg-setup-random')).toBeHidden();
-    await host.locator('#msg-server-gate-panel .server-gate-local').click();
+    await expect(host.locator('#msg-server-gate-panel .server-gate-local')).toBeVisible();
+    await host.locator('#gate-customize').click();
     await expect(host.locator('#msg-server-gate-panel')).toBeHidden();
     await expect(host.locator('#msg-server-banner')).toBeHidden();
     await expect(host.locator('#b-msg-setup-random')).toBeVisible();
+    await host.locator('#b-msg-setup-restore-toggle').click();
+    await expect(host.locator('#b-msg-setup-restore')).toBeVisible();
+    expect(await readMyPub(host)).toBeFalsy();
 
     const hostPub = await createRandomIdentity(host, 'Host Alice', { navigate: false });
     expect(hostPub).toBeTruthy();
@@ -92,23 +192,19 @@ test('distribution build: server gate -> local room + invite landing -> in-perso
     const joinBtn = guest.locator('#msg-server-gate-panel .server-gate-join');
     await expect(joinBtn).toBeVisible();
     await expect(joinBtn).toContainText('Host Alice');
-    await joinBtn.click();
+    await guest.locator('#gate-customize').click();
     await expect(guest.locator('#msg-server-gate-panel')).toBeHidden();
     await expect(guest.locator('#msg-server-banner')).toBeHidden();
     await expect(guest.locator('#b-msg-setup-random')).toBeVisible();
+    expect(await readMyPub(guest)).toBeFalsy();
 
     const guestPub = await createRandomIdentity(guest, 'Guest Bob', { navigate: false });
     expect(guestPub).toBeTruthy();
     await expect(guest.locator('#msg-contacts .contact:not(.self-card)')).toHaveCount(1);
 
-    // 3. Both sides allow direct WebRTC connections and open in-person pairing.
-    await enableDirectConnections(host);
-    await enableDirectConnections(guest);
-
-    // Host opens pairing directly from the host waiting hint; Guest opens via /offlinepair.
+    // 3. Both peers have a pairing entry before sending any messages.
     await host.locator('#msg-host-hint button').click();
-    await guest.locator('#contact-filter').fill('/offlinepair');
-    await guest.locator('#contact-filter').press('Enter');
+    await guest.locator('#msg-delivery-hint button').click();
 
     for (const p of [host, guest]) {
       await expect(p.locator('[data-op="output"]')).toHaveValue(/^breeze-inv1z:/);
@@ -132,10 +228,14 @@ test('distribution build: server gate -> local room + invite landing -> in-perso
       const state = await readContact(p, peerPub);
       expect(state.contact?.offlineVerified).toBe(true);
       expect(state.contact?.offlinePairing?.state).toBe('pending');
-      await p.locator('[data-op="close"]').click();
-      await p.locator('#msg-contacts .contact:not(.self-card)').first().click();
-      await p.locator('#msg-input').fill('/rendezvous');
-      await p.locator('#msg-input').press('Enter');
+      const connect = p.locator('[data-op="connect"]');
+      const relayOnly = p.locator('[data-op="relay-only"]');
+      await expect(relayOnly).toBeChecked();
+      await expect(connect).toBeDisabled();
+      await relayOnly.uncheck();
+      await expect(connect).toBeEnabled();
+      await connect.click();
+      await expect(p.locator('[data-rv="offer"]')).toBeVisible();
       await expect(p.locator('.rendezvous-dialog')).toBeVisible();
     }
 

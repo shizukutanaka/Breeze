@@ -202,10 +202,17 @@ export function createSettingsView(deps) {
       if (s === 'mesh-relay-persist') { deps.settings().peerRelayPersist = cb.checked; deps.saveSettings(); deps.meshRelayPolicyChanged?.(); return; }
       if (s === 'hide-rr') { localStorage.setItem('brz-hide-rr', cb.checked ? '1' : '0'); deps.setPrivacyHideReadReceipts(cb.checked); window._privacyHideReadReceipts = cb.checked; }
       else if (s === 'hide-typing') { localStorage.setItem('brz-hide-typing', cb.checked ? '1' : '0'); deps.setPrivacyHideTyping(cb.checked); window._privacyHideTyping = cb.checked; }
-      else if (s === 'relay-only') { localStorage.setItem('brz-relay-only', cb.checked ? '1' : '0'); deps.settings().relayOnly = cb.checked; deps.saveSettings(); } else if (s === 'kt-block') { deps.settings().ktBlockOnTamper = cb.checked; deps.saveSettings(); }
+      else if (s === 'relay-only') setRelayOnly(cb);
+      else if (s === 'kt-block') { deps.settings().ktBlockOnTamper = cb.checked; deps.saveSettings(); }
       else if (s === 'notif-sound') { localStorage.setItem('brz-notif-sound', cb.checked ? '1' : '0'); }
       else if (s === 'send-sound') { localStorage.setItem('brz-send-sound', cb.checked ? '1' : '0'); }
-      else if (s === 'notif-perm') { if (cb.checked) { if (typeof Notification === 'undefined') { cb.checked = false; } else Notification.requestPermission().then(p => { if (p !== 'granted') cb.checked = false; }).catch(() => { cb.checked = false; }); } }
+      else if (s === 'notif-perm' && cb.checked) {
+        if (typeof Notification === 'undefined') { cb.checked = false; return; }
+        Notification.requestPermission().then(p => {
+          cb.checked = p === 'granted';
+          if (cb.checked) return deps.initPushNotifications();
+        }).catch(e => { cb.checked = false; deps._dbg(e, 'notification-permission'); });
+      }
       else if (s === 'auto-lock') { localStorage.setItem('brz-autolock', cb.checked ? '1' : '0'); }
     });
     // Relay fingerprints fill in async (a pin is a public key; the
@@ -261,5 +268,16 @@ export function createSettingsView(deps) {
 
   function isOpen() { return _settingsViewOpen; }
 
-  return { renderPanel, open, close, isOpen };
+  function setRelayOnly(cb) {
+    try {
+      localStorage.setItem('brz-relay-only', cb.checked ? '1' : '0');
+      deps.settings().relayOnly = cb.checked; deps.saveSettings();
+    } catch (e) {
+      cb.checked = deps.settings().relayOnly;
+      deps._dbg(e, 'relay-only');
+      deps.showToast(deps.t('crashTitle'), 'error');
+    }
+  }
+
+  return { renderPanel, open, close, isOpen, setRelayOnly };
 }

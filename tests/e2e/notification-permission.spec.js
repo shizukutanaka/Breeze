@@ -14,7 +14,8 @@ test('default notification permission explains the request and cancel leaves per
   const form = a.locator('dialog[open] .add-form-contact');
   await form.locator('.modal-input').fill(pub);
   await form.locator('button.btn-g').click();
-  await a.locator('#msg-contacts .contact:not(.self-card)').click();
+  await expect(a.locator('#msg-contacts .contact:not(.self-card)')).toBeVisible();
+  await expect(a.locator('#msg-input')).toBeVisible();
   const explanation = a.getByRole('dialog', { name: 'Turn on notifications?' });
   await expect(explanation).toContainText('Nothing about your conversations leaves this device');
   await explanation.getByRole('button', { name: 'Cancel', exact: true }).click();

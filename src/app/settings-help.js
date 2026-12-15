@@ -34,6 +34,7 @@ export const SETTINGS_HELP_MAP = Object.freeze({
     'add-relay': 'helpSetAddRelay',
     'autobackup-arm': 'helpSetAutobackupArm',
     backup: 'helpSetBackup',
+    'backup-file': 'backupNote',
     'cloudflare-quickstart': 'helpSetCloudflareQuick',
     'cloudflare-save': 'helpSetCloudflareSave',
     'cloudflare-verify': 'helpSetCloudflareVerify',

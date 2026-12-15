@@ -63,32 +63,30 @@ export async function createRandomIdentity(page, name, { navigate = true } = {})
   return readMyPub(page);
 }
 
-// Drives the distribution-mode server gate's "Add your server" flow against a
-// real attesting relay URL: connection-string dialog -> automatic Ed25519
-// attestation check (the ready line shows URL + fingerprint) -> Add relay
-// -> post-add invite prompt -> gate cleared.
-export async function addServerViaGate(page, relayUrl, { expectedFingerprint, acceptInvitePrompt = false } = {}) {
+// Both the first-run gate and Settings use the same live attestation dialog.
+export async function confirmServer(page, relayUrl, expectedFingerprint) {
+  const connectDialog = page.locator('.qr-modal').filter({ has: page.locator('textarea') });
+  await expect(connectDialog).toBeVisible();
+  await expect(connectDialog.locator('.cmd-title')).toHaveText('Add a server');
+  const addBtn = connectDialog.locator('button').filter({ hasText: 'Add relay' });
+  await expect(addBtn).toBeDisabled();
+  await connectDialog.locator('textarea').fill(relayUrl);
+
+  const ready = connectDialog.locator('[aria-live="polite"]');
+  await expect(ready).toContainText(relayUrl.replace(/\/$/, ''), { timeout: 15_000 });
+  if (expectedFingerprint) await expect(ready).toContainText(expectedFingerprint);
+  await expect(addBtn).toBeEnabled();
+  await addBtn.click();
+  return connectDialog;
+}
+
+export async function addServerViaGate(page, relayUrl, { expectedFingerprint } = {}) {
   const gate = page.locator('#msg-server-gate-panel');
   await expect(gate).toBeVisible();
   await gate.locator('.server-gate-add').click();
-
-  const connectDialog = page.locator('.qr-modal').filter({ has: page.locator('textarea') });
-  await expect(connectDialog).toBeVisible();
-  await connectDialog.locator('textarea').fill(relayUrl);
-
-  const ready = connectDialog.locator('.cmd-title');
-  await expect(ready).toContainText(relayUrl.replace(/\/$/, ''), { timeout: 15_000 });
-  if (expectedFingerprint) await expect(ready).toContainText(expectedFingerprint);
-  const addBtn = connectDialog.locator('button').filter({ hasText: 'Add relay' });
-  await expect(addBtn).toBeEnabled();
-  await addBtn.click();
+  const connectDialog = await confirmServer(page, relayUrl, expectedFingerprint);
   await expect(connectDialog).toBeHidden();
-
-  const invitePrompt = page.locator('dialog[open]').filter({ hasText: 'Server added' });
-  await expect(invitePrompt).toBeVisible({ timeout: 15_000 });
-  await invitePrompt.locator(acceptInvitePrompt ? 'button[value="ok"]' : 'button[value="cancel"]').click();
-  await expect(invitePrompt).toBeHidden();
-
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(gate).toBeHidden();
   await expect(page.locator('#msg-server-banner')).toBeHidden();
   await expect(page.locator('#b-msg-setup-random')).toBeVisible();

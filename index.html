@@ -784,6 +784,9 @@ label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
 .qr-modal { text-align: center }
 .qr-code { display: block; max-width: 100%; height: auto; margin: 0 auto var(--sp-3); image-rendering: pixelated }
 .rendezvous-dialog { max-width: 800px }
+.rendezvous-dialog [data-op="next"] { margin-block: var(--sp-3) }
+.rendezvous-dialog [data-op="next"] label { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--touch) }
+.rendezvous-dialog [data-op="connect"] { width: 100%; white-space: normal }
 .rv-code { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4) }
 @media (max-width: 600px) { .rv-code { grid-template-columns: minmax(0, 1fr) } }
 .qr-url { font-size: var(--fs-caption); color: var(--t3); word-break: break-all; margin-top: var(--sp-2); font-family: var(--mono); direction: ltr; unicode-bidi: isolate }
@@ -807,7 +810,22 @@ label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
 /* ─── Page-specific layouts ─── */
 .legal-body { padding: var(--sp-5); max-width: 640px; margin: 0 auto; font-size: var(--fs-sub); line-height: 1.8; color: var(--t2) }
 .setup-page { text-align: center; padding: var(--sp-7) var(--sp-5) var(--sp-5); max-width: 400px; margin: 0 auto }
-.setup-page h1 { font-size: var(--fs-display) }
+.setup-page h1 { font-size: var(--fs-display); overflow-wrap: anywhere }
+.setup-page:has(.server-gate-panel:not(.hidden)) { padding: var(--sp-4) var(--sp-2) }
+.setup-page:has(.server-gate-panel:not(.hidden)) .setup-desc { display: none }
+.server-gate-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); overflow-wrap: anywhere; text-wrap: pretty }
+.server-gate-panel #gate-customize { display: block; padding-inline: var(--sp-2); font-size: var(--fs-sub); text-wrap: balance }
+.server-gate-panel .btn { width: 100%; white-space: normal }
+.server-gate-panel.server-required :is(.gate-local-desc, .server-gate-name, .server-gate-local, #gate-customize),
+.server-gate-panel:not(.server-required) .gate-remote-desc { display: none }
+.server-gate-panel .server-gate-desc, .server-gate-panel .server-gate-steps { margin: 0 }
+.server-gate-panel .server-gate-steps { border-top: 1px solid var(--b1); padding-top: var(--sp-3) }
+.server-gate-name { font-size: var(--fs-sub); color: var(--t2) }
+#msg-host-pair { display: none }
+#msg-delivery-hint span { min-width: 0; overflow-wrap: anywhere }
+#msg-delivery-hint button { flex-shrink: 0; max-width: 56% }
+.server-gate-name bdi { color: var(--t1); font-weight: 600; margin-inline-start: var(--sp-2) }
+#msg-server-banner[data-no-default] { background: var(--s1); color: var(--t2); cursor: pointer }
 .setup-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-5); text-align: center }
 .setup-feat { padding: var(--sp-4) var(--sp-3); border-radius: var(--rad-lg); background: var(--s1); border: 1px solid var(--b1); backdrop-filter: blur(8px); transition: transform .2s var(--bounce), box-shadow .2s ease; box-shadow: var(--shadow-sm) }
 .setup-feat:hover { transform: translateY(-3px) scale(1.02); box-shadow: var(--shadow-md) }
@@ -824,7 +842,7 @@ label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
 .setup-footer { color: var(--t3); margin-top: var(--sp-4); font-size: var(--fs-caption) }
 .server-banner { background: var(--r); color: #000; padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sub); text-align: center; border-radius: var(--rad); margin-bottom: var(--sp-1) }
 .delivery-hint { display: flex; gap: var(--sp-2); align-items: center; justify-content: space-between; background: var(--s1); color: var(--t1); padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sub); border-radius: var(--rad); margin-bottom: var(--sp-1) }
-.server-gate-panel { margin: 0 auto var(--sp-4); padding: var(--sp-4); border: 1px solid var(--b1); border-radius: var(--rad-lg); background: var(--s1); box-shadow: var(--shadow-sm) }
+.server-gate-panel { margin: var(--sp-4) auto; padding: var(--sp-4); border: 1px solid var(--b1); border-radius: var(--rad-lg); background: var(--s1); box-shadow: var(--shadow-sm) }
 .server-gate-overlay { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: var(--sp-5) }
 .server-gate-card { max-width: 420px; width: 100%; padding: var(--sp-5); border: 1px solid var(--b1); border-radius: var(--rad-lg); background: var(--s1); box-shadow: var(--shadow-float); text-align: center }
 .server-gate-title { color: var(--t1); font-size: var(--fs-title); font-weight: 700; margin-bottom: var(--sp-2) }
@@ -980,7 +998,7 @@ label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
 /* ─── Consent banner ─── */
 .consent-banner { position: fixed; bottom: 0; left: 0; right: 0; background: var(--s1); border-top: 1px solid var(--b1); padding: var(--sp-3) var(--sp-4); z-index: 150; display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-caption); color: var(--t2) }
 .consent-banner .text { flex: 1 }
-.consent-banner .text a { color: var(--g); text-decoration: underline }
+.consent-banner .text a { color: var(--g); text-decoration: underline; margin-inline-start: .3em }
 
 /* ─── Markdown rendered ─── */
 pre.md-pre { background: var(--s3); padding: var(--sp-2) var(--sp-3); border-radius: 6px; font-family: var(--mono); font-size: var(--fs-caption); white-space: pre-wrap; word-break: break-all; margin: 6px 0; max-height: 300px; overflow: auto; position: relative; border: 1px solid var(--b1) }
@@ -1017,6 +1035,10 @@ del.md-del { opacity: .6 }
   .msg-layout:has(.sidebar.hidden) { flex: 1; min-height: 0 }
   .sidebar { position: absolute; inset: 0; width: 100%; z-index: 10; border-radius: 0 }
   .sidebar.hidden { display: none }
+  #msg-main:has(#msg-host-hint:not(.hidden)) #msg-host-pair { display: flex; margin: 0 var(--sp-3) }
+  #msg-main:has(#msg-host-hint:not(.hidden)) .sidebar:has(#contact-filter:placeholder-shown):has(.folder-tab[data-folder="all"].active):has(.empty-state .empty-actions) :is(.folder-tabs, .contact-filter-wrap, #msg-self-card) { display: none }
+  #msg-main:has(#msg-host-hint:not(.hidden)) .sidebar .empty-state { padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sub); color: var(--t2) }
+  body:has(#msg-delivery-hint:not(.hidden)) .toast-container:has(.toast-info) { top: calc(env(safe-area-inset-top) + 114px) }
   .msg-layout { height: calc(100dvh - 80px); border-radius: 0; border: none }
   .msg { max-width: 85% }
   main { padding: var(--sp-4) 0 var(--sp-6) }
@@ -1264,15 +1286,16 @@ del.md-del { opacity: .6 }
   <div id="msg-setup" class="hidden setup-page">
     <h1 id="msg-setup-title" data-i18n-html="heroTitle"></h1>
     <p id="msg-setup-desc" class="setup-desc" data-i18n="heroDesc"></p>
-    <div id="msg-server-gate-panel" class="server-gate-panel hidden" role="alert">
-      <div class="server-gate-title" data-i18n="gateServerTitle"></div>
-      <p class="server-gate-desc" data-i18n="gateLocalDesc"></p>
+    <div id="msg-server-gate-panel" class="server-gate-panel hidden">
+      <p class="server-gate-desc gate-remote-desc" data-i18n="gateServerDesc"></p>
+      <p class="server-gate-desc gate-local-desc" data-i18n="gateLocalDesc"></p>
+      <div class="server-gate-name"><span data-i18n="profileName"></span><bdi id="gate-name"></bdi></div>
+      <button type="button" class="btn btn-g server-gate-join hidden"></button>
       <button type="button" class="btn btn-g server-gate-local" data-i18n="gateStartLocal"></button>
+      <button type="button" class="btn btn-o" id="gate-customize"><span data-i18n="rename"></span> / <span data-i18n="setupRestoreToggle"></span></button>
       <button type="button" class="btn btn-o server-gate-clipboard hidden" data-i18n="gateClipboardAdd"></button>
-      <p class="server-gate-desc" data-i18n="gateServerDesc"></p>
       <p class="server-gate-steps" data-i18n="gateServerSteps"></p>
       <button type="button" class="btn btn-o server-gate-add" data-i18n="gateAddServer"></button>
-      <button type="button" class="btn btn-g server-gate-join hidden"></button>
     </div>
     <input type="text" id="msg-name-random" class="field setup-input" data-i18n-ph="yourDisplayName" data-i18n-aria="yourDisplayName" maxlength="64" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false">
     <button class="btn btn-g setup-cta" id="b-msg-setup-random" data-i18n="setupStart"></button>
@@ -1312,6 +1335,7 @@ del.md-del { opacity: .6 }
         <button class="btn safety-bar" id="b-msg-safety" data-i18n="checkinTitle" data-i18n-aria="checkinTitle">Safety check-in</button>
         <div id="msg-short-id" class="sidebar-id" role="button" tabindex="0" data-i18n-title="ttClickToCopy"></div>
         <button class="btn btn-o btn-sm request-button" id="b-msg-requests" data-i18n="mrTitle">Requests</button>
+        <button class="btn btn-o" id="msg-host-pair" data-i18n="hostWaitAction"></button>
         <div class="folder-tabs" id="folder-tabs" role="tablist">
           <button class="folder-tab active" data-folder="all" role="tab" aria-selected="true" data-i18n-aria="ariaFolderAll"><span data-i18n="folderAll">All</span> <span class="bdg" id="badge-all"></span></button>
           <button class="folder-tab" data-folder="unread" role="tab" data-i18n-aria="ariaFolderUnread"><span data-i18n="folderUnread">Unread</span> <span class="bdg" id="badge-unread"></span></button>
@@ -1814,7 +1838,7 @@ const _I = {
 mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay here until you accept. Names and IDs are unverified; compare fingerprints before trusting someone.", mrPolicy: "Stored on this device across reloads for up to 7 days: 20 senders, 20 envelopes each, 100 total, 2 MiB total (128 KiB per envelope). Excess messages and unsolicited calls are dropped. Nothing is decrypted or previewed before acceptance.", mrNew: "New message request", mrCount: "{0} queued envelopes", mrFull: "Storage limit reached; newer messages dropped", mrAccept: "Accept", mrBlock: "Block", mrDelete: "Delete", mrUnblock: "Unblock", mrEmpty: "No message requests", mrFailed: "Could not update message requests. Please retry.",
     lnSimilar: "“{0}” resembles existing contact “{1}” ({2}). Compare fingerprints before trusting this name.", lnUnsafe: "“{0}” contains hidden/control characters or a risky mixture of scripts. Compare fingerprints before trusting this name.", lnContinue: "Add anyway",
     daTitle: "Account security alert",     daLinked: "Previously unseen linked device (root signature verified)",     daSession: "Another installation used this identity (signature verified)",     daPush: "Another installation announced a push subscription (signature verified)",     daRelayKeys: "Relay reports different or missing account keys — unverified discrepancy",     daAck: "Acknowledge",     daReview: "Review devices",     daRevoke: "Unlink",     daUnavailable: "Account activity checking is unavailable or incomplete. The relay may be withholding activity. This is not proof of a new device.",     daLimit: "Only signed, observed activity can be verified. The relay can withhold records. Session and push reports require upgraded, cooperating clients.",     daRecovery: "Unlinking revokes certified device keys on capable peers and consent-bound push subscriptions. Uncertified subscriptions are controlled only by their own signing identity. A copied identity cannot be remotely invalidated: recover onto a fresh identity and notify contacts.", pushReview: "Push subscriptions", pushEmpty: "No push subscriptions", pushLabel: "Subscription {0}", pushTimes: "Created: {0} · Last seen: {1}", pushRevoked: "Revoked", pushRevoke: "Revoke push", pushConfirm: "Stop wakeups to this subscription? This cannot be undone for this subscription. KV propagation can take about 60 seconds.",
-    opTitle: "Offline contact pairing", opScope: "Exchange these identity invites BOTH ways in person. They expire in 30 minutes. Compare the fingerprint on both devices and confirm only if it matches. Keep this app open until /rendezvous finishes; reloading cancels pending pairing. No alias lookup or relay verification.", opImport: "Import peer invite", opMatches: "I compared both devices: the fingerprint matches", opConfirm: "Verify and add contact", opCompare: "Compare this fingerprint on both devices. It binds both encryption keys, signing keys and invite nonces.", opConfirmed: "Contact verified. Open their chat and exchange /rendezvous codes. Messaging unlocks after encrypted key confirmation.", opInvalid: "Offline pairing failed: invalid, expired, used or mismatched code/key, or unsupported cryptography. Cancel pending pairing and exchange fresh invites.", opPending: "Finish offline pairing with /rendezvous before sending. Use /offlinepair cancel to cancel.", opCancelled: "Pending offline pairing cancelled. Exchange fresh invites on both devices to retry.", opOutput: "Your offline identity invite", opInput: "Peer offline identity invite",
+    opTitle: "Offline contact pairing", opScope: "Exchange these identity invites BOTH ways in person. They expire in 30 minutes. Compare the fingerprint on both devices and confirm only if it matches. Keep this app open until /rendezvous finishes; reloading cancels pending pairing. No alias lookup or relay verification.", opImport: "Import peer invite", opMatches: "I compared both devices: the fingerprint matches", opConfirm: "Verify and add contact", opCompare: "Compare this fingerprint on both devices. It binds both encryption keys, signing keys and invite nonces.", opConfirmed: "Contact verified. Exchange connection codes by QR or copy and paste. Messaging unlocks after encrypted key confirmation.", opInvalid: "Offline pairing failed: invalid, expired, used or mismatched code/key, or unsupported cryptography. Cancel pending pairing and exchange fresh invites.", opPending: "Finish offline pairing with /rendezvous before sending. Use /offlinepair cancel to cancel.", opCancelled: "Pending offline pairing cancelled. Exchange fresh invites on both devices to retry.", opOutput: "Your offline identity invite", opInput: "Peer offline identity invite",
     rvTitle: 'Manual connection', rvScope: 'Requires an existing encrypted session or confirmed /offlinepair invitation. Exchange connection codes privately by QR or copy/paste; they expire in 10 minutes.',
     rvQRTooLarge: 'This code is too large for one QR. Use copy/paste instead.', rvScanUnavailable: 'Camera QR scanning is unavailable in this browser. Use copy/paste instead.',
     rvCreate: 'Create connection code', rvPaste: 'Paste connection code', rvOutput: 'Your connection code', rvInput: 'Peer connection code', rvCopy: 'Copy code', rvApply: 'Apply code',
@@ -1827,7 +1851,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     heroDesc: 'No phone number. No email. No app store. Open a link, start chatting. Everything encrypted end-to-end.',
     inviteTitle: '{0} invited you to Breeze',
     inviteTitleAnon: 'You have been invited to Breeze',
-    inviteDesc: 'Enter your name and start — you will be connected with your inviter automatically. No server setup and no registration needed.',
+    inviteDesc: 'Start with the suggested name or change it. Your inviter’s chat will open automatically.',
     inviteBtn: 'Accept invite & start',
     featEncrypt: 'End-to-end encrypted',
     featEncryptSub: 'No one else can read your messages',
@@ -1941,9 +1965,9 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     voiceCall: 'Voice call',
     videoCall: 'Video call',
     // Errors
-    serverNotConfigured: 'Server not configured: KV binding required. Follow README setup. P2P and message relay unavailable.', serverNoDefault: 'No server is configured. Add your relay in Settings → Home relays, or self-host Breeze first. Tap this banner to open Settings.',
-    gateServerTitle: 'A server is required',
-    gateServerDesc: 'Breeze has no official server. Add your own server to start. An invite link alone is not enough — you still need a server of your own.',
+    serverNotConfigured: 'Server not configured: KV binding required. Follow README setup. P2P and message relay unavailable.', serverNoDefault: 'For remote chats, add your server in Settings.',
+    gateServerTitle: 'Choose how to connect',
+    gateServerDesc: 'For group invites, @names and remote chats, add your server.',
     gateAddServer: 'Add your server',
     gateServerSteps: 'Paste the connection string from your server operator — one field, tested automatically.',
     gateClipboardAdd: 'Add the server from your clipboard',
@@ -1996,14 +2020,14 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     migrateDeviceBtn: 'Move to a new device', helpSetMigrateDevice: "Opens step-by-step guidance for moving this account to another device using your recovery phrase or recovery account and passphrase. Your identity is not copied until you complete the restore steps on the new device.",
     migrateGuideTitle: 'Moving to a new device',
     migrateGuideDesc: '1. On this device, keep a backup on your relay (automatic backup above, or Create Backup). 2. On the new device, choose a restore option on the first screen and enter your recovery phrase — or your account name and passphrase. 3. When your identity is back, a backup on your relay is found automatically and offered for restore. No cables or files are needed.',
-    backupNote: 'E2E encrypted. A relay only ever stores ciphertext — and only if its operator enabled backup storage. Remember your passphrase.',
+    backupNote: 'Keep your encrypted backup file and its passphrase safe. You need both to restore it. Relay backups require a server with backup storage enabled.',
     compactOn: 'Compact mode ON',
     compactOff: 'Normal mode',
     mutedNotif: 'Notifications muted',
     unmutedNotif: 'Notifications enabled',
     hideReadReceipts: 'Hide read receipts', helpSetHideRr: "Stops sending read receipts when you open a one-to-one chat. Senders will not see when you read their messages; the messages themselves still arrive normally.",
     hideTyping: 'Hide typing indicator', helpSetHideTyping: "Stops sending the typing indicator while you write. Your contacts will not see when you are composing a reply, but you can still see theirs if they share it.",
-    relayOnly: 'Relay-only mode (hide IP from peers)', helpSetRelayOnly: "Routes peer-to-peer traffic through relay servers instead of direct connections, hiding your IP address from contacts. It can make calls and file transfers slower or fail when no usable relay is available, and the relay operator can still see connection metadata.",
+    relayOnly: 'Relay-only mode (hide IP from peers)', helpSetRelayOnly: "This setting applies to all contacts across Breeze accounts in this browser. Turn it off to connect directly without a relay. Direct connections may reveal your IP address to your contacts. When on, calls and file transfers require a relay, which can see connection metadata.",
     meshRelayEnabled: "Hold messages for offline peers",
     helpSetMeshRelayEnabled: "Lets this device temporarily hold end-to-end encrypted messages that a contact asks it to keep for an offline peer. Turn it off to stop accepting or handing off held messages; anything already held is kept but inactive. The normal mailbox and sender outbox still provide the delivery guarantee.",
     meshRelayPersist: "Keep held messages on this device",
@@ -2276,16 +2300,16 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     billingPassOk: 'Pass accepted. This server is ready to use.',
     billingPassInvalid: 'That pass (or payment reference) was not accepted by the server.',
     billingPassNeeded: 'This server needs a valid billing pass. Re-add the server to enter one.',
-    gateStartLocal: 'Start a server on this device',
-    gateLocalDesc: 'For people nearby: this device acts as the server while it is here and awake. Setting it up uses no outside server.',
-    gateLocalStarted: 'Server started on this device. Invite people nearby to connect.',
+    gateStartLocal: 'Start a room on this device',
+    gateLocalDesc: 'For nearby chats, the host device must stay awake and nearby. Pair in person to connect.',
+    gateLocalStarted: 'Room open. Invite someone nearby.',
     gateLocalRoomLabel: 'Server on this device (local room)',
     gateLocalHosting: 'Active while this device is awake',
     gateLocalStop: 'Stop',
     gateLocalStopped: 'The server on this device was stopped.',
     gateJoinInvite: 'Join {0} — no server needed',
     gateJoinInviteAnon: 'Join your inviter — no server needed',
-    gateJoinedStarted: 'Joined on this device. Create your ID to connect with your inviter.',
+    gateJoinedStarted: 'Joined on this device. Pair in person to connect.',
     gateJoinedRoomLabel: 'Room of {0} (joined)',
     gateJoinedRoomAnon: 'Inviter room (joined)',
     gateJoinedHosting: 'Joined in person on this device', deliveryHintText: '{0} message(s) are still only on this device. No relay can carry them, and {1} is not connected. If you are together, pair in person to deliver them.', deliveryHintAction: 'Pair in person', deliveryHintConnect: 'Exchange connection codes', hostWaitText: 'Your room is open. Joining happens on the other device only, so nothing appears here when someone joins. To start talking in person, pair face to face.', hostWaitAction: 'Pair in person', pushOffText: 'Notifications are not enabled on this server, so new messages will not wake this device while the app is closed. Ask the server operator to enable notifications.', pushOffRoomText: 'In this room, notifications cannot arrive while the app is closed. Open the app to check for new messages.', pushGuideBtn: 'I run this server myself', pushOffRoomBtn: 'Add your own server', pushGuideTitle: 'Enable notifications on your server', pushGuideText: 'Notifications need a VAPID key pair on the server. Generate a key pair, set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as secrets on your server, and restart it (the self-hosting guide has the exact steps). Until then this server cannot send notifications, and no setting on this device can change that.', settingsDisplay: 'Display', fontSizeLabel: 'Text size', fontSizeStandard: 'Standard', fontSizeLarge: 'Large', fontSizeXLarge: 'Extra large', helpSetFontSize: 'Changes the size of text everywhere in the app. Large and Extra large make messages and labels easier to read. Only the text grows — buttons, spacing and layout keep their size, so nothing is pushed off screen.', relayShareBtn: 'Share this server', relayShareTitle: 'Share your server', relayShareNote: 'Give this connection string (or the QR code) to someone you are helping. When they add it as their server, they can reach you through it. It contains the server address and its public key only — no password and no billing pass.', helpSetShareRelay: 'Shows this server\'s connection string and QR code so you can hand them to someone you are helping; they add it as their own server on their device. The string carries the address and public key only, and it is never placed inside invite links.',
@@ -2756,7 +2780,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     btnGroupInvite: 'Create a group invite link',
     btnImportHistory: 'Import a chat history file',
     settingsShare: 'Invite & migrate',
-    inviteMsg: "{0} invited you to Breeze.\\n\\nAn encrypted messenger with no registration required.\\nJust open this link to start chatting:\\n\\n{1}\\n\\nNo phone number. No email. Works in any browser.",
+    inviteMsg: "{0} invited you to Breeze.\n\nOpen this link to start a chat. If you are together without a server, pair in person to connect.\n\n{1}\n\nNo phone number or email required.",
     migrateHtml: '<div class="i-title">Migrate from LINE / WhatsApp / Telegram</div><div class="i-heading">Step 1: Invite contacts (1-on-1)</div>Type <code>/invite</code> to copy an invite message → paste in LINE/WhatsApp<br>Type <code>/qr</code> to show a QR code → let them scan it<div class="i-heading">Step 1b: Move a whole group</div>Type <code>/newgroup Your Group Name</code> → generates an invite link<br>→ Paste the link in your LINE/WhatsApp group<br>→ Members just open the link to join automatically<div class="i-heading">Step 2: Import chat history</div><b>LINE:</b> Chat → Settings → Send chat history → save .txt file<br><b>WhatsApp:</b> Chat → More → Export chat → .txt<br><b>Telegram:</b> Settings → Advanced → Export data → JSON<br>Type <code>/import</code> and select the file, or drag-drop onto the chat area<div class="i-heading">Step 3: Set up notifications</div>Allow browser notifications to get alerts for new messages<br>Add to Home Screen for an app-like experience',
     uiNameLength: 'Name must be 1-50 characters',
     uiMemberNotFound: "Member not found: {0}",
@@ -2916,8 +2940,11 @@ applyI18n();
 if (LANG !== 'en') {
   fetchT(`locales/${LANG}.json`).then(r => r.ok ? r.json() : null).then(data => {
     if (!data || typeof data !== 'object') return;
+    // Keep the link on its own line even in locale files with double-escaped newlines.
+    if (typeof data.inviteMsg === 'string') data.inviteMsg = data.inviteMsg.replace(/\\n/g, '\n');
     _I[LANG] = Object.assign(_I[LANG] || {}, data);
     applyI18n();
+    if (!P.get('add') && !joinToken) safeSetHTML(_DOM.get('msg-setup-title'), t('heroTitle'));
   }).catch(e => _dbg(e, 'locale-load'));
 }
 // Localized relative time ("5 minutes ago" / "5 分前" / "yesterday" / "昨日") via Intl.RelativeTimeFormat keyed to the app locale — replaces hardcoded English "Xm ago".
@@ -3012,17 +3039,20 @@ function _diagBump(field, n) { try { const d = JSON.parse(localStorage.getItem('
   banner.className = 'consent-banner';
   banner.setAttribute('role', 'dialog');
   banner.setAttribute('aria-label', t('consentTitle'));
+  banner.setAttribute('data-i18n-aria', 'consentTitle');
   banner.setAttribute('aria-modal', 'true');
   const _consentText = document.createElement('div');
   _consentText.className = 'text';
-  _consentText.textContent = t('consentText') + ' ';
+  const copy = document.createElement('span');
+  copy.setAttribute('data-i18n', 'consentText'); copy.textContent = t('consentText');
+  _consentText.appendChild(copy);
   const _consentLink = document.createElement('a');
-  _consentLink.href = '?privacy'; _consentLink.textContent = t('privacyPolicy');
+  _consentLink.href = '?privacy'; _consentLink.setAttribute('data-i18n', 'privacyPolicy'); _consentLink.textContent = t('privacyPolicy');
   _consentText.appendChild(_consentLink);
   banner.appendChild(_consentText);
   const acceptBtn = document.createElement('button');
   acceptBtn.className = 'btn btn-g btn-sm';
-  acceptBtn.textContent = t('uiAccept');
+  acceptBtn.setAttribute('data-i18n', 'uiAccept'); acceptBtn.textContent = t('uiAccept');
   acceptBtn.onclick = () => { try { localStorage.setItem('brz-consent', Date.now()); } catch {} banner.remove(); };
   banner.appendChild(acceptBtn);
   document.body.appendChild(banner);
@@ -4972,13 +5002,7 @@ async function initMessenger(dbName) {
     }
   }
   function _serverGateAdd() { _addRelayFlow().catch(e => _dbg(e, 'server-gate-add')); }
-  // Gate clipboard offer (2026-12-09 spec item 4): when the gate comes
-  // up, peek at the clipboard ONCE; only a string that parses as a
-  // connection string WITH credentials earns the extra button. The
-  // read is best-effort — no permission, no API, or a non-matching
-  // clipboard all leave the gate exactly as it was, with no error
-  // shown. The text is read again nowhere else and never sent anywhere;
-  // it only prefills the add dialog when the user taps the button.
+  // Offer a recognized clipboard connection string only as an optional dialog prefill.
   let _gateWasActive = false;
   let _gateClipboardText = '';
   function _setGateClipboardVisible(on) {
@@ -4988,6 +5012,8 @@ async function initMessenger(dbName) {
   async function _probeGateClipboard() {
     try {
       if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) return;
+      const clipboardPermission = await navigator.permissions?.query({ name: 'clipboard-read' });
+      if (clipboardPermission?.state !== 'granted' || !_gateWasActive) return;
       const text = await navigator.clipboard.readText();
       if (!_gateWasActive) return; // the gate closed while reading
       if (globalThis.__breezeSetupFlow?.isClipboardConnectString?.(text)) {
@@ -4997,7 +5023,12 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'gate-clipboard'); }
   }
   // Local room actions live in src/app/local-room.js (extracted under the line budget: feature work extracts at least what it adds).
-  const _localRoomActions = globalThis.__breezeLocalRoom?.createLocalRoomActions({ getSettings: () => _settings, saveSettings, updateGate: () => _updateServerGate(), showToast, t, shareInvite: (...a) => shareInvite(...a), getMyId: () => myId, dbg: _dbg, P }) || null;
+  const _localRoomActions = globalThis.__breezeLocalRoom?.createLocalRoomActions({
+    getSettings: () => _settings, saveSettings, updateGate: () => _updateServerGate(), showToast, t,
+    shareInvite: (...a) => shareInvite(...a), getMyId: () => myId, dbg: _dbg, P,
+    get signal() { return _ac.signal; }, createIdentity: () => _runSetupCreate('random'),
+    warnNoPush: () => { if (_pushHintRoomCase()) showToast(t('pushOffRoomText'), 'info', 8000); },
+  }) || null;
   const _serverHints = globalThis.__breezeServerHints?.createServerHints({ dom: id => _DOM.get(id), t, isNoDefault: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true, relayCount: () => homeRelays().length, hasRoom: () => !!_settings.localRoom, onBannerClick: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); }, getActiveContact: () => activeContact, isMock: () => !!globalThis.__breezeMock?.enabled?.(), contactHomes: c => Array.isArray(c?.home) ? c.home.length : 0, queuedFor: pub => _outbox.get(pub)?.length || 0, peerOpen: pub => { const p = peers[pub]; return !!(p?.connected && p.dc?.readyState === 'open'); }, openRendezvous: c => _rendezvous?.open(c), inputBar: () => _DOM.get('msg-input-bar'), roomJoined: () => !!_settings.localRoom?.joined, openPairing: () => _offlinePairing?.open(), pushState: () => ({ mockOn: !!globalThis.__breezeMock?.enabled?.(), permission: typeof Notification !== 'undefined' ? Notification.permission : '', roomJoined: !!_settings.localRoom?.joined, relays: homeRelays().map(r => ({ push: isOriginRelay(r) ? (window._serverFeatures ? !!window._serverFeatures.push : null) : (_relayHealthByUrl.get(r.url)?.features ? !!_relayHealthByUrl.get(r.url).features.push : null) })) }), openPushGuide: () => _showPushGuide(), openServerSettings: () => { openSettingsView(); requestAnimationFrame(() => document.querySelector('[data-action="add-relay"]')?.scrollIntoView({ block: 'center' })); } }) || null;
   function _updateDeliveryHint() { return _serverHints?.updateDeliveryHint(); }
   // The push self-host guide: shown from the push hint when every own
@@ -5018,18 +5049,15 @@ async function initMessenger(dbName) {
     document.body.appendChild(modal);
     document.addEventListener('keydown', key);
   }
-  // The join-time one-shot case: in the no-default build, a room guest
-  // with no relay of their own has no push path at all — a structural
-  // fact this device knows locally, stated once at join instead of
-  // being discovered when a safety message goes unnoticed. (The
-  // persistent hint additionally requires granted permission; the join
-  // notice sets expectations before that choice exists.)
+  // A room guest without a relay has no push path, even with permission.
   function _pushHintRoomCase() {
     return globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true && homeRelays().length === 0 && !globalThis.__breezeMock?.enabled?.();
   }
   function _startLocalRoom() { return _localRoomActions?.start() || Promise.resolve(); }
   function _stopLocalRoom() { return _localRoomActions?.stop() || Promise.resolve(); }
-  function _joinLocalRoom() { return _localRoomActions?.join() || Promise.resolve(); }
+  function _setupLocalRoom(customize) {
+    return _localRoomActions?.enterSetup(_DOM.get('msg-setup'), { customize, invited: !!_inviteParam('add') && !joinToken });
+  }
   function _inviteParam(k) { return globalThis.__breezeLocalRoom?.inviteParam(P, k) ?? null; }
   function _inviteHostName() { return globalThis.__breezeLocalRoom?.inviteHostName(P) ?? null; }
   function _updateServerGate() {
@@ -5047,7 +5075,13 @@ async function initMessenger(dbName) {
     panel.classList.toggle('hidden', !setupGated);
     const joinBtn = panel.querySelector?.('.server-gate-join');
     if (joinBtn) {
-      const hasInvite = setupGated && !!_inviteParam('add');
+      const add = _inviteParam('add');
+      const requiresServer = !!_inviteParam('join') || (add?.startsWith('@') && !add.includes('@', 1));
+      panel.classList.toggle('server-required', !!requiresServer);
+      const hasInvite = setupGated && !!add && !requiresServer;
+      panel.querySelector('.server-gate-local')?.classList.toggle('hidden', hasInvite);
+      const name = _DOM.get('gate-name');
+      if (name) name.textContent = _DOM.get('msg-name-random').value;
       joinBtn.classList.toggle('hidden', !hasInvite);
       if (hasInvite) {
         const host = _inviteHostName();
@@ -5232,6 +5266,8 @@ async function initMessenger(dbName) {
       // uploads; polling, presence and the wake-up socket pick the
       // relay up from their next cycles.
       _lastPreKeyCheck = 0;
+      // The first-run setup still needs an ID before it can publish keys or share an invite.
+      if (!myId) return;
       checkAndReplenishPreKeys();
       maybeStartMailboxWs();
       if (typeof _shareTools !== 'undefined' && _shareTools) {
@@ -5723,9 +5759,11 @@ async function initMessenger(dbName) {
     if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); }
   }
   async function saveSettings() {
+    let saved = false;
     try {
-      if (!db.objectStoreNames.contains('settings')) return;
-      await dbPut('settings', _settings, 'app');
+      if (!db.objectStoreNames.contains('settings')) return false;
+      saved = await dbPut('settings', _settings, 'app');
+      if (!saved) return false;
       if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); }
       // Sync to localStorage for backward compat
       localStorage.setItem('brz-notif-sound', _settings.sound ? '1' : '0');
@@ -5735,6 +5773,7 @@ async function initMessenger(dbName) {
       if (_settings.wallpaper) localStorage.setItem('brz-wallpaper', _settings.wallpaper);
       else localStorage.removeItem('brz-wallpaper');
     } catch(e) { _dbg(e, 'save-settings'); }
+    return saved;
   }
 
   // Focus banner: the mode must be visible while it holds, or a user who forgot they enabled
@@ -8209,18 +8248,7 @@ async function initMessenger(dbName) {
     };
   }
 
-  // Everything a live session needs regardless of HOW identity became available (an
-  // existing identity loaded by _boot(), or a brand-new one just created by the setup
-  // form) — extracted for the exact same reason as _registerMessengerCleanup() just
-  // above: this is the FOURTH instance this session of the "duplicate boot path, one
-  // copy incomplete" meta-pattern. Before this fix, a freshly-created identity's first
-  // live session never ran loadSettings(), _updateFocusBanner(), _refreshDeviceRole(),
-  // _loadRetryQueue(), stale-session pruning, checkRemoteWipe(), wallpaper restore, or
-  // short-ID display/copy — and, most seriously, never registered the
-  // enforceRetentionPolicy()/pruneAuditLog() maintenance intervals, so a disappearing-
-  // messages retention policy silently did not self-enforce for that account's entire
-  // first session (until an account switch ran _boot()'s `if (hasId)` branch). Found by
-  // diffing _boot() against the setup-completion handler line-by-line.
+  // Both fresh and restored identities need the same settings, polling and retention timers.
   async function _startLiveSession() {
     _deviceAlerts?.check();
     const _deviceAlertsTick = () => { try { if (!_powerPresenceOff()) _deviceAlerts?.check(); } finally { _deviceAlertsTimer = setTimeout(_deviceAlertsTick, Math.max(MS.MIN, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))); } };
@@ -8319,6 +8347,20 @@ async function initMessenger(dbName) {
     await ensureSigningReady();
     startPresence(); startPolling();
   }
+  async function _followInvite(firstRun) {
+    const addKey = P.get('add');
+    if (addKey && addKey !== myPubB64) {
+      const inviteHome = _decodeInviteHomeList(P.get('relays'), _servingRelayUrl());
+      const added = addKey.startsWith('@')
+        ? await resolveAndAdd(addKey, inviteHome)
+        : await addContact(addKey, P.get('name') || t('newContact'), inviteHome);
+      if (firstRun && added && !activeContact && !joinToken && !P.has('settings') && !_ac.signal.aborted) {
+        await openConversation(added, { fromSetup: true });
+      }
+    }
+    if (joinToken) await processJoinToken(joinToken);
+    _openSettingsFromUrl();
+  }
   async function _boot() {
   if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) await loadSettings();
   const hasId = await loadIdentity();
@@ -8345,31 +8387,8 @@ async function initMessenger(dbName) {
     if (activeAcc && activeAcc.name !== myName) { activeAcc.name = myName; saveAccounts(accs); renderAccountTabs(); }
     const _initTime = _perf.measure('initMessenger:done', 'initMessenger');
     if (_initTime) _dbg(null, `initMessenger: ${Math.round(_initTime.duration)}ms`);
-    // Register cleanup for account switching — see _registerMessengerCleanup's own
-    // header comment (above _boot()) for why this is a shared call, not an inline
-    // definition: the setup-completion path below duplicates the rest of this branch's
-    // effects but must reach the SAME registration, which it couldn't while this was
-    // only defined here.
     _registerMessengerCleanup();
-    // Auto-add contact from URL (?add=@alias or ?add=pubkey&name=X)
-    const addKey = P.get('add');
-    if (addKey && addKey !== myPubB64) {
-      // Step 6 + H3: an invite link is served BY the contact's home
-      // relay (rank-1 carrier), and may carry the inviter's whole
-      // home list in ?relays= — decode both into the stored home.
-      const inviteHome = _decodeInviteHomeList(P.get('relays'), _servingRelayUrl());
-      if (addKey.startsWith('@')) {
-        await resolveAndAdd(addKey, inviteHome);
-      } else {
-        await addContact(addKey, P.get('name') || t('newContact'), inviteHome);
-      }
-    }
-    // Auto-join group from URL (?join=token)
-    if (joinToken) await processJoinToken(joinToken);
-    // Auto-open settings from URL (?settings — PWA manifest "Settings" shortcut).
-    // manifest.json advertised this shortcut with nothing on the boot path ever reading the
-    // param, so long-pressing the installed app icon → Settings silently did nothing.
-    _openSettingsFromUrl();
+    await _followInvite(false);
     // Automatic backup: offer the cloud backup a just-recovered identity
     // left on its relay (one-shot marker, confirmed before any write),
     // and flush a backup that was left pending by an offline period.
@@ -8390,10 +8409,7 @@ async function initMessenger(dbName) {
     }
     _DOM.get('msg-setup').classList.remove('hidden');
     _DOM.get('msg-main').classList.add('hidden');
-    // One-tap setup: prefill the name field with a generated name so
-    // the primary button alone completes setup. Only when empty — a
-    // name the user typed (or a mock/manual flow set) is never
-    // overwritten.
+    // Preserve typed or prefilled names when returning to setup.
     const setupNameInput = _DOM.get('msg-name-random');
     if (setupNameInput && !setupNameInput.value) {
       const generated = globalThis.__breezeSetupFlow?.generateDisplayName?.();
@@ -8412,30 +8428,20 @@ async function initMessenger(dbName) {
   } // end _boot
 
   async function _runSetupCreate(disposable, simpleCreds = null) {
-    // The one-field setup (2026-12-09): the display name is the only
-    // input, prefilled with a generated name (empty keeps the existing
-    // 'Anonymous' default; the name can be changed later in the
-    // profile / settings). No alias is claimed at setup in any mode —
-    // the handle is set later via /alias. The phrase mode's name comes
-    // from the same field; phrase restore collects its own name/alias
-    // in the restore dialog (src/app/backup.js).
+    // All creation modes share the display name. Aliases are claimed later via /alias.
     const name = _DOM.get('msg-name-random')?.value.trim().slice(0, 64) || 'Anonymous';
     const alias = '';
     // Recovery plan step 3: createIdentity returns false when the user
     // cancels at the recovery-phrase step (or derivation failed) — stay on
     // the setup screen with nothing created.
     if (!await createIdentity(name, alias, disposable)) return;
+    await _localRoomActions?.finishSetup();
     if (_mock) await _mock.seedIfNeeded();
     _outbox.clear();
     await _enterMainUI();
     initTurn();
     initPushNotifications();
-    // Same omission class as the cleanup-registration gap below, found by the same
-    // line-by-line diff against _boot()'s `if (hasId)` branch: without this call a
-    // freshly-created identity's first live session never ran loadSettings(),
-    // _refreshDeviceRole(), short-ID display, or — most importantly — ever registered
-    // the enforceRetentionPolicy()/pruneAuditLog() maintenance intervals. See
-    // _startLiveSession()'s own header comment (above _boot()) for the full account.
+    // As in _boot, start retention timers and register cleanup on account switch.
     await _startLiveSession();
     _settleRelayPinGate(); // guarantee: releases anything still held if this session's check was never reached (no-op once the check settled it)
     // A freshly-created identity's boot never runs _boot()'s `if (hasId)` branch, so without
@@ -8464,26 +8470,17 @@ async function initMessenger(dbName) {
       setActiveAccountId('0');
     }
     renderAccountTabs();
-    // BUG 10 fix: process add= parameter after identity creation
-    const addKey = P.get('add');
-    if (addKey && addKey !== myPubB64) {
-      const inviteHome = _decodeInviteHomeList(P.get('relays'), _servingRelayUrl());
-      if (addKey.startsWith('@')) { await resolveAndAdd(addKey, inviteHome); }
-      else { await addContact(addKey, P.get('name') || t('newContact'), inviteHome); }
-    }
-    // Auto-join group
-    if (joinToken) await processJoinToken(joinToken);
-    _openSettingsFromUrl();
+    await _followInvite(true);
   }
   document.querySelectorAll('.server-gate-add').forEach(btn => btn.addEventListener('click', _serverGateAdd, { signal: _ac.signal }));
   document.querySelectorAll('.server-gate-clipboard').forEach(btn => btn.addEventListener('click', () => { if (_gateClipboardText) _addRelayFlow(_gateClipboardText).catch(e => _dbg(e, 'server-gate-clipboard')); }, { signal: _ac.signal }));
-  document.querySelectorAll('.server-gate-local').forEach(btn => btn.addEventListener('click', () => { _startLocalRoom().catch(e => _dbg(e, 'local-room-start')); }, { signal: _ac.signal }));
-  document.querySelectorAll('.server-gate-join').forEach(btn => btn.addEventListener('click', () => { _joinLocalRoom().then(() => { if (_pushHintRoomCase()) showToast(t('pushOffRoomText'), 'info', 8000); }).catch(e => _dbg(e, 'local-room-join')); }, { signal: _ac.signal }));
-  // The first screen's primary action: one tap mints a random identity
-  // through createIdentity's existing random generation path and enters
-  // the app — no name, no alias, no phrase step. The record stays
-  // modeless, so backups remain available afterwards (the keywrap card
-  // after setup and the first-contact backup nudge do the recommending).
+  document.querySelectorAll('.server-gate-local').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.closest('#msg-setup')) _setupLocalRoom(false);
+    else _startLocalRoom().catch(e => _dbg(e, 'local-room-start'));
+  }, { signal: _ac.signal }));
+  document.querySelectorAll('.server-gate-join').forEach(btn => btn.addEventListener('click', () => _setupLocalRoom(false), { signal: _ac.signal }));
+  _DOM.get('gate-customize')?.addEventListener('click', () => _setupLocalRoom(true), { signal: _ac.signal });
+  // Random identities support backups later without requiring a phrase at setup.
   _DOM.get('b-msg-setup-random')?.addEventListener('click', () => { _runSetupCreate('random'); }, { signal: _ac.signal });
   // The named create path: the phrase mode (recovery plan step 3).
   _DOM.get('b-msg-setup')?.addEventListener('click', () => { _runSetupCreate(false); }, { signal: _ac.signal });
@@ -9014,7 +9011,7 @@ async function initMessenger(dbName) {
   // Each open owns its pager, even when returning to the same contact.
   // Discard late reads before they can update the shared conversation UI.
   let _convPager = null;
-  let openConversation = async function(contact) {
+  let openConversation = async function(contact, { fromSetup = false } = {}) {
     _convPager = { contactId: contact.id };
     const pager = _convPager;
     const isCurrent = () => pager === _convPager && activeContact?.id === contact.id && !_ac.signal.aborted;
@@ -9052,10 +9049,10 @@ async function initMessenger(dbName) {
     const _inputAtSwitch = _DOM.get('msg-input');
     _inputAtSwitch.value = _drafts[contact.id] || '';
     // v3.1: Request notification permission on first conversation (contextual). A5: explain in-app first — a denied system prompt cannot be re-asked; declining leaves 'default', so Settings can still ask.
-    if (!_notifRequested && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    if (!fromSetup && !_notifRequested && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       _notifRequested = true;
       showConfirm(t('notifAskTitle'), { desc: t('notifAskDesc'), okText: t('notifAskAllow') })
-        .then(ok => { if (ok) Notification.requestPermission().catch(e => _dbg(e)); })
+        .then(ok => { if (ok) Notification.requestPermission().then(initPushNotifications).catch(e => _dbg(e)); })
         .catch(e => _dbg(e));
     }
     activeContact = contact;
@@ -9241,7 +9238,7 @@ async function initMessenger(dbName) {
     if (shared && !_inputAtSwitch.value) { _inputAtSwitch.value = shared; sessionStorage.removeItem('brz-shared-text'); }
     if (_inputAtSwitch.value) _autoHeight(_inputAtSwitch);
     else _inputAtSwitch.style.height = '';
-    _inputAtSwitch.focus();
+    if (!fromSetup) _inputAtSwitch.focus();
 
     // Initiate P2P connection if not already (skip for groups)
     if (!contact.isGroup && !peers[contact.pubB64]?.connected) connectPeer(contact);
@@ -13520,17 +13517,15 @@ async function initMessenger(dbName) {
   // WEB PUSH NOTIFICATIONS — subscribe for background notifications
   async function initPushNotifications() {
     if (!(globalThis.__brzApiReady?.() ?? !!API) || !('serviceWorker' in navigator) || !('PushManager' in window) || globalThis.__breezeMock?.enabled?.()) return;
-    if (typeof Notification === 'undefined') return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || _ac.signal.aborted) return;
     try {
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
-        // Request permission and subscribe — against the PRIMARY relay's
+        // Subscribe with prior permission against the PRIMARY relay's
         // VAPID key: a browser subscription is bound to exactly one
         // applicationServerKey, so the primary's key is the only one
         // this subscription can ever be registered under.
-        const perm = await Notification.requestPermission();
-        if (perm !== 'granted') return;
         // VAPID public key from server health endpoint
         const healthResp = await fetchT((globalThis.__brzApiBase?.() ?? API) + '/health').catch(() => null);
         const health = healthResp?.ok ? await healthResp.json().catch(() => null) : null;
@@ -14235,11 +14230,7 @@ async function initMessenger(dbName) {
   // BULK INVITE: Send one link to invite multiple people
 
   function generateInviteMessage() {
-    // H3: bundle this account's home relays into the link (see
-    // _encodeInviteHomeList) so the recipient stores the full
-    // candidate list, not just the serving origin. Empty when there
-    // is nothing beyond the bare origin to say — a single-relay,
-    // pin-less inviter's link stays byte-identical to the pre-H3 one.
+    // _encodeInviteHomeList omits the hint for an unpinned, origin-only account.
     const relays = _encodeInviteHomeList();
     const relayParam = relays ? '&relays=' + relays : '';
     const url = myAlias
@@ -14278,6 +14269,7 @@ async function initMessenger(dbName) {
     replayHas: (id) => _replayCache.has(id), replayAdd: (id) => _replayCache.add(id), myId: () => myId, myPubB64: () => myPubB64,
   });
 
+  _DOM.get('msg-host-pair')?.addEventListener('click', () => _offlinePairing?.open(), { signal: _ac.signal });
   const _offlinePairing = globalThis.__breezeOfflinePairing?.createOfflinePairing({
     MS, t, esc, safeSetHTML, sign: signMessage, verify: verifySignature,
     me: () => myPubB64, sigPub: () => _signingPubB64, name: () => myName,
@@ -14289,6 +14281,12 @@ async function initMessenger(dbName) {
     closePeer: c => { const p = peers[c.pubB64]; if (p) { p.transition('CLOSED'); p.pc.close(); delete peers[c.pubB64]; } },
     exclusive: _withPeerLock, signal: _ac.signal, qr: globalThis.__breezeQR, root: () => _DOM.get('msg-main'), log: e => _dbg(e, 'offline-pair'),
     verified: c => _contactVerify.verify(c, 'in-person-pairing'), compare: c => _contactVerify.show(c),
+    localOnly: () => !!_settings.localRoom && !homeRelays().length && !_turnCredential,
+    relayOnly: () => _settings.relayOnly, setRelayOnly: cb => _settingsView.setRelayOnly(cb),
+    connect: async c => {
+      await openConversation(c, { fromSetup: true });
+      if (!_ac.signal.aborted && activeContact?.id === c.id) await _rendezvous.open(c);
+    },
     toast: text => showToast(text, 'info'), changed: c => { if (activeContact?.id === c.id) activeContact = c; renderContacts(); updateConvStatus(); },
   });
 
@@ -14313,7 +14311,7 @@ async function initMessenger(dbName) {
   // scope. Reassigned values pass as getters; index.html keeps the three
   // historical wrapper names so every other call site stays unchanged.
   const _settingsView = globalThis.__breezeSettingsView?.createSettingsView({
-    _DOM, t, esc, safeSetHTML, haptic, MS, idleLock: _idleLock,
+    _DOM, t, esc, safeSetHTML, haptic, MS, idleLock: _idleLock, initPushNotifications,
     settings: () => _settings, myName: () => myName, activeContact: () => activeContact, listTab: () => _listTab,
     privacyHideReadReceipts: () => _privacyHideReadReceipts, privacyHideTyping: () => _privacyHideTyping,
     setPrivacyHideReadReceipts: v => { _privacyHideReadReceipts = v; }, setPrivacyHideTyping: v => { _privacyHideTyping = v; },

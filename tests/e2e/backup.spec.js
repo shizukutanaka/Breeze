@@ -22,8 +22,9 @@ test('restoring a backup shows its confirmation toast for a real interval before
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 
-  await page.locator('#msg-input').fill('/backup');
-  await page.locator('#msg-input').press('Enter');
+  // A fresh account has no open conversation to type /backup into.
+  await expect(page.locator('#msg-input')).toBeHidden();
+  await page.locator('#b-msg-settings').click();
   await expect(page.locator('[data-action="backup-file"]')).toBeVisible();
 
   const downloadPromise = page.waitForEvent('download');
@@ -56,7 +57,10 @@ test('restoring a backup shows its confirmation toast for a real interval before
     return btoa(JSON.stringify(await encrypt('testpass123', JSON.stringify(data))));
   }, originalBase64);
 
-  // Drag-drop restore: the exact backup file just downloaded, dropped onto the sidebar.
+  // Return to the sidebar and drop the modified copy of the downloaded backup.
+  await page.locator('#b-settings-back').click();
+  await expect(page.locator('#settings-view')).toBeHidden();
+  await expect(page.locator('#msg-sidebar')).toBeVisible();
   await page.evaluate(async (b64) => {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const file = new File([bytes], 'breeze-backup-test.json', { type: 'application/json' });

@@ -19,30 +19,74 @@ export function inviteHostName(P) {
 }
 
 export function createLocalRoomActions(deps) {
-  async function start() {
+  let previewRoom;
+  function roomRecord(invited) {
+    const room = { startedAt: Date.now() };
+    if (invited) Object.assign(room, { joined: true, hostName: inviteHostName(deps.P) || '' });
+    return room;
+  }
+  async function saveRoom(room) {
     const settings = deps.getSettings();
-    if (settings.localRoom) { deps.updateGate(); return; }
-    settings.localRoom = { startedAt: Date.now() };
-    await deps.saveSettings();
+    const previous = settings.localRoom;
+    if (room) settings.localRoom = room;
+    else delete settings.localRoom;
+    try {
+      if (await deps.saveSettings() === false) throw new Error('Room settings write failed');
+    } catch (error) {
+      if (previous) settings.localRoom = previous;
+      else delete settings.localRoom;
+      deps.updateGate();
+      throw error;
+    }
     deps.updateGate();
+  }
+  async function start({ quiet = false } = {}) {
+    if (deps.getSettings().localRoom) { deps.updateGate(); return; }
+    await saveRoom(roomRecord(false));
+    if (quiet) return;
     deps.showToast(deps.t('gateLocalStarted'), 'success');
     if (deps.getMyId()) { try { await deps.shareInvite(); } catch (e) { deps.dbg(e, 'local-room-invite'); } }
   }
   async function stop() {
-    const settings = deps.getSettings();
-    if (!settings.localRoom) return;
-    delete settings.localRoom;
-    await deps.saveSettings();
-    deps.updateGate();
+    if (!deps.getSettings().localRoom) return;
+    await saveRoom(null);
     deps.showToast(deps.t('gateLocalStopped'), 'success');
   }
-  async function join() {
-    const settings = deps.getSettings();
-    if (settings.localRoom) { deps.updateGate(); return; }
-    settings.localRoom = { startedAt: Date.now(), joined: true, hostName: inviteHostName(deps.P) || '' };
-    await deps.saveSettings();
-    deps.updateGate();
-    deps.showToast(deps.t('gateJoinedStarted'), 'success');
+  async function join({ quiet = false } = {}) {
+    if (deps.getSettings().localRoom) { deps.updateGate(); return; }
+    await saveRoom(roomRecord(true));
+    if (!quiet) deps.showToast(deps.t('gateJoinedStarted'), 'success');
   }
-  return { start, stop, join };
+
+  // File restore requires a completely empty database. Only commit a
+  // previewed room when the user chooses to create a new identity.
+  async function finishSetup() {
+    if (!previewRoom || deps.getSettings().localRoom !== previewRoom) return;
+    previewRoom = null;
+    if (!await deps.saveSettings()) deps.showToast(deps.t('crashTitle'), 'error');
+  }
+
+  async function enterSetup(setup, { customize, invited }) {
+    if (setup.inert || setup.classList.contains('hidden') || deps.getMyId()) return;
+    if (customize) {
+      previewRoom = roomRecord(invited);
+      deps.getSettings().localRoom = previewRoom;
+      deps.updateGate();
+      return;
+    }
+    setup.inert = true;
+    try {
+      if (invited) await join({ quiet: true });
+      else await start({ quiet: true });
+      if (deps.signal.aborted || deps.getMyId()) return;
+      await deps.createIdentity();
+      if (invited && !deps.signal.aborted && deps.getMyId()) deps.warnNoPush();
+    } catch (e) {
+      deps.dbg(e, 'local-room-setup');
+      deps.showToast(deps.t('crashTitle'), 'error');
+    } finally {
+      setup.inert = false;
+    }
+  }
+  return { start, stop, join, enterSetup, finishSetup };
 }

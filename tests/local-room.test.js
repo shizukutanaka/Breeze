@@ -124,7 +124,7 @@ describe('local room and the server gate', () => {
 });
 
 describe('local room actions (src/app/local-room.js)', () => {
-  function actionsFor(settings, params = {}) {
+  function actionsFor(settings, params = {}, overrides = {}) {
     let saves = 0;
     const toasts = [];
     const P = { get: (k) => (k in params ? params[k] : null) };
@@ -132,9 +132,33 @@ describe('local room actions (src/app/local-room.js)', () => {
       getSettings: () => settings, saveSettings: async () => { saves++; },
       updateGate: () => {}, showToast: (m) => toasts.push(m), t: (k) => k,
       shareInvite: async () => {}, getMyId: () => '', dbg: () => {}, P,
+      ...overrides,
     });
     return { api, saves: () => saves, toasts };
   }
+
+  it('keeps setup available after a failed room save and ignores repeated taps during retry', async () => {
+    const settings = { relays: [] };
+    const setup = makeEl();
+    let writable = false;
+    let creations = 0;
+    const { api, toasts } = actionsFor(settings, { name: 'Alice', add: 'PUBKEY' }, {
+      saveSettings: async () => writable,
+      createIdentity: async () => { creations++; },
+      signal: new AbortController().signal,
+    });
+    const enter = () => api.enterSetup(setup, { invited: true });
+    await enter();
+    expect(setup.inert).toBe(false);
+    expect(settings.localRoom).toBeUndefined();
+    expect(creations).toBe(0);
+    expect(toasts).toEqual(['crashTitle']);
+    writable = true;
+    await Promise.all([enter(), enter()]);
+    expect(creations).toBe(1);
+    expect(settings.localRoom).toMatchObject({ joined: true, hostName: 'Alice' });
+    expect(setup.inert).toBe(false);
+  });
 
   it('start/stop persist the room record through saveSettings', async () => {
     const settings = { relays: [] };

@@ -48,7 +48,10 @@ describe('first-conversation notification permission explanation (A5)', () => {
 
   it('calls Notification.requestPermission only after the confirm resolves true', () => {
     const block = firstConversationBlock();
-    expect(block).toContain('.then(ok => { if (ok) Notification.requestPermission().catch(e => _dbg(e)); })');
+    expect(block).toContain('.then(ok => { if (ok) Notification.requestPermission().then(initPushNotifications).catch(e => _dbg(e)); })');
+    const push = html.slice(html.indexOf('async function initPushNotifications()'), html.indexOf('function urlBase64ToUint8Array'));
+    expect(push).toContain("Notification.permission !== 'granted'");
+    expect(push).not.toContain('Notification.requestPermission(');
     const occurrences = block.match(/Notification\.requestPermission\(\)/g) || [];
     expect(occurrences).toHaveLength(1);
     expect(block.indexOf('Notification.requestPermission()')).toBeGreaterThan(block.indexOf('.then(ok => { if (ok)'));

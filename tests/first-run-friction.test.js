@@ -28,7 +28,10 @@ describe('composer visibility follows the open conversation', () => {
   });
 
   it('openConversation still reveals the composer (unless the contact is blocked)', () => {
-    const open = html.slice(html.indexOf('  let openConversation = async function(contact) {'), html.indexOf('  // Initiate P2P connection', html.indexOf('  let openConversation = async function(contact) {')));
+    const start = html.indexOf('  let openConversation = async function(contact, { fromSetup = false } = {}) {');
+    expect(start).toBeGreaterThan(-1);
+    const open = html.slice(start, html.indexOf('  // Initiate P2P connection', start));
+    expect(open).toContain('if (!fromSetup && !_notifRequested');
     expect(open).toContain("contact.blocked ? _DOM.get('msg-input-bar').classList.add('hidden') : _DOM.get('msg-input-bar').classList.remove('hidden');");
   });
 
