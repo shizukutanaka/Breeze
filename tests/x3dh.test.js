@@ -114,6 +114,55 @@ describe('full session establishment (X3DH → Double Ratchet)', () => {
     expect(await R.ratchetDecrypt(aSess, m4)).toBe('good');
     expect(await R.ratchetDecrypt(aSess, m5)).toBe('you?');
   });
+
+  it('one-way sending advances the symmetric chain but not the DH/root ratchet until a reply', async () => {
+    const alice = await party();
+    const bob = await party();
+    const ek = await R.genRatchetKey();
+    const skA = await R.x3dhInitiator({
+      ikPriv: alice.ik.privateKey, ekPriv: ek.privateKey,
+      ikPubPeer: bob.ik.pub, spkPubPeer: bob.spk.pub, opkPubPeer: bob.opk.pub,
+    });
+    const skB = await R.x3dhResponder({
+      ikPriv: bob.ik.privateKey, spkPriv: bob.spk.privateKey, opkPriv: bob.opk.privateKey,
+      ikPubPeer: alice.ik.pub, ekPubPeer: ek.pub,
+    });
+    const aSess = await R.initiatorSession(skA, bob.spk.pub);
+    const bSess = R.responderSession(skB, bob.spk.privateKey);
+    const aliceRootBefore = hex(aSess.rootKey);
+    const aliceRkBefore = hex(aSess.ratchetPub);
+    const count = 25;
+    const wires = [];
+    const sendChains = [];
+    for (let i = 1; i <= count; i++) {
+      wires.push(await R.ratchetEncrypt(aSess, 'one-way ' + i));
+      sendChains.push(hex(aSess.sendChainKey));
+    }
+    const parsed = wires.map((wire) => JSON.parse(wire));
+    expect(parsed.map((p) => p.c)).toEqual(Array.from({ length: count }, (_, i) => i + 1));
+    expect(new Set(parsed.map((p) => hex(p.rk))).size).toBe(1);
+    expect(new Set(parsed.map((p) => hex(p.cm))).size).toBe(count);
+    expect(new Set(sendChains).size).toBe(count);
+    expect(hex(aSess.rootKey)).toBe(aliceRootBefore);
+    expect(hex(aSess.ratchetPub)).toBe(aliceRkBefore);
+    expect(aSess.sendCounter).toBe(count);
+
+    expect(await R.ratchetDecrypt(bSess, wires[0])).toBe('one-way 1');
+    const bobRootAfterFirst = hex(bSess.rootKey);
+    const bobRkAfterFirst = hex(bSess.ratchetPub);
+    for (let i = 1; i < count; i++) {
+      expect(await R.ratchetDecrypt(bSess, wires[i])).toBe('one-way ' + (i + 1));
+    }
+    expect(hex(bSess.rootKey)).toBe(bobRootAfterFirst);
+    expect(hex(bSess.ratchetPub)).toBe(bobRkAfterFirst);
+    expect(bSess.recvCounter).toBe(count);
+
+    expect(await R.ratchetDecrypt(aSess, await R.ratchetEncrypt(bSess, 'reply'))).toBe('reply');
+    expect(hex(aSess.rootKey)).not.toBe(aliceRootBefore);
+    expect(hex(aSess.ratchetPub)).not.toBe(aliceRkBefore);
+    expect(aSess.sendCounter).toBe(0);
+    expect(aSess.recvCounter).toBe(1);
+  });
 });
 
 describe('X3DH v5 prekey-message envelope (first-message handshake header)', () => {

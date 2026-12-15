@@ -1457,7 +1457,7 @@ function makeSessionDevice(myKeys, myPubB64) {
     (a) => Array.from(a), (a) => new Uint8Array(a),
     async (x, y) => x === y, { WEEK: 604800000 }, inlinePadBucketSize,
   );
-  return R;
+  return { ...R, _idb: idb };
 }
 
 async function genSessionIdentity() {
@@ -1538,6 +1538,51 @@ describe('Bare-IK session bootstrap — inline encryptFor/decryptFrom convergenc
       expect(await B.decryptFrom(await A.encryptFor('A-' + i, bob.pubB64), alice.pubB64)).toBe('A-' + i);
       expect(await A.decryptFrom(await B.encryptFor('B-' + i, alice.pubB64), bob.pubB64)).toBe('B-' + i);
     }
+  });
+
+  it('one-way sending advances the symmetric chain but not the DH/root ratchet until a reply', async () => {
+    const hex = (x) => Buffer.from(Uint8Array.from(x)).toString('hex');
+    const alice = await genSessionIdentity();
+    const bob = await genSessionIdentity();
+    const A = makeSessionDevice(alice.keys, alice.pubB64);
+    const B = makeSessionDevice(bob.keys, bob.pubB64);
+    const aSessKey = 'identity:sess:' + bob.pubB64.slice(0, 12);
+    const bSessKey = 'identity:sess:' + alice.pubB64.slice(0, 12);
+    const count = 12;
+    const wires = [await A.encryptFor('one-way 1', bob.pubB64)];
+    const firstSess = A._idb.get(aSessKey);
+    const aliceRootBefore = hex(firstSess.rootKey);
+    const aliceRkBefore = hex(firstSess.ratchetPub);
+    const aliceChainAfterFirst = hex(firstSess.sendChainKey);
+    for (let i = 2; i <= count; i++) wires.push(await A.encryptFor('one-way ' + i, bob.pubB64));
+    const parsed = wires.map((wire) => JSON.parse(wire));
+    const aliceAfterOneWay = A._idb.get(aSessKey);
+    expect(parsed.map((p) => p.c)).toEqual(Array.from({ length: count }, (_, i) => i + 1));
+    expect(new Set(parsed.map((p) => hex(p.rk))).size).toBe(1);
+    expect(new Set(parsed.map((p) => hex(p.cm))).size).toBe(count);
+    expect(hex(aliceAfterOneWay.rootKey)).toBe(aliceRootBefore);
+    expect(hex(aliceAfterOneWay.ratchetPub)).toBe(aliceRkBefore);
+    expect(hex(aliceAfterOneWay.sendChainKey)).not.toBe(aliceChainAfterFirst);
+    expect(aliceAfterOneWay.sendCounter).toBe(count);
+
+    expect(await B.decryptFrom(wires[0], alice.pubB64)).toBe('one-way 1');
+    const bobAfterFirst = B._idb.get(bSessKey);
+    const bobRootAfterFirst = hex(bobAfterFirst.rootKey);
+    const bobRkAfterFirst = hex(bobAfterFirst.ratchetPub);
+    for (let i = 1; i < count; i++) {
+      expect(await B.decryptFrom(wires[i], alice.pubB64)).toBe('one-way ' + (i + 1));
+    }
+    const bobAfterOneWay = B._idb.get(bSessKey);
+    expect(hex(bobAfterOneWay.rootKey)).toBe(bobRootAfterFirst);
+    expect(hex(bobAfterOneWay.ratchetPub)).toBe(bobRkAfterFirst);
+    expect(bobAfterOneWay.recvCounter).toBe(count);
+
+    expect(await A.decryptFrom(await B.encryptFor('reply', alice.pubB64), bob.pubB64)).toBe('reply');
+    const aliceAfterReply = A._idb.get(aSessKey);
+    expect(hex(aliceAfterReply.rootKey)).not.toBe(aliceRootBefore);
+    expect(hex(aliceAfterReply.ratchetPub)).not.toBe(aliceRkBefore);
+    expect(aliceAfterReply.sendCounter).toBe(0);
+    expect(aliceAfterReply.recvCounter).toBe(1);
   });
 
   // I7 (deployed): skipped 1:1 message keys are stored as { k, t } and expired
