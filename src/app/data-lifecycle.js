@@ -1,11 +1,87 @@
-// Breeze wave-4 line-budget pass — local data lifecycle.
-// Owns the three storage-maintenance jobs that used to live inline in
-// index.html: the message retention policy, the remote-wipe check, and
-// the quota-recovery cleanup of old messages. Bodies are moved verbatim;
-// every live binding (settings, db handle, identity, API) arrives through
-// the deps object so the inline side keeps one-line delegating wrappers
-// under the original names.
+// Local storage, retention, remote wipe and quota recovery.
+
+// db may be the Vault's IndexedDB adapter. Let it seal both records and
+// update its inventory in the same transaction as the native writes.
+function commitIncoming(db, record, key, previous, next, signal, valid) {
+  if (signal.aborted) return Promise.resolve(false);
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(['messages', 'identity'], 'readwrite');
+    let failure;
+    const cancel = () => {
+      try { tx.abort(); } catch (err) { if (err.name !== 'InvalidStateError') throw err; }
+    };
+    const finish = saved => {
+      signal.removeEventListener('abort', cancel);
+      if (failure || tx.error) reject(failure || tx.error);
+      else resolve(saved);
+    };
+    tx.oncomplete = () => finish(true);
+    tx.onabort = () => finish(false);
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+      const identity = tx.objectStore('identity');
+      const messages = tx.objectStore('messages');
+      const existing = messages.getKey(record.msgId);
+      const state = identity.get(key);
+      state.onsuccess = () => {
+        try {
+          // Older sessions predate writeId. Distinguish those from first contact.
+          if (existing.result !== undefined || !valid() || (state.result?.writeId ?? !!state.result) !== previous) {
+            cancel();
+            return;
+          }
+          messages.put(record);
+          identity.put(next, key);
+        } catch (error) {
+          failure = error;
+          cancel();
+        }
+      };
+    } catch (error) {
+      failure = error;
+      cancel();
+    }
+  });
+}
+
 export function createDataLifecycle(D) {
+  // Keep the peer lock until the receiver's history and ratchet both commit.
+  // A new copy can then use the same counter if the transaction rolls back.
+  async function receiveTransaction(payload, pub, frank, decode) {
+    const peer = pub.slice(0, 12);
+    return D.exclusive(peer, async () => {
+      if (D.signal.aborted || await D.devices.allowed(pub) === false) return;
+      let staged;
+      const stage = (id, session, previous) => { staged = { id, session, previous }; };
+      const body = await D.decryptRaw(payload, pub, frank, null, stage);
+      if (!body) return;
+      const text = await D.devices.unwrap(body, pub);
+      let attempted = false;
+      const commit = async record => {
+        attempted = true;
+        if (!staged) return D.putMessage(record); // legacy messages without a session
+        const valid = () => !D.signal.aborted && !D.expired(record);
+        if (!valid()) return false;
+        try {
+          const sealed = await D.seal(record);
+          const next = await D.serialize(staged.session);
+          const key = 'sess:' + staged.id;
+          const saved = await commitIncoming(D.db(), sealed, key, staged.previous, next, D.signal, valid);
+          if (saved) D.dirty('messages');
+          return saved;
+        } catch (err) {
+          D.dbg(err, 'receive-commit');
+          if (err.name === 'QuotaExceededError') await cleanupOldMessages();
+          return false;
+        }
+      };
+      const result = await decode(text, commit);
+      // A manifest or deliberately discarded body has no history row.
+      if (!attempted && staged && !D.signal.aborted) await D.saveSession(peer, staged.session);
+      return result;
+    });
+  }
+
   // v3.3: ENTERPRISE — MESSAGE RETENTION POLICY
   // Auto-delete messages older than N days (compliance)
   async function enforceRetentionPolicy() {
@@ -78,5 +154,5 @@ export function createDataLifecycle(D) {
     } catch(e) { D.dbg(e, 'cleanup'); }
   }
 
-  return { enforceRetentionPolicy, checkRemoteWipe, cleanupOldMessages };
+  return { enforceRetentionPolicy, checkRemoteWipe, cleanupOldMessages, receiveTransaction };
 }

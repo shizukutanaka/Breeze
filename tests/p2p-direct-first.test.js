@@ -123,7 +123,8 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     '_signingKey', 'signMessage', '_signingPubB64', '_rateLimiter', 'timingDelay',
     'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts', '_outbox', 'flushOutbox',
     'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule',
-    `const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
+    `const _ac = new AbortController();
+     const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
      ${sliceBetween('async function sendMessage()', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
      return sendMessage;`);
   const sendMessage = fn(
@@ -301,6 +302,7 @@ describe('handleIncoming ackOut (sliced from index.html)', () => {
     await handleIncoming({ ...msg, isFile }, ackOut);
     expect(puts.map(p => p.store)).toEqual(['messages']);
     expect(ackOut.stored).toBeUndefined();
+    expect(ackOut.retry).toBe(true);
     expect(marked()).toBe(false);
   });
 
@@ -309,6 +311,7 @@ describe('handleIncoming ackOut (sliced from index.html)', () => {
     const ackOut = {};
     await expect(handleIncoming({ ...msg }, ackOut)).rejects.toThrow('vault transaction aborted');
     expect(ackOut.stored).toBeUndefined();
+    expect(ackOut.retry).toBe(true);
     expect(marked()).toBe(false);
   });
 
@@ -334,6 +337,7 @@ describe('handleIncoming ackOut (sliced from index.html)', () => {
     const ackOut = {};
     await handleIncoming({ ...msg }, ackOut);
     expect(ackOut.stored).toBeUndefined();
+    expect(ackOut.retry).toBe(true);
     expect(puts.filter(p => p.store === 'messages')).toHaveLength(0);
   });
 

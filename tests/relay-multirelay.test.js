@@ -143,6 +143,7 @@ function buildPoll(client, { handleIncoming, checkAndReplenishPreKeys }) {
     'myId', '_isOffline', 'API', 'window', '_dbg', 'showToast', 't', 'unsealMeta',
     'myKeys', 'checkAndReplenishPreKeys', 'MS',
     `const peers = {};
+     const _ac = new AbortController();
      ${sliceBetween('let _pollTimer = null;', 'function schedulePoll')}
      return { pollOnce, _mailWsState, _anyMailWsOpen };`);
   return pollFn(
@@ -339,6 +340,36 @@ describe('per-relay pins — independence', () => {
 });
 
 describe('fan-out — poll merges every home relay (real workers)', () => {
+  it('retains a batch with a failed write and clears the other relay independently', async () => {
+    const idA = freshIdentity();
+    const idB = freshIdentity();
+    const envA = envWith(idA);
+    const envB = envWith(idB);
+    const { fetchT } = makeFetchT([{ prefix: API, env: envA }, { prefix: B_API, env: envB }]);
+    const client = buildClient({ fetchT, settings: {
+      relayPin: idA.publicKey, relays: [{ url: B_ORIGIN, pin: idB.publicKey, label: 'b' }] } });
+    await depositSealed(envA, API, 'retry');
+    await depositSealed(envA, API, 'saved');
+    await depositSealed(envB, B_API, 'other');
+    const received = [];
+    const poll = buildPoll(client, {
+      handleIncoming: async (env, receipt) => {
+        if (env.payload === 'retry' && !received.includes('retry')) receipt.retry = true;
+        else receipt.stored = true;
+        received.push(env.payload);
+      },
+      checkAndReplenishPreKeys: () => {},
+    });
+    await poll.pollOnce();
+    await flush();
+    expect(await sealedPollCount(envA, API)).toBe(2);
+    expect(await sealedPollCount(envB, B_API)).toBe(0);
+    await poll.pollOnce();
+    await flush();
+    expect(received.sort()).toEqual(['other', 'retry', 'retry', 'saved', 'saved']);
+    expect(await sealedPollCount(envA, API)).toBe(0);
+  });
+
   it('delivers from both relays, ACKs each relay for its own envelopes, drops nothing', async () => {
     const idA = freshIdentity(); const idB = freshIdentity();
     const envA = envWith(idA); const envB = envWith(idB);

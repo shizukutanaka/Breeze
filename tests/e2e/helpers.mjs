@@ -127,17 +127,24 @@ export async function createIdentity(page, name, { navigate = true, alias = '' }
 // `rec.text` straight off IndexedDB sees '' for every message the app wrote. This mirrors
 // _msgOpenRecord (AES-GCM, AAD 'breeze-msgstore-v1:<msgId>'); legacy plaintext rows pass
 // through unchanged, exactly as the app treats them.
-export function readMessages(page) {
-  return page.evaluate(version => new Promise((resolve, reject) => {
+export function readMessages(page, { vault = false } = {}) {
+  return page.evaluate(({ version, vault }) => new Promise((resolve, reject) => {
     const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
     const req = indexedDB.open('breeze-messenger', version);
     req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const tx = req.result.transaction(['messages', 'identity'], 'readonly');
+    req.onsuccess = async () => {
+      let db = req.result;
+      if (vault) {
+        try { db = await window.__breezeVault.getVault().database(db); }
+        catch (error) { db.close(); reject(error); return; }
+      }
+      const tx = db.transaction(['messages', 'identity'], 'readonly');
       const all = tx.objectStore('messages').getAll();
       const keyReq = tx.objectStore('identity').get('msgkey');
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => { db.close(); reject(tx.error); };
       tx.oncomplete = async () => {
+        db.close();
         try {
           const jwk = keyReq.result?.priv;
           const key = jwk ? await crypto.subtle.importKey('jwk', jwk, { name: 'AES-GCM' }, false, ['decrypt']) : null;
@@ -151,5 +158,5 @@ export function readMessages(page) {
         } catch (e) { reject(e); }
       };
     };
-  }), dbVersion);
+  }), { version: dbVersion, vault });
 }

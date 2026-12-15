@@ -12,6 +12,7 @@ import {
   createRandomIdentity,
   enableDirectConnections,
   openAddContact,
+  readMessages,
 } from './helpers.mjs';
 
 let releaseServer;
@@ -164,6 +165,28 @@ test('distribution build: server gate -> local room + invite landing -> in-perso
     await guest.locator('#msg-input').fill('First in-person reply from Guest');
     await guest.locator('#b-msg-send').click();
     await expect(host.locator('#msg-messages')).toContainText('First in-person reply from Guest', { timeout: 20_000 });
+
+    // With no configured mailbox, a missing direct ACK must still trigger a retry.
+    await guest.evaluate(() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        const request = put.apply(this, args);
+        if (this.name === 'messages' && args[0].mine === false) {
+          IDBObjectStore.prototype.put = put;
+          this.transaction.addEventListener('abort', () => { window.__abortedId = args[0].msgId; });
+          request.addEventListener('success', () => this.transaction.abort());
+        }
+        return request;
+      };
+    });
+    const retryText = 'Retry direct without a mailbox';
+    await host.locator('#msg-input').fill(retryText);
+    await host.locator('#b-msg-send').click();
+    await expect.poll(() => guest.evaluate(() => window.__abortedId)).toBeTruthy();
+    const msgId = await guest.evaluate(() => window.__abortedId);
+    await expect(guest.locator('#msg-messages')).toContainText(retryText, { timeout: 20_000 });
+    await expect.poll(async () => (await readMessages(host)).find(m => m.msgId === msgId)?.ack).toBe(true);
+    expect((await readMessages(guest)).filter(m => m.text === retryText).map(m => m.msgId)).toEqual([msgId]);
 
     expect(apiRequests, 'serverless in-person flow must make zero /api/ requests').toEqual([]);
   } finally {

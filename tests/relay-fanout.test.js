@@ -243,6 +243,7 @@ function buildPoll(world, { handleIncoming, myId = ME_ID, api = API }) {
     'myId', '_isOffline', 'API', 'window', '_dbg', 'showToast', 't', 'unsealMeta',
     'myKeys', 'checkAndReplenishPreKeys', 'MS',
     `const peers = {};
+     const _ac = new AbortController();
      ${sliceBetween('let _pollTimer = null;', 'function schedulePoll')}
      return { pollOnce };`);
   return pollFn(

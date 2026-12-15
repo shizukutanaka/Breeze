@@ -64,6 +64,86 @@ test('two browsers exchange a 1:1 message over the sealed-sender relay', async (
   await bobCtx.close();
 });
 
+for (const target of ['attachment', 'first message']) {
+  test('sealed mailbox retries an aborted ' + target + ' without repeating unread alerts',
+    async ({ browser }) => retryMailboxBatch(browser, target));
+}
+
+async function retryMailboxBatch(browser, target) {
+  test.setTimeout(90000);
+  const first = target === 'first message';
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const sender = await context(first ? 243 : 241);
+  const receiver = await context(first ? 244 : 242);
+  try {
+    const alice = await sender.newPage(), bob = await receiver.newPage();
+    const alicePub = await createIdentity(alice, 'Sender');
+    const bobPub = await createIdentity(bob, 'Receiver');
+    await addAndOpen(alice, bobPub);
+    await addAndOpen(bob, alicePub);
+    // Accumulate one batch while the recipient is away.
+    await bob.close();
+    const deposited = alice.locator('.msg-status.deposited');
+    await alice.locator('#msg-input').fill('before attachment');
+    await alice.locator('#b-msg-send').click();
+    await expect(deposited).toHaveCount(1);
+    await alice.locator('#msg-file').setInputFiles({ name: 'retry.txt', mimeType: 'text/plain', buffer: Buffer.from('retry bytes') });
+    await alice.locator('.file-preview .btn-g').click();
+    await expect(deposited).toHaveCount(2);
+    await alice.locator('#msg-input').fill('after attachment');
+    await alice.locator('#b-msg-send').click();
+    await expect(deposited).toHaveCount(3);
+    // Exercise three subsequent messages that depend on the first message's session bootstrap.
+    if (first) {
+      await alice.locator('#msg-input').fill('last message');
+      await alice.locator('#b-msg-send').click();
+      await expect(deposited).toHaveCount(4);
+    }
+    const sent = (await readMessages(alice)).filter(m => m.mine);
+    const fileId = sent.find(m => m.fileData).msgId;
+    const abortId = first ? sent.find(m => m.text === 'before attachment').msgId : fileId;
+    const inbox = await receiver.newPage();
+    await inbox.addInitScript(id => {
+      window.alertCount = 0;
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        const request = put.apply(this, args);
+        if (this.name !== 'messages' || args[0].mine !== false) return request;
+        if (!window.observedAlerts) {
+          window.observedAlerts = true;
+          const sound = window.__breezeSound;
+          const notify = sound.playNotif;
+          sound.playNotif = () => { window.alertCount++; notify(); };
+        }
+        if (args[0].msgId === id && !window.writeAborted) {
+          this.transaction.addEventListener('abort', () => { window.writeAborted = true; });
+          request.addEventListener('success', () => this.transaction.abort());
+        }
+        return request;
+      };
+    }, abortId);
+    let batches = 0;
+    const confirmations = [];
+    inbox.on('request', req => {
+      if (req.url().endsWith('/sealed/poll')) batches++;
+      if (req.url().endsWith('/sealed/ack')) confirmations.push(batches);
+    });
+    await inbox.goto('/');
+    await expect.poll(() => inbox.evaluate(() => window.writeAborted), { timeout: 15000 }).toBe(true);
+    await expect.poll(() => confirmations.length, { timeout: 20000 }).toBeGreaterThan(0);
+    expect(confirmations[0]).toBeGreaterThan(1);
+    const received = (await readMessages(inbox)).filter(m => !m.mine);
+    expect(received.map(m => m.msgId).sort()).toEqual(sent.map(m => m.msgId).sort());
+    expect(JSON.parse(received.find(m => m.msgId === fileId).fileData).data).toBe(Buffer.from('retry bytes').toString('base64'));
+    await expect(inbox.locator('.contact .bdg-row')).toHaveText(first ? '4' : '3');
+    expect(await inbox.evaluate(() => window.alertCount)).toBe(first ? 4 : 3);
+    await expect(inbox.locator('.contact.unread .preview')).toHaveText(first ? 'last message' : 'after attachment');
+  } finally {
+    await sender.close();
+    await receiver.close();
+  }
+}
+
 // Serve-time patch flipping one CONFIG flag for a single browser context, without touching the
 // committed file — simulates real client-version skew (an upgraded client talking to a legacy
 // one). CONFIG is a plain top-level const, not runtime-toggleable, so a text patch is the only way.

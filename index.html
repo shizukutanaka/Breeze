@@ -5794,7 +5794,10 @@ async function initMessenger(dbName) {
   // R08: a missing bridge (app module block failed — R01 scenario) used to disable all three SILENTLY;
   // absence is now _dbg'd + counted once per boot (D20 channel, /security) and the wipe check retries ~30s.
   const _dataLifecycle = () => globalThis.__breezeDataLifecycle?.createDataLifecycle({
-    settings: () => _settings, MS, dbGetAll, db: () => db, replayCache: _replayCache, auditLog, _dbg,
+    settings: () => _settings, MS, dbGetAll, db: () => db, replayCache: _replayCache, auditLog, dbg: _dbg,
+    exclusive: _withPeerLock, signal: _ac.signal, devices: _deviceRevocation, decryptRaw: _decryptFromRaw, saveSession,
+    seal: _msgSealRecord, serialize: _serializeSession, dirty: _notifyBackupDirty, putMessage: r => dbPut('messages', r),
+    expired: r => globalThis.__breezeDisappearing.expired(r, correctedNow()),
     api: () => (globalThis.__brzApiBase?.() ?? API), myId: () => myId, postAPIRaw, queueAuth, showToast, t, CONFIG, reload: () => location.reload() });
   const _dlState = { bumped: false, wipeRetries: 0 };
   const _dlMiss = (name) => { _dbg(null, 'data-lifecycle bridge missing: ' + name + ' skipped'); if (!_dlState.bumped) { _dlState.bumped = true; _diagBump('dataLifecycleBridgeMissing'); } };
@@ -6164,13 +6167,15 @@ async function initMessenger(dbName) {
     return sess;
   }
   async function saveSession(peerId, sess) {
-    // Export CryptoKey to JWK for persistence
-    const toSave = { ...sess };
+    return dbPut('identity', await _serializeSession(sess), 'sess:' + peerId);
+  }
+  async function _serializeSession(sess) {
+    const toSave = { ...sess, writeId: crypto.randomUUID() };
     if (sess.ratchetPriv && sess.ratchetPriv.type === 'private') {
-      try { toSave.ratchetPrivJwk = await crypto.subtle.exportKey('jwk', sess.ratchetPriv); } catch(e) { _dbg(e); }
+      toSave.ratchetPrivJwk = await crypto.subtle.exportKey('jwk', sess.ratchetPriv);
     }
     delete toSave.ratchetPriv; // Don't store CryptoKey object
-    await dbPut('identity', toSave, 'sess:' + peerId);
+    return toSave;
   }
 
   // --- Generate ephemeral ratchet keypair (v3.1: X25519 preferred) ---
@@ -6639,21 +6644,13 @@ async function initMessenger(dbName) {
   }
 
   // --- Encrypt with Double Ratchet ---
-  // Per-peer session lock. The Double Ratchet session is a read-modify-write record
-  // (getSession -> advance chain -> saveSession); multi-device fan-out fires concurrent
-  // encryptFor calls at the same peer, and two racers that both read chain counter N emit
-  // TWO messages under the SAME message key — the receiver drops the second as a replay
-  // and the copy is silently lost (Socratic concurrency lens). One promise-chain per peer
-  // serializes every encrypt AND decrypt touching that session. Failures release the lock.
-  // The in-tab promise chain alone is not enough: the session lives in SHARED IndexedDB, so
-  // a second TAB has its own Map and can interleave with this one. navigator.locks makes the
-  // critical section cross-tab (same-origin, auto-released if a tab dies); the promise chain
-  // stays as the inner guard and as the fallback where Web Locks is unavailable.
+  // Serialize each peer's ratchet read/advance/commit to prevent counter reuse.
+  // Web Locks cover other tabs. The promise chain also works within a single tab.
   const _peerLocks = new Map();
   function _withPeerLock(peerId, fn) {
     const prev = _peerLocks.get(peerId) || Promise.resolve();
     const guarded = (typeof navigator !== 'undefined' && navigator.locks)
-      ? () => navigator.locks.request('breeze-sess:' + peerId, fn).catch(fn)
+      ? () => navigator.locks.request('breeze-sess:' + peerId, fn)
       : fn;
     const next = prev.then(guarded, guarded);
     _peerLocks.set(peerId, next.then(() => {}, () => {}));
@@ -6734,10 +6731,11 @@ async function initMessenger(dbName) {
   async function decryptFrom(payload, peerPubB64, frank, pairing = null) {
     try { if (await _deviceRevocation.allowed(peerPubB64) === false) return null; const body = await _withPeerLock((peerPubB64 || '').slice(0, 12), () => _decryptFromRaw(payload, peerPubB64, frank, pairing)); return !body || pairing ? body : await _deviceRevocation.unwrap(body, peerPubB64); } catch(e) { _dbg(e, 'device decrypt'); return null; }
   }
-  async function _decryptFromRaw(payload, peerPubB64, frank, pairing = null) {
+  async function _decryptFromRaw(payload, peerPubB64, frank, pairing = null, persist = saveSession) {
     try {
       const peerId = peerPubB64.slice(0, 12);
       let sess = await getSession(peerId);
+      const previous = sess?.writeId ?? !!sess;
       let p;
       try { p = JSON.parse(payload); } catch(parseErr) { _dbg(parseErr, 'malformed-encrypted-msg'); throw new Error('Invalid payload format'); }
       const offline = (await dbGet('contacts', peerId))?.offlinePairing;
@@ -6801,7 +6799,7 @@ async function initMessenger(dbName) {
             delete sess.skippedKeys[skKey];
             if (frank && p.fi) { frank.frankId = p.fi; frank.opening = bufToB64(await _frankKey(mkData)); if (p.fs) frank.tag = p.fs; }
             const text = await _unpadAndDecompress(padded, p.v);
-            await saveSession(peerId, sess);
+            await persist(peerId, sess, previous);
             delete _decryptFailures[peerId];
             return text;
           }
@@ -6868,7 +6866,7 @@ async function initMessenger(dbName) {
         if (frank && p.fi) { frank.frankId = p.fi; frank.opening = bufToB64(await _frankKey(msgKey)); if (p.fs) frank.tag = p.fs; }
         zeroBuffer(msgKey);
         const text = await _unpadAndDecompress(padded, p.v);
-        await saveSession(peerId, sess);
+        await persist(peerId, sess, previous);
         delete _decryptFailures[peerId];
         return text;
       }
@@ -10256,6 +10254,7 @@ async function initMessenger(dbName) {
     ms: MS, now: correctedNow, myId: () => myId, active: () => activeContact, dom: id => _DOM.get(id), document, signal: _ac.signal,
     getContact: id => dbGet('contacts', id), putContact: c => dbPut('contacts', c), putMessage: r => dbPut('messages', r),
     all: () => dbGetAll('messages', true), contacts: () => dbGetAll('contacts'), del: id => dbDel('messages', id), decrypt: decryptFrom,
+    receiveTransaction: (...args) => _dataLifecycle().receiveTransaction(...args),
     blobs: _blobUrls, revoke: url => URL.revokeObjectURL(url), blocked: () => _vault.isBlocked(), idle: () => _powerPresenceOff(), render: () => _renderContactsThrottled(), dbg: _dbg, toast: showToast, t,
     targets: async c => { const roots = c.isGroup ? (c.members || []).filter(m => m.pubB64 !== myPubB64).map(m => m.pubB64) : [c.pubB64]; const devices = (await Promise.all(roots.map(pubB64 => _devicesFor({ id: pubB64.slice(0, 12), pubB64 })))).flat(); return [...new Set([...roots, ...devices, ...await _myOtherDevices()])]; },
     caps: async pub => (await _peerRelayInfo(pub.slice(0, 12))).caps,
@@ -10506,13 +10505,11 @@ async function initMessenger(dbName) {
 
       // P2P direct (preferred)
       let directAcked = false;
-      if (peer?.connected && peer.dc?.readyState === 'open') {
+      const direct = peer?.connected && peer.dc?.readyState === 'open';
+      if (direct) {
         await waitForBuffer(peer.dc); // v3.5 SPEC: Backpressure
         if (_expiryModule?.expired(meta, correctedNow())) throw new Error('expired send');
-        // P2P_PLAN Step 2 (direct-first): register the ack expectation
-        // BEFORE the send so a fast ack cannot slip past; the deposit
-        // below then runs only if the peer's post-persistence ack does
-        // not arrive in time.
+        // Register before sending to catch a fast ACK.
         const ackWait = _directAck?.expect(contact.pubB64, ts);
         try {
           peer.dc.send(JSON.stringify(envelope));
@@ -10520,18 +10517,19 @@ async function initMessenger(dbName) {
         if (ackWait) {
           directAcked = await ackWait;
           _p2pDirectStat(directAcked ? 'directAck' : 'directNoAck');
-          // The deposit's ack used to be what marked this delivered;
-          // the direct ack now carries that side effect instead.
           if (directAcked) updateMsgStatus(ts, 'delivered', contact.id, msgId);
         }
-        // Ratchet steps follow peer key changes in decryptFrom. A unilateral
-        // sender reset would also reset the receive chain for in-flight messages.
-      } else {
-        // v3.5 SPEC: Queue to outbox for later delivery when peer reconnects
+      }
+      // With no mailbox, retry an unconfirmed direct send from its original envelope.
+      const mailboxReady = globalThis.__brzApiReady?.() ?? !!API;
+      if (!direct || (!directAcked && !mailboxReady)) {
+        if (_ac.signal.aborted) return;
         if (contact.pubB64) {
           const queued = queueOutbox(contact.pubB64, wireText, { ...meta, ts }, envelope);
           if (!queued) { await dbPut('messages', { ...msgRecord, failed: true }); updateMsgStatus(ts, 'failed', contact.id, msgId); showToast(t('toastSendFail'), 'error'); return; }
         }
+      }
+      if (!direct) {
         // Peer relay: try relaying via connected peers
         for (const [pubB64, p] of Object.entries(peers)) {
           if (p.connected && p.dc?.readyState === 'open' && pubB64 !== contact.pubB64) {
@@ -10543,12 +10541,7 @@ async function initMessenger(dbName) {
           }
         }
       }
-      // Relay: Sealed Sender (Worker doesn't see sender). Step 2: the
-      // deposit is the offline guarantee, so it is skipped ONLY when
-      // the direct ack confirmed persistence on the peer's primary
-      // device — never on a mere send. The multi-device fan-out below
-      // is a separate path (the contact's other devices hold their own
-      // mailboxes) and runs either way.
+      // Relay: Sealed Sender. Only a direct storage ACK skips the deposit.
       if (!directAcked) {
         if (_outbox.get(contact.pubB64)?.some(item => item.meta?.msgId === msgId)) await flushOutbox(contact.pubB64);
         else await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64, fromName: myName,
@@ -11422,8 +11415,9 @@ async function initMessenger(dbName) {
         // drop while we were offline — tell the user instead of losing them wordlessly.
         if (Number.isInteger(sData.dropped) && sData.dropped > 0) showToast(t('toastMsgsDropped', sData.dropped), 'error');
         if (Number.isInteger(sData.recovered) && sData.recovered > 0) _diagBump('sealedRecovered', sData.recovered); // D16: write races the relay repaired — counted in /security, not toasted (nothing was lost)
-        let sealedProcessed = 0;
+        let sealedProcessed = 0, retryBatch = false;
         for (const sealed of (sData.messages || [])) {
+          const receipt = {};
           try {
             let env = JSON.parse(sealed.envelope);
             if (!env || typeof env !== 'object') { sealedProcessed++; continue; } // malformed: ACK+skip to avoid infinite retry
@@ -11439,12 +11433,13 @@ async function initMessenger(dbName) {
               }
               env = { to: env.to, ts: env.ts, payload: pl, ...meta };
             }
-            await handleIncoming(env);
+            await handleIncoming(env, receipt);
             sealedProcessed++;
           } catch(e) { _dbg(e, 'sealed-parse'); }
+          if (receipt.retry) retryBatch = true;
         }
-        // v3.6: ACK after successful processing (crash-safe: server keeps 5min grace)
-        if (sealedProcessed > 0) queueAuth('sealed-ack').then(a => postAPIRelay(relay, '/sealed/ack', { id: myId, ...a })).catch(e => _dbg(e, 'sealed-ack'));
+        // The relay ACK clears the whole batch. Re-poll after a failed write and deduplicate committed rows.
+        if (sealedProcessed > 0 && !retryBatch && !_ac.signal.aborted) queueAuth('sealed-ack').then(a => postAPIRelay(relay, '/sealed/ack', { id: myId, ...a })).catch(e => _dbg(e, 'sealed-ack'));
       }
     }
   }
@@ -11580,12 +11575,8 @@ async function initMessenger(dbName) {
     for (const url of [..._mailWsByRelay.keys()]) _closeRelayWs(url);
   }
 
-  // ackOut (optional, P2P_PLAN Step 2): when the caller is the
-  // DataChannel handler, it passes an object whose `stored` flag this
-  // function sets at the exact points where the message is confirmed
-  // persisted (freshly written, or already in the store). The DC ack —
-  // on which a Step-2 sender stakes its mailbox deposit — is sent only
-  // when the flag is set. Relay-path callers pass nothing.
+  // For 1:1 messages, DataChannel callers send an ACK on ackOut.stored
+  // (committed or already present). Sealed polls retain the batch on ackOut.retry.
   async function handleIncoming(msg, ackOut) {
     if (!await _deviceRevocation.admit(msg)) return;
     if (!await _requests?.admit(msg)) return;
@@ -12203,32 +12194,37 @@ async function initMessenger(dbName) {
       return;
     }
 
-    // SECURITY (removed): the deprecated PLAINTEXT signal handlers (type 'edit' /
-    // 'delete' / 'reaction' / 'poll_vote') were processed here with NO decryption and
-    // NO sender authentication. A sealed envelope is opaque attacker-controlled JSON
-    // (handleSealedSend stores `envelope` verbatim; /sealed/poll → handleIncoming(JSON.parse(envelope))),
-    // so any sender could POST {type:'edit', msgId, text} for any recipient and silently
-    // rewrite/delete a stored message in the victim's DB — message-integrity tampering
-    // with zero compensating control. The standard /msg relay strips these fields and the
-    // P2P DataChannel routes them inline, so these handlers had no legitimate relay sender:
-    // current clients send edit/delete/reaction via the ENCRYPTED isSignal path (handled
-    // above, gated by a successful decryptFrom that proves session-key possession) and
-    // poll_vote over the authenticated P2P DataChannel only. Removed outright — the
-    // encrypted path is the sole authority for mutating an existing message.
-
-    // New message (text or file)
-    // Identity by the ACTUAL sender (msg.from), not the conversation id: for device-
-    // attributed messages these differ, and mutation signals look up the sender's
-    // `${senderId}:${ts}` id. Non-attributed senders: msg.from === contactId, unchanged.
+    // SECURITY (removed): plaintext mutations in untrusted sealed envelopes. Only encrypted signals
+    // above may edit/delete/react. Poll votes require the authenticated channel.
+    // Device senders can differ from the conversation id used for display.
     const msgId = msg.from + ':' + msg.ts;
-    if (_replayCache.has(msgId)) { if (ackOut && await dbGet('messages', msgId)) ackOut.stored = true; return; }
+    if (_replayCache.has(msgId)) {
+      if (!ackOut) return;
+      if (await dbGet('messages', msgId)) ackOut.stored = true;
+      else if (!_expiryModule?.expired(msg, correctedNow())) ackOut.retry = true;
+      return;
+    }
     _replayCache.add(msgId); // Speculative mark before first await — blocks concurrent-path duplicates
-    if (await dbGet('messages', msgId)) { if (ackOut) ackOut.stored = true; return; } // Already persisted
-
     const _frank = {};
-    const opened = await _expiry?.receive(msg.payload, _peerPub, msg, _frank);
+    let saved, existing;
+    try {
+      existing = await dbGet('messages', msgId);
+      if (!existing) {
+        const context = { msg, msgId, contact, contactId, _peerPub, _attribPub, _frank, ackOut };
+        saved = await _expiry.receiveStored(msg.payload, _peerPub, msg, _frank,
+          (opened, commit) => _storeIncoming(context, opened, commit));
+      }
+    } catch (error) {
+      if (ackOut) ackOut.retry = true;
+      throw error;
+    } finally { if (!existing && !saved) _replayCache.delete(msgId); }
+    if (!existing && !saved) return;
+    if (ackOut) ackOut.stored = true;
+    if (saved) await _displayIncoming(msg, contact, contactId, saved);
+  }
+  async function _storeIncoming({ msg, msgId, contact, contactId, _peerPub, _attribPub, _frank, ackOut }, opened, commit) {
     if (!opened) return;
-    if (opened.kind === 'manifest') { _replayCache.delete(msgId); if (_files?.manifest({ ...contact, pubB64: _peerPub }, opened.body, opened) && ackOut) ackOut.stored = true; return; }
+    if (opened.kind === 'manifest') { if (_files?.manifest({ ...contact, pubB64: _peerPub }, opened.body, opened) && ackOut) ackOut.stored = true; return; }
     let text, storedFileData = null;
     const meta = { msgId, replyTo: msg.replyTo, disappearAt: msg.disappearAt, senderName: msg.fromName,
       ...(msg.nrn === true ? { nrn: true } : {}) };
@@ -12297,15 +12293,16 @@ async function initMessenger(dbName) {
       if (opened.authenticated) record.expiryAuthenticated = true;
       if (_frank.tag) record.frankTag = _frank.tag;
     }
-    let saved = false;
-    try { saved = await dbPut('messages', record); }
-    finally { if (!saved) _replayCache.delete(msgId); }
-    if (!saved) return;
-    if (ackOut) ackOut.stored = true;
-
+    const saved = commit ? await commit(record) : await dbPut('messages', record);
+    if (!saved && ackOut) ackOut.retry = true;
+    if (saved) return { text, meta, storedFileData };
+  }
+  async function _displayIncoming(msg, contact, contactId, { text, meta, storedFileData }) {
     if (_expiryModule?.expired(meta, correctedNow())) return;
-    contact.lastMsg = text.slice(0, 40);
-    contact.lastMsgAt = msg.ts; contact.lastDisappearAt = meta.disappearAt;
+    if (!contact.lastMsgAt || msg.ts >= contact.lastMsgAt) {
+      contact.lastMsg = text.slice(0, 40);
+      contact.lastMsgAt = msg.ts; contact.lastDisappearAt = meta.disappearAt;
+    }
     if (activeContact?.id !== contactId) {
       // A message marked "no reply needed" is delivered in full but never adds to the unread
       // count and never rings: the sender explicitly said it does not require you.

@@ -123,8 +123,7 @@ export function createDisappearing(D) {
     if (!meta.authenticated) D.toast(D.t('expiryLegacy'), 'warn');
     return { wire: encodeExpiry(body, meta, kind), meta };
   }
-  async function receive(payload, pub, envelope, frank) {
-    const text = await D.decrypt(payload, pub, frank);
+  function decode(text, pub, envelope) {
     const opened = decodeExpiry(text, { ...envelope, fromPub: pub }, now());
     if (!opened) return null;
     envelope.disappearAt = opened.disappearAt;
@@ -134,6 +133,16 @@ export function createDisappearing(D) {
     }
     return opened;
   }
+  async function receive(payload, pub, envelope, frank) {
+    return decode(await D.decrypt(payload, pub, frank), pub, envelope);
+  }
+  // Distinct entry point so a cached older receive() can never return
+  // uncommitted plaintext to a caller waiting for a storage confirmation.
+  async function receiveStored(payload, pub, envelope, frank, store) {
+    if (!D.receiveTransaction) return store(await receive(payload, pub, envelope, frank));
+    return D.receiveTransaction(payload, pub, frank, (text, commit) =>
+      store(decode(text, pub, envelope), commit));
+  }
   async function tick() {
     try { await sweep(); }
     finally { if (!closed) timer = D.schedule(tick, Math.max(D.checkMs, D.floor())); }
@@ -141,5 +150,5 @@ export function createDisappearing(D) {
   function start() { timer = D.schedule(tick, Math.max(D.checkMs, D.floor())); }
   function clear() { closed = true; D.cancel(timer); for (const id of urls.keys()) release(id); }
   D.dom('b-msg-timer')?.addEventListener('click', change, { signal: D.signal });
-  return { seconds, prepare, receive, sweep, update, track, release, start, clear };
+  return { seconds, prepare, receive, receiveStored, sweep, update, track, release, start, clear };
 }
