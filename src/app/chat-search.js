@@ -1,5 +1,5 @@
 // ============================================================================
-// In-Chat Search Bar (Ctrl+Shift+F)
+// In-Chat Search Bar (Ctrl+F)
 // Extracted verbatim from index.html to relieve the 16k-line cap without
 // changing behavior. Loaded as an ESM bridge (window.__breezeChatSearch);
 // if the module is absent, index.html degrades cleanly to an inert stub.
@@ -15,6 +15,9 @@
 export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRendered } = {}) {
   // Honor prefers-reduced-motion for JS-driven scrolling, like index.html.
   const _scrollBehavior = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; } catch { return 'smooth'; } };
+  const trigger = DOM.get('b-msg-search');
+  const prev = DOM.get('search-chat-prev');
+  const next = DOM.get('search-chat-next');
   const _searchBar = DOM.get('search-bar');
   const _searchInput = DOM.get('search-chat-input');
   const _searchCount = DOM.get('search-match-count');
@@ -64,8 +67,16 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
     return { spans, firstByMsg };
   }
 
+  function updateNavigation(count) {
+    if (prev) prev.disabled = count < 2;
+    if (next) next.disabled = count < 2;
+  }
+
   function openSearchBar() {
     if (!_searchBar || !getActiveContact?.()) return;
+    if (_searchBar.classList.contains('show')) clearHighlights();
+    trigger?.setAttribute('aria-expanded', 'true');
+    updateNavigation(0);
     _seq++; _navSeq++;
     _searchBar.classList.add('show');
     _searchInput.value = '';
@@ -78,6 +89,7 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
   }
 
   function closeSearchBar() {
+    trigger?.setAttribute('aria-expanded', 'false');
     _seq++; _navSeq++;
     _searchBar?.classList.remove('show');
     if (_searchInput) _searchInput.value = '';
@@ -86,6 +98,10 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
     clearHighlights();
     _searchMatches = [];
     _matches = [];
+  }
+
+  function centerMatch(element) {
+    element?.scrollIntoView({ block: 'center', behavior: _scrollBehavior(), container: 'nearest' });
   }
 
   async function gotoMatch(idx) {
@@ -107,14 +123,16 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
     document.querySelectorAll('.i-search-hl-current').forEach(n => n.classList.remove('i-search-hl-current'));
     if (span) {
       span.classList.add('i-search-hl-current');
-      span.scrollIntoView({ block: 'center', behavior: _scrollBehavior() });
+      centerMatch(span);
     } else if (el) {
-      el.scrollIntoView({ block: 'center', behavior: _scrollBehavior() });
+      centerMatch(el);
     }
     _searchCount.textContent = `${_matchIdx + 1}/${_matches.length}`;
   }
 
   function searchInChat(query) {
+    updateNavigation(0);
+    _searchCount.textContent = '';
     const seq = ++_seq;
     _navSeq++;
     clearHighlights();
@@ -131,6 +149,7 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
         .then(list => {
           if (seq !== _seq) return;
           _matches = Array.isArray(list) ? list : [];
+          updateNavigation(_matches.length);
           _matchIdx = 0;
           if (_matches.length === 0) { _searchCount.textContent = '0'; return; }
           gotoMatch(0);
@@ -141,8 +160,10 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
     // Fallback: rendered messages only (original behavior).
     const { spans } = highlightRendered(_query.toLowerCase());
     _searchMatches = spans;
+    updateNavigation(spans.length);
+    spans[0]?.classList.add('i-search-hl-current');
     _searchCount.textContent = _searchMatches.length > 0 ? `${1}/${_searchMatches.length}` : '0';
-    if (_searchMatches.length > 0) _searchMatches[0].scrollIntoView({ block: 'center', behavior: _scrollBehavior() });
+    centerMatch(spans[0]);
   }
 
   function searchNext(dir) {
@@ -151,18 +172,27 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
     _searchMatches[_matchIdx].classList.remove('i-search-hl-current');
     _matchIdx = (_matchIdx + dir + _searchMatches.length) % _searchMatches.length;
     _searchMatches[_matchIdx].classList.add('i-search-hl-current');
-    _searchMatches[_matchIdx].scrollIntoView({ block: 'center', behavior: _scrollBehavior() });
+    centerMatch(_searchMatches[_matchIdx]);
     _searchCount.textContent = `${_matchIdx + 1}/${_searchMatches.length}`;
+  }
+
+  function dismissSearch() {
+    closeSearchBar();
+    trigger?.focus({ preventScroll: true });
   }
 
   _searchInput?.addEventListener('input', (e) => searchInChat(e.target.value));
   _searchInput?.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
     if (e.key === 'Enter') { e.preventDefault(); searchNext(e.shiftKey ? -1 : 1); }
-    if (e.key === 'Escape') closeSearchBar();
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      dismissSearch();
+    }
   });
-  DOM.get('search-chat-next')?.addEventListener('click', () => searchNext(1));
-  DOM.get('search-chat-prev')?.addEventListener('click', () => searchNext(-1));
-  DOM.get('search-chat-close')?.addEventListener('click', closeSearchBar);
+  next?.addEventListener('click', () => searchNext(1));
+  prev?.addEventListener('click', () => searchNext(-1));
+  DOM.get('search-chat-close')?.addEventListener('click', dismissSearch);
 
   return { openSearchBar, closeSearchBar, searchInChat, searchNext };
 }

@@ -174,3 +174,130 @@ test('loading older messages crosses a full page of expired records', async ({ p
   await expect(page.locator('#msg-messages .msg')).toHaveCount(51);
   await expect(page.locator('#load-more-hint')).toHaveCount(0);
 });
+
+test('opening a chat marks the first unread message before clearing the badge', async ({ page }) => {
+  await page.evaluate(contact => window.openConversation({ ...contact, unread: 3 }), bob);
+  const boundary = page.locator('#msg-messages .unread-sep');
+  await expect(boundary).toBeInViewport();
+  await expect(page.locator('.unread-sep + .msg')).toHaveAttribute('data-msgid', 'bob-48');
+  await page.evaluate(contact => window.openConversation(contact), bob);
+  await expect(boundary).toHaveCount(0);
+});
+
+test.describe('touch search', () => {
+  test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce', locale: 'ja-JP' });
+  for (const width of [320, 375, 768]) {
+    test(`chat actions and search results stay reachable at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 795 });
+      await page.evaluate(contact => {
+        document.documentElement.dataset.fontScale = 'xlarge';
+        return window.openConversation({ ...contact, name: '山田 ゆうこ' });
+      }, bob);
+      const trigger = page.locator('#b-msg-search');
+      const input = page.locator('#search-chat-input');
+      const counter = page.locator('#search-match-count');
+      const next = page.locator('#search-chat-next');
+      const prev = page.locator('#search-chat-prev');
+      for (const button of await page.locator('.conv-header button:visible').all()) {
+        await expect(button).toBeInViewport({ ratio: 1 });
+      }
+      await trigger.tap();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await expect(input).toBeFocused();
+      await expect(next).toBeDisabled();
+      await input.fill('message');
+      await expect(counter).toHaveText('1/51');
+      await expect(page.locator('[data-msgid="bob-0"] .i-search-hl-current')).toBeInViewport();
+      for (const control of await page.locator('#search-bar :is(input, button)').all()) {
+        await expect(control).toBeInViewport({ ratio: 1 });
+        const rect = await control.boundingBox();
+        expect(rect.width).toBeGreaterThanOrEqual(44);
+        expect(rect.height).toBeGreaterThanOrEqual(44);
+      }
+      await prev.tap();
+      await expect(counter).toHaveText('51/51');
+      await expect(page.locator('[data-msgid="bob-50"] .i-search-hl-current')).toBeInViewport();
+      await next.tap();
+      await expect(counter).toHaveText('1/51');
+      // Repeated navigation at the same coordinates is a normal search
+      // interaction, even when the user taps faster than the panic shortcut.
+      for (let i = 0; i < 5; i++) await next.tap();
+      await expect(counter).toHaveText('6/51');
+      await input.fill('earliest');
+      await expect(counter).toHaveText('1/1');
+      await expect(prev).toBeDisabled();
+      await expect(next).toBeDisabled();
+      await page.locator('#search-chat-close').tap();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('#search-bar')).toBeHidden();
+      await expect(page.locator('.highlight-mark')).toHaveCount(0);
+      await expect(page.locator('#b-msg-send')).toBeInViewport();
+      const draft = '明日の予定です。\n朝は駅前で集合。\nお昼はどうしますか？';
+      await page.locator('#msg-input').fill(draft);
+      const jump = page.locator('#scroll-fab');
+      await expect(jump).toBeInViewport({ ratio: 1 });
+      const bounds = await jump.boundingBox();
+      const history = await page.locator('#msg-messages').boundingBox();
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(history.y + history.height);
+      expect(bounds.height).toBeGreaterThanOrEqual(44);
+      await jump.tap();
+      await expect(jump).toBeHidden();
+      await expect(page.locator('[data-msgid="bob-50"]')).toBeInViewport();
+      await expect(page.locator('#msg-input')).toHaveValue(draft);
+      await page.reload();
+      await page.locator('#msg-contacts .contact').filter({ hasText: '山田 ゆうこ' }).click({ timeout: 5000 });
+      await expect(page.locator('[data-msgid="bob-50"]')).toBeVisible();
+    });
+  }
+});
+
+test('an older search hit supports copying and replying from the message menu', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(page.url()).origin });
+  await page.evaluate(contact => window.openConversation(contact), bob);
+  await page.locator('#b-msg-search').click();
+  await page.locator('#search-chat-input').fill('earliest');
+  const hit = page.locator('.msg[data-msgid="bob-0"]');
+  await expect(hit.locator('.i-search-hl-current')).toHaveText('earliest');
+  await hit.hover();
+  await hit.locator('.msg-copy').click({ timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('earliest message');
+  await hit.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Reply', exact: true }).click();
+  await expect(page.locator('.reply-preview')).toContainText('earliest message');
+  expect(await page.evaluate(() => window._breezeReplyTo.msgId)).toBe('bob-0');
+  const jump = page.locator('#scroll-fab');
+  await expect(jump).toBeVisible();
+  const bounds = await jump.boundingBox();
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual((await page.locator('#msg-input-bar').boundingBox()).y);
+  await page.evaluate(contact => window.openConversation(contact), carol);
+  await expect(jump).toBeHidden();
+});
+
+test('older pages render deleted messages, formatting, reactions and cross-page quotes', async ({ page }) => {
+  const ts = new Date(2024, 2, 1, 12).getTime();
+  const rows = Array.from({ length: 53 }, (_, i) => ({
+    contactId: carol.id, msgId: 'old-' + i, text: 'text ' + i, ts: ts + i,
+  }));
+  rows[0] = { ...rows[0], deleted: true, text: '' };
+  rows[1] = { ...rows[1], text: 'A **bold** word', reactions: { '👍': ['carol'] }, bookmarked: true };
+  rows[2] = { ...rows[2], fileData: { name: 'note.txt', mime: 'text/plain', data: btoa('note') } };
+  rows[4].replyTo = { msgId: 'old-1', text: rows[1].text };
+  await storeMessages(page, rows);
+  await page.evaluate(contact => window.openConversation(contact), carol);
+  const box = page.locator('#msg-messages');
+  await expect(box.locator('.msg').first()).toHaveAttribute('data-msgid', 'old-4');
+  await box.evaluate(node => { node.scrollTop = 0; });
+  const deleted = box.locator('.msg[data-msgid="old-0"]');
+  await expect(deleted).toHaveCount(1);
+  await expect(deleted.locator('.msg-deleted')).toHaveText('Message deleted');
+  await expect(deleted.locator('.msg-copy')).toHaveCount(0);
+  const original = box.locator('.msg[data-msgid="old-1"]');
+  await expect(original).toHaveClass(/msg-bookmarked/);
+  await expect(original.locator('strong')).toHaveText('bold');
+  await expect(original.locator('.msg-react .rn')).toHaveText('1');
+  await expect(original.locator('.reply-count')).toContainText('1');
+  await expect(box.locator('.msg-quote')).toHaveText('A **bold** word');
+  await expect(box.locator('a.msg-file')).toHaveAttribute('download', 'note.txt');
+  await expect(box.locator('.date-sep')).toHaveCount(2);
+  await expect(box.locator('.msg[data-msgid="old-4"]')).toHaveClass(/grouped/);
+});

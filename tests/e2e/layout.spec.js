@@ -24,6 +24,14 @@ const boot = async (page, name) => {
 // over the chat column until a contact is opened, which is what hides it. The emoji
 // tests below need the composer reachable, so they need a contact open first, same as a
 // real phone user would have.
+// Adding a contact opens the conversation directly. On phones, exercise
+// Back before trying to select the new row in the full-screen list.
+const returnToList = async (page) => {
+  await expect(page.locator('#msg-input-bar')).toBeVisible();
+  await page.locator('#b-msg-back').click();
+  await expect(page.locator('#msg-sidebar')).toBeVisible();
+};
+
 const openAnyContact = async (page) => {
   await openAddContact(page);
   const dialog = page.locator('dialog[open] .add-form-contact');
@@ -32,6 +40,7 @@ const openAnyContact = async (page) => {
   await dialog.locator('.modal-input').fill(fakePub);
   await dialog.locator('button.btn-g').click();
   await expect(dialog).toBeHidden();
+  if (page.viewportSize().width <= 640) await returnToList(page);
   await page.locator('#msg-contacts .contact:not(.self-card)').first().click();
   await expect(page.locator('#msg-input-bar')).toBeVisible();
 };
@@ -53,11 +62,12 @@ test('tapping + at phone width shows a reachable add-contact panel', async ({ pa
   });
   expect(onTop, 'the add-contact input is the topmost element at its own position').toBe(true);
 
-  // Using the panel returns to the contact list, where the new contact shows up.
+  // Return from the newly opened conversation and check that the new row is reachable.
   const fakePub = await page.evaluate(() => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
   await input.fill(fakePub);
   await page.locator('dialog[open] .add-submit').click();
+  await returnToList(page);
   await expect(page.locator('#msg-sidebar')).toBeVisible();
   await page.locator('#msg-contacts .contact:not(.self-card)').first().click({ trial: true });
 });
@@ -65,6 +75,8 @@ test('tapping + at phone width shows a reachable add-contact panel', async ({ pa
 test('the desktop chat pane sits beside the sidebar, not below it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await boot(page, 'Layout Desktop');
+  await expect(page.locator('#msg-input-bar')).toBeHidden();
+  await openAnyContact(page);
 
   const geom = await page.evaluate(() => {
     const sb = document.getElementById('msg-sidebar').getBoundingClientRect();
@@ -83,6 +95,7 @@ test('the desktop chat pane sits beside the sidebar, not below it', async ({ pag
 test('the message list scrolls inside its own box instead of growing the page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await boot(page, 'Layout Scroll');
+  await openAnyContact(page);
 
   // #msg-messages is `flex: 1; overflow-y: auto; min-height: 0`, which only means
   // anything while an ancestor bounds its height. Fill it past its own height and
@@ -201,6 +214,7 @@ test('a swiped message bubble does not snap back out after the swipe-back animat
   await dlgA.locator('.modal-input').fill(pubB);
   await dlgA.locator('button.btn-g').click();
   await expect(dlgA).toBeHidden();
+  await returnToList(A);
   await A.locator('#msg-contacts .contact:not(.self-card)').first().click();
   await expect(A.locator('#msg-input-bar')).toBeVisible();
 
@@ -306,6 +320,7 @@ test('a contact row released mid-swipe (below the archive threshold) settles bac
 // the same as the feature actually firing, so this drives it with a real received
 // message rather than trusting the static check alone.
 test('the scroll-to-bottom FAB counts up when a message arrives while scrolled away from the bottom', async ({ browser }) => {
+  test.setTimeout(60_000);
   const ctxA = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.156' } });
   const ctxB = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.157' } });
   const A = await ctxA.newPage(), B = await ctxB.newPage();
@@ -331,12 +346,27 @@ test('the scroll-to-bottom FAB counts up when a message arrives while scrolled a
   await A.locator('#msg-contacts .contact:not(.self-card)').first().click();
   await expect(A.locator('#msg-input-bar')).toBeVisible();
 
-  // Enough messages that the list actually overflows and scrolling up means something.
-  for (let i = 0; i < 30; i++) {
-    await A.locator('#msg-input').fill('padding ' + i);
-    await A.locator('#b-msg-send').click();
+  // Establish both sides of the conversation before filling the viewport.
+  // Otherwise the padding can arrive as requests from an unknown sender.
+  await openAddContact(B);
+  const dlgB = B.locator('dialog[open] .add-form-contact');
+  await dlgB.locator('.modal-input').fill(pubA);
+  await dlgB.locator('button.btn-g').click();
+  await expect(dlgB).toBeHidden();
+  await B.locator('#msg-contacts .contact:not(.self-card)').first().click();
+  await expect(B.locator('#msg-input-bar')).toBeVisible();
+
+  // Keep 30 real messages in the conversation. Split them between the two
+  // participants so profile updates plus padding don't exhaust one relay quota.
+  for (const [sender, receiver] of [[A, B], [B, A]]) {
+    for (let i = 0; i < 15; i++) {
+      await sender.locator('#msg-input').fill('padding ' + i);
+      await sender.locator('#b-msg-send').click();
+      await expect(sender.locator('.msg.me')).toHaveCount(i + 1);
+    }
+    await expect(receiver.locator('.msg.them')).toHaveCount(15, { timeout: 15000 });
   }
-  await A.waitForTimeout(300);
+  await expect(A.locator('#msg-messages .msg')).toHaveCount(30);
 
   await A.evaluate(() => {
     const box = document.getElementById('msg-messages');
@@ -347,15 +377,9 @@ test('the scroll-to-bottom FAB counts up when a message arrives while scrolled a
   await expect(A.locator('#scroll-fab svg')).toBeVisible();
   await expect(A.locator('#scroll-fab .scroll-count')).toHaveText('');
 
-  await openAddContact(B);
-  const dlgB = B.locator('dialog[open] .add-form-contact');
-  await dlgB.locator('.modal-input').fill(pubA);
-  await dlgB.locator('button.btn-g').click();
-  await expect(dlgB).toBeHidden();
-  await B.locator('#msg-contacts .contact:not(.self-card)').first().click();
-  await expect(B.locator('#msg-input-bar')).toBeVisible();
   await B.locator('#msg-input').fill('arrives while you are scrolled up');
   await B.locator('#b-msg-send').click();
+  await expect(B.locator('.msg.me').last()).toContainText('arrives while you are scrolled up');
 
   await expect(A.locator('#scroll-fab .scroll-count')).toHaveText('1', { timeout: 15000 });
   // The scroll position itself must not have been disturbed by the arrival — the whole

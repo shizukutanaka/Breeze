@@ -299,9 +299,15 @@ input:focus, textarea:focus, select:focus, .field:focus { background: var(--s3);
 .add-form.hidden { display: none }
 
 /* ─── Chat area ─── */
-.chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg); max-width: 100% }
-.conv-header { padding: var(--sp-3) var(--sp-4); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--b1); min-height: 52px; backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); background: var(--s1) }
-.conv-header .name { flex: 1; font-weight: 700; font-size: var(--fs-body) }
+.chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg); min-width: 0; max-width: 100% }
+.conv-header { padding: var(--sp-2) var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); border-bottom: 1px solid var(--b1); background: var(--s1); flex: none; max-height: 35dvh; overflow-y: auto }
+.conv-person { flex: 1; min-width: 0; overflow-wrap: anywhere; display: grid; gap: 2px }
+.conv-header .name { font-weight: 700; font-size: var(--fs-name) }
+.conv-actions { display: flex; align-items: center; gap: var(--sp-1) }
+.chat-area :is(.conv-header, .search-bar) .btn { padding: 0; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--rad-full); color: var(--t2); background: transparent; backdrop-filter: none }
+.chat-area :is(.conv-header, .search-bar) .btn:is(:hover, :focus-visible, [aria-expanded=true]):enabled { background: var(--gl); color: var(--g) }
+.chat-area :is(.conv-header, .search-bar) .ico { width: 20px; height: 20px }
+.conv-actions #b-msg-timer { gap: 0; padding-inline: var(--sp-1) }
 .group-protection { padding: var(--sp-2) var(--sp-4); background: var(--s1); color: var(--t2); border-bottom: 1px solid var(--b1); font-size: var(--fs-caption); max-height: 160px; overflow: auto; flex-shrink: 0; overflow-wrap: anywhere } .group-protection-confirm { margin: auto; overflow-wrap: anywhere }
 .request-card { padding: var(--sp-3) 0; border-bottom: 1px solid var(--b1) } .request-list { max-height: 55vh; overflow: auto } .request-button { margin: 0 var(--sp-3); flex-shrink: 0 }
 .ln-warning { display: block; white-space: normal; overflow-wrap: anywhere; color: var(--r); font-size: var(--fs-caption); font-weight: 500; line-height: 1.4; max-height: 6em; overflow: auto; unicode-bidi: plaintext }
@@ -310,7 +316,7 @@ input:focus, textarea:focus, select:focus, .field:focus { background: var(--s3);
 .msg {
   max-width: 72%; padding: var(--sp-2) var(--sp-4); border-radius: var(--rad-bubble);
   font-size: var(--fs-body); line-height: 1.5; word-wrap: break-word; overflow-wrap: break-word;
-  position: relative; contain: content;
+  position: relative; contain: content; flex: none;
   content-visibility: auto; contain-intrinsic-size: auto 44px;
   user-select: text; -webkit-user-select: text;
   animation: msgBounce .35s var(--bounce);
@@ -371,8 +377,7 @@ input:focus, textarea:focus, select:focus, .field:focus { background: var(--s3);
   border-radius: 4px; padding: 2px 6px; transition: .15s;
   min-width: 32px; min-height: 32px; display: flex; align-items: center; justify-content: center
 }
-.msg:hover .msg-copy { opacity: .5 }
-.msg-copy:hover { opacity: 1 !important }
+@media (hover: hover) { .msg:hover .msg-copy { opacity: 1 } }
 
 /* Reactions */
 .msg-react {
@@ -564,7 +569,8 @@ dialog.transcript-reader { max-width: 620px; overflow-wrap: anywhere } .i-transc
 .i-min-touch { min-width: 24px; min-height: 24px }
 .i-fatal { padding: 40px; text-align: center; font-family: system-ui }
 .i-no-touch { touch-action: none; cursor: grab; transition: none }
-.i-search-hl-current { outline: 3px solid var(--g); background: rgba(52,211,153,.15); border-radius: 4px }
+.msg mark.i-search-hl-current { background: var(--y); outline: 2px solid var(--bg); font-weight: 700 }
+.msg:has(.i-search-hl-current) { box-shadow: 0 0 0 2px var(--y) }
 /* R95: State utility classes (replace .style.X) */
 .i-color-g { color: var(--g) }
 .i-color-r { color: var(--r) }
@@ -709,10 +715,12 @@ dialog .modal-input:focus { border-color: var(--g); box-shadow: 0 0 0 3px rgba(5
 @keyframes fadeOut { to { opacity: 0; transform: translateY(-8px) } }
 
 /* ─── Search / Offline / Scroll ─── */
-.search-bar { display: none; padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); align-items: center; border-bottom: 1px solid var(--b1); background: var(--s1) }
-.search-bar.active { display: flex }
-.search-bar input { flex: 1; padding: 6px 10px; border: none; border-radius: var(--rad); background: var(--s2); color: var(--t1); font-size: var(--fs-sub); outline: none }
-.match-count { font-size: var(--fs-caption); color: var(--t3); font-family: var(--mono) }
+.search-bar { display: none; padding: var(--sp-2) var(--sp-3); align-items: center; border-bottom: 1px solid var(--b1); background: var(--s1); flex: none }
+.search-field { display: flex; align-items: center; flex: 1; min-width: 0; gap: var(--sp-2); padding-inline: var(--sp-3); margin-inline-end: var(--sp-2); border-radius: var(--rad); background: var(--s2); color: var(--t2) }
+.search-field:focus-within { box-shadow: 0 0 0 2px var(--g) }
+.search-field input { flex: 1; min-width: 0; min-height: 44px; border: none; background: transparent; color: var(--t1); font-size: var(--fs-name); box-shadow: none; outline: none !important }
+.search-bar .btn:disabled { opacity: .38; cursor: default }
+.match-count { font-size: var(--fs-caption); color: var(--t2); font-variant-numeric: tabular-nums; direction: ltr }
 .offline-bar { display: none; padding: var(--sp-2) 14px; background: rgba(255,107,107,.12); backdrop-filter: blur(8px); color: var(--r); font-size: var(--fs-caption); text-align: center; font-weight: 600; border-bottom: 1px solid rgba(255,107,107,.2) }
 .offline-bar.active { display: block; animation: offlineSlide .25s ease }
 /* v3.6: Outbox badge — pending message count */
@@ -720,9 +728,10 @@ dialog .modal-input:focus { border-color: var(--g); box-shadow: 0 0 0 3px rgba(5
 .outbox-badge.active { display: flex; align-items: center; justify-content: center; gap: 6px }
 .outbox-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; animation: presencePulse 1.5s ease-in-out infinite }
 @keyframes offlineSlide { from { transform: translateY(-100%); opacity: 0 } to { transform: none; opacity: 1 } }
+.scroll-fab-anchor { position: relative; flex: none; height: 0; z-index: 2 }
 .scroll-fab {
-  position: absolute; bottom: 72px; right: 16px;
-  width: 40px; height: 40px; border-radius: 50%;
+  position: absolute; bottom: var(--sp-3); inset-inline-end: var(--sp-4);
+  min-width: var(--touch); min-height: var(--touch); border-radius: var(--rad-full);
   background: var(--s1); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
   color: var(--t2); border: 1px solid var(--b1);
   font-size: var(--fs-name); cursor: pointer; display: flex;
@@ -732,6 +741,7 @@ dialog .modal-input:focus { border-color: var(--g); box-shadow: 0 0 0 3px rgba(5
 }
 .scroll-fab:hover { color: var(--g); transform: scale(1.1) }
 .scroll-fab:active { transform: scale(.88) }
+.scroll-count:not(:empty) { border-radius: var(--rad-full); background: var(--g); color: var(--bg); padding: 2px var(--sp-2); font-size: var(--fs-caption); font-weight: 700; font-variant-numeric: tabular-nums }
 
 /* ─── OGP / Lightbox / Reply ─── */
 /* v3.6: Pinned message banner at top of chat */
@@ -756,6 +766,7 @@ dialog .modal-input:focus { border-color: var(--g); box-shadow: 0 0 0 3px rgba(5
 /* ─── Accessibility ─── */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0 }
 :focus-visible { outline: 2px solid var(--g) !important; outline-offset: 2px }
+.msg .msg-copy:focus-visible { opacity: 1; outline-offset: -2px }
 label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
 
 /* ─── Dynamic UI classes (JS-generated elements) ─── */
@@ -823,7 +834,7 @@ label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
 .sidebar-meta { font-size: var(--fs-caption); color: var(--g); font-family: var(--mono) }
 .conv-status { font-size: var(--fs-caption); font-family: var(--mono); color: var(--t3) }
 .char-count { font-size: var(--fs-caption); color: var(--t3); font-family: var(--mono); min-width: 24px; text-align: right }
-.msg-area { flex: 1; overflow-y: auto; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-1); min-height: 0; contain: layout style paint; overscroll-behavior-y: contain; overflow-anchor: none }
+.msg-area { flex: 1; overflow-y: auto; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-1); min-height: 0; contain: layout style paint; overscroll-behavior-y: contain }
 /* v3.6: Scroll anchor sentinel — keeps view pinned to bottom during prepend (research: Chrome/Firefox) */
 .msg-area .scroll-anchor { overflow-anchor: auto; height: 1px; flex-shrink: 0 }
 .msg-empty, .empty-state { text-align: center; color: var(--t3); font-size: var(--fs-body); padding: var(--sp-7) var(--sp-5) }
@@ -843,7 +854,7 @@ label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
 .mention-picker { position: absolute; bottom: 100%; left: 8px; background: var(--s1); border: 1px solid var(--b1); border-radius: var(--rad); padding: var(--sp-1) 0; z-index: 30; max-height: 200px; overflow-y: auto; min-width: 160px; box-shadow: 0 4px 12px rgba(0,0,0,.3) }
 .mention-item { padding: 6px var(--sp-3); cursor: pointer; font-size: var(--fs-sub); transition: var(--ease) }
 .mention-item:hover { background: var(--s2) }
-.highlight-mark { background: var(--g); color: #000; border-radius: 2px; padding: 0 1px }
+.highlight-mark { background: var(--t1); color: var(--bg); border-radius: 3px; padding-inline: 1px }
 .folder-sep { height: 1px; background: var(--b1); margin: var(--sp-1) 0 }
 
 /* ─── Slash command output panels ─── */
@@ -964,6 +975,7 @@ label.tool:focus-within { outline: 2px solid var(--g); outline-offset: 2px }
   .msg-status.failed { min-width: 44px; min-height: 44px }
   .msg-copy { min-width: 44px; min-height: 44px }
 }
+@media (hover: none) { .msg-copy:not(:focus-visible) { pointer-events: none } }
 
 /* ─── Consent banner ─── */
 .consent-banner { position: fixed; bottom: 0; left: 0; right: 0; background: var(--s1); border-top: 1px solid var(--b1); padding: var(--sp-3) var(--sp-4); z-index: 150; display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-caption); color: var(--t2) }
@@ -992,7 +1004,17 @@ del.md-del { opacity: .6 }
 .consent-banner button { white-space: nowrap }
 
 /* ─── Responsive ─── */
+@media (max-width: 880px) {
+  .conv-header { flex-wrap: wrap; padding: var(--sp-2); gap: var(--sp-1) }
+  .conv-actions { flex: 1 0 100%; justify-content: space-around; gap: 0; flex-wrap: wrap }
+  .conv-actions:has(> .btn:not(.hidden)) { border-top: 1px solid var(--b1) }
+  .search-bar { padding-inline: var(--sp-2) }
+}
 @media (max-width: 640px) {
+  body:has(#v-msg:not(.hidden) #msg-main:not(.hidden) .sidebar.hidden) > header { display: none }
+  :is(main, .wrap):has(#v-msg:not(.hidden) #msg-main:not(.hidden) .sidebar.hidden) { padding: 0 }
+  #msg-main:has(.sidebar.hidden):not(.hidden) { display: flex; flex-direction: column; height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) }
+  .msg-layout:has(.sidebar.hidden) { flex: 1; min-height: 0 }
   .sidebar { position: absolute; inset: 0; width: 100%; z-index: 10; border-radius: 0 }
   .sidebar.hidden { display: none }
   .msg-layout { height: calc(100dvh - 80px); border-radius: 0; border: none }
@@ -1042,8 +1064,8 @@ del.md-del { opacity: .6 }
 .skeleton-contact { display: flex; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); align-items: center }
 
 /* ─── Scroll pagination ─── */
-.load-older { text-align: center; padding: var(--sp-3); cursor: pointer; font-size: var(--fs-caption); color: var(--g); font-weight: 600; transition: var(--ease) }
-.load-older:hover { background: var(--s2); border-radius: var(--rad) }
+.load-older { align-self: center; flex: none; min-height: 44px; padding: var(--sp-2) var(--sp-4); cursor: pointer; font-size: var(--fs-sub); color: var(--g); background: var(--gl); border: 1px solid var(--b1); border-radius: var(--rad-full); font-weight: 600 }
+.load-older:hover { border-color: var(--g) }
 
 /* ═══════════════════════════════════════════════════════════
    PLATFORM-SPECIFIC OPTIMIZATIONS
@@ -1100,9 +1122,8 @@ del.md-del { opacity: .6 }
 .is-android .sidebar { border-right: none }
 
 /* ── Mobile shared (iOS + Android) ── */
-.is-mobile .sidebar { width: 100% }
 @media (max-width: 640px) {
-  .is-mobile .sidebar { position: absolute; inset: 0; z-index: 10 }
+  .is-mobile .sidebar { position: absolute; inset: 0; width: 100%; z-index: 10 }
   .is-mobile .sidebar.hidden { display: none }
   .is-mobile .msg { max-width: 85% }
 }
@@ -1137,7 +1158,6 @@ del.md-del { opacity: .6 }
   .is-desktop .folder-tab { min-height: 36px }
   /* Desktop hover hints */
   .is-desktop .msg-copy { opacity: 0; transition: opacity .15s }
-  .is-desktop .msg:hover .msg-copy { opacity: 1 }
 }
 /* Electron: custom titlebar area */
 .is-electron .conv-header { -webkit-app-region: drag }
@@ -1314,21 +1334,28 @@ del.md-del { opacity: .6 }
       <div class="chat-area">
         <div id="msg-conv-header" class="conv-header">
           <button class="btn btn-o btn-sm hidden" id="b-msg-back" data-i18n-aria="ariaBack"><span data-icon="arrow-left"></span></button>
-          <span id="msg-conv-name" class="name" data-i18n="selectContact"></span>
-          <span id="msg-conv-status" class="conv-status" role="status" aria-live="polite"></span>
-          <button class="btn btn-o btn-sm hidden" id="b-msg-call" data-i18n-aria="ariaCall"><span data-icon="phone"></span></button>
-          <button class="btn btn-o btn-sm hidden" id="b-msg-video" data-i18n-aria="ariaVideoCall"><span data-icon="video"></span></button>
-          <button class="btn btn-o btn-sm hidden" id="b-msg-timer" data-i18n-aria="ariaTimer" data-i18n-title="ariaTimer"><span data-icon="clock"></span><span class="timer-label"></span></button>
-          <button class="btn btn-o btn-sm hidden" id="b-msg-clear" data-i18n-aria="ariaClearChat" data-i18n-title="ariaClearChat"><span data-icon="trash"></span></button>
-          <button class="btn btn-o btn-sm hidden" id="b-msg-search" data-i18n-aria="ariaSearchChat"><span data-icon="search"></span></button>
-          <button class="btn btn-o btn-sm hidden" id="b-msg-menu" data-i18n-aria="ariaConvMenu" aria-haspopup="menu" aria-expanded="false"><span data-icon="more-vertical"></span></button>
+          <div class="conv-person">
+            <span id="msg-conv-name" class="name" data-i18n="selectContact"></span>
+            <span id="msg-conv-status" class="conv-status" role="status" aria-live="polite"></span>
+          </div>
+          <div class="conv-actions">
+            <button class="btn btn-o btn-sm hidden" id="b-msg-call" data-i18n-aria="ariaCall"><span data-icon="phone"></span></button>
+            <button class="btn btn-o btn-sm hidden" id="b-msg-video" data-i18n-aria="ariaVideoCall"><span data-icon="video"></span></button>
+            <button class="btn btn-o btn-sm hidden" id="b-msg-timer" data-i18n-aria="ariaTimer" data-i18n-title="ariaTimer"><span data-icon="clock"></span><span class="timer-label"></span></button>
+            <button class="btn btn-o btn-sm hidden" id="b-msg-clear" data-i18n-aria="ariaClearChat" data-i18n-title="ariaClearChat"><span data-icon="trash"></span></button>
+            <button class="btn btn-o btn-sm hidden" id="b-msg-search" aria-controls="search-bar" aria-expanded="false" data-i18n-aria="ariaSearchChat"><span data-icon="search"></span></button>
+            <button class="btn btn-o btn-sm hidden" id="b-msg-menu" data-i18n-aria="ariaConvMenu" aria-haspopup="menu" aria-expanded="false"><span data-icon="more-vertical"></span></button>
+          </div>
         </div>
         <div class="offline-bar" id="offline-bar" role="alert"></div>
         <div class="offline-bar focus-bar" id="focus-bar" role="status"></div>
         <div class="outbox-badge" id="outbox-badge" role="status"><span class="dot"></span><span id="outbox-text"></span></div>
-        <div class="search-bar" id="search-bar">
-          <input id="search-chat-input" placeholder="Search..." data-i18n-ph="searchPh" data-i18n-aria="ariaSearchChat" autocomplete="off" enterkeyhint="search">
-          <span class="match-count" id="search-match-count"></span>
+        <div class="search-bar" id="search-bar" role="search" data-i18n-aria="ariaSearchChat">
+          <div class="search-field">
+            <span data-icon="search"></span>
+            <input id="search-chat-input" data-i18n-ph="searchPh" data-i18n-aria="ariaSearchChat" autocomplete="off" enterkeyhint="search">
+            <span class="match-count" id="search-match-count" role="status" aria-atomic="true"></span>
+          </div>
           <button class="btn btn-o btn-sm" id="search-chat-prev" data-i18n-aria="ariaPrev"><span data-icon="arrow-up"></span></button>
           <button class="btn btn-o btn-sm" id="search-chat-next" data-i18n-aria="ariaNext"><span data-icon="arrow-down"></span></button>
           <button class="btn btn-o btn-sm" id="search-chat-close" data-i18n-aria="close"><span data-icon="x"></span></button>
@@ -1340,7 +1367,9 @@ del.md-del { opacity: .6 }
             <div data-i18n="emptyNoChats">No conversations yet.</div><div class="settings-note" data-i18n-html="emptyContacts">Use the <b class="i-g">Add friend</b> button to add a contact.</div><div class="empty-actions"><button type="button" class="btn btn-g" data-empty-action="add-contact" data-i18n="addContactTitle">Add friend</button></div>
           </div>
         </div>
-        <button class="scroll-fab hidden" id="scroll-fab" data-i18n-aria="ariaScrollBottom"><span data-icon="arrow-down"></span><span class="scroll-count"></span></button>
+        <div class="scroll-fab-anchor">
+          <button class="scroll-fab hidden" id="scroll-fab" data-i18n-aria="ariaScrollBottom" aria-describedby="scroll-count"><span data-icon="arrow-down"></span><span id="scroll-count" aria-live="polite"><span class="scroll-count"></span></span></button>
+        </div>
         <div id="typing-indicator" class="typing-ind" aria-live="polite"></div>
         <div id="msg-input-bar" class="input-bar hidden">
           <div id="smart-reply-bar" class="smart-reply-bar hidden" role="toolbar" data-i18n-aria="ariaQuickReplies"></div>
@@ -8993,6 +9022,7 @@ async function initMessenger(dbName) {
     const box = _DOM.get('msg-messages');
     const pinBanner = _DOM.get('pin-banner');
     box.onscroll = null;
+    resetScrollFab();
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
       box.replaceChildren();
       _chatSearch?.closeSearchBar();
@@ -9031,6 +9061,7 @@ async function initMessenger(dbName) {
     }
     activeContact = contact;
     _expiry?.update(contact); refreshSignalPolls(); _updateDeliveryHint(); // D12: the newly open conversation's poll returns to the 15s fallback at once; the one left behind thins out
+    const unreadAtOpen = contact.unread;
     contact.unread = 0;
     _setConvName(contact);
     await dbPut('contacts', contact);
@@ -9066,38 +9097,38 @@ async function initMessenger(dbName) {
     _blobUrls.clear();
     box.setAttribute('aria-busy', 'true'); // v3.6: Suppress screen reader during batch render
     box.replaceChildren();
-    _lastMsgDate = ''; _lastMsgSender = ''; _lastMsgTs = 0;
-    // v3.3: Compute reply counts for thread indicators
-    const _replyCounts = {};
-    for (const m of msgs) {
-      if (m.replyTo?.msgId) _replyCounts[m.replyTo.msgId] = (_replyCounts[m.replyTo.msgId] || 0) + 1;
-    }
-    const renderBatch = (start, end) => {
-      // v3.6: Unread separator — show "New Messages" line before first unread
-      const unreadCount = contact.unread || 0;
-      const unreadSepIdx = unreadCount > 0 ? Math.max(0, end - unreadCount) : -1;
-      for (let i = start; i < end; i++) {
+    _lastMsg = {};
+    // Newer pages may contain replies to a message we have yet to load.
+    const replyCounts = new Map();
+    const renderBatch = (batch, group, unreadCount = 0) => {
+      const fragment = document.createDocumentFragment();
+      for (const m of batch) {
+        const id = m.replyTo?.msgId;
+        if (id) replyCounts.set(id, (replyCounts.get(id) || 0) + 1);
+      }
+      const unreadSepIdx = batch.length - unreadCount;
+      for (const [i, m] of batch.entries()) {
         if (i === unreadSepIdx && unreadSepIdx > 0) {
           const sep = document.createElement('div');
           sep.className = 'unread-sep';
           safeSetHTML(sep, `<span>${t('newMessages')}</span>`);
-          box.appendChild(sep);
+          fragment.appendChild(sep);
         }
-        const m = msgs[i];
-        appendMsg(m.text, m.mine, m.ts, box, m.fileData, {
+        appendMsg(m.text, m.mine, m.ts, fragment, m.fileData, {
           msgId: m.msgId, replyTo: m.replyTo, edited: m.edited,
           deleted: m.deleted, pinned: m.pinned, senderName: m.senderName, senderId: m.senderId,
           disappearAt: m.disappearAt, voice: m.voice, reactions: m.reactions, sticker: m.sticker,
           loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded, safety: m.safety,
           forwarded: m.forwarded, bookmarked: m.bookmarked, failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt,
           verified: m.verified, tampered: m.tampered, authorVerified: m.authorVerified,
-          replyCount: _replyCounts[m.msgId] || 0,
+          replyCount: replyCounts.get(m.msgId) || 0,
           poll: m.isPoll ? (() => { try { return JSON.parse(m.text); } catch { return null; } })() : null, contactCard: m.contactCard || null,
-        });
+        }, group);
       }
+      return fragment;
     };
     // Show "load more" hint if there are older messages
-    const hint = document.createElement('div');
+    const hint = document.createElement('button');
     if (historyPage.remaining > 0) {
       hint.className = 'load-older';
       hint.textContent = t('uiOlderMsgs', historyPage.remaining);
@@ -9105,18 +9136,17 @@ async function initMessenger(dbName) {
       hint.tabIndex = 0;
       hint.setAttribute('role', 'button');
       hint.onclick = () => loadOlderBatch();
-      hint.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hint.click(); } };
       box.appendChild(hint);
     }
-    renderBatch(0, msgs.length);
+    box.appendChild(renderBatch(msgs, _lastMsg, unreadAtOpen));
     box.setAttribute('aria-busy', 'false');
     // v3.6: Scroll anchor sentinel (research: overflow-anchor for prepend stability)
     let anchor = box.querySelector('.scroll-anchor');
     if (!anchor) { anchor = document.createElement('div'); anchor.className = 'scroll-anchor'; box.appendChild(anchor); }
     // v3.6: Scroll to first unread separator if present, else bottom
     const unreadSep = box.querySelector('.unread-sep');
-    if (unreadSep && contact.unread > 0) {
-      unreadSep.scrollIntoView({ block: 'center' });
+    if (unreadSep) {
+      unreadSep.scrollIntoView({ block: 'center', container: 'nearest' });
     } else {
       box.scrollTop = box.scrollHeight;
     }
@@ -9128,13 +9158,18 @@ async function initMessenger(dbName) {
       _olderLoad = (async () => {
         const nextPage = await dbGetRecentMsgs(contact.id, PAGE_SIZE, historyPage.before);
         if (!isCurrent() || !nextPage) return 0;
-        const frag = document.createDocumentFragment();
-        for (const m of nextPage.msgs) {
-          const d = document.createElement('div');
-          d.className = 'msg ' + (m.mine ? 'me' : 'them');
-          safeSetHTML(d, `${esc(m.text || '')}<span class="ts">${new Date(m.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>`);
-          if (m.msgId) d.setAttribute('data-msgid', m.msgId);
-          frag.appendChild(d);
+        // Prepending must not change how the next live message is grouped.
+        const group = {};
+        const frag = renderBatch(nextPage.msgs, group);
+        const separator = hint.nextElementSibling;
+        if (separator?.classList.contains('date-sep') && separator.textContent === group.date) {
+          const first = separator.nextElementSibling;
+          const m = msgs[0];
+          if (m && first?.dataset.msgid === m.msgId && sameMessageGroup(group, m.mine, m.ts, m)) {
+            first.classList.add('grouped');
+            first.querySelector('.msg-sender')?.remove();
+          }
+          separator.remove();
         }
         hint.after(frag);
         historyPage = nextPage;
@@ -9300,21 +9335,24 @@ async function initMessenger(dbName) {
   }
 
   // v3.1: Track last message for grouping (consecutive same-sender within 2min → compact)
-  let _lastMsgDate = '';
-  let _lastMsgSender = '';
-  let _lastMsgTs = 0;
+  let _lastMsg = {};
+  function sameMessageGroup(group, isMine, ts, meta) {
+    const sameSender = group.senderId === meta.senderId && group.senderName === meta.senderName;
+    return group.mine === !!isMine && (isMine || sameSender) && ts >= group.ts && ts - group.ts < 120000;
+  }
   // v3.4: Track blob URLs for memory leak prevention
   const _blobUrls = new Set();
 
-  function appendMsg(text, isMine, ts, box, fileData, meta) {
+  function appendMsg(text, isMine, ts, box, fileData, meta, group = _lastMsg) {
     if (globalThis.__breezeDisappearing?.expired(meta)) return;
     meta = meta || {};
     box = box || _DOM.get('msg-messages');
 
     // v3.4: DOM PRUNING — Remove oldest messages when exceeding limit
     // Keeps DOM lean for long conversations (Telegram-inspired approach)
-    const msgs = box.querySelectorAll('.msg');
-    if (msgs.length > CONFIG.MSG_DOM_LIMIT) {
+    const batch = box.nodeType === Node.DOCUMENT_FRAGMENT_NODE;
+    const msgs = batch ? null : box.querySelectorAll('.msg');
+    if (msgs && msgs.length > CONFIG.MSG_DOM_LIMIT) {
       const toRemove = msgs.length - CONFIG.MSG_DOM_LIMIT + 20;
       for (let i = 0; i < toRemove && i < msgs.length; i++) {
         const el = msgs[i];
@@ -9332,8 +9370,9 @@ async function initMessenger(dbName) {
 
     // v3.1: Date separator
     const msgDate = new Date(ts).toLocaleDateString(navigator.language || LANG, { year: 'numeric', month: 'short', day: 'numeric' });
-    if (msgDate !== _lastMsgDate) {
-      _lastMsgDate = msgDate;
+    const sameDay = msgDate === group.date;
+    if (!sameDay) {
+      group.date = msgDate;
       const sep = document.createElement('div');
       sep.className = 'date-sep';
       sep.textContent = msgDate;
@@ -9341,10 +9380,11 @@ async function initMessenger(dbName) {
     }
 
     // v3.1: Message grouping (same sender within 2 min → compact bubble)
-    const senderKey = isMine ? 'me' : (meta.senderName || 'them');
-    const isGrouped = senderKey === _lastMsgSender && (ts - _lastMsgTs) < 120000;
-    _lastMsgSender = senderKey;
-    _lastMsgTs = ts;
+    const isGrouped = sameDay && sameMessageGroup(group, isMine, ts, meta);
+    group.mine = !!isMine;
+    group.senderId = meta.senderId;
+    group.senderName = meta.senderName;
+    group.ts = ts;
 
     const d = document.createElement('div');
     d.className = 'msg ' + (isMine ? 'me' : 'them') + (isGrouped ? ' grouped' : '');
@@ -9567,14 +9607,7 @@ async function initMessenger(dbName) {
       }
       d.classList.remove('swiping');
       d.classList.add('swipe-back');
-      // .swipe-back's `transform: translateX(0) !important` only MASKS the inline
-      // translateX(dx) set during the drag — it never clears it. Once the class comes
-      // off below, the mask is gone and the stale inline value reasserts itself, so the
-      // bubble was visibly animating back to 0 and then silently snapping right back out
-      // to the swiped-out position the instant the timeout fired (E2E-found: measured the
-      // computed transform before/after the timeout — before: identity; 400ms later,
-      // after the class was removed: still offset). Clearing it here removes the value
-      // .swipe-back was only ever hiding, so there is nothing left to reassert.
+      // Clear the drag offset before the swipe-back class stops masking it.
       d.style.transform = '';
       setTimeout(() => d.classList.remove('swipe-back'), CONFIG.SWIPE_BACK_MS);
       d._swipeTriggered = false;
@@ -9604,6 +9637,8 @@ async function initMessenger(dbName) {
     // v3.2: Observe images for lazy loading
     if (_imgObserver) d.querySelectorAll('img[loading="lazy"]').forEach(img => _imgObserver.observe(img));
 
+    // The caller positions a history page once, after inserting its fragment.
+    if (batch) return;
     // v3.6: Smart auto-scroll — smooth if near bottom, badge if scrolled up
     const isNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 200;
     if (isNearBottom || isMine) {
@@ -13222,10 +13257,6 @@ async function initMessenger(dbName) {
   if (_backupTools?.notifyBackupDataChanged) _autoBackupNotify = () => _backupTools.notifyBackupDataChanged();
   window.addEventListener('online', () => flushAutoBackup(), { signal: _ac.signal });
 
-  // REMOVED: click listeners for #b-msg-panic and #contact-sort. Both elements were deleted
-  // from the markup at some point; the registrations survived, silently attached to nothing.
-  // Neither feature was lost — /panic (and Ctrl+Shift+Backspace) and /sort still reach them.
-
   // Theme toggle
   _DOM.get('b-msg-theme')?.addEventListener('click', toggleTheme);
   (() => { const btn = _DOM.get('b-msg-theme');
@@ -13629,17 +13660,30 @@ async function initMessenger(dbName) {
     return { roomId, roomUrl, ttl: maxTtl };
   }
 
-  // v1 INTEGRATION: Safety Features (Panic Wipe Mode)
-
-  // --- PANIC WIPE: 5 rapid taps OR Ctrl+Shift+Backspace ---
-  let _panicTaps = 0, _panicTimer = null;
+  // Only count completed taps in one spot outside message and control surfaces.
+  // A scroll, long press or interaction with a control breaks the sequence.
+  let panicSequence = null, tapStarted = null;
+  const touchOptions = { passive: true, capture: true, signal: _ac.signal };
+  function cancelPanicTaps() { panicSequence = null; tapStarted = null; }
+  document.addEventListener('touchmove', cancelPanicTaps, touchOptions);
+  document.addEventListener('touchcancel', cancelPanicTaps, touchOptions);
   document.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 3) { executePanic(); return; }
-    _panicTaps++;
-    if (_panicTaps >= 5) { executePanic(); return; }
-    clearTimeout(_panicTimer);
-    _panicTimer = setTimeout(() => { _panicTaps = 0; }, CONFIG.DEBOUNCE_MS);
-  }, { passive: true, signal: _ac.signal });
+    if (e.touches.length === 3) { cancelPanicTaps(); executePanic(); return; }
+    const control = e.target.closest('button, input, textarea, select, label, a, summary, [contenteditable], [tabindex]:not([tabindex="-1"]), [role="button"], .msg, .contact, .ctx-item');
+    if (e.touches.length !== 1 || control) return cancelPanicTaps();
+    tapStarted = e.timeStamp;
+  }, touchOptions);
+  document.addEventListener('touchend', (e) => {
+    if (tapStarted === null || e.timeStamp - tapStarted >= CONFIG.LONG_PRESS_MS) return cancelPanicTaps();
+    tapStarted = null;
+    const { clientX: x, clientY: y } = e.changedTouches[0];
+    if (!panicSequence || e.target !== panicSequence.target || e.timeStamp - panicSequence.last > CONFIG.DEBOUNCE_MS ||
+        Math.hypot(x - panicSequence.x, y - panicSequence.y) > 24) {
+      panicSequence = { target: e.target, x, y, count: 0 };
+    }
+    panicSequence.last = e.timeStamp;
+    if (++panicSequence.count === 5) { cancelPanicTaps(); executePanic(); }
+  }, touchOptions);
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.shiftKey && e.key === 'Backspace') { e.preventDefault(); executePanic(); }
   }, { signal: _ac.signal });
@@ -15829,17 +15873,7 @@ if (PLATFORM === 'electron' && window.breeze) {
       }
     });
   }
-} // ← END of the Electron-only block. It used to close ~190 lines further down, which
-  // silently trapped everything below inside `PLATFORM === 'electron' && window.breeze`:
-  // the handler that calls ITSELF "all platforms", the scroll-to-bottom FAB, the unread
-  // badge bump while scrolled up, the disappearing-message countdown, the in-chat search
-  // bar wiring, an `if (IS_MOBILE)` block and an `if (PLATFORM === 'capacitor')` block
-  // (neither can ever be true inside an electron guard). On web — the primary platform —
-  // none of it ran: verified in a browser, where pressing Escape left an .overlay in place
-  // while #scroll-fab and #search-bar sat in the DOM as dead UI.
-  // The code below is deliberately left at its original indentation: it sits inside
-  // template literals whose leading whitespace is part of the emitted HTML, so re-indenting
-  // would change strings, not just formatting. Read it as top level.
+} // ← END of the Electron-only block. Keep shortcuts, scrolling and search on all platforms.
 
   // Global: Escape to close modals + keyboard shortcuts (all platforms)
   document.addEventListener('keydown', (e) => {
@@ -15897,26 +15931,24 @@ if (PLATFORM === 'electron' && window.breeze) {
     }
   });
 
-  // v3.2: Scroll-to-bottom FAB
   const _scrollFab = _DOM.get('scroll-fab');
   const _scrollCount = _scrollFab?.querySelector('.scroll-count');
   const _msgBox = _DOM.get('msg-messages');
   let _newMsgsWhileScrolled = 0;
+  function resetScrollFab() {
+    _scrollFab?.classList.add('hidden');
+    _newMsgsWhileScrolled = 0;
+    if (_scrollCount) _scrollCount.textContent = '';
+  }
   if (_msgBox && _scrollFab) {
     _msgBox.addEventListener('scroll', () => {
       const isNearBottom = _msgBox.scrollHeight - _msgBox.scrollTop - _msgBox.clientHeight < 200;
-      if (isNearBottom) {
-        _scrollFab.classList.add('hidden');
-        _newMsgsWhileScrolled = 0;
-        if (_scrollCount) _scrollCount.textContent = '';
-      } else {
-        _scrollFab.classList.remove('hidden');
-      }
+      if (isNearBottom) resetScrollFab();
+      else _scrollFab.classList.remove('hidden');
     }, { passive: true });
     _scrollFab.addEventListener('click', () => {
       _msgBox.scrollTop = _msgBox.scrollHeight;
-      _newMsgsWhileScrolled = 0;
-      if (_scrollCount) _scrollCount.textContent = '';
+      resetScrollFab();
     });
   }
   // v3.5: Increment badge when new message arrives while scrolled up
@@ -15924,32 +15956,13 @@ if (PLATFORM === 'electron' && window.breeze) {
     if (!_msgBox || !_scrollFab) return;
     const isNearBottom = _msgBox.scrollHeight - _msgBox.scrollTop - _msgBox.clientHeight < 200;
     if (!isNearBottom) {
+      _scrollFab.classList.remove('hidden');
       _newMsgsWhileScrolled++;
-      if (_scrollCount) _scrollCount.textContent = _newMsgsWhileScrolled > 0 ? String(_newMsgsWhileScrolled) : '';
+      if (_scrollCount) _scrollCount.textContent = String(_newMsgsWhileScrolled);
     }
   }
 
-  // This block used to hold a second, REDUNDANT disappearing-message countdown: a
-  // 30-second global scanner over every `.msg-timer-badge`, re-deriving a deadline by
-  // regex-matching the badge's translated title ("Disappears in 1h") instead of using
-  // the real timestamp. appendMsg() (the ONE function that renders every message —
-  // fresh, incoming, AND reloaded from IndexedDB history, `disappearAt` passed through
-  // in every call site) ALREADY sets up a precise per-message countdown using the real
-  // `meta.disappearAt` timestamp directly, so this scanner covered zero cases the
-  // precise one didn't.
-  //
-  // It was also actively harmful. Its title-parsing regex, `/(\d+)/`, extracts the
-  // leading digits and always multiplies by MS.MIN — ignoring the unit letter the label
-  // itself carries ('h' vs 'm'). E2E-confirmed against the real generated title
-  // "Disappears in 1h": it computed a 1-MINUTE deadline, 59 minutes short of the real
-  // one hour. For the longest offered TTL, 24h, the error is 23 hours 36 minutes. Any
-  // message set to disappear in 1h or 24h — the two longest, most-trusted options in the
-  // picker — was actually deleted within one to two 30-second scan intervals of being
-  // sent, not after the promised hour or day. Deleted rather than fixed: the correct
-  // implementation already existed right where the message renders, this one had
-  // nothing worth keeping.
-
-  // v3.3: Search in chat (Ctrl+Shift+F) lives in src/app/chat-search.js
+  // Ctrl+F searches this conversation. Ctrl+Shift+F searches across chats.
   let _chatSearch = null;
   _appModulesReady.then(() => {
     _chatSearch = globalThis.__breezeChatSearch?.createChatSearch({
