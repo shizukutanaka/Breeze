@@ -8990,14 +8990,20 @@ async function initMessenger(dbName) {
   _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _replyDrafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let _fileSelectionGeneration = 0;
-  // Pager for the currently open conversation, registered by openConversation:
-  // ensure(msgId) loads older pages until that message is in the DOM (or the
-  // history is exhausted). In-chat search uses it to reach matches older than
-  // the initially rendered page; read through the window exposure below so it
-  // always reflects the conversation open NOW, not the one open at wiring time.
+  // Each open owns its pager, even when returning to the same contact.
+  // Discard late reads before they can update the shared conversation UI.
   let _convPager = null;
   let openConversation = async function(contact) {
+    _convPager = { contactId: contact.id };
+    const pager = _convPager;
+    const isCurrent = () => pager === _convPager && activeContact?.id === contact.id && !_ac.signal.aborted;
+    const box = _DOM.get('msg-messages');
+    const pinBanner = _DOM.get('pin-banner');
+    box.onscroll = null;
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
+      box.replaceChildren();
+      _chatSearch?.closeSearchBar();
+      pinBanner?.classList.add('hidden');
       _locUI?.stopAll();
       // Stash the outgoing conversation's reply target before clearing it, so
       // it is restored with the draft when the user comes back (see below).
@@ -9020,9 +9026,9 @@ async function initMessenger(dbName) {
       const stray = _DOM.get('msg-input')?.value?.trim();
       if (stray) { _drafts[contact.id] = stray; _persistDrafts(); }
     }
-    // Snapshot the input NOW: the draft restore below runs after awaits, and anything the
-    // user types in that gap must never be clobbered (fast type-after-click loses text — E2E-found).
-    const _inputAtSwitch = _DOM.get('msg-input')?.value ?? '';
+    // Switch drafts before yielding so a second click cannot save the old text under the new contact.
+    const _inputAtSwitch = _DOM.get('msg-input');
+    _inputAtSwitch.value = _drafts[contact.id] || '';
     // v3.1: Request notification permission on first conversation (contextual). A5: explain in-app first — a denied system prompt cannot be re-asked; declining leaves 'default', so Settings can still ask.
     if (!_notifRequested && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       _notifRequested = true;
@@ -9033,11 +9039,10 @@ async function initMessenger(dbName) {
     activeContact = contact;
     _expiry?.update(contact); refreshSignalPolls(); _updateDeliveryHint(); // D12: the newly open conversation's poll returns to the 15s fallback at once; the one left behind thins out
     contact.unread = 0;
-    await dbPut('contacts', contact);
-    _locUI?.renderLiveChip();
-    // v3.6: Show member count for groups in header — the header name
-    // renders through the shared display-name path (_setConvName).
     _setConvName(contact);
+    await dbPut('contacts', contact);
+    if (!isCurrent()) return;
+    _locUI?.renderLiveChip();
     updateConvStatus(contact); // v3.3: Show connection quality + relative time
     contact.blocked ? _DOM.get('msg-input-bar').classList.add('hidden') : _DOM.get('msg-input-bar').classList.remove('hidden');
     _DOM.get('b-msg-clear')?.classList.remove('hidden');
@@ -9060,18 +9065,14 @@ async function initMessenger(dbName) {
 
     // v3.4: Load messages efficiently — only last PAGE_SIZE via compound index cursor
     const PAGE_SIZE = 50;
-    const totalMsgCount = await dbCountMsgs(contact.id);
-    const recentMsgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE);
-    const box = _DOM.get('msg-messages');
+    const [totalMsgCount, msgs] = await Promise.all([dbCountMsgs(contact.id), dbGetRecentMsgs(contact.id, PAGE_SIZE)]);
+    if (!isCurrent()) return;
     // v3.4: Revoke all blob URLs from previous conversation to prevent memory leaks
     _blobUrls.forEach(url => URL.revokeObjectURL(url));
     _blobUrls.clear();
     box.setAttribute('aria-busy', 'true'); // v3.6: Suppress screen reader during batch render
     box.replaceChildren();
     _lastMsgDate = ''; _lastMsgSender = ''; _lastMsgTs = 0;
-    const now = Date.now();
-    // Filter expired disappearing messages
-    const msgs = recentMsgs;
     let _loadedCount = msgs.length;
     // v3.3: Compute reply counts for thread indicators
     const _replyCounts = {};
@@ -9127,18 +9128,14 @@ async function initMessenger(dbName) {
     } else {
       box.scrollTop = box.scrollHeight;
     }
-    // v3.4: Scroll-up to load more via IDB cursor (no full history in memory).
-    // The batch loader is a named closure so in-chat search can share it: a
-    // match older than the rendered window is pulled into the DOM page by page
-    // instead of being silently outside the search's reach. The in-flight
-    // guard keeps the scroll handler and a search jump from prepending the
-    // same page twice when they race.
+    // Scrolling and search share one in-flight read per page.
     let _olderLoad = null;
     const loadOlderBatch = () => {
-      if (_loadedCount >= totalMsgCount) return Promise.resolve(0);
+      if (!isCurrent() || _loadedCount >= totalMsgCount) return Promise.resolve(0);
       if (_olderLoad) return _olderLoad;
       _olderLoad = (async () => {
         const olderMsgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE + _loadedCount);
+        if (!isCurrent()) return 0;
         const newBatch = olderMsgs.slice(0, olderMsgs.length - _loadedCount);
         if (newBatch.length === 0) return 0;
         const frag = document.createDocumentFragment();
@@ -9163,23 +9160,19 @@ async function initMessenger(dbName) {
         if (await loadOlderBatch() > 0) box.scrollTop = box.scrollHeight - prevHeight;
       }
     };
-    _convPager = {
-      contactId: contact.id,
-      ensure: async (msgId) => {
-        const sel = `[data-msgid="${safeMsgId(msgId)}"]`;
-        let el = document.querySelector(sel);
-        while (!el && _loadedCount < totalMsgCount) {
-          if (await loadOlderBatch() === 0) break;
-          el = document.querySelector(sel);
-        }
-        return el;
-      },
+    pager.ensure = async (msgId) => {
+      const sel = `[data-msgid="${safeMsgId(msgId)}"]`;
+      let el = box.querySelector(sel);
+      while (!el && _loadedCount < totalMsgCount) {
+        if (await loadOlderBatch() === 0) break;
+        el = box.querySelector(sel);
+      }
+      return isCurrent() ? el : null;
     };
-    await renderContacts(); await _groupProtection?.paint();
-    const _msgInput = _DOM.get('msg-input');
-    // v3.3: Restore draft for this contact — but only if the user hasn't typed while the
-    // switch was in flight (see _inputAtSwitch above).
-    if (_msgInput.value === _inputAtSwitch) _msgInput.value = _drafts[contact.id] || '';
+    await renderContacts();
+    if (!isCurrent()) return;
+    await _groupProtection?.paint();
+    if (!isCurrent()) return;
     // Restore the reply target stashed for this conversation. The stored entry
     // is never trusted directly: the target is re-fetched and re-validated
     // through _setReply (provenance, deleted, blocked), and a stale entry is
@@ -9187,24 +9180,25 @@ async function initMessenger(dbName) {
     const _savedReply = _replyDrafts[contact.id];
     if (_savedReply && !_replyTo && !window._breezeReplyTo) {
       const _replyTarget = await dbGet('messages', _savedReply.msgId).catch(() => null);
+      if (!isCurrent()) return;
       if (_replyTarget && _setReply(_replyTarget)) _renderReplyPreview(_replyTarget.text);
       else { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
     }
     // v3.6: Paste shared text from Web Share Target
     const shared = sessionStorage.getItem('brz-shared-text');
-    if (shared && !_msgInput.value) { _msgInput.value = shared; sessionStorage.removeItem('brz-shared-text'); }
-    if (_msgInput.value) _autoHeight(_msgInput);
-    else _msgInput.style.height = '';
-    _msgInput.focus();
+    if (shared && !_inputAtSwitch.value) { _inputAtSwitch.value = shared; sessionStorage.removeItem('brz-shared-text'); }
+    if (_inputAtSwitch.value) _autoHeight(_inputAtSwitch);
+    else _inputAtSwitch.style.height = '';
+    _inputAtSwitch.focus();
 
     // Initiate P2P connection if not already (skip for groups)
     if (!contact.isGroup && !peers[contact.pubB64]?.connected) connectPeer(contact);
     updateConvStatus();
     measureNetworkQuality();
     // v3.6: Show pinned message banner at top of chat
-    const pinBanner = _DOM.get('pin-banner');
     if (pinBanner) {
       const allMsgs = await dbGetByIndex('messages', 'contact', contact.id);
+      if (!isCurrent()) return;
       const pinned = allMsgs.filter(m => m.pinned);
       if (pinned.length > 0) {
         const latest = pinned.sort((a, b) => b.ts - a.ts)[0];
@@ -15646,7 +15640,7 @@ async function initMessenger(dbName) {
   window._getActiveContact = () => activeContact;
   window._isSelectMode = () => _selectMode;
   window._findConvMatches = (contactId, query) => _searchConversationMatches(contactId, query);
-  window._ensureMsgRendered = (contactId, msgId) => (_convPager && _convPager.contactId === contactId ? _convPager.ensure(msgId) : Promise.resolve(null));
+  window._ensureMsgRendered = (contactId, msgId) => (_convPager?.ensure && _convPager.contactId === contactId ? _convPager.ensure(msgId) : Promise.resolve(null));
 
   const _mock = globalThis.__breezeMock?.createMock({ t, MS, dbGet, dbPut, appendMsg, renderContacts,
     activeContact: () => activeContact, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName,

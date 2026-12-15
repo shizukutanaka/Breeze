@@ -80,6 +80,9 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
   function closeSearchBar() {
     _seq++; _navSeq++;
     _searchBar?.classList.remove('show');
+    if (_searchInput) _searchInput.value = '';
+    if (_searchCount) _searchCount.textContent = '';
+    _query = '';
     clearHighlights();
     _searchMatches = [];
     _matches = [];
