@@ -122,6 +122,32 @@ describe('timed binary manifest and immutable deadlines', () => {
     expect(h.D.fanOut.mock.calls[0][4]).toMatchObject({ disappearAt: 31000 });
     expect(h.D.save).toHaveBeenCalledOnce();
   });
+  it('keeps truncated names well-formed and consistent across manifests and chunks', async () => {
+    const exchange = async original => {
+      const timed = fixture(), named = Object.assign(new Blob(['abcdefg'], { type: 'text/plain' }), { name: original });
+      expect(await timed.files.binary(timed.contact, named, timed.meta)).toBe(true);
+      const opened = decodeExpiry(JSON.parse(timed.frames[0]).payload, { ts: 1000 }, 1000);
+      const manifestName = JSON.parse(opened.body).name;
+      const sender = fixture(), receiver = fixture(), meta = { ...sender.meta, authenticated: false, disappearAt: undefined };
+      expect(await sender.files.binary(sender.contact, named, meta)).toBe(true);
+      for (const packet of sender.frames.filter(f => f instanceof ArrayBuffer)) await receiver.files.chunk(receiver.contact, packet);
+      expect(receiver.D.accept).toHaveBeenCalledOnce();
+      const receivedName = JSON.parse(receiver.D.accept.mock.calls[0][1]).name;
+      receiver.files.clear();
+      return { manifestName, receivedName };
+    };
+    const boundary = await exchange('a'.repeat(254) + '😀' + 'x');
+    expect(boundary.manifestName).toBe('a'.repeat(254));
+    expect(boundary.manifestName).toHaveLength(254);
+    expect(boundary.manifestName.isWellFormed()).toBe(true);
+    expect(boundary.receivedName).toBe(boundary.manifestName);
+    expect(boundary.receivedName).not.toContain('\ufffd');
+    for (const unchanged of ['b'.repeat(255), 'short.txt']) {
+      const result = await exchange(unchanged);
+      expect(result.manifestName).toBe(unchanged);
+      expect(result.receivedName).toBe(unchanged);
+    }
+  });
 });
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

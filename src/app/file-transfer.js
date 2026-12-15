@@ -1,5 +1,10 @@
 import { expired, encodeExpiry } from './disappearing.js';
 
+function sliceNoSplit(s, n) {
+  const o = s.slice(0, n);
+  return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o;
+}
+
 export function createFileTransfer(D) {
   const transfers = new Map();
   const pending = new Map();
@@ -74,14 +79,14 @@ export function createFileTransfer(D) {
       if (meta.authenticated) {
         fileId[0] = 0xea; fileId[1] = 0x01;
         const id = Array.from(fileId, x => x.toString(16).padStart(2, '0')).join('');
-        const body = JSON.stringify({ fileId: id, size: file.size, name: file.name.slice(0, 255), mime: file.type || 'application/octet-stream', sha256: await digest(bytes) });
+        const body = JSON.stringify({ fileId: id, size: file.size, name: sliceNoSplit(file.name, 255), mime: file.type || 'application/octet-stream', sha256: await digest(bytes) });
         const payload = await D.encrypt(encodeExpiry(body, meta, 'manifest'), contact.pubB64);
         if (!payload || expired(meta, D.now()) || !await D.permit(contact) || !valid()) return false;
         const ack = D.expect(contact.pubB64, meta.ts);
         dc.send(JSON.stringify({ type: 'msg', sender: D.myPub(), name: D.myName(), ts: meta.ts, payload }));
         if (!await ack || expired(meta, D.now())) return false;
       }
-      const name = new TextEncoder().encode(file.name.slice(0, 255)), mime = new TextEncoder().encode(file.type || 'application/octet-stream');
+      const name = new TextEncoder().encode(sliceNoSplit(file.name, 255)), mime = new TextEncoder().encode(file.type || 'application/octet-stream');
       const total = Math.ceil(bytes.byteLength / D.config.CHUNK_SIZE);
       const id = Array.from(fileId, x => x.toString(16).padStart(2, '0')).join('');
       let timer;
