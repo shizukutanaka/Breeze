@@ -138,6 +138,36 @@ for (const blockedStun of [false, true]) test(`fresh contacts pair, confirm and 
       const stored = (await readMessages(a)).find(m => m.msgId === queued.meta.msgId);
       expect(stored.ack).toBe(true);
       expect(stored.disappearAt).toBe(queued.meta.disappearAt);
+
+      // A request can succeed before the transaction aborts. Exercise this
+      // ordering on the real receiver DB and check both ends of the channel.
+      await b.evaluate(() => {
+        const put = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function (...args) {
+          const request = put.apply(this, args);
+          if (this.name === 'messages' && args[0].mine === false) {
+            IDBObjectStore.prototype.put = put;
+            this.transaction.addEventListener('abort', () => { window.__abortedReceipt = true; });
+            request.addEventListener('success', () => this.transaction.abort());
+          }
+          return request;
+        };
+      });
+      const uncommitted = 'Transaction aborted after write';
+      const previous = await direct(a);
+      const missed = () => a.evaluate(() => JSON.parse(localStorage.getItem('brz-p2p-direct') || '{}').directNoAck || 0);
+      const beforeAbort = await missed();
+      await a.locator('#msg-input').fill(uncommitted);
+      await a.locator('#b-msg-send').click();
+      await expect.poll(() => b.evaluate(() => window.__abortedReceipt)).toBe(true);
+      await expect.poll(missed, { timeout: 10000 }).toBe(beforeAbort + 1);
+      await send(a, b, 'Next write commits');
+      expect((await readMessages(b)).some(m => m.text === uncommitted)).toBe(false);
+      const original = (await readMessages(a)).find(m => m.text === uncommitted);
+      expect(original).toBeDefined();
+      expect(original.ack).not.toBe(true);
+      expect(await direct(a)).toBe(previous + 1);
+      await expect(b.locator('#msg-messages')).not.toContainText(uncommitted);
     }
     expect(signals).toEqual([]); expect(successes).toEqual([]);
     console.log('offline before identity setup: mutual fingerprint confirmation + PQXDH + bidirectional DC/direct ACK; zero signal requests and successful relay responses');

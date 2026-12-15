@@ -196,7 +196,7 @@ describe('deployed bootstrap identity binding', () => {
     w.D.verifySignature.mockResolvedValue(verified);
     const msg = { from: f.aContact.id, fromPub: f.aContact.pubB64, payload: 'not-used', ts: 123,
       sig: 'signature', sigPub: 'signing-key' };
-    const textSource = slice('      // v3.3: Verify Ed25519 signature if present.', "      await dbPut('messages', { msgId, contactId, text, mine: false");
+    const textSource = slice('      // v3.3: Verify Ed25519 signature if present.', '\n    }\n    const record = { contactId, text, mine: false');
     await new Function('D', 'msg', 'contact', `with(D) { return (async () => {
       // _frank mirrors the production local declared just above the slice
       // (const _frank = {} before decryptFrom); the D08 AMF check inside the

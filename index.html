@@ -5414,20 +5414,28 @@ async function initMessenger(dbName) {
         return saved;
       } catch(e) { _dbg(e, 'keywrap-write'); return false; }
     }
-    return new Promise(r => { try { const tx = db.transaction(store, 'readwrite', { durability: 'relaxed' }); if (signal) { const cancel = () => { try { tx.abort(); } catch(e) { _dbg(e, 'write-abort'); } }; signal.addEventListener('abort', cancel, { once: true }); tx.oncomplete = tx.onabort = () => { signal.removeEventListener('abort', cancel); r(!signal.aborted); }; } const req = key !== undefined ? tx.objectStore(store).put(val, key) : tx.objectStore(store).put(val); req.onsuccess = () => { _notifyBackupDirty(store, key); if (!signal) r(true); }; req.onerror = (e) => {
-      // v3.1: Handle QuotaExceededError — auto-cleanup old messages
-      if (e.target?.error?.name === 'QuotaExceededError') {
-        _dbg(null, 'IDB quota exceeded — cleaning old messages');
-        cleanupOldMessages().then(() => r(false)).catch(() => r(false));
-      } else { _dbg(e.target?.error, 'db-put'); r(false); }
-    }; } catch(e) { _dbg(e, 'db-put'); r(false); } });
+    // A successful put request can still be rolled back before commit.
+    try {
+      const tx = db.transaction(store, 'readwrite', { durability: 'relaxed' });
+      const cancel = () => { try { tx.abort(); } catch(e) { _dbg(e, 'write-abort'); } };
+      const target = tx.objectStore(store);
+      if (key === undefined) target.put(val); else target.put(val, key);
+      signal?.addEventListener('abort', cancel, { once: true });
+      try {
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onabort = () => reject(tx.error || new Error('write aborted'));
+        });
+      } finally { signal?.removeEventListener('abort', cancel); }
+      _notifyBackupDirty(store, key);
+      return !signal?.aborted;
+    } catch(e) {
+      _dbg(e, 'db-put');
+      if (e.name === 'QuotaExceededError') await cleanupOldMessages().catch(err => _dbg(err, 'db-cleanup'));
+      return false;
+    }
   }
-  // Automatic-backup change hook: dbPut is the one write path for the
-  // stores a backup carries (identity / contacts / messages), so a
-  // successful write to any of them is the "data changed" signal. The
-  // backup module registers its scheduler here once it is built (it is
-  // instantiated later in this closure); until then — and in sliced
-  // test builds of this region — this is a no-op.
+  // Automatic-backup change hook for committed writes.
   let _autoBackupNotify = null, _groupPolicyNotify = null;
   function _notifyBackupDirty(store, key) {
     _groupPolicyNotify?.(store, key); if (!_autoBackupNotify) return;
@@ -10516,17 +10524,8 @@ async function initMessenger(dbName) {
           // the direct ack now carries that side effect instead.
           if (directAcked) updateMsgStatus(ts, 'delivered', contact.id, msgId);
         }
-        // REMOVED (Socratic concurrency lens): a "forced session rekey after 500 msgs / 1 h"
-        // block used to sit here. It called dhRatchetStep(contact.pubB64) — a base64
-        // STRING — where the signature is (sess, peerPubRaw), so it threw on every single
-        // invocation, was swallowed by its own catch, and then wrote `auditLog('crypto',
-        // 'Session rekeyed')`: a security audit entry asserting something that never once
-        // happened. A false audit trail is worse than a missing feature, so the block is gone
-        // and SPEC.md now states the honest status. Forward secrecy is unaffected — the KDF
-        // chain re-keys every message and a real DH step runs whenever the peer's ratchet key
-        // changes (dhRatchetStep in decryptFrom). A UNILATERAL sender-side step is not a safe
-        // drop-in: it also re-derives recvChainKey/recvCounter, which the peer would not
-        // mirror, breaking in-flight messages. Deliberately not "fixed" in place.
+        // Ratchet steps follow peer key changes in decryptFrom. A unilateral
+        // sender reset would also reset the receive chain for in-flight messages.
       } else {
         // v3.5 SPEC: Queue to outbox for later delivery when peer reconnects
         if (contact.pubB64) {
@@ -12239,20 +12238,15 @@ async function initMessenger(dbName) {
         const fileMsg = opened.body;
         if (!fileMsg) return;
         const _fp = JSON.parse(fileMsg);
-        // Cap file data: reject oversized base64 payloads before IDB write and atob() decode.
-        // Voice messages use the same 350 000-char cap (line above); relay caps at 256 KB but
-        // the P2P DataChannel path has no server-side limit.
+        // Direct transfers have no relay size cap. Validate before storage and decoding.
         if (typeof _fp.data === 'string' && _fp.data.length > 350000) return;
-        // Cap the displayed file name to prevent memory/render DoS from an oversized peer-supplied name.
         text = `📎 ${typeof _fp.name === 'string' ? _fp.name.slice(0, 255) : 'file'}`;
         storedFileData = fileMsg;
-        await dbPut('messages', { msgId, contactId, text, mine: false, ts: msg.ts, fileData: fileMsg, ...meta });
       } catch { return; }
     } else {
       text = opened.body;
       if (!text) return;
-      // Reject oversized text: the relay caps payloads at 256 KB but the P2P DataChannel has no server check.
-      // 64 KB is generous for chat text while preventing memory/render DoS from a malicious peer.
+      // Apply the chat text limit to direct and relayed messages alike.
       if (text.length > 65536) return;
       // v3.3: Verify Ed25519 signature if present.
       // TOFU: a contact's signing key must stay stable. Verifying a signature
@@ -12294,11 +12288,19 @@ async function initMessenger(dbName) {
         const _cf = await _frankCommit(Uint8Array.from(atob(_frank.opening), c => c.charCodeAt(0)), opened.authenticated ? _expiryModule.encodeExpiry(text, opened, opened.kind) : text);
         if (await verifySignature('breeze-amf-v1:' + _frank.frankId + ':' + _cf, _frank.tag, contact.sigPub) === false) { _frank.frankId = null; _frank.tag = null; _dbg(null, 'AMF tag mismatch: ' + contactId); }
       }
-      await dbPut('messages', { msgId, contactId, text, mine: false, ts: msg.ts, ...meta, ...(_frank.frankId ? { frankId: _frank.frankId, frankOpening: _frank.opening, ...(opened.authenticated ? { expiryAuthenticated: true } : {}), ...(_frank.tag ? { frankTag: _frank.tag } : {}) } : {}) });
     }
-    // Both branches above persisted the message (file and text alike);
-    // every drop path returned earlier. Step 2: this is the point the
-    // DataChannel ack is allowed to mean "stored".
+    const record = { contactId, text, mine: false, ts: msg.ts, ...meta };
+    if (storedFileData) record.fileData = storedFileData;
+    else if (_frank.frankId) {
+      record.frankId = _frank.frankId;
+      record.frankOpening = _frank.opening;
+      if (opened.authenticated) record.expiryAuthenticated = true;
+      if (_frank.tag) record.frankTag = _frank.tag;
+    }
+    let saved = false;
+    try { saved = await dbPut('messages', record); }
+    finally { if (!saved) _replayCache.delete(msgId); }
+    if (!saved) return;
     if (ackOut) ackOut.stored = true;
 
     if (_expiryModule?.expired(meta, correctedNow())) return;
@@ -12661,12 +12663,8 @@ async function initMessenger(dbName) {
             return;
           }
           if (msg.type === 'msg') {
-            // P2P_PLAN Step 2: the ack now carries a delivery guarantee
-            // (a Step-2 sender skips its mailbox deposit on it), so it
-            // is sent ONLY when handleIncoming confirms the message is
-            // persisted on this device (ackOut.stored) — a copy dropped
-            // inside (decrypt failure, oversize) must not ack, or the
-            // sender would skip the deposit that would have saved it.
+            // Direct senders skip mailbox deposit on ACK. Confirm only a
+            // committed message or a duplicate found in persistent history.
             const ackOut = {};
             await handleIncoming({ from: contact.id, fromPub: contact.pubB64, fromName: contact.name, payload: msg.payload, ts: msg.ts, sig: msg.sig, sigPub: msg.sigPub, disappearAt: msg.disappearAt }, ackOut);
             if (ackOut.stored) { try { ch.send(JSON.stringify({ type: 'ack', i: msg.ts + '', st: 0 })); } catch(e) { _dbg(e); } }

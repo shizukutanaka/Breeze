@@ -284,7 +284,7 @@ describe('D — fatal-error counter uses a 60 s sliding window in both handlers'
 describe('E — message signature check pins the contact signing key (TOFU)', () => {
   const block = sliceBetween(
     '// v3.3: Verify Ed25519 signature if present.',
-    'await dbPut(\'messages\', { msgId, contactId, text, mine: false, ts: msg.ts, ...meta,',
+    'await dbPut(\'messages\', record)',
     'handleIncoming signature check',
   );
 

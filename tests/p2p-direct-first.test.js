@@ -236,7 +236,7 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
 });
 
 // ── (3) The real handleIncoming, sliced — the ack flag ──────────────
-function buildHandleIncoming({ stored = null, decrypt = 'hello text', replay = false } = {}) {
+function buildHandleIncoming({ stored = null, decrypt = 'hello text', replay = false, save = true } = {}) {
   const puts = [];
   const contact = { id: 'c1c1c1c1c1c1', pubB64: PUB1, name: 'Alice', unread: 0 };
   const fn = new Function(
@@ -255,9 +255,14 @@ function buildHandleIncoming({ stored = null, decrypt = 'hello text', replay = f
       if (store === 'messages') return stored;
       return null;
     },
-    async (store, value) => { puts.push({ store, value }); return true; },
+    async (store, value) => {
+      puts.push({ store, value });
+      if (store !== 'messages') return true;
+      if (save instanceof Error) throw save;
+      return save;
+    },
     async () => [contact],
-    { has: () => replay, add: () => {} },
+    { has: () => replay, add: () => { replay = true; }, delete: () => { replay = false; } },
     async () => decrypt,
     async () => null,
     async () => {}, async () => null, async () => {}, (s) => s,
@@ -267,7 +272,7 @@ function buildHandleIncoming({ stored = null, decrypt = 'hello text', replay = f
     { SEC: 1000, MIN: 60000 },
     null, expiry,
   );
-  return { handleIncoming, puts };
+  return { handleIncoming, puts, marked: () => replay };
 }
 
 describe('handleIncoming ackOut (sliced from index.html)', () => {
@@ -287,6 +292,24 @@ describe('handleIncoming ackOut (sliced from index.html)', () => {
     const ackOut = {};
     await handleIncoming({ ...msg }, ackOut);
     expect(ackOut.stored).toBe(true);
+  });
+
+  it.each([false, true])('does not confirm or update the conversation after a failed write (file=%s)', async isFile => {
+    const decrypt = isFile ? JSON.stringify({ name: 'note.txt', data: 'YWJj' }) : 'hello text';
+    const { handleIncoming, puts, marked } = buildHandleIncoming({ decrypt, save: false });
+    const ackOut = {};
+    await handleIncoming({ ...msg, isFile }, ackOut);
+    expect(puts.map(p => p.store)).toEqual(['messages']);
+    expect(ackOut.stored).toBeUndefined();
+    expect(marked()).toBe(false);
+  });
+
+  it('releases the speculative mark and propagates a rejected vault write without ACK', async () => {
+    const { handleIncoming, marked } = buildHandleIncoming({ save: new Error('vault transaction aborted') });
+    const ackOut = {};
+    await expect(handleIncoming({ ...msg }, ackOut)).rejects.toThrow('vault transaction aborted');
+    expect(ackOut.stored).toBeUndefined();
+    expect(marked()).toBe(false);
   });
 
   it('does NOT set stored when decryption fails — the copy is dropped, no ack may ride on it', async () => {
