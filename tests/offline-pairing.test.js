@@ -11,7 +11,7 @@ const b64 = b => Buffer.from(b).toString('base64');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const inline = html.slice(html.indexOf('  async function hkdf('), html.indexOf('  // --- Safety Number (v3) ---'));
 const devices = [];
-async function device(pq = true) {
+async function device(pq = true, displayName = 'Sample <name>') {
   const ik = await crypto.subtle.generateKey('X25519', true, ['deriveBits']);
   const ed = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
   const pub = b64(await crypto.subtle.exportKey('raw', ik.publicKey));
@@ -32,7 +32,7 @@ async function device(pq = true) {
   const R = new Function('CONFIG', '_hasX25519', '_hasEd25519', 'dbGet', 'dbPut', 'myKeys', 'myPubB64', 'API', '_dbg', 'arr', 'u8', 'bufToB64', 'zeroBuffer', 'workerCrypto', 'timingSafeEqual', 'MS', 'postAPIRaw', '_padBucketSize', '_settings', inline + '\nreturn { initSessionV5Initiator, saveSession, getSession, encryptFor, decryptFrom, _withPeerLock, pairingPreKeyMatches };')(
     CONFIG, true, true, get, put, ik, pub, null, (...e) => errors.push(e), Array.from, x => new Uint8Array(x), b64, () => {}, async () => null, async (a, b) => a === b, MS, api, padBucketSize, { ktBlockOnTamper: false },
   );
-  const D = { MS, me: () => pub, sigPub: () => sigPub, name: () => 'Sample <name>', caps: () => ['x3dh-v5', ...(pq ? ['pqxdh'] : [])], signRaw, sign, verify,
+  const D = { MS, me: () => pub, sigPub: () => sigPub, name: () => displayName, caps: () => ['x3dh-v5', ...(pq ? ['pqxdh'] : [])], signRaw, sign, verify,
     get, put, remove: async (s, id) => store.delete(s + ':' + id), contacts: async () => [...store].filter(([k]) => k.startsWith('contacts:')).map(([, v]) => structuredClone(v)),
     session: R.getSession, saveSession: R.saveSession, initiate: R.initSessionV5Initiator, exclusive: R._withPeerLock, blockPeer: vi.fn(), closePeer: vi.fn(),
     encrypt: (text, peer) => R.encryptFor(text, peer, undefined, true), decrypt: (wire, peer, material) => R.decryptFrom(wire, peer, undefined, material), matchPreKey: R.pairingPreKeyMatches,
@@ -69,6 +69,17 @@ describe('offline identity invite', () => {
     expect(await b.D.contacts()).toEqual([]);
     expect(a.api).not.toHaveBeenCalled(); expect(b.api).not.toHaveBeenCalled();
   });
+  it('caps long display names without splitting a surrogate pair', async () => {
+    const boundary = 'x'.repeat(63) + '\u{1F600}' + 'tail';
+    const a = await device(true, boundary);
+    const { envelope } = await a.manager.invite();
+    expect(envelope.name).toBe('x'.repeat(63));
+    expect(envelope.name.isWellFormed()).toBe(true);
+    const exact = 'x'.repeat(62) + '\u{1F600}';
+    const b = await device(true, exact);
+    expect((await b.manager.invite()).envelope.name).toBe(exact);
+  });
+
   it('rejects tampered fields, wrong signing keys, expiry, wrong kind, unsupported caps and malformed/oversize input', async () => {
     const a = await device(), b = await device(), attacker = await device();
     const { envelope: e } = await a.manager.invite();

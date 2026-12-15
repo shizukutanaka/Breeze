@@ -1,6 +1,12 @@
 import { safeName } from './lookalike-names.js';
 
 const CAP = 'group-author-sig-v1', utf8 = new TextEncoder();
+
+function sliceNoSplit(s, n) {
+  const o = s.slice(0, n);
+  return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o;
+}
+
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 function raw(value, size) {
   if (typeof value !== 'string' || value.length > 128) throw new Error('group protection encoding');
@@ -15,14 +21,14 @@ function roster(members) {
     raw(m.pubB64, [32, 65]);
     if (m.id !== m.pubB64.slice(0, 12) || seen.has(m.pubB64)) throw new Error('group protection member');
     seen.add(m.pubB64);
-    return { id: m.id, pubB64: m.pubB64, name: String(m.name || '').slice(0, 64), caps: [...new Set((Array.isArray(m.caps) ? m.caps : []).filter(c => typeof c === 'string' && c.length <= 32))].sort().slice(0, 20) };
+    return { id: m.id, pubB64: m.pubB64, name: sliceNoSplit(String(m.name || ''), 64), caps: [...new Set((Array.isArray(m.caps) ? m.caps : []).filter(c => typeof c === 'string' && c.length <= 32))].sort().slice(0, 20) };
   }).sort((a, b) => a.pubB64 < b.pubB64 ? -1 : a.pubB64 > b.pubB64 ? 1 : 0);
 }
 const same = (a, b) => JSON.stringify(roster(a)) === JSON.stringify(roster(b));
 function transcript(kind, value) {
   if (!/^g_[A-Za-z0-9_-]{1,62}$/.test(value.groupId)) throw new Error('group protection id');
   raw(value.admin, [32, 65]); raw(value.ed, 32);
-  const fields = kind === 'invite' ? [String(value.name || '').slice(0, 64)] : [value.seq, value.mode];
+  const fields = kind === 'invite' ? [sliceNoSplit(String(value.name || ''), 64)] : [value.seq, value.mode];
   if (kind !== 'invite' && (!Number.isSafeInteger(value.seq) || value.seq < 1 || !['strict', 'legacy'].includes(value.mode))) throw new Error('group protection revision');
   const bytes = utf8.encode('BreezeGroupProtection/' + kind + '/v1:' + JSON.stringify([value.groupId, value.admin, value.ed, ...fields, roster(value.members)]));
   if (bytes.length > 60000) throw new Error('group protection bounds');

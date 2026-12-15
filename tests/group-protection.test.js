@@ -83,6 +83,29 @@ describe('authenticated group protection', () => {
     await expect(h.gp.anchorSelf(gid)).rejects.toThrow('changed during confirmation');
     expect(h.record()).toBeUndefined();
   });
+  it('caps signed roster and group names without splitting surrogate pairs', async () => {
+    const h = harness(); h.setGroup(); h.strict();
+    const boundary = 'x'.repeat(63) + '\u{1F600}' + 'tail';
+    const exact = 'x'.repeat(62) + '\u{1F600}';
+    const signed = [];
+    const sign = h.D.sign;
+    h.D.sign = async bytes => { signed.push(new TextDecoder().decode(bytes)); return sign(bytes); };
+    const members = initial.map((m, i) => i === 0 ? { ...m, name: boundary } : m);
+    const invite = await h.gp.invitation({ type: 'group_invite', groupId: gid, name: boundary, members });
+    expect(invite.protectionInvite.members.find(m => m.pubB64 === A.pubB64).name).toBe('x'.repeat(63));
+    expect(invite.protectionInvite.members.find(m => m.pubB64 === A.pubB64).name.isWellFormed()).toBe(true);
+    expect(signed).toHaveLength(1);
+    expect(signed[0]).toContain('x'.repeat(63));
+    expect(signed[0]).not.toContain('\ufffd');
+    const receiver = harness(B);
+    expect(await receiver.gp.invited(invite, A.pubB64)).toBe(true);
+    const exactMembers = initial.map((m, i) => i === 0 ? { ...m, name: exact } : m);
+    const fits = await h.gp.invitation({ type: 'group_invite', groupId: 'g_exact', name: exact, members: exactMembers });
+    expect(fits.protectionInvite.members.find(m => m.pubB64 === A.pubB64).name).toBe(exact);
+    expect(signed[1]).toContain(exact);
+    expect(signed[1]).not.toContain('\ufffd');
+  });
+
   it('signs creator invitations, authenticates the sender and refuses relay role bootstrapping', async () => {
     const { a, invite } = await anchored();
     const b = harness(B);

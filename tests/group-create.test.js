@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createGroupCreate } from '../src/app/group-create.js';
+import { createGroupCreate, safeMemberList } from '../src/app/group-create.js';
 
 function harness(selection, contacts = [
   { id: 'group', name: 'Existing group', isGroup: true },
@@ -133,5 +133,40 @@ describe('group invite link clipboard', () => {
     await button.onclick();
     expect(deps.dbg).toHaveBeenCalledWith(error, 'grp-copy');
     expect(deps.showToast).not.toHaveBeenCalledWith('clipboardCopied', 'success');
+  });
+});
+
+
+describe('surrogate-safe stored group names', () => {
+  const boundary = 'x'.repeat(63) + '\u{1F600}' + 'tail';
+  const exact = 'x'.repeat(62) + '\u{1F600}';
+
+  it('safeMemberList drops a dangling surrogate half at the 64-unit cap', () => {
+    const pubB64 = Buffer.alloc(32, 7).toString('base64');
+    const [member] = safeMemberList([{ id: pubB64.slice(0, 12), pubB64, name: boundary }]);
+    expect(member.name).toBe('x'.repeat(63));
+    expect(member.name.isWellFormed()).toBe(true);
+    const [fits] = safeMemberList([{ id: pubB64.slice(0, 12), pubB64, name: exact }]);
+    expect(fits.name).toBe(exact);
+  });
+
+  it('processJoinToken stores the relay-supplied group name without a split pair', async () => {
+    vi.useFakeTimers();
+    try {
+      const deps = {
+        hasApi: () => true, groupV5: () => false, authorCaps: () => [],
+        postAPIRaw: vi.fn(async () => ({ ok: true, json: async () => ({ name: boundary, members: [] }) })),
+        myId: () => 'me', myPubB64: () => 'my-key', myName: () => 'Me',
+        dbGet: vi.fn(async () => null), dbPut: vi.fn(async () => {}),
+        renderContacts: vi.fn(async () => {}), openConversation: vi.fn(), cleanUrl: vi.fn(),
+        showToast: vi.fn(), dbg: vi.fn(), t: key => key,
+        pushInterval: vi.fn(), minMs: () => 60000, powerOff: () => false, powerFloorMs: () => 0,
+      };
+      await createGroupCreate(deps).processJoinToken('joincase');
+      expect(deps.dbPut).toHaveBeenCalledTimes(1);
+      expect(deps.dbPut.mock.calls[0][1].name).toBe('x'.repeat(63));
+      expect(deps.dbPut.mock.calls[0][1].name.isWellFormed()).toBe(true);
+      expect(deps.dbg).not.toHaveBeenCalled();
+    } finally { vi.clearAllTimers(); vi.useRealTimers(); }
   });
 });

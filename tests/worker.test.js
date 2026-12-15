@@ -2921,6 +2921,23 @@ describe('msg send / poll (1:1 relay path)', () => {
     expect(messages[0].payload).toBe('ENCRYPTED');
   });
 
+  it('truncates relayed sender and self-sync names without splitting surrogate pairs', async () => {
+    const env = makeEnv();
+    const boundary = 'x'.repeat(63) + '\u{1F600}' + 'tail';
+    const send = await handleMsgSend({
+      to: 'bob00001', from: 'alice001', payload: 'ENCRYPTED', ts: Date.now(),
+      fromName: boundary, selfSync: true, sfFor: 'alice001', sfPub: 'pub', sfName: boundary,
+    }, ip, env, req({}));
+    expect(send.status).toBe(200);
+    const poll = await handleMsgPoll({ id: 'bob00001', lastTs: 0 }, env, req({}));
+    const { messages } = await poll.json();
+    expect(messages).toHaveLength(1);
+    expect(messages[0].fromName).toBe('x'.repeat(63));
+    expect(messages[0].sfName).toBe('x'.repeat(63));
+    expect(messages[0].fromName.isWellFormed()).toBe(true);
+    expect(messages[0].sfName.isWellFormed()).toBe(true);
+  });
+
   it('assigns a unique server-side message id (same-millisecond cursor groundwork)', async () => {
     const env = makeEnv();
     const ts = Date.now();

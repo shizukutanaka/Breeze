@@ -1,5 +1,10 @@
 import { liveRecords } from './disappearing.js';
 
+function sliceNoSplit(s, n) {
+  const o = s.slice(0, n);
+  return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o;
+}
+
 // ============================================================================
 // HISTORY SYNC — SHARE_PLAN stage 4 step 3: encrypted conversation-history
 // transfer from an existing device to a newly linked one.
@@ -122,9 +127,9 @@ export function historyGroup(group) {
   const members = [];
   for (const m of group.members) {
     if (typeof m?.pubB64 !== 'string' || !/^[A-Za-z0-9+/]{43}=$/.test(m.pubB64) || m.id !== m.pubB64.slice(0, 12)) return null;
-    members.push({ id: m.id, pubB64: m.pubB64, name: typeof m.name === 'string' ? m.name.slice(0, 64) : '' });
+    members.push({ id: m.id, pubB64: m.pubB64, name: typeof m.name === 'string' ? sliceNoSplit(m.name, 64) : '' });
   }
-  return { id: group.id, isGroup: true, name: typeof group.name === 'string' ? group.name.slice(0, 64) : '', members };
+  return { id: group.id, isGroup: true, name: typeof group.name === 'string' ? sliceNoSplit(group.name, 64) : '', members };
 }
 
 export async function groupHistoryAllowed(group, peer, D) {
@@ -197,7 +202,7 @@ export function createHistoryReceiver(D) {
       } else {
         if (target?.isGroup) return;
         if (!target && typeof msg.sfPub === 'string' && msg.sfPub.slice(0, 12) === msg.sfFor) {
-          await D.addContact(msg.sfPub, typeof msg.sfName === 'string' ? msg.sfName.slice(0, 64) : D.t('unknown'));
+          await D.addContact(msg.sfPub, typeof msg.sfName === 'string' ? sliceNoSplit(msg.sfName, 64) : D.t('unknown'));
           target = await D.dbGet('contacts', msg.sfFor);
         }
       }

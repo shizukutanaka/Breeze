@@ -10,6 +10,8 @@ for (const [target, chars] of Object.entries({
 })) for (const char of chars) folds.set(char, target);
 
 const controls = /[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu;
+
+const sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
 export const safeName = value => typeof value === 'string' ? value.replace(controls, '') : '';
 const canonical = value => safeName(value).normalize('NFKC').toLowerCase().replace(/\s+/gu, '');
 export function nameSkeleton(value) {
@@ -95,7 +97,7 @@ export function createNameTools(D) {
     D.verification?.(contact);
   }
   async function setContactNickname(c, name) {
-    const clean = (name || '').trim().slice(0, 64);
+    const clean = sliceNoSplit((name || '').trim(), 64);
     if (clean) { c.name = clean; c.nameLocked = true; }
     else { c.nameLocked = false; if (c.profileName) c.name = c.profileName; }
     await D.put('contacts', c);

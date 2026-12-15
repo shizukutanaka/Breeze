@@ -127,6 +127,15 @@ describe('control stripping and local warning rendering', () => {
     expect(D.dbg).toHaveBeenCalled();
     expect(D.toast).toHaveBeenCalledWith('toastModulesFailed', 'error');
   });
+  it('persists a capped nickname without splitting a surrogate pair', async () => {
+    const { tools, D } = fixture();
+    const contact = { ...alice };
+    await tools.setContactNickname(contact, 'x'.repeat(63) + '\u{1F600}' + 'tail');
+    expect(D.put).toHaveBeenCalledWith('contacts', contact);
+    expect(contact.name).toBe('x'.repeat(63));
+    expect(contact.name.isWellFormed()).toBe(true);
+  });
+
   it('propagates nickname persistence failures without rendering success', async () => {
     const { tools, D } = fixture();
     D.put.mockRejectedValue(new Error('write failed'));

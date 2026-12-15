@@ -1,5 +1,10 @@
 import { downloadTranscript, installTranscriptLocales, openTranscript } from './transcript-ui.js';
 
+function sliceNoSplit(s, n) {
+  const o = s.slice(0, n);
+  return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o;
+}
+
 // Chat-history tools extracted from initMessenger; live account bindings arrive via deps.
 export function createHistoryTools(D) {
   if (D.locales) installTranscriptLocales(D.locales);
@@ -55,7 +60,7 @@ export function createHistoryTools(D) {
           msgId, contactId: D.activeContact().id,
           text: typeof m.text === 'string' ? m.text.slice(0, CONFIG.MAX_MSG_LENGTH) : '',
           mine: isMine, ts: m.ts,
-          senderName: isMine ? D.myName() : (typeof m.sender === 'string' ? m.sender.slice(0, 64) : ''),
+          senderName: isMine ? D.myName() : (typeof m.sender === 'string' ? sliceNoSplit(m.sender, 64) : ''),
           imported: true
         });
         imported++;

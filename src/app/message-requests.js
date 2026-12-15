@@ -1,6 +1,7 @@
 const KEY = 'requests:v1';
 export const REQUEST_LIMITS = Object.freeze({ senders: 20, messages: 100, perSender: 20, bytes: 2 * 1024 * 1024, envelope: 128 * 1024, blocked: 1000 });
-const cleanName = value => typeof value === 'string' ? value.replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, '').slice(0, 64) : '';
+const sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
+const cleanName = value => typeof value === 'string' ? sliceNoSplit(value.replace(/[\p{Default_Ignorable_Code_Point}\p{Cc}]/gu, ''), 64) : '';
 const validPub = pub => typeof pub === 'string' && /^(?:[A-Za-z0-9+/]{43}|[A-Za-z0-9+/]{87})=$/.test(pub);
 const empty = () => ({ v: 1, entries: [], blocked: [] });
 
