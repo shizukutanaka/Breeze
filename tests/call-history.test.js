@@ -66,6 +66,24 @@ describe('call history — pure record logic', () => {
     const r = sanitizeCallRecord({ id: 7, contactId: 'c1', name: 'Ada', dir: 'in', video: 1, ts: 1234.7, durationSec: 65.9, seen: 0 });
     expect(r).toEqual({ id: 7, contactId: 'c1', name: 'Ada', dir: 'in', video: true, ts: 1234, durationSec: 65, seen: false });
   });
+  it('sanitize truncates names without splitting a surrogate pair at the 64-unit cap', () => {
+    const name = 'a'.repeat(63) + '😀' + 'x';
+    const r = sanitizeCallRecord({ contactId: 'c', name, dir: 'out', ts: 5 });
+    expect(r.name).toBe('a'.repeat(63));
+    expect(r.name).toHaveLength(63);
+    expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(r.name)).toBe(false);
+  });
+  it('sanitize keeps a surrogate pair that fits exactly within the 64-unit cap', () => {
+    const name = 'a'.repeat(62) + '😀';
+    const r = sanitizeCallRecord({ contactId: 'c', name, dir: 'out', ts: 5 });
+    expect(r.name).toBe(name);
+    expect(r.name).toHaveLength(64);
+  });
+  it('sanitize still truncates ordinary long names to 64 code units', () => {
+    const r = sanitizeCallRecord({ contactId: 'c', name: 'x'.repeat(70), dir: 'out', ts: 5 });
+    expect(r.name).toBe('x'.repeat(64));
+    expect(r.name).toHaveLength(64);
+  });
   it('sanitize drops malformed records instead of storing them', () => {
     expect(sanitizeCallRecord(null)).toBeNull();
     expect(sanitizeCallRecord({ dir: 'out', ts: 5 })).toBeNull(); // no contactId
