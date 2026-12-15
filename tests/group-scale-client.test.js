@@ -38,19 +38,40 @@ describe('distributeSenderKey cadence (deployed inline code, sliced)', () => {
   async function harness({ secondary = false, acctRoot = null } = {}) {
     const deposits = [];
     let epoch = 7;
-    const state = { get epoch() { return epoch; }, setEpoch(e) { epoch = e; } };
+    const state = { ack: true, get epoch() { return epoch; }, setEpoch(e) { epoch = e; } };
     const run = new AsyncFunction('CONFIG', 'getGroupSenderKey', 'encryptFor', 'relaySend', 'myId', 'myPubB64', 'myName', '_dbg', '_isSecondaryDevice', '_myAcctRoot', '_groupAuthor',
       src + '\nreturn distributeSenderKey;');
     const fn = await run(
       { GROUP_RATCHET_V5: true, SK_REDIST_EVERY: 25 },
       async () => ({ v: 5, chainKey: 'CK', epoch: state.epoch }),
       async (pt) => 'ENC[' + pt + ']',
-      async (to, payload) => { deposits.push({ to, payload }); },
+      async (to, payload, pub, hint, requireAck) => { deposits.push({ to, payload, requireAck }); return state.ack; },
       'me000000000', 'MEPUBKEY0001', 'Me', () => {}, secondary, acctRoot, null,
     );
     return { fn, deposits, state };
   }
   const PUB = 'MEMBERPUB001'; // memberId = first 12 chars
+
+  it.each([false, undefined])('only starts the window after an ACK (first result: %s)', async ack => {
+    const { fn, deposits, state } = await harness();
+    state.ack = ack;
+    expect(await fn('g1', PUB)).toBeUndefined();
+    state.ack = true;
+    const confirmed = await fn('g1', PUB);
+    expect(await fn('g1', PUB)).toBe(confirmed);
+    expect(deposits.map(d => d.requireAck)).toEqual([true, true]);
+    expect(confirmed).toBe(deposits[1].payload);
+  });
+
+  it('does not reuse a prior window after an unconfirmed forced refresh', async () => {
+    const { fn, deposits, state } = await harness();
+    await fn('g1', PUB);
+    state.ack = false;
+    await fn('g1', PUB, true);
+    state.ack = true;
+    await fn('g1', PUB);
+    expect(deposits).toHaveLength(3);
+  });
 
   it('distributes on first sight, then skips until the cadence window closes', async () => {
     const { fn, deposits } = await harness();

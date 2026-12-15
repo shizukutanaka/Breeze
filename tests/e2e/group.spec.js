@@ -79,13 +79,22 @@ test('unconfirmed group text retries after reload and key redistribution without
     };
     const records = async page => (await readMessages(page)).filter(m => m.text === original);
     const bubble = alice.locator('#msg-messages .msg.me').filter({ hasText: original });
-    await alice.route('**/api/sealed/send', route => route.fulfill({ json: { ack: false } }));
+    // Refuse only key distribution. The relay would accept unreadable group ciphertext.
+    await alice.route('**/api/sealed/send', route => {
+      const envelope = JSON.parse(route.request().postDataJSON().envelope);
+      return JSON.parse(envelope.payload).g ? route.continue() : route.fulfill({ json: { ack: false } });
+    });
     await send(original);
     await expect(bubble.locator('.msg-status.failed')).toBeVisible({ timeout: 15_000 });
     const [failed] = await records(alice);
     expect(failed.failed).toBe(true);
     expect(await records(bob)).toEqual([]);
     await alice.unroute('**/api/sealed/send');
+    // A reload would clear the sender-key distribution cache and mask a missed key.
+    const recovered = 'Back online';
+    await send(recovered);
+    await expect(bob.locator('#msg-messages')).toContainText(recovered, { timeout: 20_000 });
+    expect(await records(bob)).toEqual([]);
     await alice.reload();
     await row(alice).click();
     await send(newer);

@@ -98,9 +98,11 @@ export function createGroupLive(D) {
         const dkey = groupId + ':' + devId;
         const rec = dist.get(dkey);
         if (!force && rec && rec.epoch === sk.epoch && rec.count < every && (!rosterSize || rec.roster === rosterSize)) { rec.count++; continue; }
+        dist.delete(dkey);
         const encrypted = await D.encryptFor(payload, devPub);
         if (!encrypted) { D.dbg(null, 'live-sk encrypt failed'); continue; }
-        await D.relaySend(devId, { to: devId, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: encrypted, ts: Date.now(), isSenderKey: true, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}) }, devPub);
+        const confirmed = await D.relaySend(devId, { to: devId, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: encrypted, ts: Date.now(), isSenderKey: true, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}) }, devPub, undefined, true);
+        if (!confirmed) continue;
         dist.set(dkey, { epoch: sk.epoch, count: 0, roster: rosterSize || rec?.roster || 0 });
       }
     } catch(e) { D.dbg(e, 'live-sk-dist'); }
