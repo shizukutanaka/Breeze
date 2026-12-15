@@ -109,8 +109,9 @@ const TS = 1700000000000;
 const PUB1 = 'PUB1PUB1PUB1';
 const PUB2 = 'PUB2PUB2PUB2';
 
-function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryPending = false }) {
-  const calls = { deposits: [], fanOut: 0, outbox: [], stats: [], status: [], dcSent: [], skDist: [] };
+function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryPending = false,
+  storedContact = activeContact, permit = true, relayAck = false, encryptGroup = async () => 'GROUP-CT' }) {
+  const calls = { deposits: [], fanOut: 0, outbox: [], stats: [], status: [], dcSent: [], skDist: [], saved: [], copies: [] };
   const input = { value: 'hello world' };
   const sendBtn = { disabled: false, classList: { add() {}, remove() {} } };
   const fn = new Function(
@@ -122,11 +123,12 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     'distributeSenderKey', 'encryptGroupMsg', 'encryptFor', 'API', 'postAPIRaw',
     '_signingKey', 'signMessage', '_signingPubB64', '_rateLimiter', 'timingDelay',
     'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts', '_outbox', 'flushOutbox',
-    'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule',
+    'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule', '_contactVerify',
     `const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
+     ${sliceBetween('async function _sendGroupTransport(', '// Devices of a CONTACT')}
      ${sliceBetween('async function sendMessage()', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
-     return sendMessage;`);
-  const sendMessage = fn(
+     return { sendMessage, retryGroupText: _sendGroupText };`);
+  const methods = fn(
     activeContact, false,
     { get: (id) => (id === 'msg-input' ? input : sendBtn) },
     { querySelector: () => null },
@@ -136,15 +138,16 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     null, 0, false, () => {},
     {}, () => {}, {}, () => {}, () => {}, () => {}, { send() {} },
     () => TS, 0, 'meId00000001', 'Me', 'MEPUBMEPUBME',
-    async () => true, async () => null, () => true, false,
-    async (gid, pub) => { calls.skDist.push(pub); },
-    async () => 'GROUP-CT',
+    async (store, row) => { if (store === 'messages') calls.saved.push(row); return true; },
+    async store => store === 'contacts' ? structuredClone(storedContact) : null, () => false, false,
+    async (gid, pub, force) => { calls.skDist.push({ pub, force }); },
+    encryptGroup,
     async (_text, _pub, frank) => { if (auxiliaryPending) { frank.frankId = 'fi'; frank.commitment = 'cm'; } return 'CT-1TO1'; },
     'https://relay.test', () => auxiliaryPending ? new Promise(() => {}) : Promise.resolve({ ok: true }),
     null, async () => null, '', { consume: () => true }, async () => {},
     peers, async () => {},
     (pub, text, meta, env) => { const item = { pub, text, meta, env }; calls.outbox.push(item); return item; },
-    async (to, payload) => { calls.deposits.push({ to, ts: payload.ts }); },
+    async (to, payload, pub, hint, requireAck) => { calls.deposits.push({ to, ts: payload.ts, payload, requireAck }); return relayAck; },
     () => { calls.fanOut++; return auxiliaryPending ? new Promise(() => {}) : undefined; },
     () => {},
     { get: pub => calls.outbox.filter(item => item.pub === pub) },
@@ -154,10 +157,11 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     (field) => { calls.stats.push(field); },
     (ts, status) => { calls.status.push({ ts, status }); },
     poolMap,
-    { distributeKey: async () => {}, distributeOwnKey: async () => {}, depositCopies: async () => {} },
+    { distributeKey: async () => {}, distributeOwnKey: async () => {}, depositCopies: async (_, ct, fields) => calls.copies.push(fields) },
     { sign: async () => ({ authorSigV: 1, authorSig: 'test-signature' }) }, expiry,
+    { permit: async () => permit },
   );
-  return { sendMessage, calls, input };
+  return { ...methods, calls, input };
 }
 
 function fakePeer(onSend) {
@@ -232,6 +236,58 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
     expect(calls.skDist).toHaveLength(2); // sender keys still distributed to both
     expect(calls.deposits.map(d => d.to)).toEqual(['m2m2m2m2m2m2']);
     expect(calls.stats.sort()).toEqual(['directAck', 'directNoAck']);
+    expect(calls.status[0].status).toBe('delivered');
+    expect(calls.status.some(s => s.status === 'failed')).toBe(false);
+  });
+});
+
+describe('group text confirmation and retry', () => {
+  const group = { id: 'group', isGroup: true, members: [{ id: 'one', pubB64: PUB1 }] };
+  const record = { msgId: 'meId00000001:' + TS, contactId: group.id, text: 'hello', mine: true, failed: true, ts: TS };
+
+  it.each([
+    ['missing relay ACK', {}],
+    ['no other members', { storedContact: { ...group, members: [] } }],
+    ['encryption failure', { encryptGroup: async () => { throw Error('unavailable'); } }],
+  ])('retains one retryable message on %s', async (_, opts) => {
+    const { sendMessage, calls } = buildSendMessage({ activeContact: group, ...opts });
+    await sendMessage();
+    expect(calls.saved).toMatchObject([{ ...record, text: 'hello world' }]);
+    expect(calls.status).toEqual([{ ts: TS, status: 'failed' }]);
+  });
+
+  it('re-encrypts once on repeated clicks with the original deadline, quote and current members', async () => {
+    const replyTo = { msgId: 'a:1', text: 'hello?' };
+    const timed = { ...record, authenticated: true, disappearAt: TS + 30000, replyTo };
+    const wires = [], direct = [];
+    const { retryGroupText, calls } = buildSendMessage({ activeContact: group, relayAck: true,
+      storedContact: { ...group, members: [{ id: 'two', pubB64: PUB2 }] },
+      peers: { [PUB2]: fakePeer(str => direct.push(JSON.parse(str))) },
+      encryptGroup: async (id, wire) => { wires.push(wire); return 'fresh'; } });
+    await Promise.all([retryGroupText(timed), retryGroupText(timed)]);
+    expect(wires).toEqual([expiry.encodeExpiry(timed.text, timed, 'text')]);
+    expect(calls.skDist).toEqual([{ pub: PUB2, force: true }]);
+    const fields = { replyTo, ts: TS, disappearAt: timed.disappearAt };
+    expect(direct).toMatchObject([{ ...fields, msgId: record.msgId, payload: 'fresh' }]);
+    expect(calls.deposits).toMatchObject([{ to: 'two', requireAck: true, payload: { ...fields, payload: 'fresh' } }]);
+    expect(calls.copies).toMatchObject([fields]);
+    expect(calls.status).toEqual([{ ts: TS, status: 'deposited' }]);
+    expect(calls.saved).toEqual([]);
+  });
+
+  it('drops expired quotes and refuses stale messages or revoked permission before key distribution', async () => {
+    const h = buildSendMessage({ activeContact: group });
+    for (const patch of [{ deleted: true }, { failed: false }, { mine: false }, { disappearAt: TS }, { msgId: 'foreign:' + TS }]) {
+      await h.retryGroupText({ ...record, ...patch });
+    }
+    expect(h.calls.skDist).toEqual([]);
+    for (const storedContact of [null, { ...group, blocked: true }, { ...group, kicked: true }, { ...group, announceOnly: true }, group]) {
+      const current = buildSendMessage({ activeContact: group, storedContact, permit: storedContact !== group });
+      await current.retryGroupText(record);
+      expect(current.calls.skDist).toEqual([]);
+    }
+    await h.retryGroupText({ ...record, replyTo: { disappearAt: TS, text: 'expired' } });
+    expect(h.calls.deposits[0].payload.replyTo).toBeUndefined();
   });
 });
 

@@ -59,6 +59,50 @@ async function waitForMemberCount(page, n) {
   }).toPass({ timeout: 20_000, intervals: [1000] });
 }
 
+test('unconfirmed group text retries after reload and key redistribution without duplicating the message', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexts = await Promise.all([215, 216].map(n => browser.newContext({
+    ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block',
+  })));
+  try {
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    await createIdentity(alice, 'Alice');
+    const link = await createGroupWithInviteLink(alice, 'Retry group');
+    await joinGroup(bob, 'Bob', link, 'Retry group');
+    const row = page => page.locator('#msg-contacts .contact:not(.self-card)').filter({ hasText: 'Retry group' });
+    await row(alice).click();
+    await waitForMemberCount(alice, 2);
+    const original = 'Please bring the map', newer = 'Meet at noon';
+    const send = async text => {
+      await alice.locator('#msg-input').fill(text);
+      await alice.locator('#b-msg-send').click();
+    };
+    const records = async page => (await readMessages(page)).filter(m => m.text === original);
+    const bubble = alice.locator('#msg-messages .msg.me').filter({ hasText: original });
+    await alice.route('**/api/sealed/send', route => route.fulfill({ json: { ack: false } }));
+    await send(original);
+    await expect(bubble.locator('.msg-status.failed')).toBeVisible({ timeout: 15_000 });
+    const [failed] = await records(alice);
+    expect(failed.failed).toBe(true);
+    expect(await records(bob)).toEqual([]);
+    await alice.unroute('**/api/sealed/send');
+    await alice.reload();
+    await row(alice).click();
+    await send(newer);
+    await expect(bob.locator('#msg-messages')).toContainText(newer, { timeout: 20_000 });
+    await bubble.locator('[data-action="retry-msg"]').click();
+    await expect(bubble.locator('.msg-status:is(.deposited, .delivered, .read)')).toBeVisible();
+    const same = expect.objectContaining({ msgId: failed.msgId, ts: failed.ts, contactId: failed.contactId });
+    await expect.poll(() => records(bob), { timeout: 20_000 }).toEqual([same]);
+    for (const page of [alice, bob]) {
+      await page.reload();
+      await expect(row(page)).toContainText(newer);
+      expect(await records(page)).toEqual([same]);
+    }
+    expect((await records(alice))[0].failed).toBe(false);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
+
 test('group polls retry one failed deposit, exchange votes and survive reload', async ({ browser }) => {
   test.setTimeout(90_000);
   const contexts = await Promise.all([211, 212].map(n => browser.newContext({

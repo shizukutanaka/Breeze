@@ -173,13 +173,14 @@ describe('wave 10 wiring', () => {
     expect(sw).toContain("'/src/app/group-live.js'");
   });
 
-  it('both group send paths deposit device copies and distribute keys to devices', () => {
-    // Wave 12 added one more call site of each: the group-call deps
-    // (depositControlCopies / distributeKeyDevices / distributeOwnKeyDevices)
-    // wrap these for {gctl} control copies.
-    expect(html.split('_groupLive?.depositCopies(').length - 1).toBe(4);
-    expect(html.split('_groupLive?.distributeKey(').length - 1).toBe(6); // sendMessage, transport, kick rotation, group-call control, strict activation, scheduler
-    expect(html.split('_groupLive?.distributeOwnKey(').length - 1).toBe(5);
+  it('the shared group transport deposits device copies and distributes keys to devices', () => {
+    const transport = html.slice(html.indexOf('async function _sendGroupTransport('), html.indexOf('// Devices of a CONTACT'));
+    expect(transport).toContain('_groupLive?.depositCopies(');
+    expect(transport).toContain('_groupLive?.distributeKey(');
+    expect(transport).toContain('_groupLive?.distributeOwnKey(');
+    expect(html.split('_groupLive?.depositCopies(').length - 1).toBe(3);
+    expect(html.split('_groupLive?.distributeKey(').length - 1).toBe(5); // transport, kick rotation, group-call control, strict activation, scheduler
+    expect(html.split('_groupLive?.distributeOwnKey(').length - 1).toBe(4);
   });
 
   it('signals and kick notices fan out to devices too', () => {
