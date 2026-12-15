@@ -1,6 +1,6 @@
 # REPORT — breeze-name-slice-inventory
 
-基準コミット: `3ec8ff62` (`main` 先端、PR #676 取り込み後)  
+基準コミット: `3ec8ff62` (`main` 先端、PR #676 取り込み後)
 作業ブランチ: `lane/breeze-name-slice-inventory`
 
 ## 目的と判定基準
