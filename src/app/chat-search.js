@@ -12,12 +12,34 @@
 // falls back to scanning the rendered messages only, as it originally did.
 // ============================================================================
 
+// The stored search uses toLowerCase(). Range needs UTF-16 offsets in
+// the original text, where e.g. İ occupies one unit and i + dot takes two.
+function matchRange(text, query) {
+  const lower = text.toLowerCase();
+  const start = lower.indexOf(query);
+  if (start < 0) return null;
+  const end = start + query.length;
+  if (lower.length === text.length) return { start, end };
+
+  let originalOffset = 0;
+  let lowerOffset = 0;
+  let originalStart = 0;
+  for (const character of text) {
+    if (lowerOffset <= start) originalStart = originalOffset;
+    originalOffset += character.length;
+    lowerOffset += character.toLowerCase().length;
+    if (lowerOffset >= end) return { start: originalStart, end: originalOffset };
+  }
+  return null;
+}
+
 export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRendered } = {}) {
   // Honor prefers-reduced-motion for JS-driven scrolling, like index.html.
   const _scrollBehavior = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; } catch { return 'smooth'; } };
   const _searchBar = DOM.get('search-bar');
   const _searchInput = DOM.get('search-chat-input');
   const _searchCount = DOM.get('search-match-count');
+  const messages = DOM.get('msg-messages') || document;
   let _searchMatches = []; // fallback (rendered-only) mode: mark elements, in DOM order
   let _matches = [];       // stored mode: [{ msgId, ts }], chronological
   let _matchIdx = 0;
@@ -26,37 +48,39 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
   let _navSeq = 0;         // invalidates a navigation whose target was superseded
 
   function clearHighlights() {
-    // The marks carry 'highlight-mark' (the second className assignment in
-    // highlightRendered wins); selecting only '.search-hl' here never matched
-    // anything, so highlights were never actually removed. Both are selected
-    // so re-highlighting on navigation cannot nest marks inside marks.
-    document.querySelectorAll('.search-hl, .highlight-mark').forEach(el => {
+    // surroundContents splits a text node. Rejoin its pieces so the next
+    // query can extend past the old match without flattening inline markup.
+    const parents = new Set();
+    messages.querySelectorAll('mark.highlight-mark').forEach(el => {
+      parents.add(el.parentNode);
       el.replaceWith(document.createTextNode(el.textContent));
     });
+    for (const parent of parents) parent.normalize();
   }
 
   // Wrap the first occurrence in each rendered text node; returns the marks
   // in DOM order plus the first mark per message id.
-  function highlightRendered(q) {
+  function highlightRendered(q, matchedIds) {
     const spans = [];
     const firstByMsg = new Map();
-    const msgs = document.querySelectorAll('.msg');
+    const msgs = messages.querySelectorAll('.msg');
     msgs.forEach(el => {
+      const mid = el.dataset?.msgid;
+      if (matchedIds && !matchedIds.has(mid)) return;
       const textNodes = [];
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) textNodes.push(walker.currentNode);
       for (const node of textNodes) {
-        const idx = node.textContent.toLowerCase().indexOf(q);
-        if (idx >= 0) {
+        if (node.parentElement?.closest('.msg-quote, .msg-sender, .ts')) continue;
+        const match = matchRange(node.textContent, q);
+        if (match) {
           const span = document.createElement('mark');
-          span.className = 'search-hl';
           span.className = 'highlight-mark';
           const range = document.createRange();
-          range.setStart(node, idx);
-          range.setEnd(node, idx + q.length);
+          range.setStart(node, match.start);
+          range.setEnd(node, match.end);
           range.surroundContents(span);
           spans.push(span);
-          const mid = el.dataset?.msgid;
           if (mid && !firstByMsg.has(mid)) firstByMsg.set(mid, span);
         }
       }
@@ -67,6 +91,7 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
   function openSearchBar() {
     if (!_searchBar || !getActiveContact?.()) return;
     _seq++; _navSeq++;
+    clearHighlights();
     _searchBar.classList.add('show');
     _searchInput.value = '';
     _searchInput.focus();
@@ -99,9 +124,8 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
     // (Re)highlight: loading older pages may have brought unhighlighted
     // matches into the DOM, and the previous marks must not nest.
     clearHighlights();
-    const { firstByMsg } = highlightRendered(_query.toLowerCase());
-    let span = (target.msgId && firstByMsg.get(target.msgId)) || el?.querySelector?.('.highlight-mark') || null;
-    document.querySelectorAll('.i-search-hl-current').forEach(n => n.classList.remove('i-search-hl-current'));
+    const { firstByMsg } = highlightRendered(_query.toLowerCase(), new Set(_matches.map(m => m.msgId)));
+    const span = firstByMsg.get(target.msgId);
     if (span) {
       span.classList.add('i-search-hl-current');
       span.scrollIntoView({ block: 'center', behavior: _scrollBehavior() });
@@ -119,7 +143,8 @@ export function createChatSearch({ DOM, getActiveContact, findMatches, ensureRen
     _matches = [];
     _matchIdx = 0;
     _query = query || '';
-    if (!_query || _query.length < 2) { _searchCount.textContent = ''; return; }
+    _searchCount.textContent = '';
+    if (_query.length < 2) return;
     const contact = getActiveContact?.();
     if (findMatches && contact) {
       // Stored mode: scan the whole conversation in the local store, then
