@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { makeKV, makeEnv, apiRequest } from './helpers/mockKV.js';
 import { makeMailboxNamespace, makeDOEnv } from './helpers/mockDO.js';
 import {
@@ -19,6 +19,135 @@ beforeEach(() => {
 });
 
 const req = (b) => apiRequest('/api/x', b);
+
+describe.each([['KV', makeEnv], ['Durable Object', makeDOEnv]])('%s scoped sealed receipts', (_, createEnv) => {
+  const id = 'shared001';
+  const send = (env, envelope) => handleSealedSend({ to: id, envelope }, env, req({}));
+  const poll = async env => (await handleSealedPoll({ id, ackMode: 'ids' }, env, req({}))).json();
+  const ack = (env, ackIds) => handleSealedAck({ id, ackMode: 'ids', ackIds }, env, req({}));
+
+  it('keeps new mail when the first device confirms after a second device polls', async () => {
+    const env = createEnv();
+    await send(env, 'first');
+    const a = await poll(env);
+    await send(env, 'next');
+    const b = await poll(env);
+    expect(b.messages.map(m => m.envelope)).toEqual(['first', 'next']);
+    const ids = a.messages.map(m => m.ackId);
+    expect((await ack(env, ids)).status).toBe(200);
+    expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['next']);
+    expect(b.messages[0].ackId).toBe(ids[0]);
+    expect((await (await ack(env, ids)).json()).kept).toBe(1);
+    await send(env, 'third');
+    await ack(env, b.messages.map(m => m.ackId));
+    expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['third']);
+  });
+
+  it('keeps only unconfirmed rows even for pre-upgrade entries with equal timestamps', async () => {
+    const env = createEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    await store.writeQueue(JSON.stringify(['left', 'middle', 'right'].map(envelope => ({ envelope, ts: 7 }))), 300);
+    const { messages } = await poll(env);
+    expect(new Set(messages.map(m => m.ackId)).size).toBe(3);
+    const ids = [messages[0].ackId, messages[2].ackId];
+    expect((await (await ack(env, ids)).json()).kept).toBe(1);
+    expect((await poll(env)).messages).toEqual([messages[1]]);
+    expect((await (await ack(env, [messages[1].ackId])).json()).kept).toBe(0);
+    expect(await store.readQueue()).toBeNull();
+  });
+
+  it('rejects an invalid receipt without falling back to legacy deletion', async () => {
+    const env = createEnv();
+    await send(env, 'keep');
+    const { messages } = await poll(env);
+    for (const ids of [undefined, null, [], 'bad', ['bad'], Array(101).fill('a'.repeat(32))]) {
+      expect((await ack(env, ids)).status).toBe(400);
+    }
+    expect((await handleSealedAck({ id, ackIds: [] }, env, req({}))).status).toBe(400);
+    expect((await poll(env)).messages).toEqual(messages);
+  });
+
+  it('does not extend a partial batch beyond the poll grace period or shorten a later deposit', async () => {
+    const env = createEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    vi.useFakeTimers();
+    try {
+      await send(env, 'saved');
+      await send(env, 'retry');
+      const { messages } = await poll(env);
+      vi.advanceTimersByTime(10000);
+      await ack(env, [messages[0].ackId]);
+      vi.advanceTimersByTime(289000);
+      expect(JSON.parse(await store.readQueue()).q.map(m => m.envelope)).toEqual(['retry']);
+      vi.advanceTimersByTime(1000);
+      expect(await store.readQueue()).toBeNull();
+      await send(env, 'before');
+      const before = await poll(env);
+      await send(env, 'later');
+      await ack(env, [before.messages[0].ackId]);
+      vi.advanceTimersByTime(301000);
+      expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['later']);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a scoped poll does not enlarge an old client’s pending confirmation', async () => {
+    const env = createEnv();
+    await send(env, 'old');
+    const legacy = await (await handleSealedPoll({ id }, env, req({}))).json();
+    expect(legacy.messages).toEqual([{ envelope: 'old', ts: expect.any(Number) }]);
+    await send(env, 'new');
+    const both = await poll(env);
+    expect(both.messages).toHaveLength(2);
+    await handleSealedAck({ id }, env, req({}));
+    expect((await poll(env)).messages).toEqual([both.messages[1]]);
+  });
+
+  it('preserves a racing deposit during the poll claim and ignores stale acknowledgements', async () => {
+    const env = createEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    vi.useFakeTimers();
+    try {
+      await store.appendQueue({ envelope: 'one' }, 604800);
+      const [one] = JSON.parse(await store.readQueue()).q;
+      await store.appendQueue({ envelope: 'two' }, 604800);
+      await store.claimPoll(0, 300, one.ackId);
+      vi.advanceTimersByTime(301000);
+      expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['one', 'two']);
+      for (let i = 0; i < 2; i++) {
+        expect((await (await handleSealedAck({ id }, env, req({}))).json()).kept).toBe(2);
+      }
+      await ack(env, [one.ackId]);
+      await store.appendQueue({ envelope: 'one' }, 604800);
+      await ack(env, [one.ackId]);
+      expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['two', 'one']);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('keeps the exact rows on a failed partial ACK and accepts the same IDs on retry', async () => {
+    const env = createEnv();
+    await send(env, 'saved');
+    await send(env, 'waiting');
+    const { messages } = await poll(env);
+    const ids = [messages[0].ackId];
+    const storage = env.MAILBOX_DO?.instances.get(id).state.storage ?? env.KV;
+    vi.spyOn(storage, 'put').mockRejectedValueOnce(new Error('write failed'));
+    const response = await ack(env, ids);
+    expect(response.status).toBe(500);
+    expect((await response.json()).code).toBe('ACK_FAILED');
+    expect((await poll(env)).messages).toEqual(messages);
+    expect((await (await ack(env, ids)).json()).kept).toBe(1);
+  });
+});
+
+it('serializes overlapping confirmations and a deposit in the same Durable Object', async () => {
+  const env = makeDOEnv();
+  const store = mailboxStore(env, 'sealed', 'serial001');
+  await store.appendQueue({ envelope: 'one' }, 300);
+  await store.appendQueue({ envelope: 'two' }, 300);
+  const [a, b] = JSON.parse(await store.readQueue()).q;
+  await Promise.all([store.acknowledge([a.ackId]), store.appendQueue({ envelope: 'three' }, 300), store.acknowledge([b.ackId])]);
+  expect(JSON.parse(await store.readQueue()).q.map(m => m.envelope)).toEqual(['three']);
+});
 
 describe('MailboxStore (DO-backed)', () => {
   it('round-trips queue, hwm and dropped through DO storage, KV untouched', async () => {

@@ -340,12 +340,21 @@ describe('per-relay pins — independence', () => {
 });
 
 describe('fan-out — poll merges every home relay (real workers)', () => {
-  it('retains a batch with a failed write and clears the other relay independently', async () => {
+  it.each(['legacy', 'ids'])('%s relay retries failed writes and clears the other relay independently', async mode => {
     const idA = freshIdentity();
     const idB = freshIdentity();
     const envA = envWith(idA);
     const envB = envWith(idB);
-    const { fetchT } = makeFetchT([{ prefix: API, env: envA }, { prefix: B_API, env: envB }]);
+    const { fetchT: send } = makeFetchT([{ prefix: API, env: envA }, { prefix: B_API, env: envB }]);
+    const fetchT = (url, opts) => {
+      // An old relay ignores the capability request and returns a legacy poll.
+      if (mode === 'legacy' && url === API + '/sealed/poll') {
+        const body = JSON.parse(opts.body);
+        delete body.ackMode;
+        return send(url, { ...opts, body: JSON.stringify(body) });
+      }
+      return send(url, opts);
+    };
     const client = buildClient({ fetchT, settings: {
       relayPin: idA.publicKey, relays: [{ url: B_ORIGIN, pin: idB.publicKey, label: 'b' }] } });
     await depositSealed(envA, API, 'retry');
@@ -362,12 +371,41 @@ describe('fan-out — poll merges every home relay (real workers)', () => {
     });
     await poll.pollOnce();
     await flush();
-    expect(await sealedPollCount(envA, API)).toBe(2);
+    expect(await sealedPollCount(envA, API)).toBe(mode === 'legacy' ? 2 : 1);
     expect(await sealedPollCount(envB, B_API)).toBe(0);
     await poll.pollOnce();
     await flush();
-    expect(received.sort()).toEqual(['other', 'retry', 'retry', 'saved', 'saved']);
+    expect(received.sort()).toEqual(mode === 'legacy'
+      ? ['other', 'retry', 'retry', 'saved', 'saved']
+      : ['other', 'retry', 'retry', 'saved']);
     expect(await sealedPollCount(envA, API)).toBe(0);
+  });
+
+  it('keeps a second device’s failed write when a slower first device confirms', async () => {
+    const identity = freshIdentity();
+    const env = envWith(identity);
+    const { fetchT } = makeFetchT([{ prefix: API, env }]);
+    const device = handleIncoming => buildPoll(buildClient({ fetchT, settings: { relayPin: identity.publicKey } }), {
+      handleIncoming, checkAndReplenishPreKeys: () => {},
+    });
+    const seen = [];
+    const second = device(async (msg, receipt) => {
+      if (msg.payload === 'new' && !seen.includes('new')) receipt.retry = true;
+      else receipt.stored = true;
+      seen.push(msg.payload);
+    });
+    const first = device(async (msg, receipt) => {
+      await depositSealed(env, API, 'new');
+      await second.pollOnce();
+      receipt.stored = true;
+    });
+    await depositSealed(env, API, 'original');
+    await first.pollOnce();
+    expect(seen).toEqual(['original', 'new']);
+    expect(await sealedPollCount(env, API)).toBe(1);
+    await second.pollOnce();
+    expect(seen).toEqual(['original', 'new', 'new']);
+    expect(await sealedPollCount(env, API)).toBe(0);
   });
 
   it('delivers from both relays, ACKs each relay for its own envelopes, drops nothing', async () => {

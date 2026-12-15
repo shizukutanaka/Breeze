@@ -64,17 +64,83 @@ test('two browsers exchange a 1:1 message over the sealed-sender relay', async (
   await bobCtx.close();
 });
 
+test('sealed mailbox keeps a second reader’s new message across a delayed confirmation', async ({ browser }) => {
+  test.setTimeout(60000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const sender = await context(245), receiver = await context(246);
+  const secondPoll = Promise.withResolvers();
+  const firstAck = Promise.withResolvers();
+  try {
+    const alice = await sender.newPage(), bob = await receiver.newPage();
+    const alicePub = await createIdentity(alice, 'Writer');
+    const bobPub = await createIdentity(bob, 'Reader');
+    await addAndOpen(alice, bobPub);
+    await addAndOpen(bob, alicePub);
+    await bob.close();
+    const send = async text => {
+      await alice.locator('#msg-input').fill(text);
+      await alice.locator('#b-msg-send').click();
+    };
+    await send('original');
+    await expect(alice.locator('.msg-status.deposited')).toHaveCount(1);
+    const a = await receiver.newPage(), b = await receiver.newPage();
+    // Two independent poll loops for the same account. Share history so the
+    // second reader must also recognize the first reader's committed copy.
+    await b.addInitScript(() => {
+      const request = navigator.locks.request.bind(navigator.locks);
+      navigator.locks.request = (name, ...args) => request(name === 'breeze-leader' ? 'reader-b' : name, ...args);
+    });
+    await a.route('**/sealed/ack', async route => {
+      await secondPoll.promise;
+      const response = await route.fetch();
+      firstAck.resolve(await response.json());
+      await route.fulfill({ response });
+    }, { times: 1 });
+    await b.route('**/sealed/poll', async route => {
+      const response = await route.fetch();
+      secondPoll.resolve((await response.json()).messages.map(m => m.ackId));
+      await firstAck.promise;
+      await route.fulfill({ response });
+    }, { times: 1 });
+    const pending = a.waitForRequest('**/sealed/ack');
+    await a.goto('/');
+    const originalIds = (await pending).postDataJSON().ackIds;
+    expect(originalIds.length).toBeGreaterThan(0);
+    await send('later');
+    await expect(alice.locator('.msg-status.deposited')).toHaveCount(2);
+    const done = b.waitForResponse('**/sealed/ack');
+    await b.goto('/');
+    const ids = await secondPoll.promise;
+    expect(ids).toHaveLength(originalIds.length + 1);
+    expect(ids.slice(0, -1)).toEqual(originalIds);
+    expect(await firstAck.promise).toEqual({ ok: true, kept: 1 });
+    const response = await done;
+    expect(response.ok()).toBe(true);
+    expect(response.request().postDataJSON().ackIds).toEqual(ids);
+    expect((await readMessages(b)).map(m => m.text).sort()).toEqual(['later', 'original']);
+  } finally {
+    secondPoll.resolve();
+    firstAck.resolve();
+    await receiver.close();
+    await sender.close();
+  }
+});
+
 for (const target of ['attachment', 'first message']) {
   test('sealed mailbox retries an aborted ' + target + ' without repeating unread alerts',
     async ({ browser }) => retryMailboxBatch(browser, target));
 }
 
+test('sealed mailbox retries a lost confirmation without repeating unread alerts',
+  async ({ browser }) => retryMailboxBatch(browser, 'lost confirmation'));
+
 async function retryMailboxBatch(browser, target) {
   test.setTimeout(90000);
   const first = target === 'first message';
+  const lostAck = target === 'lost confirmation';
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
-  const sender = await context(first ? 243 : 241);
-  const receiver = await context(first ? 244 : 242);
+  const sender = await context(lostAck ? 247 : first ? 243 : 241);
+  const receiver = await context(lostAck ? 248 : first ? 244 : 242);
   try {
     const alice = await sender.newPage(), bob = await receiver.newPage();
     const alicePub = await createIdentity(alice, 'Sender');
@@ -121,17 +187,51 @@ async function retryMailboxBatch(browser, target) {
         }
         return request;
       };
-    }, abortId);
-    let batches = 0;
+    }, lostAck ? null : abortId);
+    // Control envelopes can share this mailbox. Match chat rows by the
+    // original sender timestamp carried in the sealed envelope.
+    const batches = [];
+    const chatIds = new Map();
     const confirmations = [];
-    inbox.on('request', req => {
-      if (req.url().endsWith('/sealed/poll')) batches++;
-      if (req.url().endsWith('/sealed/ack')) confirmations.push(batches);
+    let lostIds;
+    await inbox.route('**/sealed/{poll,ack}', async route => {
+      if (lostAck && !lostIds && route.request().url().endsWith('/sealed/ack')) {
+        lostIds = route.request().postDataJSON().ackIds;
+        return route.abort();
+      }
+      const response = await route.fetch();
+      const data = await response.json();
+      if (route.request().url().endsWith('/sealed/poll')) {
+        const { messages } = data;
+        if (messages?.length) {
+          batches.push(messages.map(m => m.ackId));
+          for (const m of messages) {
+            const ts = JSON.parse(m.envelope).ts;
+            if (sent.some(row => row.ts === ts)) chatIds.set(ts, m.ackId);
+          }
+        }
+      } else {
+        confirmations.push({ batch: batches.length, ids: route.request().postDataJSON().ackIds, kept: data.kept, status: response.status() });
+      }
+      await route.fulfill({ response });
     });
     await inbox.goto('/');
-    await expect.poll(() => inbox.evaluate(() => window.writeAborted), { timeout: 15000 }).toBe(true);
-    await expect.poll(() => confirmations.length, { timeout: 20000 }).toBeGreaterThan(0);
-    expect(confirmations[0]).toBeGreaterThan(1);
+    if (!lostAck) await expect.poll(() => inbox.evaluate(() => window.writeAborted), { timeout: 15000 }).toBe(true);
+    await expect.poll(() => confirmations.at(-1)?.kept, { timeout: 30000 }).toBe(0);
+    expect(chatIds.size).toBe(sent.length);
+    const failed = chatIds.get(sent.find(m => m.msgId === abortId).ts);
+    expect(confirmations.find(c => c.ids.includes(failed)).batch).toBeGreaterThan(1);
+    expect(confirmations.every(c => c.status === 200)).toBe(true);
+    expect(confirmations.flatMap(c => c.ids).sort()).toEqual([...batches[0]].sort());
+    if (lostAck) {
+      expect(lostIds).toEqual(batches[0]);
+      expect(batches[1]).toEqual(lostIds);
+      expect(confirmations[0].ids).toEqual(lostIds);
+    } else if (!first) {
+      const saved = [...chatIds.values()].filter(id => id !== failed);
+      expect(confirmations[0]).toMatchObject({ batch: 1, kept: batches[0].length - saved.length, ids: saved });
+      expect(batches[1].filter(id => [...chatIds.values()].includes(id))).toEqual([failed]);
+    }
     const received = (await readMessages(inbox)).filter(m => !m.mine);
     expect(received.map(m => m.msgId).sort()).toEqual(sent.map(m => m.msgId).sort());
     expect(JSON.parse(received.find(m => m.msgId === fileId).fileData).data).toBe(Buffer.from('retry bytes').toString('base64'));

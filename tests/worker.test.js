@@ -4570,9 +4570,10 @@ describe('queue auth — QUEUE_REQUIRE_AUTH (msg/sealed poll + sealed ack)', () 
     await env.KV.put(`prekey:${userId}`, JSON.stringify({ identityKey: 'x', signedPreKey: 'x', edIdentityKey }));
     return ed;
   }
-  async function signOp(ed, op, userId) {
+  async function signOp(ed, op, userId, ackIds) {
     const ts = Date.now();
-    const msg = new TextEncoder().encode(`breeze-${op}:${userId}:${ts}`);
+    const scope = ackIds ? ':' + ackIds.join(',') : '';
+    const msg = new TextEncoder().encode(`breeze-${op}:${userId}:${ts}` + scope);
     const sigBytes = await crypto.subtle.sign({ name: 'Ed25519' }, ed.privateKey, msg);
     return { ts, sig: toB64(new Uint8Array(sigBytes)) };
   }
@@ -4614,6 +4615,28 @@ describe('queue auth — QUEUE_REQUIRE_AUTH (msg/sealed poll + sealed ack)', () 
     a = await signOp(ed, 'sealed-ack', 'qautha02');
     r = await handleSealedAck({ id: 'qautha02', ts: a.ts, sig: a.sig }, e, req({}));
     expect(r.status).toBe(200);
+  });
+
+  it('requires a signature over exactly the selected receipt IDs', async () => {
+    const e = makeEnv({ QUEUE_REQUIRE_AUTH: 'true' });
+    const id = 'scopedauth01';
+    const ed = await registerKey(e, id);
+    const poll = async () => {
+      const body = { id, ackMode: 'ids', ...await signOp(ed, 'sealed-poll', id) };
+      return (await (await handleSealedPoll(body, e, req({}))).json()).messages;
+    };
+    await e.KV.put('sealed:' + id, JSON.stringify([{ envelope: 'left', ts: 5 }, { envelope: 'right', ts: 6 }]));
+    const rows = await poll();
+    const ackIds = [rows[0].ackId];
+    const signed = await signOp(ed, 'sealed-ack', id, ackIds);
+    const receipt = { id, ackMode: 'ids', ackIds, ...signed };
+    for (const body of [{ id, ...signed }, { ...receipt, ackIds: rows.map(m => m.ackId) },
+      { ...receipt, ...await signOp(ed, 'sealed-ack', id) }]) {
+      expect((await handleSealedAck(body, e, req({}))).status).toBe(403);
+    }
+    expect(await poll()).toEqual(rows);
+    expect((await handleSealedAck(receipt, e, req({}))).status).toBe(200);
+    expect(await poll()).toEqual([rows[1]]);
   });
 
   it('domain separation: a msg-poll signature cannot be replayed as sealed-ack', async () => {

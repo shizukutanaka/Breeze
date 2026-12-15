@@ -4530,8 +4530,11 @@ async function initMessenger(dbName) {
     const sig = await signMessage(await makeChallenge(ts));
     return sig ? { ts, sig } : {};
   }
-  // Queue read/delete ops: challenge `breeze-<op>:<id>:<ts>` (checkQueueAuth).
-  async function queueAuth(op) { await ensureSigningReady(); return authFields(ts => `breeze-${op}:${myId}:${ts}`); }
+  // Scoped receipts bind the exact ordered list of IDs to the signature.
+  async function queueAuth(op, ackIds) {
+    await ensureSigningReady();
+    return authFields(ts => `breeze-${op}:${myId}:${ts}` + (ackIds ? ':' + ackIds.join(',') : ''));
+  }
   // sha256Short twin (worker): SHA-256 → first 16 bytes → hex. Several
   // challenges bind a digest of the mutable fields so a captured sig can't be
   // replayed with a tampered payload.
@@ -11357,15 +11360,8 @@ async function initMessenger(dbName) {
   }
   let _pollInFlight = false;
   let _pollAgain = false;
-  // One poll cycle — schedulePoll's timer body, extracted unchanged
-  // so the WebSocket wake-up (below) runs the exact same fetch path
-  // on a deposit notification instead of a second, drifting copy of
-  // it. Coalesced: a wake-up that lands mid-cycle queues ONE
-  // follow-up cycle rather than overlapping two polls.
-  // Stage-2 step 5: the cycle runs _pollRelayOnce once per home
-  // relay and merges the queues. The serving origin goes first, so
-  // a slow or dead added relay never delays the primary path, and
-  // each relay's failure is contained to that relay.
+  // Coalesce timer and socket wakes into one follow-up poll. Visit the
+  // serving origin first and isolate each relay's failures.
   async function pollOnce() {
     if (_pollInFlight) { _pollAgain = true; return; }
     if (_isOffline || !(globalThis.__brzApiReady?.() ?? !!API)) return;
@@ -11382,10 +11378,7 @@ async function initMessenger(dbName) {
     _pollInFlight = false;
     if (_pollAgain) { _pollAgain = false; pollOnce(); }
   }
-  // One relay's half of a poll cycle: the pre-step-5 cycle body,
-  // addressed to that relay. The plain cursor is PER RELAY (a
-  // relay's queue ts is its own clock — the step-2 plan's fact), and
-  // the sealed ACK goes back to the relay the envelopes came from.
+  // Plain cursors and sealed receipts belong to the individual relay.
   async function _pollRelayOnce(relay) {
     const cursorKey = relay.url;
     const resp = await postAPIRelay(relay, '/msg/poll', { id: myId, lastTs: _pollCursorByUrl.get(cursorKey) || 0, ...(await queueAuth('msg-poll')) });
@@ -11406,25 +11399,27 @@ async function initMessenger(dbName) {
         if (typeof msg.ts === 'number' && Number.isFinite(msg.ts) && msg.ts > cur && msg.ts <= Date.now() + MS.DAY) _pollCursorByUrl.set(cursorKey, msg.ts);
       }
     }
-    { // sealed queue, same relay (block keeps the pre-step-5 body untouched below)
-      const sResp = await postAPIRelay(relay, '/sealed/poll', { id: myId, ...(await queueAuth('sealed-poll')) });
+    {
+      const sResp = await postAPIRelay(relay, '/sealed/poll', { id: myId, ackMode: 'ids', ...(await queueAuth('sealed-poll')) });
       if (sResp?.ok) {
         const sData = await sResp.json();
         noteSignalGeneration(relay, sData);
-        // Honesty over silence: the relay counts envelopes its queue caps forced it to
-        // drop while we were offline — tell the user instead of losing them wordlessly.
         if (Number.isInteger(sData.dropped) && sData.dropped > 0) showToast(t('toastMsgsDropped', sData.dropped), 'error');
         if (Number.isInteger(sData.recovered) && sData.recovered > 0) _diagBump('sealedRecovered', sData.recovered); // D16: write races the relay repaired — counted in /security, not toasted (nothing was lost)
-        let sealedProcessed = 0, retryBatch = false;
+        const scoped = sData.ackMode === 'ids';
+        const processed = [], stored = [];
+        let retryBatch = false;
         for (const sealed of (sData.messages || [])) {
           const receipt = {};
+          let env;
+          try { env = JSON.parse(sealed.envelope); }
+          catch(e) { _dbg(e, 'sealed-parse'); if (scoped) processed.push(sealed.ackId); continue; }
           try {
-            let env = JSON.parse(sealed.envelope);
-            if (!env || typeof env !== 'object') { sealedProcessed++; continue; } // malformed: ACK+skip to avoid infinite retry
+            if (!env || typeof env !== 'object') { processed.push(sealed.ackId); continue; }
             if (env.sv === 2 && env.se) {
               // Sealed Sender v2: sender metadata is encrypted to OUR identity key.
               const meta = await unsealMeta(myKeys.privateKey, env.se, env.to, env.ts);
-              if (!meta || typeof meta !== 'object') { sealedProcessed++; continue; } // not ours/tampered: ACK+skip
+              if (!meta || typeof meta !== 'object') { processed.push(sealed.ackId); continue; }
               let pl = env.payload;
               if (meta._pkik) {
                 // Re-inject the X3DH identity key the sender relocated into the sealed block.
@@ -11434,12 +11429,21 @@ async function initMessenger(dbName) {
               env = { to: env.to, ts: env.ts, payload: pl, ...meta };
             }
             await handleIncoming(env, receipt);
-            sealedProcessed++;
-          } catch(e) { _dbg(e, 'sealed-parse'); }
+            if (receipt.stored && !receipt.retry) stored.push(sealed.ackId);
+            processed.push(sealed.ackId);
+          } catch(e) { _dbg(e, 'sealed-process'); retryBatch = true; }
           if (receipt.retry) retryBatch = true;
         }
-        // The relay ACK clears the whole batch. Re-poll after a failed write and deduplicate committed rows.
-        if (sealedProcessed > 0 && !retryBatch && !_ac.signal.aborted) queueAuth('sealed-ack').then(a => postAPIRelay(relay, '/sealed/ack', { id: myId, ...a })).catch(e => _dbg(e, 'sealed-ack'));
+        if (_ac.signal.aborted || !processed.length) return;
+        // On a failed write, later envelopes may need the missing bootstrap.
+        // Confirm only durable rows. Legacy relays must retry the whole batch.
+        const ackIds = retryBatch ? stored : processed;
+        if (scoped) {
+          if (!ackIds.length || ackIds.length > 100 || !ackIds.every(id => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id))) return;
+        } else if (retryBatch || sData.ackMode !== undefined || processed.some(id => id !== undefined)) return;
+        const auth = scoped ? await queueAuth('sealed-ack', ackIds) : await queueAuth('sealed-ack');
+        const scope = scoped ? { ackMode: 'ids', ackIds } : {};
+        if (!_ac.signal.aborted) await postAPIRelay(relay, '/sealed/ack', { id: myId, ...auth, ...scope });
       }
     }
   }
@@ -11575,8 +11579,7 @@ async function initMessenger(dbName) {
     for (const url of [..._mailWsByRelay.keys()]) _closeRelayWs(url);
   }
 
-  // For 1:1 messages, DataChannel callers send an ACK on ackOut.stored
-  // (committed or already present). Sealed polls retain the batch on ackOut.retry.
+  // ackOut.stored confirms history. ackOut.retry keeps a failed write available.
   async function handleIncoming(msg, ackOut) {
     if (!await _deviceRevocation.admit(msg)) return;
     if (!await _requests?.admit(msg)) return;
