@@ -10,14 +10,22 @@ import { createIdentity, readMessages, openAddContact } from './helpers.mjs';
 const ip = (n) => ({ extraHTTPHeaders: { 'CF-Connecting-IP': `203.0.113.${n}` } });
 
 
-// Add a contact WITHOUT opening it: unread only accrues while you are not looking at the
-// conversation, so the badge assertions need a contact that was never opened.
-async function addOnly(page, pubB64) {
+// Adding a contact opens the chat. Return to the full-screen list before
+// receiving anything whose unread count we want to check.
+async function addOnPhone(page, pubB64) {
+  await page.setViewportSize({ width: 375, height: 812 });
   await openAddContact(page);
   const dialog = page.locator('dialog[open] .add-form-contact');
   await dialog.locator('.modal-input').fill(pubB64);
   await dialog.locator('button.btn-g').click();
   await expect(dialog).toBeHidden();
+  await expect(page.locator('#msg-input-bar')).toBeVisible();
+  await expect(page.locator('#msg-sidebar')).toBeHidden();
+}
+
+async function returnToList(page) {
+  await page.locator('#b-msg-back').click();
+  await expect(page.locator('#msg-sidebar')).toBeVisible();
   await expect(page.locator('#msg-contacts .contact:not(.self-card)').first()).toBeVisible();
 }
 
@@ -45,7 +53,8 @@ test('a "no reply needed" message arrives in full but raises no unread badge', a
   const pubA = await createIdentity(A, 'Sender');
   const pubB = await createIdentity(B, 'Receiver');
   await addAndOpen(A, pubB);
-  await addOnly(B, pubA); // never opened -> unread can accrue
+  await addOnPhone(B, pubA);
+  await returnToList(B);
 
   // Baseline: an ordinary message DOES raise the badge, or the test proves nothing.
   const normal = 'ordinary message ' + Date.now();
@@ -70,6 +79,9 @@ test('a "no reply needed" message arrives in full but raises no unread badge', a
   // ... and the unread count did not grow.
   const after = parseInt((await B.locator('#msg-contacts .bdg-row').first().textContent()) || '0', 10);
   expect(after).toBe(baseline);
+  await B.locator('#msg-contacts .contact:not(.self-card)').first().click();
+  await expect(B.locator('.unread-sep + .msg')).toContainText(normal);
+  await expect(B.locator('.msg').filter({ hasText: quiet }).locator('.msg-nrn')).toBeVisible();
 
   // The toggle is one-shot: it resets after sending so it can never silently mute a thread.
   await expect(A.locator('#b-msg-nrn')).not.toHaveClass(/nrn-on/);
@@ -112,12 +124,13 @@ test('focus mode suppresses the alert but keeps the unread count honest', async 
   const A = await ctxA.newPage(), B = await ctxB.newPage();
   const pubA = await createIdentity(A, 'Busy');
   const pubB = await createIdentity(B, 'Caller');
-  await addOnly(A, pubB); // never opened -> an incoming message would normally alert + badge
+  await addOnPhone(A, pubB);
   await addAndOpen(B, pubA);
 
   await runCommand(A, '/focus 60 all');
   await expect(A.locator('#focus-bar')).toBeVisible({ timeout: 10_000 });
   await expect(A.locator('#focus-bar')).toContainText(/60|59/);
+  await returnToList(A);
 
   const notified = await A.evaluate(() => { window.__notifs = 0; const N = window.Notification; if (N) { window.Notification = function (...a) { window.__notifs++; return new N(...a); }; window.Notification.permission = N.permission; } return true; });
   expect(notified).toBe(true);
@@ -131,6 +144,8 @@ test('focus mode suppresses the alert but keeps the unread count honest', async 
   expect(await A.evaluate(() => window.__notifs)).toBe(0);
 
   // Tapping the banner ends focus.
+  await A.locator('#msg-contacts .contact:not(.self-card)').first().click();
+  await expect(A.locator('.unread-sep + .msg')).toContainText(msg);
   await A.locator('#focus-bar').click();
   await expect(A.locator('#focus-bar')).toBeHidden({ timeout: 5000 });
 

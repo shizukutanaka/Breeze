@@ -7,7 +7,8 @@ function slice(start, end) {
   if (a < 0 || b < 0) throw Error('typing/read markers moved');
   return html.slice(a, b);
 }
-const read = slice('    if (_readTimer) { clearTimeout(_readTimer); _readTimer = null; }\n    if (!contact.isGroup', '\n  }\n\n  // MESSAGE RENDERER');
+const read = slice('  function isViewingChat(id)', '  async function _handleIncoming(')
+  + slice('    if (_readTimer) { clearTimeout(_readTimer); _readTimer = null; }\n    if (!contact.isGroup', '\n  }\n\n  // MESSAGE RENDERER');
 const typing = slice("  _DOM.get('msg-input')?.addEventListener('input', () => {", '\n  // Show typing indicator when received');
 function setup(kind, overrides = {}) {
   const dc = { readyState: 'open', send: vi.fn() };
@@ -28,7 +29,8 @@ function setup(kind, overrides = {}) {
     const myId = 'self', myName = 'Sender', MS = { SEC: 1000 };
     const _dmRoom = id => 'dm:self:' + id;
     const CONFIG = { TYPING_THROTTLE_MS: 3000 }, _charCounter = null;
-    const _DOM = { get: () => ({ value: '', addEventListener: (_, fn) => { w.listener = fn; } }) };
+    const window = { innerWidth: w.width ?? 1024 };
+    const _DOM = { get: id => id === 'msg-sidebar' ? w.sidebar : { value: '', addEventListener: (_, fn) => { w.listener = fn; } } };
     ${kind === 'typing' ? typing : ''}
     return {
       fire: ${kind === 'typing' ? '() => w.listener()' : `() => { ${read} }`},
@@ -135,6 +137,23 @@ it('signal ingress dispatches legacy numeric and new bounded JSON receipts', () 
   ], { id: 'peer' }, showReadReceipt, dbg);
   expect(showReadReceipt.mock.calls).toEqual([['peer', 100001, undefined], ['peer', 200000, 'peer:100000']]);
   expect(dbg).toHaveBeenCalledOnce();
+});
+it('returning to the phone list cancels a pending receipt for the covered chat', async () => {
+  vi.useFakeTimers();
+  try {
+    const classes = new Set(['hidden']);
+    const sidebar = { classList: { contains: name => classes.has(name) } };
+    const h = setup('read', { width: 375, sidebar, _settings: { readReceiptDelay: 10 } });
+    h.fire();
+    classes.delete('hidden');
+    await vi.runAllTimersAsync();
+    expect(h.dc.send).not.toHaveBeenCalled();
+    expect(h.signal).not.toHaveBeenCalled();
+    classes.add('hidden');
+    h.fire();
+    await vi.runAllTimersAsync();
+    expect(h.dc.send).toHaveBeenCalledOnce();
+  } finally { vi.useRealTimers(); }
 });
 it('read retains delayed receipt, jitter, cancellation and conversation checks', async () => {
   vi.useFakeTimers();

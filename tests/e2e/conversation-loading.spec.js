@@ -27,13 +27,13 @@ test.beforeEach(async ({ page }) => {
 
 // Delay just the delivery of the next completed history read. Other requests
 // (including the second conversation's real IndexedDB reads) run normally.
-async function delayHistory(page) {
-  await page.evaluate(() => {
+async function delayHistory(page, skip = 0) {
+  await page.evaluate(skip => {
     const method = IDBIndex.prototype.getAllRecords ? 'getAllRecords' : 'getAll';
     const original = IDBIndex.prototype[method];
     IDBIndex.prototype[method] = function (...args) {
       const request = original.apply(this, args);
-      if (this.name !== 'contact_ts') return request;
+      if (this.name !== 'contact_ts' || skip-- > 0) return request;
       IDBIndex.prototype[method] = original;
       request.addEventListener('success', event => {
         event.stopImmediatePropagation();
@@ -41,8 +41,20 @@ async function delayHistory(page) {
       }, { once: true });
       return request;
     };
-  });
+  }, skip);
 }
+
+test('switching chats while finding the first unread leaves the new chat at its own position', async ({ page }) => {
+  await delayHistory(page, 1);
+  await page.evaluate(contact => { window.firstOpen = window.openConversation(contact); }, { ...bob, unread: 51 });
+  await page.waitForFunction(() => !!window.resumeHistory);
+  await page.evaluate(contact => window.openConversation(contact), carol);
+  await page.evaluate(() => { window.resumeHistory(); return window.firstOpen; });
+  await expect(page.locator('#msg-messages .msg')).toHaveAttribute('data-msgid', 'carol-0');
+  await expect(page.locator('.unread-sep')).toHaveCount(0);
+  await expect(page.locator('#scroll-fab')).toBeHidden();
+  await expect(page.locator('#msg-messages')).toHaveAttribute('aria-busy', 'false');
+});
 
 test('a late first page cannot replace the newly opened conversation', async ({ page }) => {
   await delayHistory(page);
@@ -173,6 +185,9 @@ test('loading older messages crosses a full page of expired records', async ({ p
   await expect(page.locator('#msg-messages .msg').first()).toHaveAttribute('data-msgid', 'history-0');
   await expect(page.locator('#msg-messages .msg')).toHaveCount(51);
   await expect(page.locator('#load-more-hint')).toHaveCount(0);
+  await page.evaluate(contact => window.openConversation(contact), { ...carol, unread: 51 });
+  await expect(page.locator('.unread-sep + .msg')).toHaveAttribute('data-msgid', 'history-0');
+  await expect(page.locator('.unread-sep')).toBeInViewport();
 });
 
 test('opening a chat marks the first unread message before clearing the badge', async ({ page }) => {
@@ -182,6 +197,88 @@ test('opening a chat marks the first unread message before clearing the badge', 
   await expect(page.locator('.unread-sep + .msg')).toHaveAttribute('data-msgid', 'bob-48');
   await page.evaluate(contact => window.openConversation(contact), bob);
   await expect(boundary).toHaveCount(0);
+});
+
+for (const unread of [50, 51]) {
+  test(`the first unread is visible when ${unread} messages span the opening page`, async ({ page }) => {
+    await page.evaluate(contact => window.openConversation(contact), { ...bob, unread });
+    const first = page.locator('.unread-sep + .msg');
+    await expect(first).toHaveAttribute('data-msgid', 'bob-' + (51 - unread));
+    await expect(first).toBeInViewport();
+    await expect(first).not.toHaveClass(/grouped/);
+    await expect(page.locator('.unread-sep')).toBeInViewport();
+    await page.locator('#scroll-fab').click({ timeout: 3000 });
+    await expect(page.locator('[data-msgid="bob-50"]')).toBeInViewport();
+    await expect(page.locator('#scroll-fab')).toBeHidden();
+  });
+}
+
+test('the unread boundary counts incoming messages across pages, excluding quiet and outgoing rows', async ({ page }) => {
+  const ts = Date.UTC(2025, 4, 10, 12);
+  const rows = Array.from({ length: 120 }, (_, i) => ({
+    contactId: carol.id, msgId: 'mixed-' + i, ts: ts + i, text: 'message ' + i,
+    senderName: 'Carol', mine: i === 79, nrn: i === 104,
+  }));
+  rows.push({ contactId: carol.id, msgId: 'carol-0', ts: ts + 120, text: 'Carol message' });
+  await storeMessages(page, rows);
+  // 121 messages minus the outgoing and no-reply-needed messages.
+  await page.evaluate(contact => window.openConversation(contact), { ...carol, unread: 102 });
+  const first = page.locator('.unread-sep + .msg');
+  await expect(first).toHaveAttribute('data-msgid', 'mixed-17');
+  await expect(first.locator('.msg-sender')).toHaveText('Carol');
+  await expect(page.locator('[data-msgid="mixed-104"] .msg-nrn')).toContainText('no reply needed');
+  await expect(first).toBeInViewport();
+  await expect(page.locator('#msg-messages .msg')).toHaveCount(121);
+  await expect(page.locator('.date-sep')).toHaveCount(1);
+});
+
+test('a second tab keeps the unread boundary in view through incoming messages and a long backlog', async ({ page, context }) => {
+  const ts = Date.now() - 10000;
+  const rows = Array.from({ length: 220 }, (_, i) => ({
+    contactId: carol.id, msgId: 'backlog-' + i, ts: ts + i, text: 'message ' + i,
+  }));
+  await storeMessages(page, rows);
+  const reader = await context.newPage();
+  await reader.goto('/');
+  await expect(reader.locator('#msg-main')).toBeVisible();
+  await reader.evaluate(contact => window.openConversation(contact), { ...carol, unread: 210 });
+  const older = reader.locator('#load-more-hint');
+  await expect(older).toBeInViewport();
+  await expect(older).toContainText('10 unread');
+  await expect(reader.locator('#msg-messages .msg')).toHaveCount(200);
+  await older.click();
+  const first = reader.locator('.unread-sep + .msg');
+  await expect(first).toHaveAttribute('data-msgid', 'backlog-11');
+  await expect(first).toBeInViewport();
+  const receive = async (msgId, text) => {
+    const incoming = { contactId: carol.id, msgId, text, mine: false, ts: Date.now() };
+    await storeMessages(page, [incoming]);
+    await page.evaluate(data => {
+      const channel = new BroadcastChannel('breeze-sync');
+      channel.postMessage({ type: 'new-message', data });
+      channel.close();
+    }, incoming);
+  };
+  await first.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  const position = await first.evaluate(el => el.getBoundingClientRect().top);
+  await receive('arrival', 'just arrived');
+  const newest = reader.locator('[data-msgid="arrival"]');
+  await expect(newest).toHaveCount(1);
+  await expect(first).toHaveAttribute('data-msgid', 'backlog-11');
+  await expect(first).toBeInViewport();
+  expect(await first.evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(position, 0);
+  await expect(reader.locator('#scroll-fab .scroll-count')).toHaveText('1');
+  await reader.locator('#scroll-fab').click();
+  await expect(newest).toBeInViewport();
+  await expect(reader.locator('#scroll-fab')).toBeHidden();
+
+  // Once following live again, pruning must leave the older pages reachable.
+  await receive('following', 'line\n'.repeat(30));
+  await expect(reader.locator('[data-msgid="following"]')).toBeInViewport();
+  await expect(reader.locator('#scroll-fab')).toBeHidden();
+  await reader.evaluate(id => window._ensureMsgRendered(id, 'backlog-11'), carol.id);
+  await expect(first).toHaveAttribute('data-msgid', 'backlog-11');
+  await expect(reader.locator('#msg-messages .msg')).toHaveCount(223);
 });
 
 test.describe('touch search', () => {

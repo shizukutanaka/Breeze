@@ -5367,9 +5367,8 @@ async function initMessenger(dbName) {
       if (type === 'new-message' && data) {
         // Non-leader tabs: render incoming message if in same conversation
         const box = _DOM.get('msg-messages');
-        if (activeContact?.id === data.contactId && box) {
+        if (isViewingChat(data.contactId) && box) {
           appendMsg(data.text, data.mine, data.ts, box, data.fileData, data);
-          box.scrollTop = box.scrollHeight;
         }
         _renderContactsThrottled();
       }
@@ -9061,7 +9060,7 @@ async function initMessenger(dbName) {
     }
     activeContact = contact;
     _expiry?.update(contact); refreshSignalPolls(); _updateDeliveryHint(); // D12: the newly open conversation's poll returns to the 15s fallback at once; the one left behind thins out
-    const unreadAtOpen = contact.unread;
+    let unreadLeft = Number.isSafeInteger(contact.unread) ? Math.max(0, contact.unread) : 0;
     contact.unread = 0;
     _setConvName(contact);
     await dbPut('contacts', contact);
@@ -9087,7 +9086,7 @@ async function initMessenger(dbName) {
       }
     }
 
-    // v3.4: Load messages efficiently — only last PAGE_SIZE via compound index cursor
+    // Read newest first, paging back to the first unread when necessary.
     const PAGE_SIZE = 50;
     let historyPage = await dbGetRecentMsgs(contact.id, PAGE_SIZE) ?? { msgs: [], remaining: 0 };
     if (!isCurrent()) return;
@@ -9098,24 +9097,25 @@ async function initMessenger(dbName) {
     box.setAttribute('aria-busy', 'true'); // v3.6: Suppress screen reader during batch render
     box.replaceChildren();
     _lastMsg = {};
-    // Newer pages may contain replies to a message we have yet to load.
     const replyCounts = new Map();
-    const renderBatch = (batch, group, unreadCount = 0) => {
+    let firstUnreadId;
+    const renderBatch = (batch, group) => {
       const fragment = document.createDocumentFragment();
-      for (const m of batch) {
+      // Count backwards across pages, matching the receive-side unread rules.
+      for (let i = batch.length - 1; i >= 0; i--) {
+        const m = batch[i];
         const id = m.replyTo?.msgId;
         if (id) replyCounts.set(id, (replyCounts.get(id) || 0) + 1);
-      }
-      const unreadSepIdx = batch.length - unreadCount;
-      for (const [i, m] of batch.entries()) {
-        if (i === unreadSepIdx && unreadSepIdx > 0) {
-          const sep = document.createElement('div');
-          sep.className = 'unread-sep';
-          safeSetHTML(sep, `<span>${t('newMessages')}</span>`);
-          fragment.appendChild(sep);
+        if (unreadLeft && !m.mine && !m.nrn) {
+          firstUnreadId = m.msgId;
+          unreadLeft--;
         }
+      }
+      if (!historyPage.remaining) unreadLeft = 0;
+      for (const m of batch) {
         appendMsg(m.text, m.mine, m.ts, fragment, m.fileData, {
-          msgId: m.msgId, replyTo: m.replyTo, edited: m.edited,
+          firstUnread: !unreadLeft && m.msgId === firstUnreadId,
+          msgId: m.msgId, replyTo: m.replyTo, edited: m.edited, nrn: m.nrn,
           deleted: m.deleted, pinned: m.pinned, senderName: m.senderName, senderId: m.senderId,
           disappearAt: m.disappearAt, voice: m.voice, reactions: m.reactions, sticker: m.sticker,
           loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded, safety: m.safety,
@@ -9127,29 +9127,33 @@ async function initMessenger(dbName) {
       }
       return fragment;
     };
-    // Show "load more" hint if there are older messages
+    box.appendChild(renderBatch(msgs, _lastMsg));
     const hint = document.createElement('button');
-    if (historyPage.remaining > 0) {
-      hint.className = 'load-older';
-      hint.textContent = t('uiOlderMsgs', historyPage.remaining);
-      hint.id = 'load-more-hint';
-      hint.tabIndex = 0;
-      hint.setAttribute('role', 'button');
-      hint.onclick = () => loadOlderBatch();
-      box.appendChild(hint);
-    }
-    box.appendChild(renderBatch(msgs, _lastMsg, unreadAtOpen));
-    box.setAttribute('aria-busy', 'false');
-    // v3.6: Scroll anchor sentinel (research: overflow-anchor for prepend stability)
-    let anchor = box.querySelector('.scroll-anchor');
-    if (!anchor) { anchor = document.createElement('div'); anchor.className = 'scroll-anchor'; box.appendChild(anchor); }
-    // v3.6: Scroll to first unread separator if present, else bottom
-    const unreadSep = box.querySelector('.unread-sep');
-    if (unreadSep) {
-      unreadSep.scrollIntoView({ block: 'center', container: 'nearest' });
-    } else {
-      box.scrollTop = box.scrollHeight;
-    }
+    hint.className = 'load-older';
+    hint.id = 'load-more-hint';
+    hint.tabIndex = 0;
+    hint.setAttribute('role', 'button');
+    hint.onclick = async () => {
+      const seekingUnread = unreadLeft > 0;
+      await loadOlderBatch();
+      if (seekingUnread && isCurrent()) positionUnread();
+    };
+    const updateHistoryMarkers = () => {
+      if (firstUnreadId && !unreadLeft && !box.querySelector('.unread-sep')) {
+        const first = box.querySelector(`[data-msgid="${CSS.escape(firstUnreadId)}"]`);
+        const sep = document.createElement('div');
+        sep.className = 'unread-sep';
+        safeSetHTML(sep, `<span>${esc(t('newMessages'))}</span>`);
+        first?.before(sep);
+      }
+      if (!historyPage.remaining) return hint.remove();
+      hint.textContent = t('uiOlderMsgs', historyPage.remaining) + (unreadLeft ? ' · ' + t('ariaUnread', unreadLeft) : '');
+      if (!hint.parentNode) box.prepend(hint);
+    };
+    updateHistoryMarkers();
+    const anchor = document.createElement('div');
+    anchor.className = 'scroll-anchor';
+    box.appendChild(anchor);
     // Scrolling and search share one in-flight read per page.
     let _olderLoad = null;
     const loadOlderBatch = () => {
@@ -9158,6 +9162,7 @@ async function initMessenger(dbName) {
       _olderLoad = (async () => {
         const nextPage = await dbGetRecentMsgs(contact.id, PAGE_SIZE, historyPage.before);
         if (!isCurrent() || !nextPage) return 0;
+        historyPage = nextPage;
         // Prepending must not change how the next live message is grouped.
         const group = {};
         const frag = renderBatch(nextPage.msgs, group);
@@ -9172,16 +9177,40 @@ async function initMessenger(dbName) {
           separator.remove();
         }
         hint.after(frag);
-        historyPage = nextPage;
         msgs.unshift(...nextPage.msgs);
-        if (historyPage.remaining) hint.textContent = t('uiOlderMsgs', historyPage.remaining);
-        else hint.remove();
+        updateHistoryMarkers();
         return historyPage.msgs.length;
       })().finally(() => { _olderLoad = null; });
       return _olderLoad;
     };
+    // Bound automatic rendering. Longer backlogs continue via the older-messages button.
+    while (unreadLeft && historyPage.remaining && msgs.length + PAGE_SIZE <= CONFIG.MSG_DOM_LIMIT) {
+      if (!await loadOlderBatch()) break;
+    }
+    if (!isCurrent()) return;
+    // A later live append can trim history. Resume paging at the first retained row.
+    pager.prune = (count, retained) => {
+      if (_olderLoad || !isCurrent()) return false;
+      for (const m of msgs.splice(0, count)) {
+        const id = m.replyTo?.msgId;
+        if (id) replyCounts.set(id, replyCounts.get(id) - 1);
+        if (unreadLeft && !m.mine && !m.nrn) unreadLeft++;
+      }
+      const before = { ts: Number(retained.dataset.ts), msgId: retained.dataset.msgid };
+      historyPage = { before, remaining: historyPage.remaining + count };
+      updateHistoryMarkers();
+      return true;
+    };
+    box.setAttribute('aria-busy', 'false');
+    function positionUnread() {
+      const target = box.querySelector('.unread-sep') || (unreadLeft && hint.isConnected ? hint : null);
+      if (target) target.scrollIntoView({ block: 'center', container: 'nearest' });
+      else box.scrollTop = box.scrollHeight;
+      syncScrollFab();
+    }
+    positionUnread();
     box.onscroll = async () => {
-      if (box.scrollTop < 60 && historyPage.remaining) {
+      if (!unreadLeft && box.scrollTop < 60 && historyPage.remaining) {
         const prevHeight = box.scrollHeight;
         if (await loadOlderBatch() > 0) box.scrollTop = box.scrollHeight - prevHeight;
       }
@@ -9199,10 +9228,7 @@ async function initMessenger(dbName) {
     if (!isCurrent()) return;
     await _groupProtection?.paint();
     if (!isCurrent()) return;
-    // Restore the reply target stashed for this conversation. The stored entry
-    // is never trusted directly: the target is re-fetched and re-validated
-    // through _setReply (provenance, deleted, blocked), and a stale entry is
-    // dropped instead of resurrected.
+    // Re-fetch and revalidate the stashed reply target before restoring it.
     const _savedReply = _replyDrafts[contact.id];
     if (_savedReply && !_replyTo && !window._breezeReplyTo) {
       const _replyTarget = await dbGet('messages', _savedReply.msgId).catch(() => null);
@@ -9239,21 +9265,14 @@ async function initMessenger(dbName) {
       }
     }
 
-    // Send read receipt (1:1 only, respects privacy setting).
-    // DELAYED by design when `readReceiptDelay` is set: firing the instant a conversation
-    // opens is what turns "I saw it" into "why haven't you answered yet" — the obligation
-    // this product exists to remove. The delay also blunts read-receipt TIMING analysis
-    // (NDSS'21): an observer correlating open-times against sends learns much less from a
-    // jittered receipt, so the UX fix and the privacy fix are the same change. ±20% jitter
-    // keeps the delay from being a fingerprint of its own.
+    // Delayed 1:1 receipts reduce reply pressure and limit timing analysis.
+    // The ±20% jitter keeps the delay from becoming a fingerprint of its own.
     if (_readTimer) { clearTimeout(_readTimer); _readTimer = null; }
     if (!contact.isGroup && !_privacyHideReadReceipts) {
       const snap = contact;
       const fire = () => {
         _readTimer = null;
-        // Only claim "read" if this is still the open conversation: walking away during the
-        // delay means the message was never really read.
-        if (activeContact?.id !== snap.id) return;
+        if (!isViewingChat(snap.id)) return;
         const peer = peers[snap.pubB64];
         const newest = msgs.reduce((last, m) => !m.mine && !m.deleted && (!last || m.ts > last.ts) ? m : last, null);
         if (!newest || (newest.msgId !== undefined && (typeof newest.msgId !== 'string' || !newest.msgId || newest.msgId.length > 128))) return;
@@ -9348,22 +9367,21 @@ async function initMessenger(dbName) {
     meta = meta || {};
     box = box || _DOM.get('msg-messages');
 
-    // v3.4: DOM PRUNING — Remove oldest messages when exceeding limit
-    // Keeps DOM lean for long conversations (Telegram-inspired approach)
+    // Decide before appending. Don't evict the messages being read mid-scroll.
     const batch = box.nodeType === Node.DOCUMENT_FRAGMENT_NODE;
-    const msgs = batch ? null : box.querySelectorAll('.msg');
+    const follow = !batch && (isMine || nearBottom(box));
+    const msgs = follow ? box.querySelectorAll('.msg') : null;
     if (msgs && msgs.length > CONFIG.MSG_DOM_LIMIT) {
       const toRemove = msgs.length - CONFIG.MSG_DOM_LIMIT + 20;
-      for (let i = 0; i < toRemove && i < msgs.length; i++) {
+      const canTrim = box !== _msgBox || _convPager?.prune?.(toRemove, msgs[toRemove]);
+      for (let i = 0; canTrim && i < toRemove; i++) {
         const el = msgs[i];
         // v3.4: Revoke blob URLs from removed elements to prevent memory leaks
         el.querySelectorAll('audio[src^="blob:"],img[src^="blob:"],a[href^="blob:"]').forEach(m => {
           const url = m.src || m.href;
           if (url) { URL.revokeObjectURL(url); _blobUrls.delete(url); }
         });
-        if (el.previousElementSibling?.classList.contains('date-sep')) {
-          el.previousElementSibling.remove();
-        }
+        while (el.previousElementSibling?.matches('.unread-sep, .date-sep')) el.previousElementSibling.remove();
         el.remove();
       }
     }
@@ -9379,8 +9397,7 @@ async function initMessenger(dbName) {
       box.appendChild(sep);
     }
 
-    // v3.1: Message grouping (same sender within 2 min → compact bubble)
-    const isGrouped = sameDay && sameMessageGroup(group, isMine, ts, meta);
+    const isGrouped = !meta.firstUnread && sameDay && sameMessageGroup(group, isMine, ts, meta);
     group.mine = !!isMine;
     group.senderId = meta.senderId;
     group.senderName = meta.senderName;
@@ -9396,7 +9413,6 @@ async function initMessenger(dbName) {
     if (meta.deleted) { safeSetHTML(d, '<span class="msg-deleted">' + t('deleted') + '</span>'); box.appendChild(d); return; }
     if (meta.pinned) d.classList.add('msg-pinned');
     if (meta.bookmarked) d.classList.add('msg-bookmarked');
-    if (meta.nrn) { const nb = document.createElement('span'); nb.className = 'msg-nrn'; nb.textContent = '🕊 ' + t('nrnBadge'); d.appendChild(nb); }
 
     const time = new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const fullDate = new Date(ts).toLocaleString();
@@ -9552,6 +9568,7 @@ async function initMessenger(dbName) {
     // v3.3: Reply count (how many messages quote this one)
     const replyCountHtml = meta.replyCount > 0 ? `<span class="reply-count" data-action="reply-scroll" role="button" tabindex="0" title="${t('replyCountLabel', meta.replyCount)}">${meta.replyCount} 💬</span>` : '';
     safeSetHTML(d, content + editMark + sigMark + timerBadge + statusHtml + replyCountHtml + `<span class="ts" title="${fullDate}">${time}</span>` + reactionsHtml);
+    if (meta.nrn) { const nb = document.createElement('span'); nb.className = 'msg-nrn'; nb.textContent = '🕊 ' + t('nrnBadge'); d.appendChild(nb); }
     if (meta.poll) globalThis.__breezeGroupPolls?.sizePollBars(d);
     // v3.2: Copy text button (hover to show)
     if (text && !meta.deleted) {
@@ -9639,11 +9656,9 @@ async function initMessenger(dbName) {
 
     // The caller positions a history page once, after inserting its fragment.
     if (batch) return;
-    // v3.6: Smart auto-scroll — smooth if near bottom, badge if scrolled up
-    const isNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 200;
-    if (isNearBottom || isMine) {
+    if (follow) {
       box.scrollTo({ top: box.scrollHeight, behavior: isMine || _prefersReducedMotion() ? 'instant' : 'smooth' });
-    } else if (!isMine && typeof onNewMsgWhileScrolled === 'function') {
+    } else if (box === _msgBox) {
       onNewMsgWhileScrolled();
     }
   }
@@ -11601,17 +11616,17 @@ async function initMessenger(dbName) {
     for (const url of [..._mailWsByRelay.keys()]) _closeRelayWs(url);
   }
 
-  // ackOut (optional, P2P_PLAN Step 2): when the caller is the
-  // DataChannel handler, it passes an object whose `stored` flag this
-  // function sets at the exact points where the message is confirmed
-  // persisted (freshly written, or already in the store). The DC ack —
-  // on which a Step-2 sender stakes its mailbox deposit — is sent only
-  // when the flag is set. Relay-path callers pass nothing.
+  // DataChannel callers send an ack only after ackOut.stored confirms
+  // persistence (new or already stored). Relay callers omit ackOut.
   async function handleIncoming(msg, ackOut) {
     if (!await _deviceRevocation.admit(msg)) return;
     if (!await _requests?.admit(msg)) return;
     if (msg.isGroupSK || (msg.groupId && !msg.isSignal && !msg.isGroupInvite && !msg.isGroupKick && !msg.isSenderKey)) return _groupAuthor?.receive(msg, ackOut, author => _handleIncoming(msg, ackOut, author));
     return _handleIncoming(msg, ackOut);
+  }
+  // On phones, Back covers the chat with the list but retains the draft's owner.
+  function isViewingChat(id) {
+    return activeContact?.id === id && (window.innerWidth > 640 || _DOM.get('msg-sidebar').classList.contains('hidden'));
   }
   async function _handleIncoming(msg, ackOut, author) {
     // Normalize msg.ts to a safe integer. P2P DataChannel messages carry a peer-supplied
@@ -12017,9 +12032,9 @@ async function initMessenger(dbName) {
         group.lastMsg = label;
         group.lastMsgSender = senderName;
         group.lastMsgAt = msg.ts; group.lastDisappearAt = msg.disappearAt;
-        if (activeContact?.id !== msg.groupId) { group.unread = (group.unread || 0) + 1; if (_shouldAlert(group, label)) playNotif(); }
+        if (!isViewingChat(msg.groupId)) { group.unread = (group.unread || 0) + 1; if (_shouldAlert(group, label)) playNotif(); }
         await dbPut('contacts', group);
-        if (activeContact?.id === msg.groupId) { smeta._animate = true; appendMsg(label, false, msg.ts, null, null, smeta); }
+        if (isViewingChat(msg.groupId)) { smeta._animate = true; appendMsg(label, false, msg.ts, null, null, smeta); }
         _renderContactsThrottled();
         return;
       }
@@ -12027,9 +12042,9 @@ async function initMessenger(dbName) {
         const fileData = JSON.stringify(gf), label = '📎 ' + gf.name;
         await author.commit({ msgId, contactId: msg.groupId, text: label, mine: false, ts: msg.ts, fileData, ...meta }); if (ackOut) ackOut.stored = true;
         group.lastMsg = label.slice(0, 30); group.lastMsgSender = senderName; group.lastMsgAt = msg.ts; group.lastDisappearAt = msg.disappearAt;
-        if (activeContact?.id !== msg.groupId) { group.unread = (group.unread || 0) + 1; if (_shouldAlert(group, label)) playNotif(); }
+        if (!isViewingChat(msg.groupId)) { group.unread = (group.unread || 0) + 1; if (_shouldAlert(group, label)) playNotif(); }
         await dbPut('contacts', group);
-        if (activeContact?.id === msg.groupId) { meta._animate = true; appendMsg(label, false, msg.ts, null, fileData, meta); }
+        if (isViewingChat(msg.groupId)) { meta._animate = true; appendMsg(label, false, msg.ts, null, fileData, meta); }
         _renderContactsThrottled();
         return;
       }
@@ -12043,7 +12058,7 @@ async function initMessenger(dbName) {
       group.lastMsg = text.slice(0, 30);
       group.lastMsgSender = senderName;
       group.lastMsgAt = msg.ts; group.lastDisappearAt = msg.disappearAt;
-      if (activeContact?.id !== msg.groupId) {
+      if (!isViewingChat(msg.groupId)) {
         group.unread = (group.unread || 0) + 1;
         const mentions = [...text.matchAll(/@(\w+)/g)].map(m => m[1]);
         const mentionsMe = mentions.some(m => m === myName || m === myAlias);
@@ -12055,7 +12070,7 @@ async function initMessenger(dbName) {
         }
       }
       await dbPut('contacts', group);
-      if (activeContact?.id === msg.groupId) { meta._animate = true; appendMsg(text, false, msg.ts, null, null, meta); if (!meta.poll) showSmartReplies(text); }
+      if (isViewingChat(msg.groupId)) { meta._animate = true; appendMsg(text, false, msg.ts, null, null, meta); if (!meta.poll) showSmartReplies(text); }
       _renderContactsThrottled();
       // v3.4: Broadcast to follower tabs
       broadcastToTabs('new-message', { contactId: msg.groupId, text, mine: false, ts: msg.ts, ...meta });
@@ -12079,9 +12094,9 @@ async function initMessenger(dbName) {
         const label = S.stickerLabel(sticker);
         await dbPut('messages', { msgId, contactId: msg.from, text: label, mine: false, ts: msg.ts, sticker });
         contact.lastMsg = label; contact.lastMsgAt = msg.ts;
-        if (activeContact?.id !== msg.from) { contact.unread = (contact.unread || 0) + 1; if (_shouldAlert(contact, label)) playNotif(); }
+        if (!isViewingChat(msg.from)) { contact.unread = (contact.unread || 0) + 1; if (_shouldAlert(contact, label)) playNotif(); }
         await dbPut('contacts', contact);
-        if (activeContact?.id === msg.from) appendMsg(label, false, msg.ts, null, null, { msgId, sticker });
+        if (isViewingChat(msg.from)) appendMsg(label, false, msg.ts, null, null, { msgId, sticker });
         _renderContactsThrottled();
       } catch(e) { _dbg(e, 'sticker'); }
       return;
@@ -12135,9 +12150,9 @@ async function initMessenger(dbName) {
         const meta = { msgId, voice: v.data };
         await dbPut('messages', { msgId, contactId: msg.from, text: t('voiceMsg'), mine: false, ts: msg.ts, voice: v.data });
         contact.lastMsg = t('voiceMsg'); contact.lastMsgAt = msg.ts;
-        if (activeContact?.id !== msg.from) { contact.unread = (contact.unread || 0) + 1; if (_shouldAlert(contact, t('voiceMsg'))) playNotif(); }
+        if (!isViewingChat(msg.from)) { contact.unread = (contact.unread || 0) + 1; if (_shouldAlert(contact, t('voiceMsg'))) playNotif(); }
         await dbPut('contacts', contact);
-        if (activeContact?.id === msg.from) appendMsg(t('voiceMsg'), false, msg.ts, null, null, meta);
+        if (isViewingChat(msg.from)) appendMsg(t('voiceMsg'), false, msg.ts, null, null, meta);
         _renderContactsThrottled();
       } catch(e) { _dbg(e); }
       return;
@@ -12324,7 +12339,7 @@ async function initMessenger(dbName) {
     if (_expiryModule?.expired(meta, correctedNow())) return;
     contact.lastMsg = text.slice(0, 40);
     contact.lastMsgAt = msg.ts; contact.lastDisappearAt = meta.disappearAt;
-    if (activeContact?.id !== contactId) {
+    if (!isViewingChat(contactId)) {
       // A message marked "no reply needed" is delivered in full but never adds to the unread
       // count and never rings: the sender explicitly said it does not require you.
       if (!meta.nrn) contact.unread = (contact.unread || 0) + 1;
@@ -12344,7 +12359,7 @@ async function initMessenger(dbName) {
       announceToSR(`${contactDisplayName(contact)}: ${text.slice(0, 60)}`);
     }
     await dbPut('contacts', contact);
-    if (activeContact?.id === contactId) { meta._animate = true; appendMsg(text, false, msg.ts, null, storedFileData, meta); showSmartReplies(text); }
+    if (isViewingChat(contactId)) { meta._animate = true; appendMsg(text, false, msg.ts, null, storedFileData, meta); showSmartReplies(text); }
     _renderContactsThrottled();
     // v3.4: Broadcast to follower tabs
     broadcastToTabs('new-message', { contactId, text, mine: false, ts: msg.ts, ...meta });
@@ -15643,23 +15658,8 @@ async function initMessenger(dbName) {
   window.restoreCloudBackup = restoreCloudBackup;
   window.showSafetyNumber = showSafetyNumber;
 
-  // Expose for the "all platforms" keydown listener below, which sits OUTSIDE this
-  // closure (initMessenger ends a few lines down) after the Electron un-trapping fix —
-  // that fix balanced the Electron guard's braces but never checked this listener
-  // against initMessenger's OWN closing brace, so it landed past it too. Ctrl+N (next
-  // unread) and Ctrl+F (search in chat) called dbGetAll/openConversation/activeContact
-  // directly and threw a bare ReferenceError on every keypress, on every platform — not
-  // gated behind `typeof`, unlike the _selectMode/togglePicker checks right next to
-  // them, which is exactly why those two still worked and these two didn't.
-  // activeContact is reassigned throughout this closure (contact open/close/switch), so
-  // a getter — not a one-time copy — is what stays correct as it changes.
-  // In-chat search host functions (consumed by src/app/chat-search.js via the
-  // lazy window reads in its wiring — that module is constructed outside this
-  // closure). The scan reads only this device's stored messages for the one
-  // conversation; the query never leaves the client. The predicate matches
-  // the /search command exactly, so the bar and the command agree on what a
-  // match is; the bar previously scanned only the rendered page and silently
-  // missed everything older.
+  // Global shortcuts and chat-search.js run outside initMessenger. Expose live
+  // getters for the active conversation and pager, and search local history only.
   async function _searchConversationMatches(contactId, query) {
     const q = (query || '').toLowerCase();
     if (!contactId || q.length < 2) return [];
@@ -15940,12 +15940,15 @@ if (PLATFORM === 'electron' && window.breeze) {
     _newMsgsWhileScrolled = 0;
     if (_scrollCount) _scrollCount.textContent = '';
   }
+  function nearBottom(box) {
+    return box.scrollHeight - box.scrollTop - box.clientHeight < 200;
+  }
+  function syncScrollFab() {
+    if (nearBottom(_msgBox)) resetScrollFab();
+    else _scrollFab?.classList.remove('hidden');
+  }
   if (_msgBox && _scrollFab) {
-    _msgBox.addEventListener('scroll', () => {
-      const isNearBottom = _msgBox.scrollHeight - _msgBox.scrollTop - _msgBox.clientHeight < 200;
-      if (isNearBottom) resetScrollFab();
-      else _scrollFab.classList.remove('hidden');
-    }, { passive: true });
+    _msgBox.addEventListener('scroll', syncScrollFab, { passive: true });
     _scrollFab.addEventListener('click', () => {
       _msgBox.scrollTop = _msgBox.scrollHeight;
       resetScrollFab();
@@ -15953,13 +15956,9 @@ if (PLATFORM === 'electron' && window.breeze) {
   }
   // v3.5: Increment badge when new message arrives while scrolled up
   function onNewMsgWhileScrolled() {
-    if (!_msgBox || !_scrollFab) return;
-    const isNearBottom = _msgBox.scrollHeight - _msgBox.scrollTop - _msgBox.clientHeight < 200;
-    if (!isNearBottom) {
-      _scrollFab.classList.remove('hidden');
-      _newMsgsWhileScrolled++;
-      if (_scrollCount) _scrollCount.textContent = String(_newMsgsWhileScrolled);
-    }
+    _scrollFab?.classList.remove('hidden');
+    _newMsgsWhileScrolled++;
+    if (_scrollCount) _scrollCount.textContent = String(_newMsgsWhileScrolled);
   }
 
   // Ctrl+F searches this conversation. Ctrl+Shift+F searches across chats.
