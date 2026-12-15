@@ -31,7 +31,11 @@ async function addAndOpenContact(page, pubB64) {
   await input.press('Enter');
   const contact = page.locator('#msg-contacts .contact:not(.self-card)');
   await expect(contact).toBeVisible();
-  await contact.click();
+  await expect(page.locator('#msg-input')).toBeVisible();
+  if (await page.evaluate(() => Notification.permission === 'default')) {
+    const explanation = page.getByRole('dialog', { name: 'Turn on notifications?' });
+    await explanation.getByRole('button', { name: 'Cancel', exact: true }).click();
+  }
 }
 
 async function say(page, text) {

@@ -76,18 +76,19 @@ export async function addServerViaGate(page, relayUrl, { expectedFingerprint, ac
   await expect(connectDialog).toBeVisible();
   await connectDialog.locator('textarea').fill(relayUrl);
 
-  const ready = connectDialog.locator('.cmd-title');
+  await expect(connectDialog.locator('.cmd-title')).toHaveText('Add a server');
+  const ready = connectDialog.locator('[aria-live="polite"]');
   await expect(ready).toContainText(relayUrl.replace(/\/$/, ''), { timeout: 15_000 });
   if (expectedFingerprint) await expect(ready).toContainText(expectedFingerprint);
   const addBtn = connectDialog.locator('button').filter({ hasText: 'Add relay' });
   await expect(addBtn).toBeEnabled();
   await addBtn.click();
-  await expect(connectDialog).toBeHidden();
 
   const invitePrompt = page.locator('dialog[open]').filter({ hasText: 'Server added' });
   await expect(invitePrompt).toBeVisible({ timeout: 15_000 });
   await invitePrompt.locator(acceptInvitePrompt ? 'button[value="ok"]' : 'button[value="cancel"]').click();
   await expect(invitePrompt).toBeHidden();
+  await expect(connectDialog).toBeHidden();
 
   await expect(gate).toBeHidden();
   await expect(page.locator('#msg-server-banner')).toBeHidden();
