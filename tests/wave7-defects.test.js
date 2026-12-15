@@ -44,13 +44,13 @@ describe('D25 — secondary devices send to groups via per-device sender keys + 
     expect(html).toContain('_myAcctRoot = acct?.root || null;');
   });
 
-  it('group sends name acctRoot on relay deposits (transport, composer, sender-key distribution)', () => {
+  it('group sends name acctRoot on relay deposits (shared transport, sender-key distribution)', () => {
     const needle = "...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {})";
-    expect(html.split(needle).length - 1).toBe(3);
+    expect(html.split(needle).length - 1).toBe(2);
   });
 
-  it('secondaries skip the P2P direct leg for groups (relay-only), in both send paths', () => {
-    expect(html.split('for (const m of _isSecondaryDevice ? [] : members)').length - 1).toBe(2);
+  it('secondaries skip the P2P direct leg in the shared group transport (relay-only)', () => {
+    expect(html.split('for (const m of _isSecondaryDevice ? [] : members)').length - 1).toBe(1);
   });
 
   it('the composer and sticker paths no longer refuse secondary group sends', () => {

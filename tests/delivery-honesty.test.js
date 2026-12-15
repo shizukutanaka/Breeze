@@ -160,7 +160,8 @@ describe('client — status call-site wiring (D4)', () => {
   });
 
   it("the direct P2P ack keeps 'delivered' (1:1 and group)", () => {
-    expect(html.match(/if \(directAcked\) updateMsgStatus\(ts, 'delivered', contact.id, msgId\)/g)).toHaveLength(2);
+    expect(html).toContain("if (directAcked) updateMsgStatus(ts, 'delivered', contact.id, msgId)");
+    expect(html).toContain("if (acked) updateMsgStatus(ts, 'delivered', contact.id, msgId)");
   });
 
   it('render mapping: dep renders deposited, ack alone renders delivered', () => {
