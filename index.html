@@ -5538,58 +5538,51 @@ async function initMessenger(dbName) {
     const rows = await new Promise(r => { try { const tx = db.transaction(store); const req = tx.objectStore(store).index(idx).getAll(key); req.onsuccess = () => r(req.result || []); req.onerror = () => r([]); } catch(e) { _dbg(e, 'db-idx'); r([]); } });
     return store === 'messages' ? _msgOpenAll(rows, _msgMigrate) : rows;
   }
-  // v3.4: Efficient paginated message loading via compound index [contactId, ts]
-  // Returns last N messages for a contact, sorted by ts ascending, using reverse cursor
-  // v3.6: Optimized batch read (research: getAll 37× faster on Safari, getAllRecords 68% faster reverse)
-  async function dbGetRecentMsgs(contactId, limit = 50) {
-    return new Promise(r => {
-      try {
-        const tx = db.transaction('messages');
-        const idx = tx.objectStore('messages').index('contact_ts');
-        const range = IDBKeyRange.bound([contactId, 0], [contactId, Infinity]);
-        // v3.6: Use getAllRecords with direction:prev if available (Chrome 141+)
-        // Returns last N directly without fetching entire conversation
-        if (typeof idx.getAllRecords === 'function') {
-          try {
-            const req = idx.getAllRecords({ query: range, count: limit, direction: 'prev' });
-            req.onsuccess = () => {
-              const records = req.result || [];
-              _msgOpenAll(records.map(rec => rec.value).reverse(), _msgMigrate).then(r); // Reverse to chronological
-            };
-            req.onerror = () => fallback();
-            return;
-          } catch { /* getAllRecords not supported, fallback */ }
-        }
-        // Fallback: getAll() + slice (still 37× faster than cursor on Safari)
-        fallback();
-        function fallback() {
-          const req = idx.getAll(range);
-          req.onsuccess = () => {
-            const all = req.result || [];
-            _msgOpenAll(all.length <= limit ? all : all.slice(-limit), _msgMigrate).then(r);
-          };
-          req.onerror = () => r([]);
-        }
-      } catch(e) {
-        _dbg(e, 'db-recent-msgs');
-        dbGetByIndex('messages', 'contact', contactId).then(msgs => {
-          msgs.sort((a, b) => a.ts - b.ts);
-          r(msgs.slice(-limit));
-        }).catch(err => { _dbg(err, 'db-recent-msgs-fallback'); r([]); });
-      }
+  // The contact_ts index orders equal timestamps by primary key (msgId).
+  // Read strictly before the previous page, even if the newest rows changed.
+  async function readHistoryPage(contactId, limit, before) {
+    const read = req => new Promise((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
     });
+    try {
+      const idx = db.transaction('messages').objectStore('messages').index('contact_ts');
+      const range = IDBKeyRange.bound([contactId], [contactId, before?.ts ?? Infinity], false, true);
+      // Count and read from the same snapshot. Fetch the boundary timestamp
+      // separately because an index range cannot constrain its primary keys.
+      const reverse = typeof idx.getAllRecords === 'function';
+      const request = reverse ? idx.getAllRecords({ query: range, count: limit, direction: 'prev' }) : idx.getAll(range);
+      const [records, count, boundary] = await Promise.all([
+        read(request),
+        reverse ? read(idx.count(range)) : null,
+        before ? read(idx.getAll([contactId, before.ts])) : [],
+      ]);
+      const earlier = reverse ? records.reverse().map(r => r.value) : records.slice(-limit);
+      const ties = boundary.filter(m => indexedDB.cmp(m.msgId, before.msgId) < 0);
+      const rows = earlier.concat(ties).slice(-limit);
+      return { rows, remaining: (count ?? records.length) + ties.length - rows.length };
+    } catch (e) {
+      _dbg(e, 'db-recent-msgs');
+      const idx = db.transaction('messages').objectStore('messages').index('contact');
+      const all = await read(idx.getAll(contactId));
+      const compare = (a, b) => a.ts - b.ts || indexedDB.cmp(a.msgId, b.msgId);
+      const older = before ? all.filter(m => compare(m, before) < 0) : all;
+      return { rows: older.sort(compare).slice(-limit), remaining: Math.max(0, older.length - limit) };
+    }
   }
-  // v3.4: Count all messages for a contact (for "N older messages" hint)
-  async function dbCountMsgs(contactId) {
-    return new Promise(r => {
-      try {
-        const tx = db.transaction('messages');
-        const idx = tx.objectStore('messages').index('contact');
-        const req = idx.count(contactId);
-        req.onsuccess = () => r(req.result || 0);
-        req.onerror = () => r(0);
-      } catch(e) { r(0); }
-    });
+  async function dbGetRecentMsgs(contactId, limit, before) {
+    // Advance past expired records too, including a whole invisible page.
+    try {
+      while (true) {
+        const { rows, remaining } = await readHistoryPage(contactId, limit, before);
+        const msgs = await _msgOpenAll(rows, _msgMigrate);
+        before = rows[0];
+        if (msgs.length || !before || !remaining) return { msgs, before, remaining };
+      }
+    } catch (e) {
+      _dbg(e, 'db-recent-msgs-fallback');
+      return null;
+    }
   }
   // v3.3: Delete record from IDB
   async function dbDel(store, key) {
@@ -9065,15 +9058,15 @@ async function initMessenger(dbName) {
 
     // v3.4: Load messages efficiently — only last PAGE_SIZE via compound index cursor
     const PAGE_SIZE = 50;
-    const [totalMsgCount, msgs] = await Promise.all([dbCountMsgs(contact.id), dbGetRecentMsgs(contact.id, PAGE_SIZE)]);
+    let historyPage = await dbGetRecentMsgs(contact.id, PAGE_SIZE) ?? { msgs: [], remaining: 0 };
     if (!isCurrent()) return;
+    const { msgs } = historyPage;
     // v3.4: Revoke all blob URLs from previous conversation to prevent memory leaks
     _blobUrls.forEach(url => URL.revokeObjectURL(url));
     _blobUrls.clear();
     box.setAttribute('aria-busy', 'true'); // v3.6: Suppress screen reader during batch render
     box.replaceChildren();
     _lastMsgDate = ''; _lastMsgSender = ''; _lastMsgTs = 0;
-    let _loadedCount = msgs.length;
     // v3.3: Compute reply counts for thread indicators
     const _replyCounts = {};
     for (const m of msgs) {
@@ -9104,15 +9097,14 @@ async function initMessenger(dbName) {
       }
     };
     // Show "load more" hint if there are older messages
-    const olderCount = totalMsgCount - msgs.length;
-    if (olderCount > 0) {
-      const hint = document.createElement('div');
+    const hint = document.createElement('div');
+    if (historyPage.remaining > 0) {
       hint.className = 'load-older';
-      hint.textContent = t('uiOlderMsgs', olderCount);
+      hint.textContent = t('uiOlderMsgs', historyPage.remaining);
       hint.id = 'load-more-hint';
       hint.tabIndex = 0;
       hint.setAttribute('role', 'button');
-      hint.onclick = () => { box.scrollTop = 0; }; // trigger scroll-load
+      hint.onclick = () => loadOlderBatch();
       hint.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hint.click(); } };
       box.appendChild(hint);
     }
@@ -9131,31 +9123,30 @@ async function initMessenger(dbName) {
     // Scrolling and search share one in-flight read per page.
     let _olderLoad = null;
     const loadOlderBatch = () => {
-      if (!isCurrent() || _loadedCount >= totalMsgCount) return Promise.resolve(0);
+      if (!isCurrent() || !historyPage.remaining) return Promise.resolve(0);
       if (_olderLoad) return _olderLoad;
       _olderLoad = (async () => {
-        const olderMsgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE + _loadedCount);
-        if (!isCurrent()) return 0;
-        const newBatch = olderMsgs.slice(0, olderMsgs.length - _loadedCount);
-        if (newBatch.length === 0) return 0;
+        const nextPage = await dbGetRecentMsgs(contact.id, PAGE_SIZE, historyPage.before);
+        if (!isCurrent() || !nextPage) return 0;
         const frag = document.createDocumentFragment();
-        for (const m of newBatch) {
+        for (const m of nextPage.msgs) {
           const d = document.createElement('div');
           d.className = 'msg ' + (m.mine ? 'me' : 'them');
           safeSetHTML(d, `${esc(m.text || '')}<span class="ts">${new Date(m.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>`);
           if (m.msgId) d.setAttribute('data-msgid', m.msgId);
           frag.appendChild(d);
         }
-        box.insertBefore(frag, box.firstChild);
-        _loadedCount += newBatch.length;
-        msgs.unshift(...newBatch);
-        if (_loadedCount >= totalMsgCount) _DOM.get('load-more-hint')?.remove();
-        return newBatch.length;
+        hint.after(frag);
+        historyPage = nextPage;
+        msgs.unshift(...nextPage.msgs);
+        if (historyPage.remaining) hint.textContent = t('uiOlderMsgs', historyPage.remaining);
+        else hint.remove();
+        return historyPage.msgs.length;
       })().finally(() => { _olderLoad = null; });
       return _olderLoad;
     };
     box.onscroll = async () => {
-      if (box.scrollTop < 60 && _loadedCount < totalMsgCount) {
+      if (box.scrollTop < 60 && historyPage.remaining) {
         const prevHeight = box.scrollHeight;
         if (await loadOlderBatch() > 0) box.scrollTop = box.scrollHeight - prevHeight;
       }
@@ -9163,7 +9154,7 @@ async function initMessenger(dbName) {
     pager.ensure = async (msgId) => {
       const sel = `[data-msgid="${safeMsgId(msgId)}"]`;
       let el = box.querySelector(sel);
-      while (!el && _loadedCount < totalMsgCount) {
+      while (!el && historyPage.remaining) {
         if (await loadOlderBatch() === 0) break;
         el = box.querySelector(sel);
       }

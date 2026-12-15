@@ -108,3 +108,69 @@ test('a previous visit cannot prepend a duplicate page after returning to the sa
   await expect(first).toHaveCount(1);
   await expect(page.locator('#msg-messages .msg')).toHaveCount(51);
 });
+
+async function storeMessages(page, rows) {
+  await page.evaluate(rows => new Promise((resolve, reject) => {
+    const db = indexedDB.open('breeze-messenger');
+    db.onerror = () => reject(db.error);
+    db.onsuccess = () => {
+      const tx = db.result.transaction('messages', 'readwrite');
+      for (const row of rows) tx.objectStore('messages').put(row);
+      tx.oncomplete = () => { db.result.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }), rows);
+}
+
+test('a new message saved after opening a chat cannot displace the oldest search result', async ({ page }) => {
+  const older = Array.from({ length: 49 }, (_, i) => ({
+    contactId: bob.id, msgId: 'older-' + i, ts: Date.now() - 10000 + i, text: i ? 'older' : 'start of history',
+  }));
+  await storeMessages(page, older);
+  await page.evaluate(contact => window.openConversation(contact), bob);
+  await storeMessages(page, [{ contactId: bob.id, msgId: 'new', ts: Date.now(), text: 'just arrived' }]);
+  await page.locator('#b-msg-search').click();
+  await page.locator('#search-chat-input').fill('start of history');
+  await expect(page.locator('#search-match-count')).toHaveText('1/1');
+  const ids = await page.locator('#msg-messages .msg').evaluateAll(nodes => nodes.map(n => n.dataset.msgid));
+  expect(ids).toEqual([...older.map(row => row.msgId), ...Array.from({ length: 51 }, (_, i) => 'bob-' + i)]);
+  await expect(page.locator('#msg-messages .i-search-hl-current')).toHaveText('start of history');
+  await expect(page.locator('#load-more-hint')).toHaveCount(0);
+});
+
+for (const fallback of [false, true]) {
+  test(`paging through identical timestamps keeps the IndexedDB order (${fallback ? 'getAll' : 'getAllRecords'})`, async ({ page }) => {
+    if (fallback) await page.evaluate(() => { IDBIndex.prototype.getAllRecords = undefined; });
+    const ts = Date.now() - 10000;
+    const rows = Array.from({ length: 103 }, (_, i) => ({
+      contactId: carol.id, msgId: 'tie-' + String(i).padStart(3, '0'), ts, text: 'message ' + i,
+    }));
+    await storeMessages(page, rows);
+    await page.evaluate(contact => window.openConversation(contact), carol);
+    const hint = page.locator('#load-more-hint');
+    await expect(hint).toContainText('54');
+    await storeMessages(page, [{ contactId: carol.id, msgId: 'tie-999', ts, text: 'same timestamp, later key' }]);
+    await page.evaluate(id => window._ensureMsgRendered(id, 'tie-020'), carol.id);
+    await expect(hint).toHaveText(/\b4\b/);
+    await expect(page.locator('#msg-messages > :first-child')).toHaveId('load-more-hint');
+    await page.evaluate(id => window._ensureMsgRendered(id, 'tie-000'), carol.id);
+    const ids = await page.locator('#msg-messages .msg').evaluateAll(nodes => nodes.map(n => n.dataset.msgid));
+    expect(ids).toEqual([...rows.map(row => row.msgId), 'carol-0']);
+    await expect(hint).toHaveCount(0);
+  });
+}
+
+test('loading older messages crosses a full page of expired records', async ({ page }) => {
+  const ts = Date.now() - 10000;
+  const rows = Array.from({ length: 100 }, (_, i) => ({
+    contactId: carol.id, msgId: 'history-' + i, ts: ts + i, text: 'history ' + i,
+    ...(i > 0 && i <= 50 ? { disappearAt: ts + 1000 } : {}),
+  }));
+  await storeMessages(page, rows);
+  await page.evaluate(contact => window.openConversation(contact), carol);
+  await expect(page.locator('#msg-messages .msg')).toHaveCount(50);
+  await page.locator('#load-more-hint').evaluate(hint => hint.click());
+  await expect(page.locator('#msg-messages .msg').first()).toHaveAttribute('data-msgid', 'history-0');
+  await expect(page.locator('#msg-messages .msg')).toHaveCount(51);
+  await expect(page.locator('#load-more-hint')).toHaveCount(0);
+});
