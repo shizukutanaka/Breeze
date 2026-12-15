@@ -78,6 +78,7 @@ function validStoredEntry(e, maxPayloadChars) {
   return e && typeof e === 'object'
     && typeof e.payload === 'string' && e.payload.length > 0 && e.payload.length <= maxPayloadChars
     && validTs(e.ts)
+    && (e.sentAt === undefined || (Number.isSafeInteger(e.sentAt) && e.sentAt > 0))
     && typeof e.from === 'string' && e.from.length > 0 && e.from.length <= 64
     && validFlags(e.flags);
 }
@@ -98,6 +99,23 @@ export function createMeshRelay(D = {}) {
 
   const queues = new Map(); // targetId -> [{ payload, ts, from, ...memoryOnlyGroupFields }]
   let writeChain = Promise.resolve();
+  let expiryTimer;
+
+  // Only one wakeup per batch. A tab resuming after sleep prunes by the
+  // current time before reporting the count or forwarding anything.
+  function changed(persist = true) {
+    clearTimeout(expiryTimer);
+    let nextExpiry = Infinity;
+    let count = 0;
+    for (const [targetId, entries] of queues) {
+      const live = remember(targetId, entries);
+      count += live.length;
+      for (const entry of live) nextExpiry = Math.min(nextExpiry, entry.ts + ttlMs);
+    }
+    if (count) expiryTimer = setTimeout(changed, Math.max(0, Math.min(ttlMs, nextExpiry - now())));
+    if (persist) schedulePersist();
+    D.onCount?.(count);
+  }
 
   function prune(entries, at = now()) {
     return (Array.isArray(entries) ? entries : [])
@@ -108,6 +126,7 @@ export function createMeshRelay(D = {}) {
   function serializeEntry(e) {
     if (!e || e.groupId) return null; // group auth metadata is memory-only in v1
     const out = { payload: e.payload, ts: e.ts, from: e.from };
+    if (e.sentAt !== undefined) out.sentAt = e.sentAt;
     const flags = sanitizeRelayFlags(e.flags);
     if (Object.keys(flags).length) out.flags = flags;
     return validStoredEntry(out, maxPayloadChars) ? out : null;
@@ -174,35 +193,49 @@ export function createMeshRelay(D = {}) {
     if (!validTargetId(targetId)) return { held: false, reason: 'target' };
     if (typeof req.payload !== 'string' || !req.payload || req.payload.length > maxPayloadChars) return { held: false, reason: 'payload' };
 
-    const ts = req.groupId ? req.ts : now();
+    // ts has always been the local retention clock for direct messages.
+    // Keep the sender's timestamp separately for the recipient's message
+    // ID and authenticated expiry. Old snapshots only have ts.
+    if (req.ts !== undefined && (!Number.isSafeInteger(req.ts) || req.ts <= 0)) return { held: false, reason: 'ts' };
+    const ts = req.groupId ? Math.min(req.ts, now()) : now();
     if (!validTs(ts)) return { held: false, reason: 'ts' };
     const from = req.groupId ? req.from : contact?.id;
     if (typeof from !== 'string' || !from || from.length > 64) return { held: false, reason: 'from' };
     const flags = sanitizeRelayFlags(req.flags);
     const entry = { payload: req.payload, ts, from, ...groupFields(req), ...(Object.keys(flags).length ? { flags } : {}) };
-    const held = remember(targetId, [...(queues.get(targetId) || []), entry]);
+    if (req.ts !== undefined) entry.sentAt = req.ts;
+    const existing = prune(queues.get(targetId));
+    if (!req.groupId && existing.some(e => e.from === from && e.payload === entry.payload)) {
+      return { held: true, reason: 'duplicate', targetId, count: existing.length };
+    }
+    const held = remember(targetId, [...existing, entry]);
     const inPerTarget = held.includes(entry);
     if (inPerTarget) trimTotal();
     const still = inPerTarget && (queues.get(targetId) || []).includes(entry);
-    schedulePersist();
+    changed();
     return { held: still, reason: still ? 'held' : (inPerTarget ? 'capacity' : 'expired'), targetId, count: (queues.get(targetId) || []).length };
   }
 
-  // Remove and return the target's live envelopes. The caller sends them after
-  // this point; like the pre-module implementation, a send failure does not
-  // requeue because the mailbox/outbox path remains the delivery guarantee.
-  function drain(targetId) {
-    if (!enabled() || !validTargetId(targetId)) return [];
-    const hadTarget = queues.has(targetId);
-    const held = prune(queues.get(targetId) || []);
-    queues.delete(targetId);
-    if (hadTarget) schedulePersist();
-    return held;
+  // A synchronous DataChannel send can throw partway through a batch.
+  // Keep the unsent suffix with its original deadlines for reconnection.
+  function drain(targetId, send) {
+    if (!enabled() || !validTargetId(targetId) || !queues.has(targetId)) return [];
+    const held = prune(queues.get(targetId));
+    let sent = 0;
+    try {
+      for (const entry of held) {
+        send?.(entry);
+        sent++;
+      }
+    } catch (e) { dbg(e, 'mesh-relay-send'); }
+    remember(targetId, held.slice(sent));
+    changed();
+    return held.slice(0, sent);
   }
 
   function dropTarget(targetId) {
     const existed = queues.delete(targetId);
-    if (existed) schedulePersist();
+    if (existed) changed();
     return existed;
   }
 
@@ -226,11 +259,12 @@ export function createMeshRelay(D = {}) {
       loaded += kept.length;
     }
     if (trimTotal() > 0) { dirty = true; loaded = totalCount(); }
-    if (dirty) schedulePersist();
+    if (dirty || loaded) changed(dirty);
     return loaded;
   }
 
   async function policyChanged() {
+    if (enabled()) for (const targetId of queues.keys()) D.forward?.(targetId);
     if (persistEnabled()) {
       await schedulePersist();
       return;
@@ -246,7 +280,7 @@ export function createMeshRelay(D = {}) {
 
   return {
     accept, drain, dropTarget, load, policyChanged,
-    resetMemory() { queues.clear(); },
+    resetMemory() { clearTimeout(expiryTimer); queues.clear(); },
     async flush() { await writeChain; },
     count(targetId) { return prune(queues.get(targetId) || []).length; },
     total: totalCount,

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +42,61 @@ const target = 'target000001';
 const request = (payload = 'ciphertext', extra = {}) => JSON.stringify({ type: 'peer_relay_request', targetId: target, payload, ts: 123456, ...extra });
 
 describe('mesh relay factory (src/app/mesh-relay.js)', () => {
+  it('keeps unsent messages in order across a partial write and restart', async () => {
+    const { relay, clock } = harness({ persist: true });
+    for (const payload of ['one', 'two', 'three']) relay.accept(sender, request(payload));
+    const sent = relay.drain(target, entry => {
+      if (entry.payload === 'two') throw new Error('channel closed');
+    });
+    expect(sent.map(e => e.payload)).toEqual(['one']);
+    await relay.flush();
+    relay.resetMemory();
+    clock.now += 500;
+    await relay.load();
+    const retry = relay.drain(target);
+    expect(retry.map(e => e.payload)).toEqual(['two', 'three']);
+    for (const entry of retry) expect(entry).toMatchObject({ sentAt: 123456, ts: 1000000 });
+  });
+
+  it('counts a repeated envelope once and expires it on local time even while paused', async () => {
+    vi.useFakeTimers();
+    try {
+      const store = backing();
+      const counts = [];
+      let enabled = true;
+      const relay = createMeshRelay({
+        ...store, enabled: () => enabled, persistEnabled: () => true,
+        onCount: n => counts.push(n), ttlMs: 1000,
+      });
+      const future = request('same ciphertext', { ts: Date.now() + 100000 });
+      relay.accept(sender, future);
+      vi.advanceTimersByTime(900);
+      expect(relay.accept(sender, future).reason).toBe('duplicate');
+      expect(relay.total()).toBe(1);
+      enabled = false;
+      vi.advanceTimersByTime(100);
+      await relay.flush();
+      expect(counts).toEqual([1, 0]);
+      expect(store.state.value.targets).toEqual({});
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('retries waiting transfers only when the holder turns forwarding back on', async () => {
+    let enabled = true;
+    const forward = vi.fn();
+    const relay = createMeshRelay({ enabled: () => enabled, forward });
+    relay.accept(sender, request());
+    enabled = false;
+    await relay.policyChanged();
+    expect(forward).not.toHaveBeenCalled();
+    enabled = true;
+    await relay.policyChanged();
+    expect(forward).toHaveBeenCalledWith(target);
+    relay.resetMemory();
+  });
+
   it('accepts a valid ciphertext envelope while consent is on', () => {
     const { relay } = harness();
     expect(relay.accept(sender, request()).held).toBe(true);
@@ -161,7 +216,7 @@ describe('mesh relay factory (src/app/mesh-relay.js)', () => {
     expect(relay.accept(contact, request('secret ciphertext')).held).toBe(true);
     await relay.flush();
     const entry = store.state.value.targets[target][0];
-    expect(Object.keys(entry).sort()).toEqual(['from', 'payload', 'ts']);
+    expect(Object.keys(entry).sort()).toEqual(['from', 'payload', 'sentAt', 'ts']);
     expect(entry).toMatchObject({ payload: 'secret ciphertext', from: sender.id });
     expect(JSON.stringify(store.state.value)).not.toContain('Alice plaintext name');
   });
@@ -203,7 +258,7 @@ describe('mesh relay stage 2: typed envelopes', () => {
     expect(relay.accept(sender, request('typed-ct', { flags: { isLocation: true } })).held).toBe(true);
     await relay.flush();
     const entry = store.state.value.targets[target][0];
-    expect(Object.keys(entry).sort()).toEqual(['flags', 'from', 'payload', 'ts']);
+    expect(Object.keys(entry).sort()).toEqual(['flags', 'from', 'payload', 'sentAt', 'ts']);
     expect(entry.flags).toEqual({ isLocation: true });
 
     const restarted = createMeshRelay({
@@ -230,6 +285,7 @@ describe('mesh relay stage 2: typed envelopes', () => {
     const drained = relay.drain(target);
     expect(drained).toHaveLength(1);
     expect(drained[0].payload).toBe('good');
+    expect(drained[0].sentAt ?? drained[0].ts).toBe(999000);
     expect(drained[0].flags).toEqual({ isSticker: true });
   });
 
@@ -326,7 +382,9 @@ describe('mesh relay deployed wiring', () => {
   it('routes both peer-relay entry points through the module and keeps delivery consent-gated', () => {
     expect(html).toContain('globalThis.__breezeMeshRelay?.createMeshRelay({');
     expect(html).toContain('const held = _meshRelay.accept(contact, data);');
-    expect(html).toContain('const queue = _meshRelay.drain(targetId);');
+    expect(html).toContain('_meshRelay.drain(targetId, msg => {');
+    expect(html).toContain('ts: msg.sentAt ?? msg.ts');
+    expect(html).toContain('offerMesh: (contact, encrypted, ts) => _offerPeerRelay(contact, encrypted, ts)');
     expect(html).toContain('peerRelayEnabled: true');
     expect(html).toContain('peerRelayPersist: false');
     expect(html).toContain("dbGet('settings', 'mesh-relay:v1')");
@@ -375,6 +433,7 @@ describe('mesh relay multi-hold offer (decision 2026-12-13 #1: up to 3 holders, 
     for (const [pub, def] of Object.entries(peerDefs)) {
       peers[pub] = {
         connected: def.connected !== false,
+        pairingPending: !!def.pairingPending,
         dc: { readyState: def.readyState || 'open', send: (data) => { if (def.throws) throw new Error('dc closed'); sent.push([pub, JSON.parse(data)]); } },
       };
     }
@@ -400,7 +459,7 @@ describe('mesh relay multi-hold offer (decision 2026-12-13 #1: up to 3 holders, 
   });
 
   it('never offers to the target itself or to peers that are not fully connected', async () => {
-    const { offer, sent } = offerHarness({ TARGETPUB: { connected: false }, A: { connected: false }, B: { readyState: 'connecting' }, C: {} });
+    const { offer, sent } = offerHarness({ TARGETPUB: { connected: false }, A: { connected: false }, B: { readyState: 'connecting' }, C: {}, D: { pairingPending: true } });
     await expect(offer(contact, 'ciphertext', 123)).resolves.toBe(true);
     expect(sent.map(([pub]) => pub)).toEqual(['C']);
   });

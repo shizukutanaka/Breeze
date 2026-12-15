@@ -5,6 +5,71 @@ import { encodeExpiry } from '../src/app/disappearing.js';
 import { outboxWorld, NOW, PEER, ME } from './helpers/outbox-world.js';
 
 describe('reliable outbox', () => {
+  it('waits offline, offers only ciphertext once, and keeps the original for confirmed delivery', async () => {
+    let carrier = false;
+    const offerMesh = vi.fn(async () => true);
+    const w = outboxWorld({ meshAvailable: () => carrier, offerMesh });
+    w.peer.connected = false;
+    w.item.env = { type: 'msg', ts: NOW, payload: 'original' };
+    for (let i = 0; i < 10; i++) {
+      await w.flush();
+      w.advance(30000);
+    }
+    expect(w.item.attempts).toBe(0);
+    expect(offerMesh).not.toHaveBeenCalled();
+    carrier = true;
+    await w.flush();
+    await w.flush();
+    expect(offerMesh).toHaveBeenCalledTimes(1);
+    expect(offerMesh).toHaveBeenCalledWith({ id: PEER.slice(0, 12), pubB64: PEER }, 'original', NOW);
+    expect(w.snapshots.at(-1)[0][1][0].meshOffered).toBe(true);
+    expect(w.records.get(w.item.meta.msgId).ack).toBeUndefined();
+    expect(w.records.get(w.item.meta.msgId).dep).toBeUndefined();
+    expect(w.queue.get(PEER)).toHaveLength(1);
+    w.peer.connected = true;
+    await w.flush();
+    expect(w.peer.dc.send).toHaveBeenCalledWith(JSON.stringify(w.item.env));
+    expect(w.records.get(w.item.meta.msgId).ack).toBe(true);
+    expect(w.queue.get(PEER)).toHaveLength(0);
+  });
+
+  it('persists a manual retry while the only peer is still pairing', async () => {
+    const w = outboxWorld();
+    w.peer.pairingPending = true;
+    w.item.failed = true;
+    w.item.attempts = 5;
+    await w.delivery.retry(PEER, w.item);
+    expect(w.snapshots.at(-1)[0][1][0]).toMatchObject({ failed: false, attempts: 0 });
+    expect(w.peer.dc.send).not.toHaveBeenCalled();
+    w.peer.pairingPending = false;
+    await w.flush();
+    expect(w.queue.get(PEER)).toHaveLength(0);
+  });
+
+  it.each(['blocked', 'file', 'expired', 'unsaved'])('does not offer %s messages to a carrier', async reason => {
+    const offerMesh = vi.fn();
+    const w = outboxWorld({
+      peer: () => null, meshAvailable: () => true, offerMesh,
+      permit: async () => reason !== 'blocked', persist: async () => reason !== 'unsaved',
+    });
+    w.item.env = { type: 'msg', ts: NOW, payload: 'original', isFile: reason === 'file' };
+    if (reason === 'expired') w.item.meta.disappearAt = NOW;
+    await w.flush();
+    expect(offerMesh).not.toHaveBeenCalled();
+  });
+
+  it('still deposits at a mailbox if an offline relay request fails', async () => {
+    const w = outboxWorld({
+      peer: () => null, canRelay: () => true, meshAvailable: () => true,
+      offerMesh: vi.fn(async () => { throw new Error('carrier disconnected'); }),
+    });
+    w.item.env = { type: 'msg', ts: NOW, payload: 'original', sender: ME };
+    await w.flush();
+    expect(w.D.offerMesh).toHaveBeenCalledTimes(1);
+    expect(w.D.post).toHaveBeenCalledTimes(1);
+    expect(w.records.get(w.item.meta.msgId).dep).toBe(true);
+  });
+
   it.each([false, true])('requires a positive deposit ACK on file retry: %s', async ack => {
     const w = outboxWorld({ canRelay: () => true, peer: () => null, post: vi.fn(async () => ({ ok: true, json: async () => ({ ack }) })) });
     w.item.env = { type: 'msg', ts: NOW, isFile: true, payload: 'original', sender: ME };

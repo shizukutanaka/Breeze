@@ -305,7 +305,7 @@ describe('index.html wiring', () => {
     expect(html).toContain('refreshSignalPolls(); _updateDeliveryHint();');
   });
   it('EN keys exist in the inline English table', () => {
-    expect(html).toContain("deliveryHintText: '{0} message(s) are still only on this device.");
+    expect(html).toContain("deliveryHintText: 'Delivery to {1} is unconfirmed ({0} queued). Breeze can ask connected contacts to carry encrypted messages.");
     expect(html).toContain("deliveryHintAction: 'Pair in person'");
     expect(html).toContain("deliveryHintConnect: 'Exchange connection codes'");
     expect(html).toContain("hostWaitText: 'Your room is open.");
@@ -348,7 +348,8 @@ describe('locale keys', () => {
     const ja = JSON.parse(readFileSync(new URL('ja.json', dir), 'utf8'));
     expect(ja.deliveryHintAction).toBe('対面ペアリング');
     expect(ja.deliveryHintConnect).toBe('接続コードを交換');
-    expect(ja.deliveryHintText).toContain('対面ペアリングで届けられます');
+    expect(ja.deliveryHintText).toContain('{1}さんへの配達確認待ち（{0}件）');
+    expect(ja.deliveryHintText).toContain('近くにいる場合は直接つないでください');
     expect(ja.hostWaitAction).toBe('対面ペアリング');
     expect(ja.pushGuideBtn).toBe('自分でサーバーを運用しています');
     expect(ja.pushOffRoomBtn).toBe('自分のサーバーを追加する');

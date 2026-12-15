@@ -2028,9 +2028,9 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     hideReadReceipts: 'Hide read receipts', helpSetHideRr: "Stops sending read receipts when you open a one-to-one chat. Senders will not see when you read their messages; the messages themselves still arrive normally.",
     hideTyping: 'Hide typing indicator', helpSetHideTyping: "Stops sending the typing indicator while you write. Your contacts will not see when you are composing a reply, but you can still see theirs if they share it.",
     relayOnly: 'Relay-only mode (hide IP from peers)', helpSetRelayOnly: "This setting applies to all contacts across Breeze accounts in this browser. Turn it off to connect directly without a relay. Direct connections may reveal your IP address to your contacts. When on, calls and file transfers require a relay, which can see connection metadata.",
-    meshRelayEnabled: "Hold messages for offline peers",
-    helpSetMeshRelayEnabled: "Lets this device temporarily hold end-to-end encrypted messages that a contact asks it to keep for an offline peer. Turn it off to stop accepting or handing off held messages; anything already held is kept but inactive. The normal mailbox and sender outbox still provide the delivery guarantee.",
-    meshRelayPersist: "Keep held messages on this device",
+    meshRelayEnabled: "Offline relay · Hold encrypted messages",
+    helpSetMeshRelayEnabled: "This device holds encrypted messages from your contacts for up to an hour and forwards them when it connects to the recipient. The relay can see routing IDs and timing. Turning this off pauses pickup and forwarding. Messages still expire while paused.",
+    meshRelayPersist: "Keep held messages across restarts",
     meshRelayHeldNow: "Messages held for offline peers: {0}",
     helpSetMeshRelayPersist: "Opt-in persistence for peer-held messages. When on, only ciphertext and the delivery-binding IDs and time are stored in IndexedDB, limited to 20 messages per destination for up to one hour, so they can be handed off after a restart. Turning this off deletes the saved relay copy.",
     settingsPrivacy: 'Privacy',
@@ -2312,7 +2312,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     gateJoinedStarted: 'Joined on this device. Pair in person to connect.',
     gateJoinedRoomLabel: 'Room of {0} (joined)',
     gateJoinedRoomAnon: 'Inviter room (joined)',
-    gateJoinedHosting: 'Joined in person on this device', deliveryHintText: '{0} message(s) are still only on this device. No relay can carry them, and {1} is not connected. If you are together, pair in person to deliver them.', deliveryHintAction: 'Pair in person', deliveryHintConnect: 'Exchange connection codes', hostWaitText: 'Your room is open. Joining happens on the other device only, so nothing appears here when someone joins. To start talking in person, pair face to face.', hostWaitAction: 'Pair in person', pushOffText: 'Notifications are not enabled on this server, so new messages will not wake this device while the app is closed. Ask the server operator to enable notifications.', pushOffRoomText: 'In this room, notifications cannot arrive while the app is closed. Open the app to check for new messages.', pushGuideBtn: 'I run this server myself', pushOffRoomBtn: 'Add your own server', pushGuideTitle: 'Enable notifications on your server', pushGuideText: 'Notifications need a VAPID key pair on the server. Generate a key pair, set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as secrets on your server, and restart it (the self-hosting guide has the exact steps). Until then this server cannot send notifications, and no setting on this device can change that.', settingsDisplay: 'Display', fontSizeLabel: 'Text size', fontSizeStandard: 'Standard', fontSizeLarge: 'Large', fontSizeXLarge: 'Extra large', helpSetFontSize: 'Changes the size of text everywhere in the app. Large and Extra large make messages and labels easier to read. Only the text grows — buttons, spacing and layout keep their size, so nothing is pushed off screen.', relayShareBtn: 'Share this server', relayShareTitle: 'Share your server', relayShareNote: 'Give this connection string (or the QR code) to someone you are helping. When they add it as their server, they can reach you through it. It contains the server address and its public key only — no password and no billing pass.', helpSetShareRelay: 'Shows this server\'s connection string and QR code so you can hand them to someone you are helping; they add it as their own server on their device. The string carries the address and public key only, and it is never placed inside invite links.',
+    gateJoinedHosting: 'Joined in person on this device', deliveryHintText: 'Delivery to {1} is unconfirmed ({0} queued). Breeze can ask connected contacts to carry encrypted messages. If you are together, connect directly.', deliveryHintAction: 'Pair in person', deliveryHintConnect: 'Exchange connection codes', hostWaitText: 'Your room is open. Joining happens on the other device only, so nothing appears here when someone joins. To start talking in person, pair face to face.', hostWaitAction: 'Pair in person', pushOffText: 'Notifications are not enabled on this server, so new messages will not wake this device while the app is closed. Ask the server operator to enable notifications.', pushOffRoomText: 'In this room, notifications cannot arrive while the app is closed. Open the app to check for new messages.', pushGuideBtn: 'I run this server myself', pushOffRoomBtn: 'Add your own server', pushGuideTitle: 'Enable notifications on your server', pushGuideText: 'Notifications need a VAPID key pair on the server. Generate a key pair, set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as secrets on your server, and restart it (the self-hosting guide has the exact steps). Until then this server cannot send notifications, and no setting on this device can change that.', settingsDisplay: 'Display', fontSizeLabel: 'Text size', fontSizeStandard: 'Standard', fontSizeLarge: 'Large', fontSizeXLarge: 'Extra large', helpSetFontSize: 'Changes the size of text everywhere in the app. Large and Extra large make messages and labels easier to read. Only the text grows — buttons, spacing and layout keep their size, so nothing is pushed off screen.', relayShareBtn: 'Share this server', relayShareTitle: 'Share your server', relayShareNote: 'Give this connection string (or the QR code) to someone you are helping. When they add it as their server, they can reach you through it. It contains the server address and its public key only — no password and no billing pass.', helpSetShareRelay: 'Shows this server\'s connection string and QR code so you can hand them to someone you are helping; they add it as their own server on their device. The string carries the address and public key only, and it is never placed inside invite links.',
     relayRemoved: 'Home relay removed: {0}',
     relayFailover: "Relay {0} didn't answer — delivered via {1} instead.",
     relayRemoveConfirm: 'Remove {0} from your home relays? The relay keeps the data it already holds; it just stops receiving new copies.',
@@ -8587,6 +8587,9 @@ async function initMessenger(dbName) {
         peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, stat: _p2pDirectStat,
         permit: async pub => { const c = await dbGet('contacts', pub.slice(0, 12)); return !!c && c.pubB64 === pub && !c.blocked && await _deviceRevocation.allowed(pub) !== false && (!_contactVerify || await _contactVerify.permit(c)); },
         canRelay: () => !_isOffline && (globalThis.__brzApiReady?.() ?? !!API),
+        meshAvailable: (ts, pub) => correctedNow() - ts < MS.HOUR && Object.entries(peers).some(([key, p]) =>
+          key !== pub && p.connected && !p.pairingPending && p.dc?.readyState === 'open'),
+        offerMesh: (contact, encrypted, ts) => _offerPeerRelay(contact, encrypted, ts),
         homeMetadata: () => _settings.relays?.length ? { fromRelays: _myHomeWire() } : {},
         buildWire: _buildWire, homes: _resolveHomeCandidates, origin: isOriginRelay, verdict: _contactRelayVerdict,
         post: (entry, path, body) => isOriginRelay(entry) ? postAPIRaw(path, body) : _contactRelayPost(entry, path, body),
@@ -10565,16 +10568,6 @@ async function initMessenger(dbName) {
           const queued = queueOutbox(contact.pubB64, wireText, { ...meta, ts }, envelope);
           if (!queued) { await dbPut('messages', { ...msgRecord, failed: true }); updateMsgStatus(ts, 'failed', contact.id, msgId); showToast(t('toastSendFail'), 'error'); return; }
         }
-        // Peer relay: try relaying via connected peers
-        for (const [pubB64, p] of Object.entries(peers)) {
-          if (p.connected && p.dc?.readyState === 'open' && pubB64 !== contact.pubB64) {
-            try {
-              p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: contact.id, payload: encrypted, ts }));
-              _dbg(null, 'Peer relay request sent via ' + pubB64.slice(0, 8));
-              break;
-            } catch(e) { _dbg(e); }
-          }
-        }
       }
       // Relay: Sealed Sender (Worker doesn't see sender). Step 2: the
       // deposit is the offline guarantee, so it is skipped ONLY when
@@ -12458,7 +12451,8 @@ async function initMessenger(dbName) {
     const pc = new RTCPeerConnection(iceConfig);
     // v3.5: Connection state machine (SPEC v7 compliance)
     // States: INIT → SIGNALING → ICE → CONNECTED → CLOSED
-    const peerState = { pc, dc: null, connected: false, connState: 'INIT', stateTs: Date.now() };
+    const peerState = { pc, dc: null, connected: false, connState: 'INIT', stateTs: Date.now(),
+      pairingPending: !!contact.offlinePairing && contact.offlinePairing.state !== 'paired' };
     peerState.transition = function(newState) {
       const valid = { INIT: ['SIGNALING'], SIGNALING: ['ICE', 'CLOSED'], ICE: ['CONNECTED', 'CLOSED'], CONNECTED: ['RECONNECTING', 'CLOSED'], RECONNECTING: ['ICE', 'CLOSED'] };
       if (valid[this.connState]?.includes(newState) || newState === 'CLOSED') {
@@ -12587,7 +12581,7 @@ async function initMessenger(dbName) {
       ch.bufferedAmountLowThreshold = CONFIG.DC_BUFFER_LOW;
       peerState.dc = ch;
       peerState._dcReady = false; // Backpressure flag
-      ch.onbufferedamountlow = () => { peerState._dcReady = true; };
+      ch.onbufferedamountlow = () => { peerState._dcReady = true; deliverPeerRelayQueue(contact.id); };
       ch.onopen = () => { peerState._dcReady = true; onPeerConnected(); if (manual) _offlinePairing?.start(contact, ch).catch(e => { _dbg(e, 'offline-pair'); showToast(t('opInvalid'), 'error'); }); };
       ch.onclose = () => {
         if (manual && peerState.connState !== 'CLOSED') peerState.manualRecovery();
@@ -13584,6 +13578,11 @@ async function initMessenger(dbName) {
     load: () => dbGet('settings', 'mesh-relay:v1'),
     save: snap => dbPut('settings', snap, 'mesh-relay:v1'),
     clear: () => dbDel('settings', 'mesh-relay:v1'),
+    forward: deliverPeerRelayQueue,
+    onCount: count => {
+      const label = _DOM.get('settings-view')?.querySelector('[data-mesh-relay-held]');
+      if (label) label.textContent = t('meshRelayHeldNow', count);
+    },
     groupFields: req => globalThis.__breezeGroupAuthor?.forwardedGroupFields(req) || {},
     dbg: _dbg,
   }) || null;
@@ -13591,7 +13590,7 @@ async function initMessenger(dbName) {
   function handlePeerRelayRequest(contact, data) {
     if (!_meshRelay) return;
     const held = _meshRelay.accept(contact, data);
-    if (held.held) _dbg(null, 'Peer relay: holding msg for ' + held.targetId);
+    if (held.held) deliverPeerRelayQueue(held.targetId);
   }
 
   // Offer an already-encrypted envelope to the peer mesh for an offline
@@ -13611,7 +13610,7 @@ async function initMessenger(dbName) {
     const cleanFlags = flags ? (globalThis.__breezeMeshRelay?.sanitizeRelayFlags(flags) || {}) : {};
     const typed = Object.keys(cleanFlags).length > 0;
     const candidates = Object.entries(peers).filter(([pubB64, p]) =>
-      p.connected && p.dc?.readyState === 'open' && pubB64 !== contact.pubB64);
+      p.connected && !p.pairingPending && p.dc?.readyState === 'open' && pubB64 !== contact.pubB64);
     if (!candidates.length) return false;
     let caps = null;
     if (typed) {
@@ -13634,17 +13633,13 @@ async function initMessenger(dbName) {
 
   // Deliver held messages when target comes online
   function deliverPeerRelayQueue(targetId) {
-    if (!_meshRelay) return;
-    const peer = peers[Object.keys(peers).find(k => k.startsWith(targetId))];
-    if (!peer?.connected || peer.dc?.readyState !== 'open') return;
-    const queue = _meshRelay.drain(targetId);
-    if (!queue || queue.length === 0) return;
-    for (const msg of queue) {
-      try {
-        peer.dc.send(JSON.stringify({ type: 'peer_relay_deliver', payload: msg.payload, from: msg.from, ts: msg.ts, ...(msg.flags ? { flags: msg.flags } : {}), ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }));
-      } catch(e) { _dbg(e); }
-    }
-    _dbg(null, 'Peer relay: delivered ' + queue.length + ' msgs to ' + targetId);
+    if (!_meshRelay?.count(targetId)) return;
+    const peer = peers[Object.keys(peers).find(k => k.slice(0, 12) === targetId)];
+    if (!peer?.connected || peer.pairingPending || peer.dc?.readyState !== 'open') return;
+    _meshRelay.drain(targetId, msg => {
+      peer.dc.send(JSON.stringify({ type: 'peer_relay_deliver', payload: msg.payload, from: msg.from,
+        ts: msg.sentAt ?? msg.ts, ...(msg.flags ? { flags: msg.flags } : {}), ...globalThis.__breezeGroupAuthor?.forwardedGroupFields(msg) }));
+    });
   }
 
   // v3 PRO: EPHEMERAL ROOMS — URL = chat
@@ -14287,7 +14282,15 @@ async function initMessenger(dbName) {
       await openConversation(c, { fromSetup: true });
       if (!_ac.signal.aborted && activeContact?.id === c.id) await _rendezvous.open(c);
     },
-    toast: text => showToast(text, 'info'), changed: c => { if (activeContact?.id === c.id) activeContact = c; renderContacts(); updateConvStatus(); },
+    toast: text => showToast(text, 'info'), changed: c => {
+      if (activeContact?.id === c.id) activeContact = c;
+      const peer = peers[c.pubB64];
+      if (peer && c.offlinePairing?.state === 'paired') {
+        peer.pairingPending = false;
+        deliverPeerRelayQueue(c.id);
+      }
+      renderContacts(); updateConvStatus();
+    },
   });
 
   const _rendezvous = globalThis.__breezeRendezvous?.createRendezvous({

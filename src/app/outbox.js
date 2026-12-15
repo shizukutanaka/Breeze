@@ -6,6 +6,19 @@ export function createReliableOutbox(D) {
   const expired = item => D.expired(item.meta, D.now());
   const backoff = attempts => D.retryMs * 2 ** Math.min(Math.max(attempts - 1, 0), 3);
 
+  // Offer only a previously encrypted, persisted copy. A carrier cannot
+  // settle an outbox item: that still takes a direct ACK or mailbox deposit.
+  async function offerToMesh(peer, item) {
+    if (!await D.persist() || !alive(peer, item) || expired(item)) return;
+    try {
+      const contact = { id: peer.slice(0, 12), pubB64: peer };
+      if (await D.offerMesh(contact, item.env.payload, item.ts) && alive(peer, item)) {
+        item.meshOffered = true;
+        await D.persist();
+      }
+    } catch (e) { D.log(e); }
+  }
+
   async function run(peer) {
     for (const item of [...(D.queue.get(peer) || [])]) {
       if (!alive(peer, item)) return;
@@ -17,10 +30,22 @@ export function createReliableOutbox(D) {
           continue;
         }
         if (item.failed || item.nextAt > D.now()) continue;
+        // With neither a mailbox nor a direct connection, polling is
+        // not a delivery attempt. Check for a new carrier until expiry.
+        const waiting = !item.handoff && D.waitingForRoute?.(peer);
+        const offer = !item.handoff && !item.meshOffered && item.env?.type === 'msg' &&
+          !item.env.isFile && item.env.payload && D.meshAvailable?.(item.ts, peer);
+        const exhausted = item.attempts >= cap || D.now() - item.ts > D.maxAge;
+        if (waiting && !offer && !item.resetStatus && !exhausted) continue;
         if (!await D.permit(peer) || !alive(peer, item)) return;
-        if (item.resetStatus) { await D.status(peer, item, 'sent'); delete item.resetStatus; }
+        if (item.resetStatus) {
+          await D.status(peer, item, 'sent');
+          if (!alive(peer, item)) return;
+          delete item.resetStatus;
+          if (waiting && !await D.persist()) item.resetStatus = true;
+        }
         if (!alive(peer, item)) return;
-        if (!item.handoff && (item.attempts >= cap || D.now() - item.ts > D.maxAge)) {
+        if (!item.handoff && exhausted) {
           await D.status(peer, item, 'failed');
           if (!alive(peer, item)) return;
           item.failed = true;
@@ -29,6 +54,8 @@ export function createReliableOutbox(D) {
           continue;
         }
         if (!item.handoff) {
+          if (offer) await offerToMesh(peer, item);
+          if (waiting || !alive(peer, item) || expired(item)) continue;
           item.attempts = (item.attempts || 0) + 1;
           item.nextAt = D.now() + backoff(item.attempts);
           if (!await D.persist() || !alive(peer, item)) continue;
@@ -106,6 +133,10 @@ export function createAppOutbox(D) {
     }
   }
   const delivery = createReliableOutbox({ ...D, status,
+    waitingForRoute(peer) {
+      const p = D.peer(peer);
+      return !D.canRelay() && !(p?.connected && !p.pairingPending && p.dc?.readyState === 'open');
+    },
     async prepare(peer, item) {
       const payload = await D.encrypt(item.text, peer);
       return payload && { v: D.version, type: 'msg', payload, ts: item.ts, sender: identity.pub, name: identity.name,
@@ -114,7 +145,7 @@ export function createAppOutbox(D) {
     async handoff(peer, item, valid) {
       const p = D.peer(peer);
       const ack = D.ack();
-      if (p?.connected && p.dc?.readyState === 'open' && ack) {
+      if (p?.connected && !p.pairingPending && p.dc?.readyState === 'open' && ack) {
         try {
           await D.buffer(p.dc);
           if (!active(valid)) return false;

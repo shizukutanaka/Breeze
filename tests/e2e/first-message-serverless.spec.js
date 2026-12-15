@@ -9,6 +9,8 @@ import { test, expect } from '@playwright/test';
 import { startServer } from './server.mjs';
 import {
   seedConsent,
+  enableDirectConnections,
+  readMessages,
   readMyPub,
   createRandomIdentity,
   openAddContact,
@@ -269,5 +271,144 @@ test('distribution build: server gate -> local room + invite landing -> in-perso
   } finally {
     await hostCtx.close();
     await guestCtx.close();
+  }
+});
+
+// A and C already know each other. Only B is online for both legs of
+// the delivery, and B first pairs with C after the sender has left.
+test('offline relay carries a message between disconnected peers with its original ID', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const contexts = [];
+  const apiCalls = [];
+  async function phone(name) {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    contexts.push(context);
+    context.setDefaultTimeout(10_000);
+    await context.grantPermissions(['local-network-access', 'notifications'], { origin: releaseServer.url });
+    context.on('request', req => {
+      const path = new URL(req.url()).pathname;
+      if (path.startsWith('/api/')) apiCalls.push(path);
+    });
+    const page = await context.newPage();
+    await seedConsent(page);
+    await page.goto(releaseServer.url);
+    await page.locator('#gate-customize').click();
+    const pub = await createRandomIdentity(page, name, { navigate: false });
+    await enableDirectConnections(page);
+    return { context, page, pub };
+  }
+
+  async function pair(left, right) {
+    for (const { page } of [left, right]) {
+      const search = page.locator('#contact-filter');
+      await search.fill('/offlinepair');
+      await search.press('Enter');
+      await expect(page.locator('[data-op="output"]')).toHaveValue(/^breeze-inv1z:/);
+    }
+    const sides = [[left, right], [right, left]];
+    for (const [{ page }, other] of sides) {
+      const code = await other.page.locator('[data-op="output"]').inputValue();
+      await page.locator('[data-op="input"]').fill(code);
+      await page.locator('[data-op="import"]').click();
+      await expect(page.locator('[data-op="fingerprint"]')).toHaveText(/^(\d{5} ){5}\d{5}$/);
+      await expect(page.locator('[data-op="matches"]')).toBeVisible();
+    }
+    expect(await left.page.locator('[data-op="fingerprint"]').textContent())
+      .toBe(await right.page.locator('[data-op="fingerprint"]').textContent());
+    for (const { page } of [left, right]) {
+      await page.locator('[data-op="matches"]').check();
+      await page.locator('[data-op="confirm"]').click();
+      await page.locator('[data-op="connect"]').click();
+    }
+    await connect(left, right);
+  }
+
+  async function connect(left, right) {
+    const sides = [[left, right], [right, left]];
+    await left.page.locator('[data-rv="offer"]').click();
+    for (const [{ page }, other] of sides) {
+      const output = page.locator('[data-rv="output"]');
+      await expect(output).toHaveValue(/^breeze-sdp1z:/, { timeout: 65_000 });
+      await other.page.locator('[data-rv="input"]').fill(await output.inputValue());
+      await other.page.locator('[data-rv="apply"]').click();
+    }
+    for (const [{ page }, other] of sides) {
+      await expect.poll(async () => (await readContact(page, other.pub)).contact?.offlinePairing?.state,
+        { timeout: 30_000 }).toBe('paired');
+      await page.locator('[data-rv="close"]').click();
+      await expect(page.locator('#msg-conv-status')).toContainText('Direct');
+    }
+  }
+
+  try {
+    const sender = await phone('Alice');
+    const holder = await phone('Bob');
+    const recipient = await phone('Carol');
+    await pair(sender, recipient);
+    await recipient.page.goto('about:blank');
+    await sender.page.reload();
+    await expect(sender.page.locator('#msg-main')).toBeVisible();
+    const selectRecipient = () => sender.page.locator('#msg-contacts .contact').filter({ hasText: 'Carol' }).click();
+    const send = async text => {
+      await sender.page.locator('#msg-input').fill(text);
+      await sender.page.locator('#b-msg-send').click();
+      await expect.poll(async () => (await readMessages(sender.page)).some(m => m.text === text)).toBe(true);
+      return (await readMessages(sender.page)).find(m => m.text === text);
+    };
+    await selectRecipient();
+    const first = await send('Are you on the train?');
+    await expect(sender.page.locator('#msg-delivery-hint')).toContainText('Delivery to Carol is unconfirmed');
+    await sender.page.reload();
+    await expect(sender.page.locator('#msg-main')).toBeVisible();
+    await holder.page.locator('#b-msg-settings').click();
+    const count = holder.page.locator('[data-mesh-relay-held]');
+    await expect(count).toHaveText(/: 0$/);
+    await holder.page.locator('[data-setting="mesh-relay-persist"]').check();
+    await holder.page.locator('#b-settings-back').click();
+    await pair(sender, holder);
+    await holder.page.locator('#b-msg-settings').click();
+    await expect(count).toHaveText(/: 1$/, { timeout: 12_000 });
+    await selectRecipient();
+    const second = await send('See you at the station');
+    await expect(count).toHaveText(/: 2$/);
+    expect((await readMessages(holder.page)).some(m => [first.text, second.text].includes(m.text))).toBe(false);
+    await sender.page.close();
+    await holder.page.reload();
+    await holder.page.locator('#b-msg-settings').click();
+    await expect(count).toHaveText(/: 2$/);
+    await holder.page.locator('#b-settings-back').click();
+    await recipient.page.goto(releaseServer.url);
+    await pair(holder, recipient);
+    await recipient.page.locator('#msg-contacts .contact').filter({ hasText: 'Alice' }).click();
+    for (const sent of [first, second]) {
+      await expect(recipient.page.locator('#msg-messages')).toContainText(sent.text);
+      const received = (await readMessages(recipient.page)).filter(m => m.text === sent.text);
+      expect(received).toHaveLength(1);
+      expect(received[0]).toMatchObject({ msgId: sent.msgId, ts: sent.ts, contactId: sender.pub.slice(0, 12) });
+    }
+    await holder.page.locator('#b-msg-settings').click();
+    await expect(count).toHaveText(/: 0$/);
+
+    // A carrier cannot confirm delivery. Once A and C meet again, C
+    // should acknowledge both originals without creating another copy.
+    sender.page = await sender.context.newPage();
+    await sender.page.goto(releaseServer.url);
+    await selectRecipient();
+    const ids = [first.msgId, second.msgId];
+    const confirmed = async () => (await readMessages(sender.page)).filter(m => ids.includes(m.msgId) && m.ack).length;
+    expect(await confirmed()).toBe(0);
+    for (const { page } of [sender, recipient]) {
+      await page.locator('#msg-input').fill('/rendezvous');
+      await page.locator('#msg-input').press('Enter');
+    }
+    await connect(sender, recipient);
+    await expect.poll(confirmed, { timeout: 15_000 }).toBe(2);
+    const history = await readMessages(recipient.page);
+    for (const sent of [first, second]) {
+      expect(history.filter(m => m.text === sent.text).map(m => m.msgId)).toEqual([sent.msgId]);
+    }
+    expect(apiCalls).toEqual([]);
+  } finally {
+    await Promise.all(contexts.map(context => context.close()));
   }
 });
