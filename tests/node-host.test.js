@@ -15,6 +15,7 @@
 // per-IP request counts far under the router's per-minute limits.
 import { describe, it, expect, beforeEach, beforeAll, afterAll } from 'vitest';
 import http from 'node:http';
+import { createConnection } from 'node:net';
 import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -466,6 +467,30 @@ describe('node host — request body size cap (OOM DoS guard)', () => {
     expect(body.code).toBe('BODY_TOO_LARGE');
     expect(body.max).toBe(6 * 1024 * 1024);
     await host.close();
+  });
+
+  it('sends a complete 413 and closes even if a rejected backup upload stalls', async () => {
+    const host = await boot(join(tmp, 'body-limit-stall.db'));
+    const socket = createConnection(host.port, '127.0.0.1');
+    const max = 6 * 1024 * 1024;
+    try {
+      // Send only a prefix. Leave the write side open until the server closes.
+      socket.write([
+        'POST /api/backup/simple-upload HTTP/1.1',
+        'Host: localhost',
+        'Content-Length: ' + (max + 1),
+        '', 'prefix',
+      ].join('\r\n'));
+      let response = '';
+      for await (const chunk of socket) response += chunk.toString();
+      const [headers, body] = response.split('\r\n\r\n');
+      expect(headers).toMatch(/^HTTP\/1\.1 413 /);
+      expect(headers).toContain('Content-Length: ' + Buffer.byteLength(body));
+      expect(JSON.parse(body)).toMatchObject({ code: 'BODY_TOO_LARGE', max });
+    } finally {
+      socket.destroy();
+      await host.close();
+    }
   });
 });
 

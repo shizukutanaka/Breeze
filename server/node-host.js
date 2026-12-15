@@ -127,6 +127,7 @@ const UPGRADE_KEEP = new Set([
 // made cloud backup fail at this boundary for every Node-hosted relay.
 const MAX_BODY_BYTES = 524288;
 const MAX_BACKUP_BODY_BYTES = 6 * 1024 * 1024;
+const REJECT_DRAIN_MS = 1000;
 const BACKUP_UPLOAD_PATHS = new Set(['/api/backup/upload', '/api/backup/simple-upload']);
 
 async function toFetchRequest(req, { trustProxy, forUpgrade = false }) {
@@ -156,7 +157,7 @@ async function toFetchRequest(req, { trustProxy, forUpgrade = false }) {
     }
     const chunks = [];
     let total = 0;
-    for await (const chunk of req) {
+    for await (const chunk of req.iterator({ destroyOnReturn: false })) {
       total += chunk.length;
       if (total > maxBodyBytes) {
         const err = new Error('Request too large');
@@ -196,6 +197,27 @@ async function writeFetchResponse(res, response) {
   } catch { /* client went away mid-body; nothing left to salvage */ }
 }
 
+function rejectLargeBody(req, res, max) {
+  // Send a complete 413 immediately. Ending the response also closes the
+  // socket, which can reset an in-flight upload before the client reads it.
+  const body = JSON.stringify({ error: 'Request too large', code: 'BODY_TOO_LARGE', max });
+  res.writeHead(413, {
+    'Content-Type': 'application/json',
+    'Content-Length': Buffer.byteLength(body),
+    'Connection': 'close',
+  });
+  if (req.complete || req.destroyed) return res.end(body);
+  res.write(body);
+  // Discard pending bytes without buffering or waiting on a stalled sender.
+  const timer = setTimeout(() => res.end(), REJECT_DRAIN_MS);
+  res.once('close', () => clearTimeout(timer));
+  req.once('end', () => {
+    clearTimeout(timer);
+    if (!res.writableEnded) res.end();
+  });
+  req.resume();
+}
+
 export function createRelayServer({ env, trustProxy = false } = {}) {
   if (!env) throw new Error('createRelayServer: env is required (see buildRelayEnv)');
 
@@ -205,16 +227,8 @@ export function createRelayServer({ env, trustProxy = false } = {}) {
       const response = await worker.fetch(request, env);
       await writeFetchResponse(res, response);
     })().catch((e) => {
-      if (e?.code === 'BODY_TOO_LARGE') {
-        if (!res.headersSent) {
-          res.writeHead(413, {
-            'Content-Type': 'application/json',
-            'Connection': 'close',
-          });
-        }
-        res.end(JSON.stringify({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: e.maxBytes ?? MAX_BODY_BYTES }));
-        req.resume();
-        return;
+      if (e?.code === 'BODY_TOO_LARGE' && !res.headersSent) {
+        return rejectLargeBody(req, res, e.maxBytes ?? MAX_BODY_BYTES);
       }
       console.error('[relay] request failed:', e?.message ?? e);
       if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
