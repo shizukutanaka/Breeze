@@ -67,6 +67,15 @@ describe('message requests consent boundary', () => {
     expect(w.state().blocked).toHaveLength(0);
   });
 
+  it('persists requester and accepted-contact names without splitting a surrogate pair', async () => {
+    const w = world(), long = 'x'.repeat(63) + '\u{1F600}' + 'tail';
+    await w.requests.admit(envelope(1, { fromName: long }));
+    expect(w.state().entries[0].name).toBe('x'.repeat(63));
+    expect(w.state().entries[0].name.isWellFormed()).toBe(true);
+    await w.requests.act(pub(1), 'accept');
+    expect((await w.D.get('contacts', pub(1).slice(0, 12))).name).toBe('x'.repeat(63));
+  });
+
   it('quarantines legacy P-256 identities as well as X25519 identities', async () => {
     const w = world(), legacy = Buffer.alloc(65, 8).toString('base64');
     expect(await w.requests.admit(envelope(1, { from: legacy.slice(0, 12), fromPub: legacy }))).toBe(false);

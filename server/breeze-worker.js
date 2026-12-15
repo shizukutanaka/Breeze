@@ -1760,14 +1760,14 @@ async function handleMsgSend(body, ip, env, request) {
     return json({ error: 'Mailbox deposit rate limited', code: 'MAILBOX_RATE_LIMITED', retryAfter: gate.retryAfterSec }, 429, request);
   }
   const safePub  = typeof fromPub  === 'string' ? fromPub.slice(0, 200)  : undefined;
-  const safeName = typeof fromName === 'string' ? fromName.slice(0, 64)  : undefined;
+  const safeName = typeof fromName === 'string' ? sliceNoSplit(fromName, 64)  : undefined;
   const msg = { from, fromPub: safePub, fromName: safeName, payload, ts: ts || Date.now() };
   // Multi-device self-sync markers pass through opaquely (validated client-side against the
   // signature-verified device registry; the relay only ferries them).
   if (body.selfSync === true && typeof body.sfFor === 'string') {
     msg.selfSync = true; msg.sfFor = body.sfFor.slice(0, 64);
     if (typeof body.sfPub === 'string') msg.sfPub = body.sfPub.slice(0, 200);
-    if (typeof body.sfName === 'string') msg.sfName = body.sfName.slice(0, 64);
+    if (typeof body.sfName === 'string') msg.sfName = sliceNoSplit(body.sfName, 64);
   }
   // Multi-device sender attribution: a secondary device names its account root; the recipient
   // verifies the claim against the root-signed device registry (relay just ferries it).

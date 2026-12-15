@@ -32,6 +32,7 @@ import worker from '../_worker.js';
 import { makeEnv } from './helpers/mockKV.js';
 import { loadOrCreateRelayIdentity } from '../server/relay-identity.js';
 
+globalThis.sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
 globalThis._deviceRevocation = { allowed: async () => null, admit: async () => true, wrap: async body => body, unwrap: async body => body, targets: async () => null };
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 const ROOT = path.resolve(__dirname, '..');

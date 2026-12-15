@@ -149,6 +149,14 @@ describe('history tools factory', () => {
     expect(showToast).toHaveBeenLastCalledWith('toastImported|0|' + source, 'success');
   });
 
+  it('stores imported sender names without splitting a surrogate pair at the cap', async () => {
+    const sender = 'x'.repeat(63) + '\u{1F600}' + 'tail';
+    await tools.importChat(file('2024/01/15 Mon\n14:23\t' + sender + '\tHello!'));
+    const imported = records.messages.find(m => m.imported);
+    expect(imported.senderName).toBe('x'.repeat(63));
+    expect(imported.senderName.isWellFormed()).toBe(true);
+  });
+
   it('reads reassigned contact, name and alias bindings at call time', async () => {
     state.contact = { id: 'bob', name: 'Bob' };
     state.name = 'New Me'; state.alias = 'newalias';

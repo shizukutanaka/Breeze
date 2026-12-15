@@ -52,6 +52,7 @@ import { loadOrCreateRelayIdentity, relayFingerprint } from '../server/relay-ide
 import { createRatchet } from '../src/crypto/ratchet.js';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
+globalThis.sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
 const ROOT = path.resolve(__dirname, '..');
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 

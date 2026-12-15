@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import {
   HISTORY_CHUNK_MAX, HISTORY_MAX_CHUNKS,
   chunkHistoryRecords, parseHistoryChunk, historyRecordOk,
-  planHistoryImport, canonicalHistory,
+  planHistoryImport, canonicalHistory, historyGroup,
 } from '../src/app/history-sync.js';
 
 const CID = 'contact-abc';
@@ -130,5 +130,25 @@ describe('byte-identity round trip (the step completion condition)', () => {
     // 200K chars of plaintext base64-expands to ~267K in the deposit —
     // comfortably below the worker's 512KB envelope limit.
     expect(HISTORY_CHUNK_MAX).toBeLessThanOrEqual(200000);
+  });
+});
+
+
+describe('historyGroup surrogate-safe names', () => {
+  const pubB64 = Buffer.alloc(32, 9).toString('base64');
+  const base = { id: 'g_hist', isGroup: true, members: [{ id: pubB64.slice(0, 12), pubB64, name: 'member' }] };
+  it('drops a dangling surrogate half in group and member names at the cap', () => {
+    const boundary = 'x'.repeat(63) + '\u{1F600}' + 'tail';
+    const out = historyGroup({ ...base, name: boundary, members: [{ ...base.members[0], name: boundary }] });
+    expect(out.name).toBe('x'.repeat(63));
+    expect(out.members[0].name).toBe('x'.repeat(63));
+    expect(out.name.isWellFormed()).toBe(true);
+    expect(out.members[0].name.isWellFormed()).toBe(true);
+  });
+  it('keeps an astral character that fits exactly within the cap', () => {
+    const exact = 'x'.repeat(62) + '\u{1F600}';
+    const out = historyGroup({ ...base, name: exact, members: [{ ...base.members[0], name: exact }] });
+    expect(out.name).toBe(exact);
+    expect(out.members[0].name).toBe(exact);
   });
 });

@@ -108,7 +108,7 @@ function buildClient({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs 
   const verifySignature = verifyFn(true, () => {});
   const step5Fn = new Function(
     'API', '_H', 'fetchT', 'postAPIRaw', 'verifySignature', '_settings', 'saveSettings',
-    'showToast', 'announceToSR', 'auditLog', '_dbg', 't', '_relayPinGate',
+    'showToast', 'announceToSR', 'auditLog', '_dbg', 't', '_relayPinGate', 'sliceNoSplit',
     'location', '_closeRelayWs', 'showPrompt', 'showConfirm', 'authFields', 'myId',
     'checkAndReplenishPreKeys', 'maybeStartMailboxWs',
     `let _lastPreKeyCheck = 0;
@@ -125,6 +125,7 @@ function buildClient({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs 
     () => {},
     (key, ...args) => key + (args.length ? ':' + args.join(',') : ''),
     gate._relayPinGate,
+    (value, max) => { const out = value.slice(0, max); return out.length && out.charCodeAt(out.length - 1) >= 0xD800 && out.charCodeAt(out.length - 1) <= 0xDBFF ? out.slice(0, -1) : out; },
     { origin },
     (url) => { calls.closedWs.push(url); },
     stubs.showPrompt || (async () => null),
@@ -212,6 +213,17 @@ describe('resolver + settings shape', () => {
     expect(list[0]).toEqual({ url: ORIGIN, pin: idA.publicKey, label: 'home' });
     expect(c.relayApiBase(list[0])).toBe(API);
     expect(c.relayApiBase({ url: B_ORIGIN, pin: '', label: '' })).toBe(B_API);
+  });
+
+  it('stores and reads relay labels without splitting a surrogate pair at the cap', async () => {
+    const idA = freshIdentity(); const idB = freshIdentity();
+    const { fetchT } = makeFetchT([{ prefix: API, env: envWith(idA) }, { prefix: B_API, env: envWith(idB) }]);
+    const settings = {};
+    const c = buildClient({ fetchT, settings });
+    await c.addHomeRelay({ url: B_ORIGIN, pin: idB.publicKey, label: 'x'.repeat(63) + '\u{1F600}' + 'tail' });
+    expect(settings.relays[0].label).toBe('x'.repeat(63));
+    expect(settings.relays[0].label.isWellFormed()).toBe(true);
+    expect(c.homeRelays().find(r => r.url === B_ORIGIN).label).toBe('x'.repeat(63));
   });
 
   it('attestNewRelay classifies: ok + fingerprint / keyless / invalid / self / duplicate', async () => {

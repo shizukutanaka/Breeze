@@ -1,5 +1,10 @@
 import { safeName } from './lookalike-names.js';
 
+function sliceNoSplit(s, n) {
+  const o = s.slice(0, n);
+  return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o;
+}
+
 // Breeze — group creation flows (moved out of index.html in the
 // stage 5 step 4 line-budget pass; behavior unchanged).
 // createGroup: pick members from the contact list by number, enforce
@@ -208,7 +213,7 @@ export function createGroupCreate(D) {
         }
       } else {
         await D.dbPut('contacts', {
-          id: groupId, name: typeof data.name === 'string' ? data.name.slice(0, 64) : 'Group',
+          id: groupId, name: typeof data.name === 'string' ? sliceNoSplit(data.name, 64) : 'Group',
           isGroup: true, joinToken: token,
           members: safeMemberList(data.members),
           ...(typeof data.creatorId === 'string' && data.creatorId ? { relayCreatorId: data.creatorId } : {}),
@@ -255,7 +260,7 @@ export function safeMemberList(raw, max = 1000) { // max tracks CONFIG.GROUP_MAX
     .map(m => (m && typeof m === 'object') ? {
       id: typeof m.id === 'string' ? m.id.slice(0, 128) : '',
       pubB64: typeof m.pub === 'string' ? m.pub.slice(0, 200) : (typeof m.pubB64 === 'string' ? m.pubB64.slice(0, 200) : ''),
-      name: typeof m.name === 'string' ? m.name.slice(0, 64) : 'Member',
+      name: typeof m.name === 'string' ? sliceNoSplit(m.name, 64) : 'Member',
       caps: Array.isArray(m.caps) ? m.caps.filter(c => typeof c === 'string').slice(0, 20).map(c => String(c).slice(0, 32)) : undefined,
     } : { id: '', pubB64: '', name: 'Member' })
     .filter(m => m.id && /^[A-Za-z0-9+/=]{12,200}$/.test(m.pubB64) && m.pubB64.slice(0, 12) === m.id)

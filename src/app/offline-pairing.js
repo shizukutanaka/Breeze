@@ -7,7 +7,8 @@ const fail = () => { throw new Error('opInvalid'); };
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const unb64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
 const nonce = () => b64(crypto.getRandomValues(new Uint8Array(16))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const cleanName = value => String(value).replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, 64);
+const sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
+const cleanName = value => sliceNoSplit(String(value).replace(/[\u0000-\u001f\u007f<>]/g, ''), 64);
 const keys = (value, expected) => value && canonical(Object.keys(value).sort()) === canonical(expected.sort());
 
 async function transform(bytes, compress) {

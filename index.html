@@ -4813,7 +4813,7 @@ async function initMessenger(dbName) {
       if (!url || seen.has(url)) continue;
       seen.add(url);
       const pin = typeof e.pin === 'string' ? e.pin : '';
-      const label = typeof e.label === 'string' ? e.label.slice(0, 64) : '';
+      const label = typeof e.label === 'string' ? sliceNoSplit(e.label, 64) : '';
       if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ !== true && url === origin) { if (pin && !originPin) originPin = pin; originLabel = label; continue; }
       added.push({ url, pin, label });
     }
@@ -5090,7 +5090,7 @@ async function initMessenger(dbName) {
   async function addHomeRelay(entry) {
     const list = (Array.isArray(_settings.relays) ? _settings.relays : [])
       .filter(e => e && _normalizeRelayUrl(e.url) !== entry.url);
-    list.push({ url: entry.url, pin: entry.pin, label: typeof entry.label === 'string' ? entry.label.slice(0, 64) : '' });
+    list.push({ url: entry.url, pin: entry.pin, label: typeof entry.label === 'string' ? sliceNoSplit(entry.label, 64) : '' });
     _settings.relays = list;
     await saveSettings();
     // The add-flow just verified this relay end to end — that IS
@@ -8403,7 +8403,7 @@ async function initMessenger(dbName) {
     // the handle is set later via /alias. The phrase mode's name comes
     // from the same field; phrase restore collects its own name/alias
     // in the restore dialog (src/app/backup.js).
-    const name = _DOM.get('msg-name-random')?.value.trim().slice(0, 64) || 'Anonymous';
+    const name = sliceNoSplit(_DOM.get('msg-name-random')?.value.trim() || '', 64) || 'Anonymous';
     const alias = '';
     // Recovery plan step 3: createIdentity returns false when the user
     // cancels at the recovery-phrase step (or derivation failed) — stay on
@@ -8715,7 +8715,7 @@ async function initMessenger(dbName) {
         }
         return existing;
       }
-      const safeName = typeof name === 'string' ? name.slice(0, 64) : 'Contact';
+      const safeName = typeof name === 'string' ? sliceNoSplit(name, 64) : 'Contact';
       globalThis.__breezeMock?.api?.()?.registerContact(safePub);
       const record = { id, pubB64: safePub, name: safeName, addedAt: Date.now(), unread: 0, ...(home.length ? { home } : {}), ...(alias ? { alias } : {}) };
       await dbPut('contacts', record);
@@ -11583,7 +11583,7 @@ async function initMessenger(dbName) {
     // Cap peer-supplied display name at the relay limit (64 chars). The relay path already
     // enforces this via sanitizeString(name, 64); the P2P group path (msg.name || contact.name
     // at line 10109) does not go through the relay, so guard here to keep IDB clean.
-    if (typeof msg.fromName === 'string' && msg.fromName.length > 64) msg = { ...msg, fromName: msg.fromName.slice(0, 64) };
+    if (typeof msg.fromName === 'string' && msg.fromName.length > 64) msg = { ...msg, fromName: sliceNoSplit(msg.fromName, 64) };
     // Cap peer-supplied replyTo fields before IDB storage (display already caps at render time
     // but unbounded writes bloat the messages store; no server-side check on the P2P path).
     if (msg.replyTo && typeof msg.replyTo === 'object') {
@@ -11663,7 +11663,7 @@ async function initMessenger(dbName) {
           // Conversation unknown on this device: create it from the sibling's data. Safe —
           // the sender was just verified against the signed device registry (it IS my other
           // device), and sfPub must be consistent with the sfFor id it claims to name.
-          await addContact(msg.sfPub, typeof msg.sfName === 'string' ? msg.sfName.slice(0, 64) : t('unknown'));
+          await addContact(msg.sfPub, typeof msg.sfName === 'string' ? sliceNoSplit(msg.sfName, 64) : t('unknown'));
           target = await dbGet('contacts', msg.sfFor);
         }
         if (!target) return; // still unknown (group sync or malformed) — nothing to attach to
@@ -11835,7 +11835,7 @@ async function initMessenger(dbName) {
         // this check a contact's invite could occupy another person's contact id: addContact
         // then sees an existing record and never adds them, and that id opens a fake group.
         const inviteGroupId = typeof invite.groupId === 'string' && /^g_[A-Za-z0-9_-]{1,62}$/.test(invite.groupId) ? invite.groupId : null;
-        const inviteName = typeof invite.name === 'string' ? invite.name.slice(0, 64) : 'Group';
+        const inviteName = typeof invite.name === 'string' ? sliceNoSplit(invite.name, 64) : 'Group';
         // Member entries are (id, pubB64) bindings used for fan-out encryption — enforce
         // id === pubB64.slice(0,12), otherwise a crafted invite can bind a victim member's
         // id to an attacker-controlled pub and every group message encrypts to the attacker.
@@ -11844,7 +11844,7 @@ async function initMessenger(dbName) {
                        typeof m.pubB64 === 'string' && m.pubB64.length <= 128 &&
                        m.pubB64.slice(0, 12) === m.id)
           .slice(0, CONFIG.GROUP_MAX)
-          .map(m => ({ id: m.id, pubB64: m.pubB64, name: typeof m.name === 'string' ? m.name.slice(0, 64) : '',
+          .map(m => ({ id: m.id, pubB64: m.pubB64, name: typeof m.name === 'string' ? sliceNoSplit(m.name, 64) : '',
                        ...(Array.isArray(m.caps) ? { caps: m.caps.filter(c => typeof c === 'string').slice(0, 20).map(c => c.slice(0, 32)) } : {}) }));
         if (invite.type === 'group_invite' && inviteGroupId && !(await dbGet('contacts', inviteGroupId))) {
           if (!await _groupProtection.invited(invite, msg.fromPub || (await dbGet('contacts', msg.from))?.pubB64)) return;

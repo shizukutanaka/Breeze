@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createServerHints } from '../src/app/server-hints.js';
 
+globalThis.sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
 const ROOT = path.resolve(__dirname, '..');
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const ORIGIN = 'https://distribution.example';

@@ -81,7 +81,7 @@ describe('random start — wiring', () => {
 
   it('every mode reads the one name field, defaults like the form, and claims no alias', () => {
     const fn = sliceBetween('async function _runSetupCreate(disposable', 'if (!await createIdentity(name, alias, disposable)) return;');
-    expect(fn).toContain("_DOM.get('msg-name-random')?.value.trim().slice(0, 64) || 'Anonymous'");
+    expect(fn).toContain("sliceNoSplit(_DOM.get('msg-name-random')?.value.trim() || '', 64) || 'Anonymous'");
     expect(fn).toContain("const alias = '';");
     expect(fn).not.toContain('msg-alias');
     // (The slice ends AT the shared `await createIdentity(name, alias,
