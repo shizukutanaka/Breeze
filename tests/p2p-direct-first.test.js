@@ -110,7 +110,8 @@ const PUB1 = 'PUB1PUB1PUB1';
 const PUB2 = 'PUB2PUB2PUB2';
 
 function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryPending = false,
-  storedContact = activeContact, permit = true, relayAck = false, encryptGroup = async () => 'GROUP-CT' }) {
+  storedContact = activeContact, permit = true, relayAck = false, keyAck = true, offline = false, encryptGroup = async () => 'GROUP-CT' }) {
+  const keyDeposits = new Set();
   const calls = { deposits: [], fanOut: 0, outbox: [], stats: [], status: [], dcSent: [], skDist: [], saved: [], copies: [] };
   const input = { value: 'hello world' };
   const sendBtn = { disabled: false, classList: { add() {}, remove() {} } };
@@ -120,7 +121,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     '_drafts', '_persistDrafts', '_replyDrafts', '_persistReplyDrafts', 'appendMsg', 'playSendSound', 'haptic',
     'correctedNow', '_lastSendTs', 'myId', 'myName', 'myPubB64',
     'dbPut', 'dbGet', 'isGroupAdmin', '_isSecondaryDevice',
-    'distributeSenderKey', 'encryptGroupMsg', 'encryptFor', 'API', 'postAPIRaw',
+    '_skDist', '_isOffline', 'distributeSenderKey', 'encryptGroupMsg', 'encryptFor', 'API', 'postAPIRaw',
     '_signingKey', 'signMessage', '_signingPubB64', '_rateLimiter', 'timingDelay',
     'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts', '_outbox', 'flushOutbox',
     'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule', '_contactVerify',
@@ -140,7 +141,8 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     () => TS, 0, 'meId00000001', 'Me', 'MEPUBMEPUBME',
     async (store, row) => { if (store === 'messages') calls.saved.push(row); return true; },
     async store => store === 'contacts' ? structuredClone(storedContact) : null, () => false, false,
-    async (gid, pub, force) => { calls.skDist.push({ pub, force }); },
+    keyDeposits, offline,
+    async (gid, pub, force) => { calls.skDist.push({ pub, force }); if (keyAck) keyDeposits.add(gid + ':' + pub); },
     encryptGroup,
     async (_text, _pub, frank) => { if (auxiliaryPending) { frank.frankId = 'fi'; frank.commitment = 'cm'; } return 'CT-1TO1'; },
     'https://relay.test', () => auxiliaryPending ? new Promise(() => {}) : Promise.resolve({ ok: true }),
@@ -247,12 +249,20 @@ describe('group text confirmation and retry', () => {
 
   it.each([
     ['missing relay ACK', {}],
+    ['missing sender-key ACK even if the ciphertext would be accepted', { keyAck: false, relayAck: true }],
     ['no other members', { storedContact: { ...group, members: [] } }],
     ['encryption failure', { encryptGroup: async () => { throw Error('unavailable'); } }],
   ])('retains one retryable message on %s', async (_, opts) => {
     const { sendMessage, calls } = buildSendMessage({ activeContact: group, ...opts });
     await sendMessage();
     expect(calls.saved).toMatchObject([{ ...record, text: 'hello world' }]);
+    expect(calls.status).toEqual([{ ts: TS, status: 'failed' }]);
+  });
+
+  it('still queues offline group text behind its key without declaring success', async () => {
+    const { sendMessage, calls } = buildSendMessage({ activeContact: group, keyAck: false, offline: true });
+    await sendMessage();
+    expect(calls.deposits).toMatchObject([{ to: 'one', requireAck: true }]);
     expect(calls.status).toEqual([{ ts: TS, status: 'failed' }]);
   });
 

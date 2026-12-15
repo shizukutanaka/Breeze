@@ -8,10 +8,11 @@ function harness({ relays = [false], direct = false, encrypt = async () => 'ciph
   const rows = new Map(), appended = [], toasts = [], statuses = [];
   const contact = { id: 'group', isGroup: true, members: relays.map((_, i) => ({ id: 'member' + i, pubB64: 'pub' + i })) };
   const relaySend = vi.fn(async id => relays[Number(id.slice(6))]);
-  const distributeSenderKey = vi.fn(async () => {});
+  const _skDist = new Set();
+  const distributeSenderKey = vi.fn(async (gid, pub) => _skDist.add(gid + ':' + pub));
   const deps = { myId: 'alice', myPubB64: 'alice-pub', myName: 'Alice', _expiryModule: null, _groupLive: null,
     _isSecondaryDevice: false, peers: direct ? { pub0: { connected: true, dc: { readyState: 'open', send: vi.fn() } } } : {},
-    distributeSenderKey, encryptGroupMsg: encrypt, _groupAuthor: { sign: async () => ({}) },
+    distributeSenderKey, _skDist, _isOffline: false, encryptGroupMsg: encrypt, _groupAuthor: { sign: async () => ({}) },
     _dbg: vi.fn(), _poolMap: async (xs, n, fn) => Promise.all(xs.map(fn)), relaySend,
     _directAck: { expect: () => Promise.resolve(true) }, CONFIG: { PROTOCOL_VERSION: 5 }, _p2pDirectStat: vi.fn(), updateMsgStatus: vi.fn(),
   };
@@ -42,7 +43,15 @@ describe('confirmed group file handoff', () => {
     expect([...h.rows.values()][0]).toMatchObject({ failed: false, dep: true }); expect(h.relaySend).toHaveBeenCalledTimes(2);
   });
   it('accepts a direct persistence ACK without a relay deposit', async () => {
-    const h = harness({ direct: true }); expect(await h.send()).toBe(true); expect(h.relaySend).not.toHaveBeenCalled();
+    const h = harness({ direct: true });
+    h.distributeSenderKey.mockResolvedValue(undefined);
+    expect(await h.send()).toBe(true); expect(h.relaySend).not.toHaveBeenCalled();
+  });
+  it('only deposits to the member whose sender key was confirmed', async () => {
+    const h = harness({ relays: [true, true] });
+    h.distributeSenderKey.mockResolvedValueOnce(undefined);
+    expect(await h.send()).toBe(true);
+    expect(h.relaySend.mock.calls.map(([id]) => id)).toEqual(['member1']);
   });
   it('does not report success for an empty group', async () => {
     const h = harness({ relays: [] }); expect(await h.send()).toBe(false); expect(h.statuses).toEqual(['failed']);

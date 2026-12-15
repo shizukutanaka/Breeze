@@ -7101,7 +7101,9 @@ async function initMessenger(dbName) {
       const w = waits.get(m.id);
       if (w) { acked = await w; _p2pDirectStat(acked ? 'directAck' : 'directNoAck'); if (acked) updateMsgStatus(ts, 'delivered', contact.id, msgId); }
       if (acked) confirmed = true;
-      else owed.push(m);
+      // Strict-mode encryption can retry key distribution. Check after it, but
+      // preserve the offline queue and accept a peer's direct persistence ACK.
+      else if (!requireAck || cached || _isOffline || _skDist.has(contact.id + ':' + m.pubB64.slice(0, 12))) owed.push(m);
     }
     await _poolMap(owed, 8, async (m) => {
       try { if (canSend && !canSend()) return; if (await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, replyTo, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, requireAck, canSend)) confirmed = true; } catch(e) { _dbg(e); }
@@ -8029,6 +8031,8 @@ async function initMessenger(dbName) {
       const dkey = groupId + ':' + memberId;
       const rec = _skDist.get(dkey);
       if (!force && rec && rec.epoch === sk.epoch && rec.count < CONFIG.SK_REDIST_EVERY && (!rosterSize || rec.roster === rosterSize)) { rec.count++; return rec.wire; }
+      // Even a forced refresh must remain due if the relay only queued or refused it.
+      _skDist.delete(dkey);
       const skPayload = (CONFIG.GROUP_RATCHET_V5 && sk.v === 5)
         ? { type: 'sender_key', groupId, chainKey: sk.chainKey, counter: sk.counter, epoch: sk.epoch, v: 5 }
         : { type: 'sender_key', groupId, key: sk.raw, epoch: sk.epoch };
@@ -8036,7 +8040,7 @@ async function initMessenger(dbName) {
       const encrypted = await encryptFor(JSON.stringify(skPayload), memberPubB64);
       if (!encrypted) { _dbg(null, 'encrypt failed'); return; }
       const wire = { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) };
-      await relaySend(memberId, wire, memberPubB64);
+      if (!await relaySend(memberId, wire, memberPubB64, undefined, true)) return;
       _skDist.set(dkey, { epoch: sk.epoch, count: 0, roster: rosterSize || rec?.roster || 0, wire });
       return wire;
     } catch(_e) { _dbg(_e, 'distributeSenderKey'); }

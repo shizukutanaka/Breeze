@@ -60,7 +60,7 @@ describe('planLiveTargets — which extra mailboxes a group send deposits into',
 
 function harness({ devices = {}, ownDevices = [], secondary = false, epoch = 7 } = {}) {
   const deposits = [];
-  const state = { epoch };
+  const state = { epoch, unconfirmed: new Set() };
   const D = {
     devicesFor: async (m) => devices[m.id] || [m.pubB64],
     myOtherDevices: async () => ownDevices,
@@ -68,7 +68,10 @@ function harness({ devices = {}, ownDevices = [], secondary = false, epoch = 7 }
     myRootPub: () => B.pubB64,
     myId: () => (secondary ? DEV_B1 : B.pubB64).slice(0, 12),
     myName: () => 'Me',
-    relaySend: async (to, payload, sealPub) => { deposits.push({ to, payload, sealPub }); },
+    relaySend: async (to, payload, sealPub, hint, requireAck) => {
+      deposits.push({ to, payload, sealPub, requireAck });
+      return !state.unconfirmed.has(sealPub);
+    },
     encryptFor: async (text, pub) => 'ENC[' + pub + '](' + text + ')',
     getSenderKey: async () => ({ v: 5, chainKey: 'CK', counter: 12, epoch: state.epoch }),
     groupRatchetV5: () => true,
@@ -108,6 +111,18 @@ describe('depositCopies — the identical ciphertext lands in device mailboxes',
 });
 
 describe('distributeKey — sender keys reach member devices on the root cadence', () => {
+  it('retries only the unconfirmed device and then resumes its cadence', async () => {
+    const sibling = 'DEVAX0000002';
+    const { live, deposits, state } = harness({ devices: { [A.id]: [DEV_A1, sibling] } });
+    state.unconfirmed.add(DEV_A1);
+    await live.distributeKey('g1', A);
+    state.unconfirmed.clear();
+    await live.distributeKey('g1', A);
+    await live.distributeKey('g1', A);
+    expect(deposits.map(d => d.sealPub)).toEqual([DEV_A1, sibling, DEV_A1]);
+    expect(deposits.every(d => d.requireAck)).toBe(true);
+  });
+
   it('first sight distributes to every device; the window then suppresses repeats', async () => {
     const DEV_A2 = 'DEVAX0000002';
     const { live, deposits, state } = harness({ devices: { [A.id]: [A.pubB64, DEV_A1, DEV_A2] } });
@@ -145,6 +160,16 @@ describe('distributeKey — sender keys reach member devices on the root cadence
 });
 
 describe('distributeOwnKey — my key reaches my other devices', () => {
+  it('retries a failed forced refresh to my other device on the next send', async () => {
+    const { live, deposits, state } = harness({ ownDevices: [DEV_B1] });
+    await live.distributeOwnKey('g1', 2);
+    state.unconfirmed.add(DEV_B1);
+    await live.distributeOwnKey('g1', 2, true);
+    state.unconfirmed.clear();
+    await live.distributeOwnKey('g1', 2);
+    expect(deposits).toHaveLength(3);
+  });
+
   it('targets siblings only, never my own pub, with no acctRoot from a primary', async () => {
     const { live, deposits } = harness({ ownDevices: [DEV_B1] });
     await live.distributeOwnKey('g1', 2);
@@ -188,9 +213,9 @@ describe('wave 10 wiring', () => {
     expect(html).toContain("_groupLive?.depositEncrypted(m, JSON.stringify({ type: 'group_kick', groupId, kickedId, epoch }), { isGroupKick: true })");
   });
 
-  it('the root distribution is untouched (its cadence is behaviour-pinned elsewhere)', () => {
+  it('the root distribution requires a relay ACK', () => {
     expect(html).toContain("const wire = { to: memberId, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts: Date.now(), isSenderKey: true,");
-    expect(html).toContain('await relaySend(memberId, wire, memberPubB64);');
+    expect(html).toContain('await relaySend(memberId, wire, memberPubB64, undefined, true)');
   });
 
   it('a secondary accepts a sender-key distribution from its own root', () => {
