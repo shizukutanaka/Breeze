@@ -780,9 +780,7 @@ function kvMailboxStoreForKey(env, queueKey) {
         if (typeof envelope !== 'string' || !envelope) return { ok: false };
         const existing = await kvGet(env, queueKey);
         const { q: queue, hwm: queueHwm, rc: queueRc } = parseSealedQueue(existing);
-        const newTs = queue.length > 0 && Number.isFinite(queue[queue.length - 1].ts)
-          ? Math.max(Date.now(), queue[queue.length - 1].ts + 1)
-          : Date.now();
+        const newTs = nextSealedTimestamp(queue, queueHwm);
         const ackId = crypto.randomUUID().replace(/-/g, '');
         queue.push({ envelope, ts: newTs, ackId });
         const trimmed = capQueueBytes(queue.slice(-100), m => (typeof m.envelope === 'string' ? m.envelope.length : 0) + 128);
@@ -802,8 +800,7 @@ function kvMailboxStoreForKey(env, queueKey) {
           // newTs could re-enter with a ts equal to the racing
           // winner's, and an ack filtering on `m.ts > hwm` would then
           // delete this envelope unpolled (audit 2026-11-13 §2.3).
-          const tailTs = snap.q.length > 0 && Number.isFinite(snap.q[snap.q.length - 1].ts) ? snap.q[snap.q.length - 1].ts : 0;
-          const reTs = Math.max(newTs, tailTs + 1);
+          const reTs = nextSealedTimestamp(snap.q, snap.hwm, newTs);
           snap.q.push({ envelope, ts: reTs, ackId });
           const requeued = capQueueBytes(snap.q.slice(-100), (m) => (typeof m.envelope === 'string' ? m.envelope.length : 0) + 128);
           repairs++;
@@ -880,11 +877,10 @@ function kvMailboxStoreForKey(env, queueKey) {
     claimPoll: async (hwm, ttlSec, polledTail) => {
       const raw = await kvGet(env, queueKey);
       if (raw === null) return 0;
-      const { q, hwm: curHwm, rc } = parseSealedQueue(raw);
+      const { q, hwm: curHwm, rc, graceUntil: previous } = parseSealedQueue(raw);
       const newHwm = Number.isFinite(hwm) ? Math.max(curHwm || 0, hwm) : curHwm;
-      const ttl = sealedPollTtl(q, polledTail, ttlSec);
-      const graceUntil = polledTail !== undefined && ttl === ttlSec ? Date.now() + ttl * 1000 : undefined;
-      const ok = await kvPut(env, queueKey, sealedQueueValue(q, newHwm, 0, graceUntil), { expirationTtl: ttl });
+      const graceUntil = sealedPollDeadline(q, polledTail, ttlSec, previous);
+      const ok = await kvPut(env, queueKey, sealedQueueValue(q, newHwm, 0, graceUntil), { expirationTtl: sealedTtl(graceUntil) });
       return ok ? rc : null;
     },
     // KV has no compare-and-swap. Never rewrite a snapshot for an already
@@ -893,11 +889,8 @@ function kvMailboxStoreForKey(env, queueKey) {
       const raw = await kvGet(env, queueKey, true);
       const { kept, value, graceUntil } = await confirmSealed(raw, queueKey, ackIds);
       if (value === undefined) return kept;
-      // KV enforces a 60-second minimum. The value carries the exact
-      // deadline too, so even a late partial ACK cannot extend the grace.
-      const expirationTtl = graceUntil ? Math.max(TTL.MIN, Math.ceil((graceUntil - Date.now()) / 1000)) : TTL.WEEK;
       const ok = value === null ? await kvDel(env, queueKey)
-        : await kvPut(env, queueKey, value, { expirationTtl });
+        : await kvPut(env, queueKey, value, { expirationTtl: sealedTtl(graceUntil) });
       return ok ? kept : null;
     },
   };
@@ -1225,9 +1218,7 @@ export class MailboxCore {
       // so an entry sharing the last entry's millisecond would be acked
       // away unpolled (the handler-side bump this replaces raced across
       // isolates; here the tail read and the write are one step).
-      const ts = q.length > 0 && Number.isFinite(q[q.length - 1].ts)
-        ? Math.max(Date.now(), q[q.length - 1].ts + 1)
-        : Date.now();
+      const ts = nextSealedTimestamp(q, hwm);
       q.push({ envelope: env, ts, ackId: crypto.randomUUID().replace(/-/g, '') });
       const trimmed = capQueueBytes(q.slice(-100), m => (typeof m.envelope === 'string' ? m.envelope.length : 0) + 128);
       dropped = q.length - trimmed.length;
@@ -1297,11 +1288,10 @@ export class MailboxCore {
     const key = 'sealed:queue';
     const raw = await this._readLiveValue(key);
     if (raw === null) return { status: 200, body: { ok: true, claimed: 0 } };
-    const { q, hwm, rc } = parseSealedQueue(raw);
+    const { q, hwm, rc, graceUntil: previous } = parseSealedQueue(raw);
     const newHwm = Number.isFinite(body.hwm) ? Math.max(hwm || 0, body.hwm) : hwm;
-    const ttl = Number.isFinite(body.ttlSec) ? sealedPollTtl(q, body.polledTail, body.ttlSec) : null;
-    const exp = ttl !== null ? Date.now() + Math.max(ttl, 0) * 1000 : null;
-    const graceUntil = body.polledTail !== undefined && ttl === body.ttlSec ? exp : undefined;
+    const graceUntil = sealedPollDeadline(q, body.polledTail, body.ttlSec, previous);
+    const exp = graceUntil ?? (Number.isFinite(body.ttlSec) ? Date.now() + TTL.WEEK * 1000 : null);
     await st.put(key, { v: sealedQueueValue(q, newHwm, 0, graceUntil), exp });
     // The grace rewrite is a queue put; the put op wakes the mailbox's
     // sockets for the same reason — parity kept.
@@ -4943,11 +4933,24 @@ function sealedQueueValue(q, hwm, rc, graceUntil) {
   return JSON.stringify({ q, hwm: Number.isFinite(hwm) ? hwm : null, rc: Number.isFinite(rc) && rc > 0 ? Math.floor(rc) : null, graceUntil });
 }
 
-// An append between the poll read and claim must retain its normal lifetime.
-// Old rows have no ID, but every new append has one. Legacy polls omit the tail.
-function sealedPollTtl(q, polledTail, ttl) {
-  if (polledTail === undefined || (q.at(-1)?.ackId ?? null) === polledTail) return ttl;
-  return TTL.WEEK;
+// A scoped confirmation can remove the latest row before a legacy ACK
+// arrives. Its high-water mark still applies to the next deposit.
+function nextSealedTimestamp(q, hwm, now = Date.now()) {
+  const tail = q.at(-1)?.ts;
+  return Math.max(now, (hwm ?? 0) + 1, Number.isFinite(tail) ? tail + 1 : 0);
+}
+
+// A changed tail may mean a new deposit (no deadline) or a concurrent
+// confirmation (existing deadline). Preserve either until the next poll.
+function sealedPollDeadline(q, polledTail, ttl, previous) {
+  if (polledTail !== undefined && (q.at(-1)?.ackId ?? null) !== polledTail) return previous;
+  return Number.isFinite(ttl) ? Date.now() + Math.max(ttl, 0) * 1000 : undefined;
+}
+
+// KV enforces a 60-second minimum. The value carries the exact deadline
+// too, so even a late partial ACK cannot extend the grace.
+function sealedTtl(graceUntil) {
+  return graceUntil === undefined ? TTL.WEEK : Math.max(TTL.MIN, Math.ceil((graceUntil - Date.now()) / 1000));
 }
 
 function validAckIds(ids) {
@@ -5102,7 +5105,7 @@ async function handleSealedPoll(body, env, request) {
     if (!scoped) {
       for (const m of messages) if (Number.isFinite(m?.ts) && m.ts > hwm) hwm = m.ts;
     }
-    const tail = scoped ? (messages.at(-1)?.ackId ?? null) : undefined;
+    const tail = messages.at(-1)?.ackId ?? null;
     const claimed = await mb.claimPoll(hwm, TTL.MIN * 5, tail);
     if (typeof claimed === 'number') recoveredClaimed = claimed;
   }
@@ -5142,7 +5145,7 @@ async function handleSealedAck(body, env, request) {
   // kvDel/kvPut return false on a genuine KV API error (not on key-not-found, which is
   // idempotent); report failure so the client retries rather than believing it was cleared.
   const raw = await mb.readQueue();
-  const { q: queue, hwm: foldedHwm, rc } = parseSealedQueue(raw);
+  const { q: queue, hwm: foldedHwm, rc, graceUntil } = parseSealedQueue(raw);
   // D31: the mark normally rides inside the queue value. A bare-array
   // value (written before the fold) may still pair with a legacy :hwm
   // slot from a pre-fold poll — consult it only then; it expires within
@@ -5166,7 +5169,9 @@ async function handleSealedAck(body, env, request) {
     // D16 stage 1: the recovery count rides through the ack's rewrite —
     // a count a racing repair added after the poll's snapshot must
     // survive to be surfaced by the NEXT poll, not be zeroed here.
-    else ok = await mb.writeQueue(sealedQueueValue(remaining, null, rc), TTL.WEEK);
+    // Mark this legacy poll consumed. A duplicate ACK must not take the
+    // pre-HWM full-delete path while newer envelopes are still queued.
+    else ok = await mb.writeQueue(sealedQueueValue(remaining, 0, rc, graceUntil), sealedTtl(graceUntil));
     if (!ok) return json({ error: 'Failed to confirm delivery', code: 'ACK_FAILED' }, 500, request);
     return json({ ok: true, kept: remaining.length }, 200, request);
   }

@@ -99,7 +99,50 @@ describe.each([['KV', makeEnv], ['Durable Object', makeDOEnv]])('%s scoped seale
     const both = await poll(env);
     expect(both.messages).toHaveLength(2);
     await handleSealedAck({ id }, env, req({}));
+    // Retry the old ACK before the next poll can install a new marker.
+    await handleSealedAck({ id }, env, req({}));
     expect((await poll(env)).messages).toEqual([both.messages[1]]);
+  });
+
+  it('retains the grace deadline for partial confirmations across client versions', async () => {
+    const env = createEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    vi.useFakeTimers();
+    try {
+      await send(env, 'one');
+      await send(env, 'two');
+      const { messages } = await poll(env);
+      await handleSealedPoll({ id }, env, req({}));
+      vi.advanceTimersByTime(10000);
+      await ack(env, [messages[0].ackId]);
+      vi.advanceTimersByTime(290000);
+      expect((await poll(env)).messages).toEqual([]);
+
+      await send(env, 'old');
+      await handleSealedPoll({ id }, env, req({}));
+      await send(env, 'new');
+      await poll(env);
+      vi.advanceTimersByTime(10000);
+      await handleSealedAck({ id }, env, req({}));
+      expect(JSON.parse(await store.readQueue()).q.map(m => m.envelope)).toEqual(['new']);
+      vi.advanceTimersByTime(290000);
+      expect((await poll(env)).messages).toEqual([]);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('keeps a same-millisecond deposit after a scoped receipt removes the legacy high-water row', async () => {
+    const env = createEnv();
+    vi.useFakeTimers();
+    try {
+      await send(env, 'one');
+      await send(env, 'two');
+      await handleSealedPoll({ id }, env, req({}));
+      const { messages } = await poll(env);
+      await ack(env, [messages[1].ackId]);
+      await send(env, 'three');
+      await handleSealedAck({ id }, env, req({}));
+      expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['three']);
+    } finally { vi.useRealTimers(); }
   });
 
   it('preserves a racing deposit during the poll claim and ignores stale acknowledgements', async () => {
