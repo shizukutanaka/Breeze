@@ -180,6 +180,48 @@ describe.each([['KV', makeEnv], ['Durable Object', makeDOEnv]])('%s scoped seale
     expect((await poll(env)).messages).toEqual(messages);
     expect((await (await ack(env, ids)).json()).kept).toBe(1);
   });
+
+  it('retries a legacy confirmation with the original marker after a failed write', async () => {
+    const env = createEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    const legacy = [{ envelope: 'old', ts: 1 }, { envelope: 'new', ts: 2 }];
+    await store.writeQueue(JSON.stringify(legacy), 300);
+    await store.writeHwm('1', 300);
+    const storage = env.MAILBOX_DO?.instances.get(id).state.storage ?? env.KV;
+    vi.spyOn(storage, 'put').mockRejectedValueOnce(new Error('failed to commit'));
+    expect((await handleSealedAck({ id }, env, req({}))).status).toBe(500);
+    expect(await store.readHwm()).toBe('1');
+    expect((await handleSealedAck({ id }, env, req({}))).status).toBe(200);
+    expect(await store.readHwm()).toBeNull();
+    expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['new']);
+  });
+
+  it('withholds a legacy batch if the relay cannot record its confirmation boundary', async () => {
+    const env = createEnv();
+    await send(env, 'old');
+    const storage = env.MAILBOX_DO?.instances.get(id).state.storage ?? env.KV;
+    vi.spyOn(storage, 'put').mockRejectedValueOnce(new Error('failed to claim'));
+    const failed = await handleSealedPoll({ id }, env, req({}));
+    expect(failed.status).toBe(503);
+    expect((await failed.json()).messages).toBeUndefined();
+    expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['old']);
+  });
+
+  it('withholds a legacy batch cleared by another reader before the poll claim', async () => {
+    const env = createEnv();
+    await send(env, 'already confirmed');
+    const storage = env.MAILBOX_DO?.instances.get(id).state.storage ?? env.KV;
+    const queueKey = env.MAILBOX_DO ? 'sealed:queue' : 'sealed:' + id;
+    const get = storage.get.bind(storage);
+    vi.spyOn(storage, 'get').mockImplementation(async key => {
+      const snapshot = await get(key);
+      if (key === queueKey) await storage.delete(key);
+      return snapshot;
+    });
+    const result = await handleSealedPoll({ id }, env, req({}));
+    expect(result.status).toBe(503);
+    expect((await result.json()).messages).toBeUndefined();
+  });
 });
 
 it('serializes overlapping confirmations and a deposit in the same Durable Object', async () => {

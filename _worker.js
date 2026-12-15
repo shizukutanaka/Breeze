@@ -716,7 +716,7 @@ function capQueueBytes(items, sizeOf, maxBytes = 16 * 1024 * 1024) {
 //
 // The handlers above the seam are backend-agnostic. D16 stage 2
 // moved the append itself behind the seam as one composite op
-// (appendQueue, claimPoll and scoped acknowledge): on the DO
+// (appendQueue, claimPoll and acknowledge): on the DO
 // backend the op runs inside MailboxCore's
 // per-mailbox serialization and is exactly-once; the KV methods carry
 // the stage-1 read-back recovery the handlers used to run inline.
@@ -737,11 +737,41 @@ function mailboxStoreForKey(env, queueKey) {
     : kvMailboxStoreForKey(env, queueKey);
 }
 
+// Keep read-modify-write sections exclusive within one isolate and KV
+// binding. Never share I/O promises across Worker requests. Other isolates
+// can still race us, so KV also checks for visible changes and lost writes.
+const activeSealedUpdates = new WeakMap();
+async function kvSealedUpdate(kv, key, kind, operation) {
+  if (!kv) return null;
+  let mailboxes = activeSealedUpdates.get(kv);
+  if (!mailboxes) {
+    mailboxes = new Map();
+    activeSealedUpdates.set(kv, mailboxes);
+  }
+  // A cancelled request may never reach finally. Expire its marker so it
+  // cannot prevent later receipts for the lifetime of the isolate.
+  const previous = mailboxes.get(key);
+  const current = previous?.until > Date.now() ? previous : null;
+  // A poll can claim an already written deposit during its read-back.
+  // If a repair is needed it must incorporate that claim's marker.
+  if (current && !(kind === 'poll' && current.verifying && !current.polling)) return null;
+  const state = current || { count: 0, until: Date.now() + TTL.MIN * 1000 };
+  mailboxes.set(key, state);
+  if (kind === 'poll') state.polling = true;
+  state.count++;
+  try { return await operation(state); }
+  finally {
+    if (kind === 'poll') state.polling = false;
+    state.count--;
+    if (!state.count && mailboxes.get(key) === state) mailboxes.delete(key);
+  }
+}
+
 function kvMailboxStoreForKey(env, queueKey) {
   const hwmKey = `${queueKey}:hwm`;
   const droppedKey = `${queueKey}:dropped`;
   const kind = queueKey.slice(0, queueKey.indexOf(':'));
-  return {
+  const store = {
     queueKey,
     readQueue: () => kvGet(env, queueKey),
     writeQueue: (value, ttlSec) => kvPut(env, queueKey, value, { expirationTtl: ttlSec }),
@@ -766,20 +796,25 @@ function kvMailboxStoreForKey(env, queueKey) {
     // the handler fails honestly (STORE_UNCONFIRMED) instead of
     // answering a delivery that never landed; each repair bumps the
     // recovery count folded into the queue value, surfaced once by
-    // the recipient's next poll claim. The D31 hwm fold repair rides
-    // along: a poll that raced the write and recorded a higher hwm
-    // gets its mark restored from the read-back (monotonic — a stale
-    // read-back never lowers it). The plain family carries its own
+    // the recipient's next poll claim. A repair carries forward the
+    // latest poll mark. The plain family carries its own
     // read-back (identity is the server-assigned msg.id) and the
     // tail+hwm ts recompute. Best-effort with verified recovery, NOT
     // exactly-once — the DO tier's append op is the exactly-once one
     // (SECURITY.md states the tiers).
-    appendQueue: async (item, ttlSec) => {
+    appendQueue: async (item, ttlSec, update) => {
       if (kind === 'sealed') {
         const envelope = item?.envelope;
         if (typeof envelope !== 'string' || !envelope) return { ok: false };
-        const existing = await kvGet(env, queueKey);
+        // A failed read is not an empty mailbox. In particular a verification
+        // error cannot supply the base for a repair write.
+        let existing;
+        try { existing = await kvGet(env, queueKey, true); }
+        catch { return { ok: false }; }
         const { q: queue, hwm: queueHwm, rc: queueRc } = parseSealedQueue(existing);
+        // A previous attempt may have committed before its read-back failed.
+        const duplicate = queue.find(row => row.envelope === envelope);
+        if (duplicate) return { ok: true, duplicate: true, ts: duplicate.ts };
         const newTs = nextSealedTimestamp(queue, queueHwm);
         const ackId = crypto.randomUUID().replace(/-/g, '');
         queue.push({ envelope, ts: newTs, ackId });
@@ -793,9 +828,24 @@ function kvMailboxStoreForKey(env, queueKey) {
         if (!stored) return { ok: false };
         const mine = (m) => m && typeof m.envelope === 'string'
           && m.envelope.length === envelope.length && m.envelope === envelope;
-        let snap = parseSealedQueue(await kvGet(env, queueKey));
         let repairs = 0;
-        while (!snap.q.some(mine) && repairs < SEALED_MAX_REPAIRS) {
+        for (;;) {
+          let snap;
+          update.verifying = true;
+          try { snap = parseSealedQueue(await kvGet(env, queueKey, true)); }
+          catch { return { ok: false, unconfirmed: true }; }
+          finally { update.verifying = false; }
+          const found = snap.q.find(mine);
+          // A racing poll may have already installed a newer high-water
+          // mark and a short grace deadline. Leave its write intact.
+          if (found) return { ok: true, ts: found.ts };
+          if (update.polling || repairs >= SEALED_MAX_REPAIRS) return { ok: false, unconfirmed: true };
+          // The verification read could predate a poll's claim. Refresh
+          // under exclusive access before building a replacement queue.
+          try { snap = parseSealedQueue(await kvGet(env, queueKey, true)); }
+          catch { return { ok: false, unconfirmed: true }; }
+          const recovered = snap.q.find(mine);
+          if (recovered) return { ok: true, ts: recovered.ts };
           // Recompute the re-append ts from the CURRENT tail: reusing
           // newTs could re-enter with a ts equal to the racing
           // winner's, and an ack filtering on `m.ts > hwm` would then
@@ -808,14 +858,9 @@ function kvMailboxStoreForKey(env, queueKey) {
           // repair rounds: a clobbered repair takes its own increment
           // with it, so snapshot-only counting would under-report
           // exactly the multi-clobber cases the count exists to catch.
-          await kvPut(env, queueKey, sealedQueueValue(requeued, snap.hwm, snap.rc + repairs), { expirationTtl: ttlSec });
-          snap = parseSealedQueue(await kvGet(env, queueKey));
+          const repaired = await kvPut(env, queueKey, sealedQueueValue(requeued, snap.hwm, snap.rc + repairs), { expirationTtl: ttlSec });
+          if (!repaired) return { ok: false, unconfirmed: true };
         }
-        if (!snap.q.some(mine)) return { ok: false, unconfirmed: true };
-        if (repairs === 0 && snap.hwm !== null && (queueHwm === null || snap.hwm > queueHwm)) {
-          await kvPut(env, queueKey, sealedQueueValue(snap.q, snap.hwm, snap.rc), { expirationTtl: ttlSec });
-        }
-        return { ok: true, ts: newTs };
       }
       // Plain inbox: the same read-modify-write shape, with the
       // read-back keyed on the server-assigned msg.id (unique per
@@ -874,25 +919,57 @@ function kvMailboxStoreForKey(env, queueKey) {
     // Returns the claimed count, 0 when the queue is absent (nothing
     // claimed, nothing reset — a later poll retries), or null when
     // the reset write failed (the count stays stored for a later poll).
-    claimPoll: async (hwm, ttlSec, polledTail) => {
-      const raw = await kvGet(env, queueKey);
+    claimPoll: async (hwm, ttlSec, polledTail, polledValue) => {
+      let raw;
+      try { raw = await kvGet(env, queueKey, true); }
+      catch { return null; }
+      // KV reads can lag in either direction. A different snapshot is
+      // unsafe to rewrite even if its tail appears to be older.
+      if (polledValue !== undefined && raw !== polledValue) return null;
       if (raw === null) return 0;
       const { q, hwm: curHwm, rc, graceUntil: previous } = parseSealedQueue(raw);
       const newHwm = Number.isFinite(hwm) ? Math.max(curHwm || 0, hwm) : curHwm;
+      // KV allows one write per key per second. Rewriting a live claim on
+      // every retry would continually consume the following ACK's write.
+      if (!rc && previous > Date.now() + TTL.MIN * 1000 && newHwm === curHwm) return 0;
       const graceUntil = sealedPollDeadline(q, polledTail, ttlSec, previous);
       const ok = await kvPut(env, queueKey, sealedQueueValue(q, newHwm, 0, graceUntil), { expirationTtl: sealedTtl(graceUntil) });
       return ok ? rc : null;
     },
-    // KV has no compare-and-swap. Never rewrite a snapshot for an already
-    // applied receipt, and surface read errors separately from an empty queue.
+    // KV has no compare-and-swap. Recheck after computing the receipt set
+    // and rebase on a visible intervening change. If the snapshot keeps
+    // moving, leave the queue intact and let the client retry.
     acknowledge: async ackIds => {
-      const raw = await kvGet(env, queueKey, true);
-      const { kept, value, graceUntil } = await confirmSealed(raw, queueKey, ackIds);
-      if (value === undefined) return kept;
-      const ok = value === null ? await kvDel(env, queueKey)
-        : await kvPut(env, queueKey, value, { expirationTtl: sealedTtl(graceUntil) });
-      return ok ? kept : null;
+      let raw = await kvGet(env, queueKey, true);
+      for (let attempt = 0; attempt <= SEALED_MAX_REPAIRS; attempt++) {
+        const { kept, value, graceUntil, clearHwm } = await confirmSealed(raw, queueKey, ackIds,
+          () => kvGet(env, hwmKey, true));
+        const latest = await kvGet(env, queueKey, true);
+        if (latest !== raw) {
+          // A legacy ACK cannot be rebound to a newer reader's poll.
+          if (ackIds === null) return null;
+          raw = latest;
+          continue;
+        }
+        if (value === undefined) return kept;
+        const ok = value === null ? await kvDel(env, queueKey)
+          : await kvPut(env, queueKey, value, { expirationTtl: sealedTtl(graceUntil) });
+        // Do not write again on a mismatch. A later poll can safely
+        // reconcile the surviving rows, including any new deposits.
+        if (!ok || await kvGet(env, queueKey, true) !== value) return null;
+        if (clearHwm) await kvDel(env, hwmKey);
+        return kept;
+      }
+      return null;
     },
+  };
+  if (kind !== 'sealed') return store;
+  return {
+    ...store,
+    appendQueue: async (item, ttl) => (await kvSealedUpdate(env.KV, queueKey, 'append',
+      update => store.appendQueue(item, ttl, update))) ?? { ok: false },
+    claimPoll: (...args) => kvSealedUpdate(env.KV, queueKey, 'poll', () => store.claimPoll(...args)),
+    acknowledge: ids => kvSealedUpdate(env.KV, queueKey, 'ack', () => store.acknowledge(ids)),
   };
 }
 
@@ -1035,7 +1112,10 @@ export class MailboxCore {
     // where the plain get/put ops are not.
     if (op === 'append' || op === 'poll-claim' || op === 'acknowledge') {
       if (isPresence || (op !== 'append' && family !== 'sealed')) return { status: 400, body: { ok: false } };
-      if (op === 'acknowledge' && (!userId || !validAckIds(body.ackIds))) return { status: 400, body: { ok: false } };
+      if (op === 'acknowledge') {
+        const legacy = body.legacy === true && body.ackIds === null;
+        if (!userId || (!legacy && !validAckIds(body.ackIds))) return { status: 400, body: { ok: false } };
+      }
       if (typeof userId === 'string' && userId && this._seedMailbox) await this._seedMailbox(userId);
       try {
         if (op === 'acknowledge') return await this._acknowledge(body);
@@ -1269,9 +1349,11 @@ export class MailboxCore {
   async _acknowledge({ userId, ackIds }) {
     const key = 'sealed:queue';
     const raw = await this._readLiveValue(key);
-    const { kept, value, graceUntil } = await confirmSealed(raw, 'sealed:' + userId, ackIds);
+    const { kept, value, graceUntil, clearHwm } = await confirmSealed(raw, 'sealed:' + userId, ackIds,
+      () => this._readLiveValue('sealed:hwm'));
     if (value === null) await this._storage.delete(key);
     else if (value !== undefined) await this._storage.put(key, { v: value, exp: graceUntil ?? Date.now() + TTL.WEEK * 1000 });
+    if (clearHwm) await this._storage.delete('sealed:hwm');
     return { status: 200, body: { ok: true, kept } };
   }
 
@@ -1287,7 +1369,12 @@ export class MailboxCore {
     const st = this._storage;
     const key = 'sealed:queue';
     const raw = await this._readLiveValue(key);
-    if (raw === null) return { status: 200, body: { ok: true, claimed: 0 } };
+    if (raw === null) {
+      // A legacy batch read before another ACK cleared the mailbox
+      // has nowhere to record its boundary. Ask that reader to re-poll.
+      const missingBatch = body.polledTail !== undefined && body.hwm > 0;
+      return { status: 200, body: { ok: true, claimed: missingBatch ? null : 0 } };
+    }
     const { q, hwm, rc, graceUntil: previous } = parseSealedQueue(raw);
     const newHwm = Number.isFinite(body.hwm) ? Math.max(hwm || 0, body.hwm) : hwm;
     const graceUntil = sealedPollDeadline(q, body.polledTail, body.ttlSec, previous);
@@ -1421,7 +1508,7 @@ function doMailboxStoreForKey(env, queueKey) {
       return Number.isFinite(r.claimed) ? r.claimed : null;
     },
     acknowledge: async ackIds => {
-      const r = await call('acknowledge', undefined, undefined, undefined, { ackIds });
+      const r = await call('acknowledge', undefined, undefined, undefined, { ackIds, legacy: ackIds === null });
       return r?.ok && Number.isInteger(r.kept) ? r.kept : null;
     },
   };
@@ -4964,8 +5051,21 @@ function sealedAckId(key, row) {
   return row.ackId ?? sha256Short(JSON.stringify([key, row.ts, row.envelope]));
 }
 
-async function confirmSealed(raw, key, ackIds) {
+async function confirmSealed(raw, key, ackIds, readLegacyHwm) {
   const { q, hwm, rc, graceUntil } = parseSealedQueue(raw);
+  // Only a validated legacy request reaches the null case. Old arrays
+  // may have a separate :hwm slot. Retire it after the queue write succeeds.
+  if (ackIds === null) {
+    if (!q.length || hwm === 0) return { kept: q.length };
+    const mark = hwm ?? parseInt(await readLegacyHwm(), 10);
+    // Backward compatibility with pre-HWM clients.
+    if (!Number.isFinite(mark)) return { kept: 0, value: null };
+    const remaining = q.filter(row => Number.isFinite(row?.ts) && row.ts > mark);
+    const kept = remaining.length;
+    // Zero marks the legacy poll consumed, so its retry cannot full-delete.
+    const value = kept || rc ? sealedQueueValue(remaining, 0, rc, graceUntil) : null;
+    return { kept, value, graceUntil, clearHwm: hwm === null };
+  }
   const ids = new Set(ackIds);
   const keys = await Promise.all(q.map(row => sealedAckId(key, row)));
   const remaining = q.filter((_, i) => !ids.has(keys[i]));
@@ -5000,8 +5100,14 @@ async function handleSealedSend(body, env, request) {
   // its way to another mailbox — hash identically and still dedup.
   if (!globalThis._sealedDedup) globalThis._sealedDedup = new Map();
   const dedupKey = `${to}:${envelope.length}:${await sha256Short(envelope)}`;
-  if (globalThis._sealedDedup.has(dedupKey)) return json({ ok: true, dedup: true }, 200, request);
-  globalThis._sealedDedup.set(dedupKey, 1);
+  const prior = globalThis._sealedDedup.get(dedupKey);
+  if (prior === true) return json({ ok: true, dedup: true }, 200, request);
+  // A racing copy cannot inherit success from a still-pending write.
+  // Bound the pending mark in case the originating request is cancelled.
+  if (prior?.until > Date.now())
+    return json({ error: 'Failed to confirm sealed delivery', code: 'STORE_UNCONFIRMED' }, 500, request);
+  const pending = { until: Date.now() + TTL.MIN * 1000 };
+  globalThis._sealedDedup.set(dedupKey, pending);
   if (globalThis._sealedDedup.size > 500) { const e = [...globalThis._sealedDedup.entries()]; globalThis._sealedDedup = new Map(e.slice(-200)); }
 
   const mb = mailboxStore(env, 'sealed', to);
@@ -5022,7 +5128,7 @@ async function handleSealedSend(body, env, request) {
     // envelope was NOT stored, so a client retry must not be swallowed
     // as a duplicate — the same rule the STORE_FAILED path below
     // already follows.
-    globalThis._sealedDedup.delete(dedupKey);
+    if (globalThis._sealedDedup.get(dedupKey) === pending) globalThis._sealedDedup.delete(dedupKey);
     if (gate.quotaExceeded) {
       // A quota denial is NOT a rate limit, and the body says so with
       // a distinct code: "slow down" (MAILBOX_RATE_LIMITED) is wrong
@@ -5051,12 +5157,13 @@ async function handleSealedSend(body, env, request) {
     // Un-mark the dedup key on a failed store (set before this write):
     // otherwise the client's retry of the identical envelope is
     // swallowed as a duplicate and lost on the "reliable" sealed path.
-    globalThis._sealedDedup.delete(dedupKey);
+    if (globalThis._sealedDedup.get(dedupKey) === pending) globalThis._sealedDedup.delete(dedupKey);
     if (appended.unconfirmed) {
       return json({ error: 'Failed to confirm sealed delivery', code: 'STORE_UNCONFIRMED' }, 500, request);
     }
     return json({ error: 'Failed to store sealed message', code: 'STORE_FAILED' }, 500, request);
   }
+  if (globalThis._sealedDedup.get(dedupKey) === pending) globalThis._sealedDedup.set(dedupKey, true);
   sendPushToUser(to, { title: 'Breeze', body: 'New message', tag: 'breeze-sealed', contactId: to }, env).catch(() => {});
   return json({ ok: true, ack: Date.now() }, 200, request);
 }
@@ -5106,7 +5213,11 @@ async function handleSealedPoll(body, env, request) {
       for (const m of messages) if (Number.isFinite(m?.ts) && m.ts > hwm) hwm = m.ts;
     }
     const tail = messages.at(-1)?.ackId ?? null;
-    const claimed = await mb.claimPoll(hwm, TTL.MIN * 5, tail);
+    const claimed = await mb.claimPoll(hwm, TTL.MIN * 5, tail, data);
+    // Old clients cannot echo IDs. Without a saved boundary, their ACK
+    // could clear a deposit that arrives after this poll.
+    if (claimed === null && !scoped && messages.length)
+      return json({ error: 'Failed to record delivery boundary', code: 'POLL_FAILED' }, 503, request);
     if (typeof claimed === 'number') recoveredClaimed = claimed;
   }
   // Surface queue-overflow losses once, then reset the counter (see handleSealedSend).
@@ -5134,51 +5245,9 @@ async function handleSealedAck(body, env, request) {
   const authErr = await checkQueueAuth(body, env, request, 'sealed-ack');
   if (authErr) return authErr;
   const mb = mailboxStore(env, 'sealed', id);
-  if (scoped) {
-    const kept = await mb.acknowledge(body.ackIds).catch(() => null);
-    if (kept === null) return json({ error: 'Failed to confirm delivery', code: 'ACK_FAILED' }, 500, request);
-    return json({ ok: true, kept }, 200, request);
-  }
-  // Clear only what the client actually polled. handleSealedPoll records a high-water mark
-  // (max ts of the returned batch); here we keep any envelope with ts > hwm, i.e. one that
-  // arrived in the poll→ack window, instead of blind-deleting the whole queue and losing it.
-  // kvDel/kvPut return false on a genuine KV API error (not on key-not-found, which is
-  // idempotent); report failure so the client retries rather than believing it was cleared.
-  const raw = await mb.readQueue();
-  const { q: queue, hwm: foldedHwm, rc, graceUntil } = parseSealedQueue(raw);
-  // D31: the mark normally rides inside the queue value. A bare-array
-  // value (written before the fold) may still pair with a legacy :hwm
-  // slot from a pre-fold poll — consult it only then; it expires within
-  // 5 minutes of that poll, so the fallback is short-lived.
-  let hwm = foldedHwm;
-  // A scoped-only poll sets zero so delayed legacy ACKs have no rows
-  // to clear. Leave the marker in place even if that ACK is repeated.
-  if (hwm === 0) return json({ ok: true, kept: queue.length }, 200, request);
-  if (hwm === null) {
-    const hwmRaw = await mb.readHwm();
-    const legacy = hwmRaw !== null ? parseInt(hwmRaw) : NaN;
-    if (Number.isFinite(legacy)) {
-      hwm = legacy;
-      await mb.deleteHwm(); // one-time cleanup of the legacy slot
-    }
-  }
-  if (hwm !== null) {
-    const remaining = queue.filter(m => Number.isFinite(m?.ts) && m.ts > hwm);
-    let ok;
-    if (remaining.length === 0) ok = await mb.deleteQueue();
-    // D16 stage 1: the recovery count rides through the ack's rewrite —
-    // a count a racing repair added after the poll's snapshot must
-    // survive to be surfaced by the NEXT poll, not be zeroed here.
-    // Mark this legacy poll consumed. A duplicate ACK must not take the
-    // pre-HWM full-delete path while newer envelopes are still queued.
-    else ok = await mb.writeQueue(sealedQueueValue(remaining, 0, rc, graceUntil), sealedTtl(graceUntil));
-    if (!ok) return json({ error: 'Failed to confirm delivery', code: 'ACK_FAILED' }, 500, request);
-    return json({ ok: true, kept: remaining.length }, 200, request);
-  }
-  // No high-water mark (client never polled, or a pre-hwm ACK): fall back to full delete.
-  const deleted = await mb.deleteQueue();
-  if (!deleted) return json({ error: 'Failed to confirm delivery', code: 'ACK_FAILED' }, 500, request);
-  return json({ ok: true }, 200, request);
+  const kept = await mb.acknowledge(scoped ? body.ackIds : null).catch(() => null);
+  if (kept === null) return json({ error: 'Failed to confirm delivery', code: 'ACK_FAILED' }, 500, request);
+  return json({ ok: true, kept }, 200, request);
 }
 
 // ============================================================
