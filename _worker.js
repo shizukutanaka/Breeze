@@ -767,6 +767,62 @@ async function kvSealedUpdate(kv, key, kind, operation) {
   }
 }
 
+// KV has no conditional put. Check the source again after preparing the
+// write, including an initially absent key. A visible change costs reads
+// only. A write lost *after* that check needs a verified repair instead.
+async function appendSealedKv(env, queueKey, envelope, ttlSec, update) {
+  const read = () => kvGet(env, queueKey, true);
+  const mine = row => row?.envelope === envelope;
+  const ackId = crypto.randomUUID().replace(/-/g, '');
+  // A stale verification read can hide a successful write until the next
+  // snapshot. Only attribute overflow to the attempt that owns the receipt.
+  let dropped = 0;
+  const receipt = row => row.ackId === ackId
+    ? { ok: true, ts: row.ts, dropped }
+    : { ok: true, ts: row.ts, duplicate: true };
+  let changes = 0;
+  let repairs = 0;
+  let ts = Date.now();
+  let raw;
+  try { raw = await read(); }
+  catch { return { ok: false }; }
+
+  for (;;) {
+    const { q, hwm, rc } = parseSealedQueue(raw);
+    const duplicate = q.find(mine);
+    // Keep the same receipt ID across repairs. A concurrent legacy poll
+    // can advance the high-water mark even if the old tail disappeared.
+    ts = nextSealedTimestamp(q, hwm, ts);
+    const rows = [...q, { envelope, ts, ackId }];
+    const trimmed = capQueueBytes(rows.slice(-100), row =>
+      (typeof row.envelope === 'string' ? row.envelope.length : 0) + 128);
+    const value = duplicate ? null : sealedQueueValue(trimmed, hwm, rc + repairs);
+    let latest;
+    try { latest = await read(); }
+    catch { return { ok: false, unconfirmed: repairs > 0 }; }
+    if (latest !== raw) {
+      if (++changes > SEALED_MAX_REPAIRS) return { ok: false, unconfirmed: true };
+      raw = latest;
+      continue;
+    }
+    if (duplicate) return receipt(duplicate);
+    const stored = await kvPut(env, queueKey, value, { expirationTtl: ttlSec });
+    if (!stored) return repairs ? { ok: false, unconfirmed: true } : { ok: false };
+    dropped = rows.length - trimmed.length;
+
+    update.verifying = true;
+    try { raw = await read(); }
+    catch { return { ok: false, unconfirmed: true }; }
+    finally { update.verifying = false; }
+    const found = parseSealedQueue(raw).q.find(mine);
+    if (found) return receipt(found);
+    if (update.polling || repairs >= SEALED_MAX_REPAIRS) return { ok: false, unconfirmed: true };
+    // Each clobber may erase the preceding repair count as well. Carry
+    // all of this send's attempts into the next candidate value.
+    repairs++;
+  }
+}
+
 function kvMailboxStoreForKey(env, queueKey) {
   const hwmKey = `${queueKey}:hwm`;
   const droppedKey = `${queueKey}:dropped`;
@@ -803,64 +859,17 @@ function kvMailboxStoreForKey(env, queueKey) {
     // exactly-once — the DO tier's append op is the exactly-once one
     // (SECURITY.md states the tiers).
     appendQueue: async (item, ttlSec, update) => {
+      const noteDropped = async (n) => {
+        if (n <= 0) return;
+        const prev = parseInt(await kvGet(env, droppedKey) || '0') || 0;
+        await kvPut(env, droppedKey, String(Math.min(prev + n, 99999)), { expirationTtl: TTL.WEEK });
+      };
       if (kind === 'sealed') {
         const envelope = item?.envelope;
         if (typeof envelope !== 'string' || !envelope) return { ok: false };
-        // A failed read is not an empty mailbox. In particular a verification
-        // error cannot supply the base for a repair write.
-        let existing;
-        try { existing = await kvGet(env, queueKey, true); }
-        catch { return { ok: false }; }
-        const { q: queue, hwm: queueHwm, rc: queueRc } = parseSealedQueue(existing);
-        // A previous attempt may have committed before its read-back failed.
-        const duplicate = queue.find(row => row.envelope === envelope);
-        if (duplicate) return { ok: true, duplicate: true, ts: duplicate.ts };
-        const newTs = nextSealedTimestamp(queue, queueHwm);
-        const ackId = crypto.randomUUID().replace(/-/g, '');
-        queue.push({ envelope, ts: newTs, ackId });
-        const trimmed = capQueueBytes(queue.slice(-100), m => (typeof m.envelope === 'string' ? m.envelope.length : 0) + 128);
-        const droppedNow = queue.length - trimmed.length;
-        if (droppedNow > 0) {
-          const prev = parseInt(await kvGet(env, droppedKey) || '0') || 0;
-          await kvPut(env, droppedKey, String(Math.min(prev + droppedNow, 99999)), { expirationTtl: TTL.WEEK });
-        }
-        const stored = await kvPut(env, queueKey, sealedQueueValue(trimmed, queueHwm, queueRc), { expirationTtl: ttlSec });
-        if (!stored) return { ok: false };
-        const mine = (m) => m && typeof m.envelope === 'string'
-          && m.envelope.length === envelope.length && m.envelope === envelope;
-        let repairs = 0;
-        for (;;) {
-          let snap;
-          update.verifying = true;
-          try { snap = parseSealedQueue(await kvGet(env, queueKey, true)); }
-          catch { return { ok: false, unconfirmed: true }; }
-          finally { update.verifying = false; }
-          const found = snap.q.find(mine);
-          // A racing poll may have already installed a newer high-water
-          // mark and a short grace deadline. Leave its write intact.
-          if (found) return { ok: true, ts: found.ts };
-          if (update.polling || repairs >= SEALED_MAX_REPAIRS) return { ok: false, unconfirmed: true };
-          // The verification read could predate a poll's claim. Refresh
-          // under exclusive access before building a replacement queue.
-          try { snap = parseSealedQueue(await kvGet(env, queueKey, true)); }
-          catch { return { ok: false, unconfirmed: true }; }
-          const recovered = snap.q.find(mine);
-          if (recovered) return { ok: true, ts: recovered.ts };
-          // Recompute the re-append ts from the CURRENT tail: reusing
-          // newTs could re-enter with a ts equal to the racing
-          // winner's, and an ack filtering on `m.ts > hwm` would then
-          // delete this envelope unpolled (audit 2026-11-13 §2.3).
-          const reTs = nextSealedTimestamp(snap.q, snap.hwm, newTs);
-          snap.q.push({ envelope, ts: reTs, ackId });
-          const requeued = capQueueBytes(snap.q.slice(-100), (m) => (typeof m.envelope === 'string' ? m.envelope.length : 0) + 128);
-          repairs++;
-          // The count written is the snapshot's plus THIS send's
-          // repair rounds: a clobbered repair takes its own increment
-          // with it, so snapshot-only counting would under-report
-          // exactly the multi-clobber cases the count exists to catch.
-          const repaired = await kvPut(env, queueKey, sealedQueueValue(requeued, snap.hwm, snap.rc + repairs), { expirationTtl: ttlSec });
-          if (!repaired) return { ok: false, unconfirmed: true };
-        }
+        const result = await appendSealedKv(env, queueKey, envelope, ttlSec, update);
+        if (result.dropped) await noteDropped(result.dropped);
+        return result;
       }
       // Plain inbox: the same read-modify-write shape, with the
       // read-back keyed on the server-assigned msg.id (unique per
@@ -884,11 +893,6 @@ function kvMailboxStoreForKey(env, queueKey) {
       if (inboxHwm !== null && msg.ts <= inboxHwm) msg.ts = inboxHwm + 1;
       inbox.push(msg);
       const trimmed = capQueueBytes(inbox.slice(-100), m => (typeof m.payload === 'string' ? m.payload.length : 0) + 1024);
-      const noteDropped = async (n) => {
-        if (n <= 0) return;
-        const prev = parseInt(await kvGet(env, droppedKey) || '0') || 0;
-        await kvPut(env, droppedKey, String(Math.min(prev + n, 99999)), { expirationTtl: TTL.WEEK });
-      };
       await noteDropped(inbox.length - trimmed.length);
       const stored = await kvPut(env, queueKey, JSON.stringify(trimmed), { expirationTtl: ttlSec });
       if (!stored) return { ok: false };

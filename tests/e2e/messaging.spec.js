@@ -16,6 +16,7 @@
 // step is driven through real clicks/inputs against the shipped UI.
 import { test, expect } from '@playwright/test';
 import { createIdentity, readMessages, openAddContact } from './helpers.mjs';
+import { startServer } from './server.mjs';
 import { createHash } from 'node:crypto';
 
 
@@ -24,13 +25,16 @@ import { createHash } from 'node:crypto';
 // exactly as a user would. resolveAndAdd() names a raw-pubkey add "Contact" (no name
 // field in that flow) — each test page adds exactly one contact, so selecting the sole
 // rendered .contact item is unambiguous without matching on name.
-async function addAndOpen(page, pubB64) {
+async function addContact(page, pubB64) {
   await openAddContact(page);
   const dialog = page.locator('dialog[open] .add-form-contact');
   await dialog.locator('.modal-input').fill(pubB64);
   await dialog.locator('button.btn-g').click();
   await expect(dialog).toBeHidden();
+}
 
+async function addAndOpen(page, pubB64) {
+  await addContact(page, pubB64);
   const contact = page.locator('#msg-contacts .contact:not(.self-card)');
   await expect(contact).toBeVisible();
   await contact.click();
@@ -62,6 +66,70 @@ test('two browsers exchange a 1:1 message over the sealed-sender relay', async (
 
   await aliceCtx.close();
   await bobCtx.close();
+});
+
+test('an offline recipient gets both deposits when two Workers read the same mailbox', async ({ browser }) => {
+  test.setTimeout(60000);
+  const first = await startServer();
+  const shared = first.env.KV;
+  const second = await startServer({ env: { ...first.env, KV: { ...shared } } });
+  const context = ip => browser.newContext({
+    baseURL: first.url, serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  });
+  const a = await context(231), b = await context(232), c = await context(233);
+  const snapshotRead = Promise.withResolvers();
+  const resume = Promise.withResolvers();
+  try {
+    const [alice, bob, carol] = await Promise.all([a.newPage(), b.newPage(), c.newPage()]);
+    const alicePub = await createIdentity(alice, 'Alice');
+    const bobPub = await createIdentity(bob, 'Bob');
+    const carolPub = await createIdentity(carol, 'Carol');
+    await addAndOpen(alice, carolPub);
+    await addAndOpen(bob, carolPub);
+    await addContact(carol, alicePub);
+    await addContact(carol, bobPub);
+    await expect(carol.locator('#msg-contacts .contact:not(.self-card)')).toHaveCount(2);
+    await carol.close();
+
+    // One public relay origin, two backend instances. Route Bob's
+    // deposit to the second instance and pause its first mailbox read.
+    await bob.route('**/sealed/send', async route => {
+      const key = 'sealed:' + route.request().postDataJSON().to;
+      second.env.KV.get = async k => {
+        if (k !== key) return shared.get(k);
+        const snapshot = await shared.get(k);
+        second.env.KV.get = shared.get.bind(shared);
+        snapshotRead.resolve();
+        await resume.promise;
+        return snapshot;
+      };
+      const url = new URL(route.request().url());
+      url.port = String(second.port);
+      await route.fulfill({ response: await route.fetch({ url: url.href }) });
+    }, { times: 1 });
+    await bob.locator('#msg-input').fill('from Bob');
+    await bob.locator('#b-msg-send').click();
+    await snapshotRead.promise;
+    await alice.locator('#msg-input').fill('from Alice');
+    await alice.locator('#b-msg-send').click();
+    await expect(alice.locator('.msg-status.deposited')).toHaveCount(1);
+    resume.resolve();
+    await expect(bob.locator('.msg-status.deposited')).toHaveCount(1);
+
+    const inbox = await c.newPage();
+    const confirmed = inbox.waitForResponse('**/sealed/ack');
+    await inbox.goto('/');
+    expect((await confirmed).ok()).toBe(true);
+    const received = async () => (await readMessages(inbox)).map(row => row.text).sort();
+    expect(await received()).toEqual(['from Alice', 'from Bob']);
+    await inbox.reload();
+    await expect(inbox.locator('#msg-main')).toBeVisible();
+    expect(await received()).toEqual(['from Alice', 'from Bob']);
+  } finally {
+    resume.resolve();
+    await Promise.all([a.close(), b.close(), c.close()]);
+    await Promise.all([first.close(), second.close()]);
+  }
 });
 
 test('sealed mailbox keeps a second reader’s new message across a delayed confirmation', async ({ browser }) => {

@@ -2812,7 +2812,6 @@ describe('sealed sender send / poll / ack', () => {
     const origGet = env.KV.get.bind(env.KV);
     let clobbered = false;
     let polledEnvelopes = null;
-    let queueGets = 0;
     let injecting = false;
     env.KV.put = async (k, v, o) => {
       await origPut(k, v, o);
@@ -2822,17 +2821,14 @@ describe('sealed sender send / poll / ack', () => {
       }
     };
     env.KV.get = async (k) => {
-      if (k === key && !injecting) {
-        queueGets++;
-        if (queueGets === 2) {
-          // The send's verify-read: a poll lands HERE — after B's write, before
-          // A's recovery re-append — and records hwm = frozenTs from B alone.
-          injecting = true;
-          try {
-            const polled = await (await handleSealedPoll({ id: 'raceack1' }, env, req({}))).json();
-            polledEnvelopes = polled.messages.map(m => m.envelope);
-          } finally { injecting = false; }
-        }
+      if (k === key && clobbered && !injecting && polledEnvelopes === null) {
+        // Target the first verification read after B's write, regardless
+        // of how many pre-write checks A needed.
+        injecting = true;
+        try {
+          const polled = await (await handleSealedPoll({ id: 'raceack1' }, env, req({}))).json();
+          polledEnvelopes = polled.messages.map(m => m.envelope);
+        } finally { injecting = false; }
       }
       return origGet(k);
     };

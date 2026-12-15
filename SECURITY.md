@@ -610,13 +610,14 @@ separate, explicitly-scoped future work if it's wanted.
   - **KV backend (default): best-effort with verified recovery, not exactly-once.**
     Cloudflare KV offers no transactions, so the queue's read-modify-write can lose an
     envelope if two senders write to the same recipient in the same instant from different
-    PoPs — and both senders would be answered 200, making the loss silent. The append
-    therefore **reads the key back and re-appends its own envelope if it is missing**,
-    which recovers the common case for one extra read on the cold send path. Since D16
-    stage 1 the repair is itself verified: the append re-reads after every re-append and
-    retries (bounded), and a send whose envelope still cannot be confirmed fails honestly
-    (`STORE_UNCONFIRMED`) so the sender's outbox retries, instead of a 200 for a delivery
-    that never landed. Every repair is also counted per mailbox and confessed to the
+    PoPs. A new deposit normally reads the queue three times. It loads the queue, checks
+    for a visible change immediately before writing, then verifies its envelope after
+    writing. A changed snapshot triggers a bounded retry using the latest contents.
+    A delayed write can still land after another sender has verified its own deposit,
+    so both can receive 200 even if only one envelope survives. If verification finds
+    the envelope missing, the Worker tries up to two repairs and checks each write.
+    If the queue keeps changing or the envelope remains missing, the Worker returns
+    `STORE_UNCONFIRMED` so the sender's outbox retries. The mailbox reports repairs to the
     recipient's next poll (`recovered: n`, shown in `/security`) — the track record from
     which a per-envelope key split will be decided for mailboxes where loss is actually
     observed. Deliberately not the textbook fix on this tier: a key per envelope removes

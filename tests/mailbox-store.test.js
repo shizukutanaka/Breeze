@@ -351,19 +351,153 @@ describe('sealed KV updates with overlapping requests', () => {
     } finally { vi.useRealTimers(); }
   });
 
-  it.each(['initial', 'verification'])('never rewrites pending mail from a failed %s read', async stage => {
+  it.each(['initial', 'pre-write', 'verification'])('never rewrites pending mail from a failed %s read', async stage => {
     const env = makeEnv();
     const mb = mailboxStore(env, 'sealed', id);
     await mb.appendQueue({ envelope: 'pending' }, 604800);
     const get = env.KV.get.bind(env.KV);
-    const reads = vi.spyOn(env.KV, 'get');
-    if (stage === 'verification') reads.mockImplementationOnce(get);
-    reads.mockRejectedValueOnce(new Error('transient KV read failure'));
+    const writes = vi.spyOn(env.KV, 'put');
+    let reads = 0;
+    env.KV.get = async k => {
+      if (k === key) {
+        reads++;
+        const fail = stage === 'verification' ? writes.mock.calls.length > 0 : reads === (stage === 'initial' ? 1 : 2);
+        if (fail) {
+          env.KV.get = get;
+          throw new Error('transient KV read failure');
+        }
+      }
+      return get(k);
+    };
     const body = { to: id, envelope: 'retry-' + stage };
     const failed = await handleSealedSend(body, env, req);
     expect(failed.status).toBe(500);
+    expect(writes).toHaveBeenCalledTimes(stage === 'verification' ? 1 : 0);
     expect((await handleSealedSend(body, env, req)).status).toBe(200);
+    expect(writes).toHaveBeenCalledTimes(1);
     expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['pending', body.envelope]);
+  });
+});
+
+describe('sealed deposits across independent Workers sharing a KV namespace', () => {
+  const id = 'sharedkv1';
+  const key = 'sealed:' + id;
+  const req = apiRequest('/api/sealed/send', {});
+  const poll = async env => (await handleSealedPoll({ id, ackMode: 'ids' }, env, req)).json();
+
+  // Separate bindings bypass the isolate-local guard but see the same data.
+  // Hold the first read until another Worker has committed its change.
+  function delayedWorker(env) {
+    const read = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    const kv = { ...env.KV };
+    kv.get = async k => {
+      if (k !== key) return env.KV.get(k);
+      const snapshot = await env.KV.get(k);
+      kv.get = env.KV.get.bind(env.KV);
+      read.resolve();
+      await release.promise;
+      return snapshot;
+    };
+    return { env: makeEnv({ KV: kv }), started: read.promise, resume: release.resolve };
+  }
+
+  it.each([false, true])('keeps both successful deposits after a delayed read (populated=%s)', async populated => {
+    const env = makeEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    if (populated) await store.appendQueue({ envelope: 'before' }, 604800);
+    const slow = delayedWorker(env);
+    const late = 'late-' + populated;
+    const early = 'early-' + populated;
+    const pending = handleSealedSend({ to: id, envelope: late }, slow.env, req);
+    await slow.started;
+    const first = await handleSealedSend({ to: id, envelope: early }, env, req);
+    slow.resume();
+    expect(first.status).toBe(200);
+    expect((await pending).status).toBe(200);
+    const { messages } = await poll(env);
+    expect(messages.map(m => m.envelope)).toEqual(populated ? ['before', early, late] : [early, late]);
+    expect(messages.at(-1).ts).toBeGreaterThan(messages.at(-2).ts);
+    expect(new Set(messages.map(m => m.ackId)).size).toBe(messages.length);
+  });
+
+  it('does not bring back confirmed rows or discard a newer legacy poll marker', async () => {
+    const env = makeEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    for (const envelope of ['confirmed', 'polled']) await store.appendQueue({ envelope }, 604800);
+    const { messages } = await poll(env);
+    const slow = delayedWorker(env);
+    const pending = mailboxStore(slow.env, 'sealed', id).appendQueue({ envelope: 'unread' }, 604800);
+    await slow.started;
+    const ack = await handleSealedAck({ id, ackMode: 'ids', ackIds: [messages[0].ackId] }, env, req);
+    const legacy = await handleSealedPoll({ id }, env, req);
+    slow.resume();
+    expect(ack.ok && legacy.ok && (await pending).ok).toBe(true);
+    expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['polled', 'unread']);
+    expect((await handleSealedAck({ id }, env, req)).ok).toBe(true);
+    expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['unread']);
+  });
+
+  it('bounds snapshot retries and leaves a changing queue untouched', async () => {
+    const env = makeEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    const raw = JSON.stringify([{ envelope: 'old', ts: 1 }]);
+    await store.writeQueue(raw, 300);
+    const get = env.KV.get;
+    let reads = 0;
+    env.KV.get = async k => k === key ? JSON.stringify({ q: JSON.parse(raw), rc: ++reads }) : get(k);
+    const puts = vi.spyOn(env.KV, 'put');
+    const body = { to: id, envelope: 'try-later' };
+    const result = await handleSealedSend(body, env, req);
+    expect(result.status).toBe(500);
+    expect((await result.json()).code).toBe('STORE_UNCONFIRMED');
+    expect(reads).toBeLessThanOrEqual(4);
+    expect(puts).not.toHaveBeenCalled();
+    env.KV.get = get;
+    expect(await store.readQueue()).toBe(raw);
+    expect((await handleSealedSend(body, env, req)).ok).toBe(true);
+    expect((await poll(env)).messages.map(m => m.envelope)).toEqual(['old', 'try-later']);
+  });
+
+  it('counts overflow only when the deposit actually displaced a row', async () => {
+    const env = makeEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    const rows = Array.from({ length: 100 }, (_, i) => ({ envelope: String(i), ts: i + 1 }));
+    await store.writeQueue(JSON.stringify(rows), 604800);
+    const put = env.KV.put;
+    env.KV.put = async (k, ...args) => {
+      if (k === key) throw new Error('rate limited');
+      return put(k, ...args);
+    };
+    expect((await store.appendQueue({ envelope: 'new' }, 604800)).ok).toBe(false);
+    env.KV.put = put;
+    expect(await store.readDropped()).toBeNull();
+    expect((await store.appendQueue({ envelope: 'new' }, 604800)).ok).toBe(true);
+    const batch = await poll(env);
+    expect(batch.dropped).toBe(1);
+    expect(batch.messages.map(m => m.envelope)).toEqual([...rows.slice(1).map(m => m.envelope), 'new']);
+  });
+
+  it('does not rewrite or miss a real overflow after a stale verification read', async () => {
+    const env = makeEnv();
+    const store = mailboxStore(env, 'sealed', id);
+    const original = JSON.stringify(Array.from({ length: 100 }, (_, i) => ({ envelope: String(i), ts: i + 1 })));
+    await store.writeQueue(original, 604800);
+    const reads = vi.spyOn(env.KV, 'get');
+    const put = env.KV.put;
+    let writes = 0;
+    env.KV.put = async (k, ...args) => {
+      await put(k, ...args);
+      if (k === key) {
+        writes++;
+        reads.mockResolvedValueOnce(original);
+      }
+    };
+    const result = await store.appendQueue({ envelope: 'new' }, 604800);
+    expect(result.ok).toBe(true);
+    expect(writes).toBe(1);
+    expect(JSON.parse(await store.readQueue()).q.at(-1).envelope).toBe('new');
+    expect(await store.readDropped()).toBe('1');
   });
 });
 
