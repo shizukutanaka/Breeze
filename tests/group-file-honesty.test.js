@@ -22,8 +22,9 @@ function harness({ relays = [false], direct = false, encrypt = async () => 'ciph
     compressImage: async f => f, bufToB64: ab => Buffer.from(ab).toString('base64'), sendGroupTransport: transport,
     dbPut: vi.fn(async (store, row) => { if (store === 'messages') rows.set(row.msgId, { ...row }); return true; }),
     dbGet: vi.fn(async (store, id) => store === 'contacts' && id === contact.id ? structuredClone(contact) : null),
-    appendMsg: (...args) => appended.push(args), updateMsgStatus: async (ts, state, id, msgId) => {
+    appendMsg: (...args) => appended.push(args), updateMsgStatus: async (ts, state, id, msgId, _, { pending }) => {
       statuses.push(state); const row = rows.get(msgId); row.failed = state === 'failed'; row.dep = state === 'deposited';
+      if (pending) row.groupPending = pending;
     }, renderContacts() {}, showToast: (...args) => toasts.push(args), t: x => x, dbg: vi.fn(),
   };
   const file = new File(['private group attachment'], 'private.txt', { type: 'text/plain' });
@@ -36,21 +37,47 @@ describe('confirmed group file handoff', () => {
     expect([...h.rows.values()]).toEqual([expect.objectContaining({ failed: true, dep: false, fileData: expect.any(String) })]);
     expect(h.appended[0].at(-1).failed).toBe(true);
     expect(h.relaySend.mock.calls[0][4]).toBe(true);
-    expect(h.toasts).toContainEqual(['toastSendFail', 'error']);
+    expect(h.toasts).toContainEqual(['sendFailed', 'error']);
   });
-  it('accepts partial delivery when at least one member confirms', async () => {
-    const h = harness({ relays: [false, true] }); expect(await h.send()).toBe(true);
-    expect([...h.rows.values()][0]).toMatchObject({ failed: false, dep: true }); expect(h.relaySend).toHaveBeenCalledTimes(2);
+  it('narrows retries to unconfirmed original members still in the group', async () => {
+    const h = harness({ relays: [false, true, false] });
+    expect(await h.send()).toBe(false);
+    const record = h.rows.get('alice:1000');
+    expect(record).toMatchObject({ failed: true, dep: false, groupPending: ['member0', 'member2'] });
+    h.contact.members[2] = { id: 'new', pubB64: 'new-pub' };
+    h.relaySend.mockClear().mockResolvedValue(true);
+    h.distributeSenderKey.mockClear();
+    expect(await h.send(record)).toBe(true);
+    expect(h.distributeSenderKey.mock.calls).toEqual([['group', 'pub0', true, 3]]);
+    expect(h.relaySend.mock.calls.map(([id]) => id)).toEqual(['member0']);
+    expect(record).toMatchObject({ failed: false, dep: true, groupPending: [] });
+  });
+  it('does not retry an old attachment to a new member when all targets left', async () => {
+    const h = harness();
+    await h.send();
+    h.contact.members = [{ id: 'new', pubB64: 'new-pub' }];
+    h.relaySend.mockClear().mockResolvedValue(true);
+    expect(await h.send(h.rows.get('alice:1000'))).toBe(false);
+    expect(h.relaySend).not.toHaveBeenCalled();
   });
   it('accepts a direct persistence ACK without a relay deposit', async () => {
     const h = harness({ direct: true });
     h.distributeSenderKey.mockResolvedValue(undefined);
     expect(await h.send()).toBe(true); expect(h.relaySend).not.toHaveBeenCalled();
+    expect(h.statuses).toEqual(['delivered']);
+  });
+  it('keeps boolean results for cached modules that did not request a report', async () => {
+    const h = harness({ relays: [true, false] });
+    const send = () => h.D.sendGroupTransport(h.contact, 'file', 1000, 'alice:1000', null, {}, null, true, undefined, { redistribute: true });
+    expect(await send()).toBe(false);
+    h.relaySend.mockResolvedValue(true);
+    expect(await send()).toBe(true);
   });
   it('only deposits to the member whose sender key was confirmed', async () => {
     const h = harness({ relays: [true, true] });
     h.distributeSenderKey.mockResolvedValueOnce(undefined);
-    expect(await h.send()).toBe(true);
+    expect(await h.send()).toBe(false);
+    expect(h.rows.get('alice:1000').groupPending).toEqual(['member0']);
     expect(h.relaySend.mock.calls.map(([id]) => id)).toEqual(['member1']);
   });
   it('does not report success for an empty group', async () => {
@@ -82,6 +109,7 @@ describe('confirmed group file handoff', () => {
   });
   it('ignores legacy cached envelopes and redistributes only to the current roster', async () => {
     const h = harness(); await h.send(); const record = { ...h.rows.get('alice:1000') };
+    delete record.groupPending;
     record.groupRetry = { payload: 'old-file', keys: [
       { pub: 'pub0', envelope: { to: 'member0', payload: 'encrypted-key', isSenderKey: true } },
     ] };

@@ -157,7 +157,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     { PROTOCOL_VERSION: 4 },
     waiter,
     (field) => { calls.stats.push(field); },
-    (ts, status) => { calls.status.push({ ts, status }); },
+    (ts, status, id, msgId, _, result) => { calls.status.push({ ts, status }); calls.result = result; },
     poolMap,
     { distributeKey: async () => {}, distributeOwnKey: async () => {}, depositCopies: async (_, ct, fields) => calls.copies.push(fields) },
     { sign: async () => ({ authorSigV: 1, authorSig: 'test-signature' }) }, expiry,
@@ -224,7 +224,7 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
     expect(calls.stats).toEqual([]);
   });
 
-  it('group: ack from one member, silence from another → deposit only for the silent one', async () => {
+  it.each([[false, 'failed'], [true, 'deposited']])('group: one direct ACK and one relay ACK=%s → %s', async (relayAck, status) => {
     const waiter = createDirectAckWaiter({ timeoutMs: 30 });
     const group = { id: 'grpgrpgrp1', isGroup: true, name: 'G', members: [
       { id: 'm1m1m1m1m1m1', pubB64: PUB1 }, { id: 'm2m2m2m2m2m2', pubB64: PUB2 },
@@ -233,13 +233,13 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
       [PUB1]: fakePeer(() => waiter.resolve(PUB1, TS)),
       [PUB2]: fakePeer(null),
     };
-    const { sendMessage, calls } = buildSendMessage({ peers, waiter, activeContact: group });
+    const { sendMessage, calls } = buildSendMessage({ peers, waiter, activeContact: group, relayAck });
     await sendMessage();
     expect(calls.skDist).toHaveLength(2); // sender keys still distributed to both
     expect(calls.deposits.map(d => d.to)).toEqual(['m2m2m2m2m2m2']);
     expect(calls.stats.sort()).toEqual(['directAck', 'directNoAck']);
-    expect(calls.status[0].status).toBe('delivered');
-    expect(calls.status.some(s => s.status === 'failed')).toBe(false);
+    expect(calls.status).toEqual([{ ts: TS, status }]);
+    expect(calls.result.pending).toEqual(relayAck ? [] : ['m2m2m2m2m2m2']);
   });
 });
 

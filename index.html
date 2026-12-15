@@ -7063,26 +7063,27 @@ async function initMessenger(dbName) {
     if (activeContact?.id === contactId && input.value === '') input.value = draft;
   }
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
-  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, cached, { kind, redistribute = false } = {}) {
+  // Cached poll/file modules still pass options in slot ten and expect a boolean.
+  async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, _unused, { kind, redistribute = false, report = false } = {}) {
     if (canSend && !canSend()) return false;
     if (_expiryModule?.expired(expiry, correctedNow())) return false;
-    const members = (contact.members || []).filter(m => m.id !== myId);
-    const keys = cached?.keys || [];
-    if (!cached) {
-      for (const m of members) { const envelope = await distributeSenderKey(contact.id, m.pubB64, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist')); if (onEncrypted && requireAck && envelope) keys.push({ pub: m.pubB64, envelope }); await _groupLive?.distributeKey(contact.id, m, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist-dev')); }
-      await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length, redistribute).catch(e => _dbg(e, 'sk-dist-own'));
-    } else {
-      await _poolMap(keys.filter(key => members.some(m => m.id === key.envelope.to && m.pubB64 === key.pub)), 8, async key => { try { if (!canSend || canSend()) await relaySend(key.envelope.to, key.envelope, key.pub, undefined, true, canSend); } catch (err) { _dbg(err, 'group-file-key-retry'); } });
+    const targets = expiry.groupPending && new Set(expiry.groupPending);
+    const members = (contact.members || []).filter(m => m.id !== myId && (!targets || targets.has(m.id)));
+    if (requireAck && !members.length) return false;
+    for (const m of members) {
+      await distributeSenderKey(contact.id, m.pubB64, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist'));
+      await _groupLive?.distributeKey(contact.id, m, redistribute, contact.members.length).catch(e => _dbg(e, 'sk-dist-dev'));
     }
-    let groupCiphertext = cached?.payload || await encryptGroupMsg(contact.id, wireText);
+    await _groupLive?.distributeOwnKey(contact.id, (contact.members || []).length, redistribute).catch(e => _dbg(e, 'sk-dist-own'));
+    let groupCiphertext = await encryptGroupMsg(contact.id, wireText);
     if (!groupCiphertext) return false;
     if (kind) groupCiphertext = JSON.stringify({ ...JSON.parse(groupCiphertext), kind });
-    let authorFields = cached?.authorFields; try { if (!authorFields) authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
+    let authorFields; try { authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
     if (kind && !authorFields?.authorSig) return false;
-    if (onEncrypted) await onEncrypted(groupCiphertext, authorFields, keys);
+    if (onEncrypted) await onEncrypted(groupCiphertext, authorFields);
     if (canSend && !canSend()) return false;
     const waits = new Map();
-    let confirmed = false;
+    const pending = new Set(members.map(m => m.id));
     const replyTo = _expiryModule?.expired(expiry.replyTo, correctedNow()) ? undefined : expiry.replyTo;
     // D25: a secondary skips the direct path (DCs are keyed by the ROOT pub) — relay deposits are its path.
     for (const m of _isSecondaryDevice ? [] : members) {
@@ -7099,17 +7100,21 @@ async function initMessenger(dbName) {
     for (const m of members) {
       let acked = false;
       const w = waits.get(m.id);
-      if (w) { acked = await w; _p2pDirectStat(acked ? 'directAck' : 'directNoAck'); if (acked) updateMsgStatus(ts, 'delivered', contact.id, msgId); }
-      if (acked) confirmed = true;
+      if (w) { acked = await w; _p2pDirectStat(acked ? 'directAck' : 'directNoAck'); }
+      if (acked) { pending.delete(m.id); if (!requireAck) updateMsgStatus(ts, 'delivered', contact.id, msgId); }
       // Strict-mode encryption can retry key distribution. Check after it, but
       // preserve the offline queue and accept a peer's direct persistence ACK.
-      else if (!requireAck || cached || _isOffline || _skDist.has(contact.id + ':' + m.pubB64.slice(0, 12))) owed.push(m);
+      else if (!requireAck || _isOffline || _skDist.has(contact.id + ':' + m.pubB64.slice(0, 12))) owed.push(m);
     }
     await _poolMap(owed, 8, async (m) => {
-      try { if (canSend && !canSend()) return; if (await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, replyTo, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, requireAck, canSend)) confirmed = true; } catch(e) { _dbg(e); }
+      try { if (canSend && !canSend()) return; if (await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, replyTo, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, requireAck, canSend)) pending.delete(m.id); } catch(e) { _dbg(e); }
     });
     await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId: contact.id, groupName: contact.name, replyTo, disappearAt: expiry.disappearAt, ...authorFields }, canSend);
-    return requireAck ? confirmed : true;
+    if (!requireAck) return true;
+    if (!report) return !pending.size;
+    // A targeted retry cannot prove that earlier relay deposits reached devices.
+    const status = pending.size ? 'failed' : owed.length || redistribute ? 'deposited' : 'delivered';
+    return { status, pending: [...pending] };
   }
 
   // Devices of a CONTACT (for send fan-out). 1-min cache on the contact object
@@ -7624,6 +7629,8 @@ async function initMessenger(dbName) {
     if (canSend && (!canSend() || _isOffline)) return false;
     if (_isOffline) { _queueRelaySend(to, payload, sealPub); registerBackgroundSync(); return; }
     const msgTs = payload.ts;
+    // Confirmed group sends publish one aggregate status, never one success per mailbox.
+    const deposited = () => { if (!(requireAck && payload.isGroupSK)) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs); };
     // Stored homes outrank bundle hints; one wire is shared by all copies.
     let fanTargets = [];
     let homeCandidates = [];
@@ -7641,13 +7648,13 @@ async function initMessenger(dbName) {
       for (const entry of fanTargets.length ? fanTargets : [{ url: _servingRelayUrl() }]) {
         if (!canSend()) return false;
         const result = await _depositCopy(entry, to, wire, payload, canSend);
-        if (result.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        if (result.ack && msgTs) deposited();
         sent = sent || result.ok && !result.withheld && (!requireAck || !!result.ack);
       }
       if (!sent) for (const entry of homeCandidates.slice(fanTargets.length)) {
         if (!canSend()) return false;
         const result = await _depositCopy(entry, to, wire, payload, canSend);
-        if (result.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        if (result.ack && msgTs) deposited();
         if (result.ok && !result.withheld && (!requireAck || !!result.ack)) { sent = true; break; }
       }
       return sent;
@@ -7691,7 +7698,7 @@ async function initMessenger(dbName) {
       // the peer's own post-persistence ack (D4 honesty fix). A relay
       // that owes a copy gets it from the retry queue with the SAME
       // wire bytes, so the copies stay identical.
-      if (anyAck && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+      if (anyAck && msgTs) deposited();
       if (owed.length) {
         _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire), relays: owed });
         scheduleRetry();
@@ -7704,7 +7711,7 @@ async function initMessenger(dbName) {
       const resp = await postAPIRaw('/sealed/send', { to, envelope: JSON.stringify(wire) });
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}));
-        if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        if (data.ack && msgTs) deposited();
         return !!data.ack;
       }
       if (resp.status === 429) {
@@ -7727,7 +7734,7 @@ async function initMessenger(dbName) {
       for (const entry of homeCandidates.slice(fanTargets.length)) {
         const r = await _depositCopy(entry, to, wire, payload);
         _noteQuota(r);
-        if (r.ok && !r.withheld) { if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
+        if (r.ok && !r.withheld) { if (r.ack && msgTs) deposited(); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
       }
       _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) }); return;
     }
@@ -7741,7 +7748,7 @@ async function initMessenger(dbName) {
       }
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}));
-        if (data.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+        if (data.ack && msgTs) deposited();
         return !!data.ack;
       }
       if (resp.status === 410) {
@@ -7781,7 +7788,7 @@ async function initMessenger(dbName) {
         const r = await _depositCopy(entry, to, wire, payload);
         _noteQuota(r);
         if (r.ok && !r.withheld) {
-          if (r.ack && msgTs) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs);
+          if (r.ack && msgTs) deposited();
           _noteRelayFailover(fanTargets[0], entry);
           return requireAck ? !!r.ack : true;
         }
@@ -7826,7 +7833,7 @@ async function initMessenger(dbName) {
           if (r.ok) { if (r.ack) anyAck = true; }
           else still.push(entry);
         }
-        if (anyAck && item.payload?.ts) updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts);
+        if (anyAck && item.payload?.ts) updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts, undefined, { member: item.to });
         if (still.length) { item.relays = still; _retryQueue.push(item); }
       } catch(e) { _retryQueue.push(item); _saveRetryQueue(); }
       _updateOutboxBadge(); _saveRetryQueue();
@@ -9100,7 +9107,7 @@ async function initMessenger(dbName) {
           deleted: m.deleted, pinned: m.pinned, senderName: m.senderName, senderId: m.senderId,
           disappearAt: m.disappearAt, voice: m.voice, reactions: m.reactions, sticker: m.sticker,
           loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded, safety: m.safety,
-          forwarded: m.forwarded, bookmarked: m.bookmarked, failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt,
+          forwarded: m.forwarded, bookmarked: m.bookmarked, failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt, groupPending: m.groupPending,
           verified: m.verified, tampered: m.tampered, authorVerified: m.authorVerified,
           replyCount: _replyCounts[m.msgId] || 0,
           poll: m.isPoll ? (() => { try { return JSON.parse(m.text); } catch { return null; } })() : null, contactCard: m.contactCard || null,
@@ -9520,7 +9527,7 @@ async function initMessenger(dbName) {
     // recipient device's own confirmation — a relay deposit renders the
     // separate 'deposited' state (meta.dep) so the two are never confused.
     const statusClass = isMine ? (meta.failed ? 'failed' : meta.readAt ? 'read' : meta.ack ? 'delivered' : meta.dep ? 'deposited' : 'sent') : '';
-    const statusIcon = isMine ? (meta.failed ? '✗' : meta.readAt || meta.ack ? '✓✓' : '✓') : '';
+    const statusIcon = isMine ? (meta.failed ? '✗' : meta.readAt || meta.ack ? '✓✓' : '✓') + esc(_pendingCount(meta)) : '';
     // v3.6: Status tooltip with delivery/read timestamp
     let statusTitle = '';
     if (isMine && meta.failed) statusTitle = t('sendFailed');
@@ -9647,7 +9654,7 @@ async function initMessenger(dbName) {
   //                 the read receipt below — may raise this state.
   //   read      ✓✓  the recipient's client reported it read
   //   failed    ✗   delivery was given up (e.g. outbox expiry)
-  function updateMsgStatus(ts, status, contactId, msgId, readAt = Date.now()) {
+  function updateMsgStatus(ts, status, contactId, msgId, readAt = Date.now(), { pending, member } = {}) {
     if (!contactId || !['sent', 'deposited', 'delivered', 'read', 'failed'].includes(status)) return Promise.resolve();
     updateMsgStatus._pending = (updateMsgStatus._pending || Promise.resolve()).then(async () => {
       const msgs = await dbGetByIndex('messages', 'contact', contactId);
@@ -9655,7 +9662,15 @@ async function initMessenger(dbName) {
       const m = own.find(m => msgId && m.msgId === msgId) || own.find(m => !m.msgId && m.ts === ts);
       if (!m) return;
       let changed = false;
-      if (status === 'read') { m.readAt = Math.max(m.readAt || 0, readAt); m.ack = true; m.failed = false; changed = true; }
+      if (pending && !m.failed && !m.groupPending) return;
+      if (pending || (m.groupPending?.length && status !== 'failed')) {
+        // A queued ACK only clears its own root. Ignore unscoped receipts and linked copies.
+        if (!pending && !m.groupPending.includes(member)) return;
+        const missing = pending ? new Set(pending) : null;
+        const remaining = (m.groupPending || pending).filter(id => missing ? missing.has(id) : id !== member);
+        if (remaining.length) m.groupPending = remaining; else delete m.groupPending;
+        m.failed = !!remaining.length; m.ack = !m.failed && status === 'delivered'; m.dep = !m.failed && !m.ack; changed = true;
+      } else if (status === 'read') { m.readAt = Math.max(m.readAt || 0, readAt); m.ack = true; m.failed = false; changed = true; }
       else if (status === 'delivered' && !m.readAt) { m.ack = true; m.failed = false; changed = true; }
       else if (!m.ack && !m.readAt) {
         if (status === 'deposited') { m.dep = true; m.failed = false; changed = true; }
@@ -9671,7 +9686,7 @@ async function initMessenger(dbName) {
       const shown = m.readAt ? 'read' : m.ack ? 'delivered' : m.failed ? 'failed' : m.dep ? 'deposited' : 'sent';
       statusEl.classList.remove('sent', 'deposited', 'delivered', 'read', 'failed');
       statusEl.classList.add(shown);
-      statusEl.textContent = m.readAt || m.ack ? '✓✓' : m.failed ? '✗' : '✓';
+      statusEl.textContent = m.readAt || m.ack ? '✓✓' : m.failed ? '✗' + _pendingCount(m) : '✓';
       statusEl.title = t(shown === 'failed' ? 'sendFailed' : shown);
       for (const [key, value] of [['data-action', 'retry-msg'], ['role', 'button'], ['tabindex', '0']]) {
         if (shown === 'failed') statusEl.setAttribute(key, value); else statusEl.removeAttribute(key);
@@ -9679,6 +9694,7 @@ async function initMessenger(dbName) {
     }).catch(e => _dbg(e, 'status-update'));
     return updateMsgStatus._pending;
   }
+  function _pendingCount(m) { return m.failed && m.groupPending?.length ? ' ' + t('infoMembers') + ': ' + m.groupPending.length : ''; }
 
   function renderReactions(reactions, msgId) {
     if (!reactions || Object.keys(reactions).length === 0) return '';
@@ -10379,7 +10395,7 @@ async function initMessenger(dbName) {
     // otherwise mutate the NEW contact's lastMsg with the old message text.
     const msgRecord = { msgId, contactId: contact.id, text, mine: true, ts, ...meta };
     // An interrupted send must still be retryable after a reload. Only the live bubble is pending.
-    if (contact.isGroup) msgRecord.failed = true;
+    if (contact.isGroup) { msgRecord.failed = true; msgRecord.groupPending = (contact.members || []).filter(m => m.id !== myId).map(m => m.id); }
     // Retry once after quota cleanup (dbPut triggers cleanupOldMessages on QuotaExceededError
     // and resolves false; by the time we see false the cleanup is done and space is freed).
     let saved = await dbPut('messages', msgRecord);
@@ -10541,7 +10557,7 @@ async function initMessenger(dbName) {
         record.isPoll || record.fileData || !text || msgId !== sender + ':' + ts) return;
     _groupTextFlights.add(msgId);
     try {
-      let confirmed = false;
+      let result;
       const valid = () => sender === myId && !_expiryModule.expired(record, correctedNow());
       try {
         const group = retry ? await dbGet('contacts', contactId) : initial.group;
@@ -10550,13 +10566,13 @@ async function initMessenger(dbName) {
         if (allowed && (!retry || await _contactVerify.permit(group)) && valid()) {
           const wire = retry ? _expiryModule.encodeExpiry(text, record, 'text') : initial.wire;
           // Keep the initial offline relay queue. Explicit retries use the current roster and key position.
-          confirmed = await _sendGroupTransport(group, wire, ts, msgId, null, record, retry ? valid : undefined,
-            true, undefined, { redistribute: retry });
+          result = await _sendGroupTransport(group, wire, ts, msgId, null, record, retry ? valid : undefined, true, undefined, { redistribute: retry, report: true });
         }
       } catch (err) { _dbg(err, 'group-text'); }
       if (sender !== myId) return;
-      await updateMsgStatus(ts, confirmed ? 'deposited' : 'failed', contactId, msgId);
-      if (!confirmed) showToast(t('toastSendFail'), 'error');
+      const status = result?.status || 'failed';
+      await updateMsgStatus(ts, status, contactId, msgId, undefined, result || {});
+      if (status === 'failed') showToast(t('sendFailed'), 'error');
     } finally { _groupTextFlights.delete(msgId); }
   }
 

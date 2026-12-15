@@ -103,22 +103,24 @@ export async function sendGroupFile(D, contact, file, retry) {
     const meta = { ...policy.meta, msgId, failed: true, senderName: D.myName() };
     const record = { ...meta, contactId: contact.id, text: label, mine: true, ts, fileData };
     if (!retry) {
+      record.groupPending = (snapshot.members || []).filter(m => m.id !== sender).map(m => m.id);
       if (await D.dbPut('messages', record) === false) throw new Error('group file persistence failed');
       if (!D.activeId || D.activeId() === contact.id) D.appendMsg(label, true, ts, null, fileData, meta);
     }
     // After redistribution peers may no longer have the old message key. Retry
     // the durable bytes at the current ratchet position, keeping ID and expiry.
-    const sent = await D.sendGroupTransport(snapshot, wire, ts, msgId, null, policy.meta,
-      () => D.myId() === sender && !expired(policy.meta), true, undefined, { redistribute: !!retry });
-    await D.updateMsgStatus(ts, sent ? 'deposited' : 'failed', contact.id, msgId);
-    if (!sent) D.showToast(D.t('toastSendFail'), 'error');
+    const result = await D.sendGroupTransport(snapshot, wire, ts, msgId, null, record,
+      () => D.myId() === sender && !expired(policy.meta), true, undefined, { redistribute: !!retry, report: true });
+    const status = result === true ? 'deposited' : result?.status || 'failed';
+    await D.updateMsgStatus(ts, status, contact.id, msgId, undefined, result || {});
+    if (status === 'failed') D.showToast(D.t('sendFailed'), 'error');
     const stored = await D.dbGet('contacts', contact.id).catch(() => null);
     if (stored && !(stored.lastMsgAt > ts)) {
       stored.lastMsg = label; stored.lastMsgAt = ts; stored.lastDisappearAt = policy.meta.disappearAt;
       await D.dbPut('contacts', stored);
     }
     D.renderContacts();
-    return !!sent;
+    return status !== 'failed';
   } catch(e) { D.dbg(e, 'group-file-send'); D.showToast(D.t('toastSendFail'), 'error'); return false; }
   finally { if (flight) flights.delete(flight); }
 }

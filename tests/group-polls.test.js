@@ -16,7 +16,7 @@ function harness(contact = group) {
     nextTs: () => ++time, now: () => time, lock: (_, work) => work(),
     permit: async () => true, isGroupAdmin: () => false,
     prepare: async (_, wire, ts) => ({ wire, meta: { msgId: 'alice:' + ts, ts } }),
-    transport: vi.fn(async () => true), updateMsgStatus: vi.fn(), appendMsg: vi.fn(),
+    transport: vi.fn(async () => ({ status: 'deposited', pending: [] })), updateMsgStatus: vi.fn(), appendMsg: vi.fn(),
     renderContacts: vi.fn(), repaintPoll: vi.fn(), showToast: vi.fn(), t: k => k, dbg: vi.fn(),
   };
   const polls = createGroupPolls(D);
@@ -49,9 +49,22 @@ describe('group poll delivery', () => {
     expect(await polls.send(group.id, null, null, retry)).toBe(true);
     expect(D.transport).toHaveBeenCalledTimes(2);
     expect(D.transport.mock.calls[1][8]).toBeUndefined();
-    expect(D.transport.mock.calls[1][9]).toEqual({ kind: GROUP_POLL_CAP, redistribute: true });
+    expect(D.transport.mock.calls[1][9]).toEqual({ kind: GROUP_POLL_CAP, redistribute: true, report: true });
     expect(D.transport.mock.calls[1].slice(1, 4)).toEqual(D.transport.mock.calls[0].slice(1, 4));
-    expect(D.updateMsgStatus).toHaveBeenLastCalledWith(100, 'deposited', group.id, 'alice:100');
+    expect(D.updateMsgStatus).toHaveBeenLastCalledWith(100, 'deposited', group.id, 'alice:100', undefined, { status: 'deposited', pending: [] });
+    expect(messages.size).toBe(1);
+  });
+
+  it('keeps a partially confirmed question retryable with only the missing recipients', async () => {
+    const { D, polls, messages } = harness({ ...group, members: [...group.members, { ...group.members[1], id: 'cara' }] });
+    const result = { status: 'failed', pending: ['cara'] };
+    D.transport.mockResolvedValueOnce(result);
+    expect(await polls.send(group.id, fields.question, fields.options)).toBe(false);
+    expect(D.updateMsgStatus).toHaveBeenCalledWith(100, 'failed', group.id, 'alice:100', undefined, result);
+    const original = messages.get('alice:100');
+    expect(original.groupPending).toEqual(['bob', 'cara']);
+    expect(await polls.send(group.id, null, null, { ...original, groupPending: result.pending })).toBe(true);
+    expect(D.transport.mock.calls[1][5].groupPending).toEqual(['cara']);
     expect(messages.size).toBe(1);
   });
 

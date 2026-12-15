@@ -106,6 +106,29 @@ function buildStatusWorld(record) {
 const flushAsync = () => new Promise((r) => setTimeout(r, 10));
 
 describe('client — updateMsgStatus semantics (D4)', () => {
+  it('keeps partial sends retryable until the last missing root confirms, including queued retries', async () => {
+    const record = { mine: true, ts: 5000, failed: true, groupPending: ['bob', 'cara', 'dan'] };
+    const w = buildStatusWorld(record);
+    const mark = (status, result) => w.updateMsgStatus(5000, status, record.contactId, undefined, undefined, result);
+    await mark('failed', { pending: ['cara', 'dan'] });
+    await mark('deposited');
+    await mark('delivered');
+    await mark('read');
+    await mark('deposited', { member: 'linked-device' });
+    expect(record).toMatchObject({ failed: true, groupPending: ['cara', 'dan'], ack: false, dep: false });
+    expect(w.statusEl['attr_data-action']).toBe('retry-msg');
+    await mark('deposited', { member: 'cara' });
+    await mark('failed', { pending: ['cara', 'dan'] });
+    expect(record.groupPending).toEqual(['dan']);
+    expect(w.statusEl.textContent).toBe('✗ infoMembers: 1');
+    await mark('deposited', { member: 'dan' });
+    expect(record).toMatchObject({ failed: false, dep: true, ack: false });
+    expect(record.groupPending).toBeUndefined();
+    expect(w.statusEl['attr_data-action']).toBeUndefined();
+    await mark('failed', { pending: ['dan'] });
+    expect(record.failed).toBe(false);
+  });
+
   it("'deposited' persists dep (never ack) and renders the deposited class", async () => {
     const record = { mine: true, ts: 5000 };
     const w = buildStatusWorld(record);
@@ -150,18 +173,19 @@ describe('client — status call-site wiring (D4)', () => {
     // rule applies: 'deposited', never 'delivered' (asserted above).
     const src = sliceBetween('async function relaySend', 'function scheduleRetry');
     expect(src).not.toContain("updateMsgStatus(msgTs, 'delivered')");
-    expect(src.match(/updateMsgStatus\(msgTs, 'deposited', payload.groupId \|\| to, payload.msgId \|\| payload.from \+ ':' \+ msgTs\)/g)).toHaveLength(7);
+    expect(src).toContain("if (!(requireAck && payload.isGroupSK)) updateMsgStatus(msgTs, 'deposited'");
+    expect(src.match(/&& msgTs\) deposited\(\)/g)).toHaveLength(7);
   });
 
   it("scheduleRetry's fan-out retry also marks 'deposited'", () => {
     const src = sliceBetween('function scheduleRetry', '// v3.6: Outbox badge');
-    expect(src).toContain("updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts)");
+    expect(src).toContain("updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts, undefined, { member: item.to })");
     expect(src).not.toContain("updateMsgStatus(item.payload.ts, 'delivered')");
   });
 
   it("the direct P2P ack keeps 'delivered' (1:1 and group)", () => {
     expect(html).toContain("if (directAcked) updateMsgStatus(ts, 'delivered', contact.id, msgId)");
-    expect(html).toContain("if (acked) updateMsgStatus(ts, 'delivered', contact.id, msgId)");
+    expect(html).toContain("pending.size ? 'failed' : owed.length || redistribute ? 'deposited' : 'delivered'");
   });
 
   it('render mapping: dep renders deposited, ack alone renders delivered', () => {
