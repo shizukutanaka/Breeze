@@ -1,4 +1,5 @@
 export const GROUP_AUTHOR_CAP = 'group-author-sig-v1';
+export const GROUP_AUTHOR_HOST_CAP = 'group-author-host-v1';
 const DOMAIN = 'BreezeGroupAuthor/v1';
 const encoder = new TextEncoder();
 const MAX_PAYLOAD = 256 * 1024, WINDOW = 1024;
@@ -165,7 +166,7 @@ export function createGroupAuthor(D) {
     if (D.authorized && !await D.authorized(group)) return {};
     const bytes = await D.sign(capabilityTranscript(groupId, D.pub()));
     if (!bytes) return {};
-    return { authorCaps: [GROUP_AUTHOR_CAP], authorCapSig: base64(bytes) };
+    return { authorCaps: [GROUP_AUTHOR_CAP, GROUP_AUTHOR_HOST_CAP], authorCapSig: base64(bytes) };
   }
   async function bindCapability(groupId, author, sk) {
     try {
@@ -181,8 +182,16 @@ export function createGroupAuthor(D) {
       await D.protectionProof?.(groupId, author);
       await serial('policy:' + groupId, async () => {
         const state = await D.get('identity', policyKey(groupId)) || { proofs: {} };
-        if (state.strict) return;
+        const hostProof = sk.authorCaps.includes(GROUP_AUTHOR_HOST_CAP);
+        if (state.strict) {
+          if (hostProof && state.proofs?.[author] === pin && state.hostProofs?.[author] !== pin) {
+            state.hostProofs = { ...state.hostProofs, [author]: pin };
+            await put(policyKey(groupId), state);
+          }
+          return;
+        }
         state.proofs = { ...state.proofs, [author]: pin };
+        if (hostProof) state.hostProofs = { ...state.hostProofs, [author]: pin };
         await put(policyKey(groupId), state);
         await readPolicy(groupId);
       });
@@ -217,7 +226,8 @@ export function createGroupAuthor(D) {
     if (!D.supported()) { if (strict) throw new Error('strict group signing unavailable'); return {}; }
     if (!strict) {
       const group = await D.get('contacts', groupId);
-      if (!group?.isGroup || !D.negotiate([GROUP_AUTHOR_CAP], (group.members || []).filter(m => m.pubB64 !== D.pub()).map(m => m.caps)).useAuthorSig) return {};
+      const hostOnly = group?.announceOnly === true;
+      if (!group?.isGroup || (!hostOnly && !D.negotiate([GROUP_AUTHOR_CAP], (group.members || []).filter(m => m.pubB64 !== D.pub()).map(m => m.caps)).useAuthorSig)) return {};
     }
     const p = payloadNumbers(payload), cacheKey = D.pub() + ':' + groupId + ':' + payload;
     if ((await D.get('identity', 'gsk:' + groupId))?.epoch > p.ep) throw new Error('revoked sender key epoch');
@@ -245,7 +255,9 @@ export function createGroupAuthor(D) {
       if (D.allowed && await D.allowed(author, deviceRoot) === false) return;
       const hasSignature = msg.authorSig !== undefined || msg.authorSigV !== undefined;
       if (hasSignature && !await verifyGroupAuthor(msg.groupId, author, msg.payload, msg.authorSigV, msg.authorSig, await pinned(author, deviceRoot))) return;
-      if (!hasSignature && (await policy(msg.groupId)).strict) return;
+      const authorPolicy = await policy(msg.groupId);
+      if (!hasSignature && authorPolicy.strict) return;
+      if (!hasSignature && group.announceOnly === true && msg.gctl !== true && authorPolicy.hostProofs?.[author]) return;
       // Typed content requires an individual signature even under a legacy group policy.
       if (!hasSignature && msg.isGroupSK && JSON.parse(msg.payload)?.kind !== undefined) return;
       return await serial('receive:' + msg.groupId + ':' + author, async () => {

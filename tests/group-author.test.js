@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { groupAuthorTranscript, verifyGroupAuthor, createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields, GROUP_AUTHOR_CAP as CAP } from '../src/app/group-author.js';
+import { groupAuthorTranscript, verifyGroupAuthor, createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields, GROUP_AUTHOR_CAP as CAP, GROUP_AUTHOR_HOST_CAP as HOST_CAP } from '../src/app/group-author.js';
 import { negotiateGroup } from '../src/crypto/negotiate.js';
 
 const vector = JSON.parse(readFileSync(new URL('./vectors/group-author-v1.json', import.meta.url), 'utf8'));
@@ -115,6 +115,42 @@ describe('pinned authors, strict negotiation and compatibility', () => {
     expect(fields.authorSigV).toBe(1);
     expect(await verifyGroupAuthor(h.group.id, A.pubB64, payload(), fields.authorSigV, fields.authorSig, A.sigPub)).toBe(true);
   });
+  it('signs host-only posts even when readers have no author-signature cap', async () => {
+    const h = setup();
+    h.group.announceOnly = true;
+    h.stores.contacts.get(h.group.id).announceOnly = true;
+    const fields = await h.alice.sign(h.group.id, payload());
+    expect(fields.authorSigV).toBe(1);
+    expect(await verifyGroupAuthor(h.group.id, A.pubB64, payload(), fields.authorSigV, fields.authorSig, A.sigPub)).toBe(true);
+  });
+  it('rejects unsigned host-only posts only after the author proves signature capability', async () => {
+    const legacy = setup();
+    legacy.group.announceOnly = true;
+    legacy.stores.contacts.get(legacy.group.id).announceOnly = true;
+    const unsignedLegacy = await legacy.envelope(); delete unsignedLegacy.authorSig; delete unsignedLegacy.authorSigV;
+    await legacy.bob.receive(unsignedLegacy, {}, legacy.deliver);
+    expect(legacy.deliver).toHaveBeenCalledWith(expect.objectContaining({ verified: false }));
+
+    const legacyProof = setup();
+    legacyProof.group.announceOnly = true;
+    legacyProof.stores.contacts.get(legacyProof.group.id).announceOnly = true;
+    const oldProof = { ...await legacyProof.alice.capability(legacyProof.group.id), authorCaps: [CAP] };
+    await legacyProof.bob.bindCapability(legacyProof.group.id, A.pubB64, oldProof);
+    const unsignedOldProof = await legacyProof.envelope(); delete unsignedOldProof.authorSig; delete unsignedOldProof.authorSigV;
+    await legacyProof.bob.receive(unsignedOldProof, {}, legacyProof.deliver);
+    expect(legacyProof.deliver).toHaveBeenCalledWith(expect.objectContaining({ verified: false }));
+
+    const h = setup();
+    h.group.announceOnly = true;
+    h.stores.contacts.get(h.group.id).announceOnly = true;
+    const proof = await h.alice.capability(h.group.id);
+    expect(proof.authorCaps).toEqual([CAP, HOST_CAP]);
+    await h.bob.bindCapability(h.group.id, A.pubB64, proof);
+    const unsigned = await h.envelope(); delete unsigned.authorSig; delete unsigned.authorSigV;
+    await h.bob.receive(unsigned, {}, h.deliver);
+    expect(h.deliver).not.toHaveBeenCalled();
+    expect(h.commit).not.toHaveBeenCalled();
+  });
   it('establishes missing pins only through a separate verified-prekey dependency before accepting a capability', async () => {
     const h = setup(); h.stores.contacts.get(A.id).sigPub = undefined;
     const proof = await h.alice.capability(h.group.id);
@@ -187,6 +223,12 @@ describe('pinned authors, strict negotiation and compatibility', () => {
     await reloaded.receive(msg, {}, h.deliver);
     expect((await reloaded.policy(h.group.id)).strict).toBe(true);
     expect(h.deliver).not.toHaveBeenCalled();
+  });
+  it('records a host-signing proof even when strict mode is already active', async () => {
+    const h = setup();
+    h.stores.identity.set('ga-policy:' + h.group.id, { strict: true, proofs: { [A.pubB64]: A.sigPub } });
+    await h.bob.bindCapability(h.group.id, A.pubB64, await h.alice.capability(h.group.id));
+    expect(h.stores.identity.get('ga-policy:' + h.group.id).hostProofs[A.pubB64]).toBe(A.sigPub);
   });
   it('does not trust capability proofs signed by another member or borrowed from another group', async () => {
     const h = setup();

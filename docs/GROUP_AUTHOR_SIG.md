@@ -39,16 +39,18 @@ local authority. Never TOFU-pin from a group message.
 Local support and EVERY member must support `group-author-sig-v1`. Missing/unknown caps
 are false in both inline `_negotiateGroupCaps` and reference `negotiateGroup` (cross-tested).
 Relay `/group/info`/prekey caps are hints, not authenticated downgrade protection. A
-member proves support by adding `authorCaps: ['group-author-sig-v1']` and `authorCapSig`
-inside its existing authenticated 1:1 Sender-Key distribution. `authorCapSig` signs:
+member proves support by adding `authorCaps` containing `group-author-sig-v1` (current
+senders also include `group-author-host-v1`) plus `authorCapSig` inside its existing
+authenticated 1:1 Sender-Key distribution. `authorCapSig` signs:
 
 ```
 UTF8("BreezeGroupAuthor/cap/v1") || LP32BE(UTF8(groupId)) || LP32BE(UTF8(fullAuthorPubB64))
 ```
 
-Before a group is strict, send signed traffic only when all members advertise the new
-capability. Mixed/unknown-capability groups stay unsigned for no-signing interoperability.
-These relay hints can enable opportunistic signing, never activate/downgrade strict mode.
+Before a group is strict, ordinary groups send signed traffic only when all members
+advertise the new capability. Mixed/unknown-capability ordinary groups stay unsigned for
+no-signing interoperability; host-only channels are the exception described below. These
+relay hints can enable opportunistic signing, never activate/downgrade strict mode.
 During authenticated Sender-Key distribution, a missing contact signing pin may be
 established through the existing separately verified prekey-bundle fetch, never from the
 group envelope, roster or capability proof. Failed key establishment does not count as
@@ -65,11 +67,18 @@ activation occurs between initial distribution and encryption. Sending failure u
 existing send-failed toast rather than silently removing a signature.
 
 Missing signatures are accepted ONLY in legacy mode; invalid/partial/unknown-version
-signatures always reject. Unsigned received history stores `authorVerified:false` and
+signatures always reject. Host-only (`announceOnly`) channels narrow that legacy
+allowance for their posters: a capable poster signs even when some readers do not
+advertise the capability, and a receiver rejects that poster's unsigned posts once the
+poster has proven the host-signing capability `group-author-host-v1` inside an
+authenticated Sender-Key distribution. The original `group-author-sig-v1` proof alone does
+not activate rejection: it predates the host-only signing promise, so pre-upgrade posters
+remain the compatibility floor and their posts are labeled legacy. Unsigned received history stores `authorVerified:false` and
 renders localized **Legacy — author not verified**, including older received group history
 without a recorded verification status. English and Japanese are supplied;
 other locales carry explicit English fallback text pending native review. No claim of
-verified human identity is made. A legacy group remains vulnerable to an insider who
+verified human identity is made. A legacy group outside this host-only rule, or a
+host-only channel before the poster host-signing proof, remains vulnerable to an insider who
 strips the signature and forges using another member's symmetric Sender Key.
 
 ## State, transport and bounds

@@ -893,6 +893,12 @@ strict rotates fresh Sender-Key material into a new epoch. Invalid signatures re
 every group. Unsigned legacy messages remain permitted before strict activation,
 with **Legacy — author not verified** shown live and on history reload. Such groups still
 permit symmetric-key insider forgery of unsigned traffic; the label is not an author proof.
+Host-only (`announceOnly`) channels narrow that legacy allowance once the claimed poster
+has carried `group-author-host-v1` in an authenticated Sender-Key distribution: current
+posters sign regardless of reader caps, and unsigned posts from that poster reject before
+decryption or display. The older `group-author-sig-v1` proof alone does not activate this
+rejection, so pre-upgrade posters remain compatible and visibly legacy; until the host
+proof arrives, symmetric-key insider forgery remains possible.
 
 The deployed signature is one long-term Ed25519 identity signature, not reference
 `src/crypto/group.js`'s experimental two-layer/AFKS scheme. It covers the exact transported
