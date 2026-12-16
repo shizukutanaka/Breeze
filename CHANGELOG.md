@@ -48,6 +48,14 @@
 
 ### Security
 
+- **Host-only channel author signatures.** Announce-only groups now sign posts from
+  capable posters even when some readers are legacy. After a receiver has accepted the
+  poster's authenticated `group-author-host-v1` capability in a Sender-Key distribution,
+  unsigned posts from that poster are rejected before decryption or display on the common
+  relay/DataChannel ingress; invalid signatures remain rejected unconditionally. The older
+  `group-author-sig-v1` proof alone does not activate rejection, so pre-upgrade posters
+  remain compatible and visibly legacy until the host proof arrives.
+
 - **Durable direct attachments.** Sent and received binary DataChannel files now store
   their bytes in the same vault-aware message records as relay files. Reopening a chat
   or reloading recreates download URLs; leaving releases them. Existing size limits,

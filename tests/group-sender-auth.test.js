@@ -90,7 +90,7 @@ function harness({ version = 5, members = [A, B, C], localC = true, strict = fal
     _shouldAlert: () => true, playNotif: vi.fn(), Notification: notifications, _notificationPrivacy: { show: (name, preview, options) => notifications(name, { ...options, body: preview }) },
     appendMsg: vi.fn(), showSmartReplies: vi.fn(), _renderContactsThrottled: vi.fn(),
     broadcastToTabs, t: k => k, _myOtherDevices: async () => [], _focusActive: () => false,
-    _attribDevCache: new Map(), safeMsgId: s => s, _groupAuthor,
+    _attribDevCache: new Map(), safeMsgId: s => s, _groupAuthor, _gcall: { route: vi.fn() },
     document: { querySelector: () => null },
   };
   const handleIncoming = compile(`${incomingSource} return handleIncoming;`, deps);
@@ -115,7 +115,7 @@ function harness({ version = 5, members = [A, B, C], localC = true, strict = fal
     return payload;
   }
   return { group, contacts, messages, identity, dbGet, _replayCache, _dbg, ch, signed,
-    decryptGroupMsg, decryptFrom, notifications, broadcastToTabs, handleIncoming, dc, relay, frame,
+    decryptGroupMsg, decryptFrom, notifications, broadcastToTabs, handleIncoming, dc, relay, frame, _gcall: deps._gcall,
     encrypt: (sender, text = 'hello @Bob') => encryptAs(sender, sender, text, crypt),
     forgeAsC: (claimed, text = 'hello @Bob') => encryptAs(C, claimed, text, charlie) };
 }
@@ -255,6 +255,50 @@ describe('group receive compatibility and rejection controls', () => {
     expect(render({ authorVerified: true })).toBe('');
     expect(render({}, true)).toBe('');
     expect(render({}, false, false)).toBe('');
+  });
+
+  it.each(['dc', 'relay', 'peer'])('rejects missing and invalid signatures on host-only posts after capability proof on %s', async route => {
+    const h = harness();
+    const storedGroup = h.contacts.get(h.group.id);
+    storedGroup.announceOnly = true;
+    storedGroup.relayCreatorId = A.id;
+    h.identity.set('ga-policy:' + h.group.id, { proofs: { [A.pubB64]: A.sigPub }, hostProofs: { [A.pubB64]: A.sigPub } });
+    const deliver = (payload, extra = {}) => route === 'dc'
+      ? deliverDC(h.dc(A), h.frame(A, payload, extra))
+      : route === 'peer'
+        ? deliverDC(h.dc(C), { type: 'peer_relay_deliver', ...h.relay(A, payload, extra) })
+        : h.handleIncoming(h.relay(A, payload, extra));
+
+    await deliver(await h.encrypt(A, 'unsigned host post'), { authorSigV: undefined, authorSig: undefined, ts: 123 });
+    expect(h.messages.size).toBe(0);
+    expect(h.decryptGroupMsg).not.toHaveBeenCalled();
+    expect(h.ch.send).not.toHaveBeenCalled();
+
+    await deliver(await h.encrypt(A, 'signed host post'), { ts: 124 });
+    expect(h.messages.get(`${A.id}:124`)).toMatchObject({ text: 'signed host post', authorVerified: true });
+    const decryptCalls = h.decryptGroupMsg.mock.calls.length;
+
+    await deliver(await h.encrypt(A, 'bad host post'), { authorSig: Buffer.alloc(64).toString('base64'), ts: 125 });
+    expect(h.messages.has(`${A.id}:125`)).toBe(false);
+    expect(h.messages.size).toBe(1);
+    expect(h.decryptGroupMsg).toHaveBeenCalledTimes(decryptCalls);
+  });
+
+  it('keeps unsigned group-call control outside host-only post rejection', async () => {
+    const h = harness();
+    const storedGroup = h.contacts.get(h.group.id);
+    storedGroup.announceOnly = true;
+    storedGroup.relayCreatorId = A.id;
+    h.identity.set('ga-policy:' + h.group.id, { proofs: { [C.pubB64]: C.sigPub }, hostProofs: { [C.pubB64]: C.sigPub } });
+    const deliver = (payload, extra = {}) => h.handleIncoming(h.relay(C, payload, extra));
+
+    await deliver(await h.encrypt(C, JSON.stringify({ gctl: 'join', callId: 'call-1' })), { authorSigV: undefined, authorSig: undefined, gctl: true, ts: 130 });
+    expect(h.decryptGroupMsg).toHaveBeenCalled();
+    expect(h._gcall.route).toHaveBeenCalledWith(expect.objectContaining({ id: h.group.id }), expect.objectContaining({ id: C.id }), expect.objectContaining({ gctl: 'join', callId: 'call-1' }));
+    expect(h.messages.size).toBe(0);
+
+    await deliver(await h.encrypt(C, 'flagged ordinary text'), { authorSigV: undefined, authorSig: undefined, gctl: true, ts: 131 });
+    expect(h.messages.size).toBe(0);
   });
 
   it.each(['edit', 'delete'])('does not let C rewrite an authenticated A message through a pairwise %s control', async type => {
