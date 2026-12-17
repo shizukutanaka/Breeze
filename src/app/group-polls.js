@@ -39,7 +39,7 @@ export function createGroupPolls(D) {
 
   function deliver(group, payload, meta, live, retry = false) {
     return D.transport(group, payload, meta.ts, meta.msgId, null, meta, live, true, undefined,
-      { kind: GROUP_POLL_CAP, redistribute: retry });
+      { kind: GROUP_POLL_CAP, redistribute: retry, report: true });
   }
 
   async function send(groupId, question, options, retry) {
@@ -65,6 +65,7 @@ export function createGroupPolls(D) {
       const meta = { ...prepared.meta, msgId, senderName: D.name(), failed: true };
       const record = retry || { ...meta, contactId: groupId, mine: true, isPoll: true, text: JSON.stringify(poll) };
       if (!retry) {
+        record.groupPending = group.members.filter(m => m.id !== D.accountId()).map(m => m.id);
         if (!await D.dbPut('messages', record)) return fail();
         pending = true;
         if (D.activeId() === groupId) D.appendMsg(null, true, ts, null, null, { ...meta, poll, pendingPoll: true });
@@ -79,9 +80,10 @@ export function createGroupPolls(D) {
         D.renderContacts();
       }
       // Keep the logical ID and expiry, not a ciphertext from a potentially obsolete epoch.
-      const sent = await deliver(group, prepared.wire, meta, () => !expired(meta, D.now()), !!retry);
-      await D.lock(msgId, () => D.updateMsgStatus(ts, sent ? 'deposited' : 'failed', groupId, msgId));
-      return sent || fail();
+      const result = await deliver(group, prepared.wire, record, () => !expired(meta, D.now()), !!retry);
+      const status = result === true ? 'deposited' : result?.status || 'failed';
+      await D.lock(msgId, () => D.updateMsgStatus(ts, status, groupId, msgId, undefined, result || {}));
+      return status !== 'failed' || fail('sendFailed');
     } catch (e) {
       D.dbg(e, 'group-poll');
       if (pending) await D.updateMsgStatus(ts, 'failed', groupId, msgId);
@@ -132,8 +134,8 @@ export function createGroupPolls(D) {
       if (!current || current.record.failed) return false;
       const body = wire(groupId, ts, { pollId, optionIndex });
       const { wire: payload, meta } = await D.prepare(group, body, ts);
-      const sent = await deliver(group, payload, meta, () => !expired(current.record, D.now()));
-      if (!sent) return fail();
+      const result = await deliver(group, payload, meta, () => !expired(current.record, D.now()));
+      if (!result || result.status === 'failed') return fail();
       return await applyVote(groupId, pollId, optionIndex, D.accountId(), ts) || fail();
     } catch (e) { D.dbg(e, 'group-vote'); return fail(); }
   }

@@ -112,6 +112,55 @@ test('unconfirmed group text retries after reload and key redistribution without
   } finally { await Promise.all(contexts.map(c => c.close())); }
 });
 
+test('partial group send survives reload and retries only the missing recipient', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexts = await Promise.all([221, 222, 223].map(n => browser.newContext({
+    ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block', locale: 'en-US',
+  })));
+  try {
+    const [alice, bob, cara] = await Promise.all(contexts.map(c => c.newPage()));
+    await createIdentity(alice, 'Alice');
+    const link = await createGroupWithInviteLink(alice, 'Trip');
+    await joinGroup(bob, 'Bob', link, 'Trip');
+    await joinGroup(cara, 'Cara', link, 'Trip');
+    const row = alice.locator('#msg-contacts .contact:not(.self-card)').filter({ hasText: 'Trip' });
+    await row.click();
+    await waitForMemberCount(alice, 3);
+    const target = (await readGroupFromIdb(alice)).members.find(m => m.name === 'Cara');
+    const text = 'Meet at the station';
+    const records = async page => (await readMessages(page)).filter(m => m.text === text);
+    const bubble = alice.locator('#msg-messages .msg.me').filter({ hasText: text });
+    let reject = true;
+    const retries = [];
+    await alice.route('**/api/sealed/send', route => {
+      const { to, envelope } = route.request().postDataJSON();
+      if (JSON.parse(JSON.parse(envelope).payload).g) {
+        if (!reject) retries.push(to);
+        else if (to === target.id) return route.fulfill({ json: { ack: false } });
+      }
+      return route.continue();
+    });
+    await alice.locator('#msg-input').fill(text);
+    await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('#msg-messages')).toContainText(text, { timeout: 20_000 });
+    expect(await records(cara)).toEqual([]);
+    const retry = bubble.locator('[data-action="retry-msg"]');
+    await expect(retry).toContainText('Members: 1');
+    expect(await records(alice)).toMatchObject([{ failed: true, groupPending: [target.id] }]);
+    await alice.reload();
+    await row.click();
+    await expect(retry).toContainText('Members: 1');
+    reject = false;
+    await retry.click();
+    await expect(bubble.locator('.msg-status.deposited')).toBeVisible();
+    await expect(cara.locator('#msg-messages')).toContainText(text, { timeout: 20_000 });
+    expect(retries).toEqual([target.id]);
+    const [original] = await records(alice);
+    expect(original.failed).toBe(false);
+    for (const page of [bob, cara]) expect(await records(page)).toEqual([expect.objectContaining({ msgId: original.msgId })]);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
+
 test('group polls retry one failed deposit, exchange votes and survive reload', async ({ browser }) => {
   test.setTimeout(90_000);
   const contexts = await Promise.all([211, 212].map(n => browser.newContext({
