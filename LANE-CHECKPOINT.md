@@ -11,4 +11,4 @@
 - 切り分け表、probe、検証、選ばなかった案、不変条件、自己レビュー、次の種を `REPORT.md` に記録した。
 
 次:
-- コミットを論理単位で分けて branch `lane/breeze-name-slice-classify` に積み、push する。
+- なし。修正コミット `5c4ed403`、レポートコミット `467fd901` を branch `lane/breeze-name-slice-classify` に積み、push 済み。
