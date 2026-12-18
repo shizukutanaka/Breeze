@@ -34,9 +34,14 @@ export function stripBidi(s) {
   return typeof s === 'string' ? s.replace(/[\u202a-\u202e\u2066-\u2069]/g, '') : '';
 }
 
+function sliceNoSplit(s, n) {
+  const o = s.slice(0, n);
+  return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o;
+}
+
 export function sanitizeProfile(p) {
   if (!p || typeof p !== 'object') return null;
-  const name = typeof p.name === 'string' ? stripBidi(p.name.trim()).slice(0, PROFILE_NAME_MAX) : '';
+  const name = typeof p.name === 'string' ? sliceNoSplit(stripBidi(p.name.trim()), PROFILE_NAME_MAX) : '';
   if (!name) return null;
   return {
     name,

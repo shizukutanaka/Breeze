@@ -11694,7 +11694,7 @@ async function initMessenger(dbName) {
           try {
             const fp = JSON.parse(syncText);
             if (typeof fp.data === 'string' && fp.data.length > 350000) return; // same cap as the 1:1 path
-            if (typeof fp.name === 'string') fileName = fp.name.slice(0, 255);
+            if (typeof fp.name === 'string') fileName = sliceNoSplit(fp.name, 255);
           } catch { return; }
           const fileText = '📎 ' + fileName;
           await dbPut('messages', { msgId: syncId, contactId: target.id, text: fileText, mine: true, ts: msg.ts, fileData: syncText, synced: true, disappearAt: msg.disappearAt });
@@ -12241,7 +12241,7 @@ async function initMessenger(dbName) {
         // the P2P DataChannel path has no server-side limit.
         if (typeof _fp.data === 'string' && _fp.data.length > 350000) return;
         // Cap the displayed file name to prevent memory/render DoS from an oversized peer-supplied name.
-        text = `📎 ${typeof _fp.name === 'string' ? _fp.name.slice(0, 255) : 'file'}`;
+        text = `📎 ${typeof _fp.name === 'string' ? sliceNoSplit(_fp.name, 255) : 'file'}`;
         storedFileData = fileMsg;
         await dbPut('messages', { msgId, contactId, text, mine: false, ts: msg.ts, fileData: fileMsg, ...meta });
       } catch { return; }
