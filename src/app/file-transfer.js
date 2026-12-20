@@ -45,7 +45,7 @@ export function createFileTransfer(D) {
     prune();
     if (!transfers.has(k)) {
       if (timed || transfers.size >= 10) return;
-      transfers.set(k, { total, chunks: [], received: new Set(), started: D.now(), ts: D.now(), name: new TextDecoder().decode(b.subarray(28, 28 + nameLen)), mime: new TextDecoder().decode(b.subarray(28 + nameLen, offset)) });
+      transfers.set(k, { total, chunks: [], received: new Set(), started: D.now(), ts: D.now(), name: sliceNoSplit(new TextDecoder().decode(b.subarray(28, 28 + nameLen)), 255), mime: new TextDecoder().decode(b.subarray(28 + nameLen, offset)) });
     }
     const fc = transfers.get(k);
     if (expired(fc, D.now()) || total !== fc.total || fc.completing || fc.received.has(seq)) return;
