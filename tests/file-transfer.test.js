@@ -20,6 +20,13 @@ function fixture() {
   return { D, contact, meta, frames, time: n => { now = n; }, files };
 }
 const file = () => Object.assign(new Blob(['abcdefg'], { type: 'text/plain' }), { name: 'private.txt' });
+function legacyChunkFrame(name, data = 'abc') {
+  const fileId = new Uint8Array(16), encodedName = new TextEncoder().encode(name), mime = new TextEncoder().encode('text/plain'), bytes = new TextEncoder().encode(data);
+  const frame = new ArrayBuffer(28 + encodedName.length + mime.length + bytes.length), view = new DataView(frame), b = new Uint8Array(frame);
+  b.set(fileId); view.setUint32(16, 0); view.setUint32(20, 1); view.setUint16(24, encodedName.length); view.setUint16(26, mime.length);
+  b.set(encodedName, 28); b.set(mime, 28 + encodedName.length); b.set(bytes, 28 + encodedName.length + mime.length);
+  return frame;
+}
 afterEach(() => vi.useRealTimers());
 describe('file handoff honesty', () => {
   it('starts the completion ACK deadline after a slow transfer finishes writing', async () => {
@@ -147,6 +154,30 @@ describe('timed binary manifest and immutable deadlines', () => {
       expect(result.manifestName).toBe(unchanged);
       expect(result.receivedName).toBe(unchanged);
     }
+  });
+  it('caps handcrafted legacy chunk names at 255 characters', async () => {
+    const receiver = fixture();
+    await receiver.files.chunk(receiver.contact, legacyChunkFrame('x'.repeat(900)));
+    expect(receiver.D.accept).toHaveBeenCalledOnce();
+    const receivedName = JSON.parse(receiver.D.accept.mock.calls[0][1]).name;
+    expect(receivedName).toBe('x'.repeat(255));
+    expect(receivedName).toHaveLength(255);
+  });
+  it('does not split a surrogate pair when capping a handcrafted legacy chunk name', async () => {
+    const receiver = fixture(), original = 'a'.repeat(254) + '😀' + 'x';
+    await receiver.files.chunk(receiver.contact, legacyChunkFrame(original));
+    expect(receiver.D.accept).toHaveBeenCalledOnce();
+    const receivedName = JSON.parse(receiver.D.accept.mock.calls[0][1]).name;
+    expect(receivedName).toBe('a'.repeat(254));
+    expect(receivedName).toHaveLength(254);
+    expect(receivedName.isWellFormed()).toBe(true);
+    expect(receivedName).not.toContain('\ufffd');
+  });
+  it.each(['b'.repeat(255), 'short.txt'])('leaves an in-range handcrafted legacy chunk name unchanged: %s', async expected => {
+    const receiver = fixture();
+    await receiver.files.chunk(receiver.contact, legacyChunkFrame(expected));
+    expect(receiver.D.accept).toHaveBeenCalledOnce();
+    expect(JSON.parse(receiver.D.accept.mock.calls[0][1]).name).toBe(expected);
   });
 });
 
