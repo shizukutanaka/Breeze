@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BROWSER_SLOT, browserBootstrap, commitBrowserVault, createBrowserVault } from '../src/app/vault-browser.js';
 import { newVault, openVaultRecord, sealVaultRecord } from '../src/app/vault.js';
+import { createDraftStore } from '../src/app/drafts.js';
 
 class Storage {
   rows = new Map();
@@ -73,6 +74,32 @@ describe('vault browser storage', () => {
     await commitBrowserVault(boot, [[], []], codec);
     expect(await (await createBrowserVault(boot, codec)).snapshot()).toEqual([[], []]);
   });
+  it('persists simultaneous drafts from two unlocked tabs without exposing either conversation', async () => {
+    locks();
+    const { boot, local } = setup();
+    await commitBrowserVault(boot, [[], []], codec);
+    const drafts = vault => createDraftStore({
+      getItem: key => vault.getItem(0, key),
+      setItem: (key, value) => vault.setItem(0, key, value),
+      removeItem: key => vault.removeItem(0, key),
+    }, 'work', vi.fn());
+    const one = await createBrowserVault(boot, codec), two = await createBrowserVault(boot, codec);
+    for (const [vault, id] of [[one, 'private-bob'], [two, 'private-carol']]) {
+      const tab = drafts(vault);
+      tab.texts[id] = id + ' answer';
+      tab.replies[id] = { msgId: id + ':1' };
+      tab.save(id);
+    }
+    await Promise.all([one.flush(), two.flush()]);
+    expect(JSON.stringify([...local.rows])).not.toContain('private-');
+    const reopened = drafts(await createBrowserVault(boot, codec));
+    for (const id of ['private-bob', 'private-carol']) {
+      reopened.load(id);
+      expect(reopened.texts[id]).toBe(id + ' answer');
+      expect(reopened.replies[id]).toEqual({ msgId: id + ':1' });
+    }
+  });
+
   it('serializes writes from two caches without losing other keys and denies reads after freeze', async () => {
     locks();
     const { boot, local } = setup();
