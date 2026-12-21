@@ -15,7 +15,7 @@ const command = html.slice(commandStart, html.indexOf('    // v3.2: /print', com
 function harness() {
   const ac = new AbortController(), input = { value: '/reply private answer' };
   const remove = vi.fn();
-  const scope = { _replyTo: null, activeContact: { id: 'bob', pubB64: 'bob-key' }, myPubB64: 'alice-key', _ac: ac,
+  const scope = { _pendingDraft: null, _persistDrafts: vi.fn(), _replyTo: null, activeContact: { id: 'bob', pubB64: 'bob-key' }, myPubB64: 'alice-key', _ac: ac,
     window: {}, document: { querySelector: () => ({ remove }) }, correctedNow: () => 1000, _replyDrafts: {}, _persistReplyDrafts: vi.fn(),
     _DOM: { get: () => input }, e: { preventDefault() {} }, clearInput: vi.fn(() => { input.value = ''; }),
     showToast: vi.fn(), t: key => key, _dbg: vi.fn(), sendMessage: vi.fn(),

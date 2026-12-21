@@ -1516,6 +1516,7 @@ window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
 import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };
+import { createDraftStore } from './src/app/drafts.js'; window.__breezeDrafts = { createDraftStore };
 import { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow } from './src/app/setup-flow.js'; window.__breezeSetupFlow = { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow };
 import * as expiryModule from './src/app/disappearing.js?quotes=1'; window.__breezeDisappearing = expiryModule;
 import { createFileTransfer } from './src/app/file-transfer.js'; window.__breezeFiles = { createFileTransfer };
@@ -3572,8 +3573,7 @@ if ('serviceWorker' in navigator) { try {
       btn.className = 'update-btn';
       btn.textContent = t('uiReload');
       btn.onclick = () => {
-        // Save drafts before reload
-        try { localStorage.setItem('brz-drafts', JSON.stringify(_drafts || {})); } catch {}
+        window.dispatchEvent(new Event('breeze-before-update'));
         waitingSW.postMessage({ type: 'SKIP_WAITING' });
       };
       banner.appendChild(btn);
@@ -8934,7 +8934,12 @@ async function initMessenger(dbName) {
   const _contactList = globalThis.__breezeContactList?.createContactList({
     signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
     cancelFile: id => { if (activeContact?.id === id) _files?.clear(); },
-    get _requests() { return _requests; }, get renderSelfCard() { return renderSelfCard; }, get _listTab() { return _listTab; }, get dbGetAll() { return dbGetAll; },
+    get _requests() { return _requests; }, get renderSelfCard() { return renderSelfCard; }, get _listTab() { return _listTab; },
+    async dbGetAll(store) {
+      const contacts = await dbGetAll(store);
+      if (!_ac.signal.aborted && !_vault.isBlocked()) _draftStore?.preload(contacts);
+      return contacts;
+    },
     get _nameTools() { return _nameTools; }, get _DOM() { return _DOM; }, get _contactSort() { return _contactSort; }, get _collator() { return _collator; },
     get contactDisplayName() { return contactDisplayName; }, get _activeFolder() { return _activeFolder; }, get _activeLabel() { return _activeLabel; }, get _contactFilter() { return _contactFilter; }, set _contactFilter(v) { _contactFilter = v; },
     get _drafts() { return _drafts; }, get peers() { return peers; }, get _presenceCache() { return _presenceCache; }, get activeContact() { return activeContact; }, set activeContact(v) { activeContact = v; },
@@ -8975,26 +8980,16 @@ async function initMessenger(dbName) {
   }
 
   let _notifRequested = false;
-  let _drafts = {};
-  // Only the first account may claim the legacy shared key.
+  const _draftAccount = getAccounts().find(a => a.dbName === dbName)?.id ?? getActiveAccountId();
+  const _draftStore = globalThis.__breezeDrafts?.createDraftStore(localStorage, _draftAccount, _dbg);
+  let { texts: _drafts = {}, replies: _replyDrafts = {} } = _draftStore || {};
   let _pendingDraft = null;
-  const _draftsKey = 'brz-drafts-' + getActiveAccountId();
-  try {
-    let rawDrafts = localStorage.getItem(_draftsKey);
-    if (rawDrafts === null) { rawDrafts = localStorage.getItem('brz-drafts'); if (rawDrafts !== null) { try { localStorage.setItem(_draftsKey, rawDrafts); } catch {} try { localStorage.removeItem('brz-drafts'); } catch {} } }
-    _drafts = JSON.parse(rawDrafts || '{}');
-  } catch { _drafts = {}; }
-  // A switch may persist drafts before the submitted message has been saved.
-  function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_pendingDraft ? { ..._pendingDraft, ..._drafts } : _drafts)); } catch {} }
-  // Reply targets are composer state too, so they persist per conversation
-  // alongside the draft text (same account-scoped pattern). Before this, a
-  // conversation switch restored the typed text but _clearReply() silently
-  // dropped the reply linkage, and the resumed message went out quoteless.
-  let _replyDrafts = {};
-  const _replyDraftsKey = 'brz-reply-drafts-' + getActiveAccountId();
-  try { _replyDrafts = JSON.parse(localStorage.getItem(_replyDraftsKey) || '{}'); } catch { _replyDrafts = {}; }
-  function _persistReplyDrafts() { try { localStorage.setItem(_replyDraftsKey, JSON.stringify(_replyDrafts)); } catch {} }
-  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _replyDrafts = {}; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
+  function _persistDrafts(id, cleanup = false) { _draftStore?.save(id, _pendingDraft, cleanup); }
+  function _persistReplyDrafts(id) { _persistDrafts(id, true); }
+  window.addEventListener('breeze-before-update', () => {
+    if (activeContact && !_vault.isBlocked()) _saveComposerDraft();
+  }, { signal: _ac.signal });
+  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _draftStore?.clear(); _drafts = {}; _replyDrafts = {}; _pendingDraft = null; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let _fileSelectionGeneration = 0;
   // Pager for the currently open conversation, registered by openConversation:
@@ -9007,17 +9002,18 @@ async function initMessenger(dbName) {
     const text = _DOM.get('msg-input')?.value?.trim();
     if (text) _drafts[activeContact.id] = text;
     else delete _drafts[activeContact.id];
-    _persistDrafts();
     const reply = _replyTo || window._breezeReplyTo;
-    if (reply?.contactId === activeContact.id) { _replyDrafts[activeContact.id] = { msgId: reply.msgId }; _persistReplyDrafts(); }
+    if (reply?.contactId === activeContact.id) _replyDrafts[activeContact.id] = { msgId: reply.msgId };
+    _persistDrafts(activeContact.id);
   }
   let openConversation = async function(contact) {
     if (_ac.signal.aborted) return;
     if (activeContact) _saveComposerDraft();
-    else {
+    if (activeContact?.id !== contact.id && !_pendingDraft?.[contact.id]) _draftStore?.load(contact.id);
+    if (!activeContact) {
       // Adopt text composed on the talk list only within this account.
       const stray = _DOM.get('msg-input')?.value?.trim();
-      if (stray) { _drafts[contact.id] = stray; _persistDrafts(); }
+      if (stray) { _drafts[contact.id] = stray; _persistDrafts(contact.id); }
     }
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
       _locUI?.stopAll();
@@ -9194,7 +9190,7 @@ async function initMessenger(dbName) {
       if (activeContact?.id !== contact.id || _ac.signal.aborted) return;
       if (_replyDrafts[contact.id] === _savedReply && !_replyTo && !window._breezeReplyTo) {
         if (_replyTarget && _setReply(_replyTarget)) _renderReplyPreview(_replyTarget.text);
-        else { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
+        else { delete _replyDrafts[contact.id]; _persistReplyDrafts(contact.id); }
       }
     }
     // v3.6: Paste shared text from Web Share Target
@@ -9994,7 +9990,7 @@ async function initMessenger(dbName) {
     if (_replyDrafts[contactId]?.msgId === msgId) {
       if (deleted) delete _replyDrafts[contactId];
       else delete _replyDrafts[contactId].text; // restored from the record on chat open
-      _persistReplyDrafts();
+      _persistReplyDrafts(contactId);
     }
     if (_replyTo?.msgId === msgId && _replyTo.contactId === contactId) {
       if (deleted) _clearReply();
@@ -10275,7 +10271,7 @@ async function initMessenger(dbName) {
     targets: async c => { const roots = c.isGroup ? (c.members || []).filter(m => m.pubB64 !== myPubB64).map(m => m.pubB64) : [c.pubB64]; const devices = (await Promise.all(roots.map(pubB64 => _devicesFor({ id: pubB64.slice(0, 12), pubB64 })))).flat(); return [...new Set([...roots, ...devices, ...await _myOtherDevices()])]; },
     caps: async pub => (await _peerRelayInfo(pub.slice(0, 12))).caps,
     changed: id => broadcastToTabs('expiry-setting', { contactId: id }),
-    clearReply: id => { if (_replyTo?.msgId === id || window._breezeReplyTo?.msgId === id) { _replyTo = null; window._breezeReplyTo = null; document.querySelector('.reply-preview')?.remove(); } for (const _cid in _replyDrafts) if (_replyDrafts[_cid]?.msgId === id) { delete _replyDrafts[_cid]; _persistReplyDrafts(); } },
+    clearReply: id => { if (_replyTo?.msgId === id || window._breezeReplyTo?.msgId === id) { _replyTo = null; window._breezeReplyTo = null; document.querySelector('.reply-preview')?.remove(); } for (const _cid in _replyDrafts) if (_replyDrafts[_cid]?.msgId === id) { delete _replyDrafts[_cid]; _persistReplyDrafts(_cid); } },
     pruneTransfers: () => { _files?.prune(); for (let i = _retryQueue.length - 1; i >= 0; i--) if (_expiryModule.expired(_retryQueue[i].payload, correctedNow())) _retryQueue.splice(i, 1); for (const [pub, q] of _outbox) _outbox.set(pub, q.filter(r => !_expiryModule.expired(r.meta, correctedNow()))); _saveRetryQueue(); _persistOutbox(); },
     checkMs: CONFIG.DISAPPEAR_CHECK_MS, floor: () => _powerPollFloorMs(), schedule: setTimeout, cancel: clearTimeout,
   });
@@ -10353,7 +10349,7 @@ async function initMessenger(dbName) {
     const restoreDraft = () => {
       if (quick || saved || _ac.signal.aborted || _vault.isBlocked()) return;
       if (activeContact?.id !== contact.id) {
-        if (!_drafts[contact.id]) { _drafts[contact.id] = draft; _persistDrafts(); }
+        if (!_drafts[contact.id]) { _drafts[contact.id] = draft; _persistDrafts(contact.id); }
       } else if (activeContact.pubB64 === contact.pubB64 && !input.value) {
         input.value = draft;
         if (nrn) { _noReplyNeeded = true; _updateNrnButton(); }
@@ -10407,11 +10403,11 @@ async function initMessenger(dbName) {
     if (!saved && !_ac.signal.aborted && !_vault.isBlocked()) saved = await dbPut('messages', msgRecord);
     if (_ac.signal.aborted || _vault.isBlocked()) return;
     if (!saved) throw new Error('message persistence failed');
-    if (!quick) { _pendingDraft = null; _persistDrafts(); }
     if (!quick && reply) {
       if (reply === (_replyTo || window._breezeReplyTo)) _clearReply();
-      if (_replyDrafts[contact.id]?.msgId === reply.msgId) { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
+      if (_replyDrafts[contact.id]?.msgId === reply.msgId) delete _replyDrafts[contact.id];
     }
+    if (!quick) { _pendingDraft = null; _persistDrafts(contact.id, true); }
     if (activeContact?.id === contact.id) appendMsg(text, true, ts, null, null, contact.isGroup ? { ...meta, pendingGroupText: true } : meta);
     if (localStorage.getItem('brz-send-sound') !== '0') playSendSound();
     haptic.send();
@@ -13942,7 +13938,7 @@ async function initMessenger(dbName) {
     if (e.target.closest('[data-action="close-reply"]')) {
       e.target.closest('.reply-preview')?.remove();
       window._breezeReplyTo = null; _replyTo = null;
-      if (activeContact) { delete _replyDrafts[activeContact.id]; _persistReplyDrafts(); }
+      if (activeContact) { delete _replyDrafts[activeContact.id]; _persistReplyDrafts(activeContact.id); }
       return;
     }
     // v3.6: Retry failed message (tap ✗ icon)

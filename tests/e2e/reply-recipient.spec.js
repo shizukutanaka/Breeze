@@ -12,6 +12,44 @@ async function send(page, text) {
   await page.locator('#msg-input').fill(text); await page.locator('#b-msg-send').click();
 }
 
+test('two tabs keep independent drafts and quotes after switching and reloading', async ({ browser }) => {
+  const contexts = await Promise.all([220, 221, 222].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  })));
+  try {
+    const [alice, bob, carol] = await Promise.all(contexts.map(c => c.newPage()));
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob'), cp = await createIdentity(carol, 'Carol');
+    await add(alice, bp, 'Bob'); await add(alice, cp, 'Carol');
+    for (const peer of [bob, carol]) {
+      await add(peer, ap, 'Alice'); await row(peer, 'Alice').click();
+    }
+    await row(alice, 'Bob').click();
+    await send(bob, 'Question from Bob');
+    await expect(alice.locator('.msg.them')).toContainText('Question from Bob', { timeout: 15000 });
+    await row(alice, 'Carol').click();
+    await send(carol, 'Question from Carol');
+    await expect(alice.locator('.msg.them')).toContainText('Question from Carol', { timeout: 15000 });
+    const second = await contexts[0].newPage();
+    await second.goto('/');
+    await row(second, 'Bob').click();
+    for (const [tab, name] of [[alice, 'Carol'], [second, 'Bob']]) {
+      await tab.locator('.msg.them', { hasText: 'Question from ' + name }).dblclick();
+      await expect(tab.locator('.reply-preview')).toContainText('Question from ' + name);
+      await tab.locator('#msg-input').fill('Answer for ' + name);
+    }
+    await row(alice, 'Bob').click();
+    await row(second, 'Carol').click();
+    await alice.reload();
+    for (const name of ['Carol', 'Bob']) {
+      await row(alice, name).click();
+      await expect(alice.locator('#msg-input')).toHaveValue('Answer for ' + name);
+      await expect(alice.locator('.reply-preview')).toContainText('Question from ' + name);
+    }
+    await expect(second.locator('#msg-input')).toHaveValue('Answer for Carol');
+    await expect(second.locator('.reply-preview')).toContainText('Question from Carol');
+  } finally { for (const c of contexts) await c.close(); }
+});
+
 test('smart replies stay in their original chat and never replace a draft', async ({ browser }) => {
   const contexts = await Promise.all([225, 226, 227].map(ip => browser.newContext({
     serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },

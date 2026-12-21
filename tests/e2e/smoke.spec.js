@@ -5,7 +5,7 @@
 // a runtime error during boot, a broken DOM id a script references, or the setup flow
 // silently failing in a real Chromium.
 import { test, expect } from '@playwright/test';
-import { submitSetup, readMessages, openAddContact } from './helpers.mjs';
+import { submitSetup, readMessages, openAddContact, openCommandChat } from './helpers.mjs';
 
 test('boots to the setup screen with no console errors', async ({ page }) => {
   const errors = [];
@@ -25,11 +25,17 @@ test('creating an identity reveals the main messenger UI', async ({ page }) => {
 
   await expect(page.locator('#msg-main')).toBeVisible();
   await expect(page.locator('#msg-setup')).toBeHidden();
-  // Check the container the app explicitly toggles (the setup create handler
-  // removes 'hidden' from #msg-input-bar) rather than the nested textarea directly —
-  // more robust against incidental layout/rendering details of the inner element.
+  // Drafts need a recipient. The composer appears only after a chat opens.
+  await expect(page.locator('#msg-input-bar')).toBeHidden();
+  await openCommandChat(page);
   await expect(page.locator('#msg-input-bar')).toBeVisible();
-  await expect(page.locator('#msg-input')).toBeAttached();
+  await expect(page.locator('#msg-input')).toHaveValue('');
+  await page.locator('#msg-input').fill('before update');
+  await page.evaluate(() => window.dispatchEvent(new Event('breeze-before-update')));
+  expect(await page.evaluate(() => localStorage.getItem('brz-drafts'))).toBeNull();
+  await page.reload();
+  await page.locator('#msg-contacts .contact', { hasText: 'Command chat' }).click();
+  await expect(page.locator('#msg-input')).toHaveValue('before update');
 });
 
 // The existing reload test proves the IDENTITY survives. It never checked that the contact
