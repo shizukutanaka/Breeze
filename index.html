@@ -1502,7 +1502,7 @@ import { installModalA11y } from './src/app/modal-a11y.js'; installModalA11y(); 
 import { createTurnFetcher } from './src/app/turn.js'; window.__breezeTurn = { createTurnFetcher };
 import { createInfoPanels, createDataPanels } from './src/app/info-panels.js';
 window.__breezeInfoPanels = { createInfoPanels, createDataPanels };
-import { CAPS_LOC as _CAPS_LOC_STR, createLocationShare, sanitizeLoc, buildLocationPayload, parseLocationPayload, groupTextForLocation, parseGroupLocationText, osmUrl, locLabel, liveRecordId, LIVE_INTERVAL_MS, LIVE_DURATIONS_MIN } from './src/app/location.js';
+import { CAPS_LOC as _CAPS_LOC_STR, createLocationShare, sanitizeLoc, buildLocationPayload, parseLocationPayload, groupTextForLocation, parseGroupLocationText, osmUrl, locLabel, liveRecordId, LIVE_INTERVAL_MS, LIVE_DURATIONS_MIN } from './src/app/location.js?sharing=1';
 window.__breezeLocation = { sanitizeLoc, buildLocationPayload, parseLocationPayload, groupTextForLocation, parseGroupLocationText, osmUrl, locLabel, liveRecordId, LIVE_INTERVAL_MS, LIVE_DURATIONS_MIN };
 window.__breezeLocationUI = { createLocationShare };
 import { CAPS_SAFETY as _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload } from './src/app/safety-checkin.js';
@@ -8937,10 +8937,10 @@ async function initMessenger(dbName) {
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
     signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
-    cancelFile: id => { if (activeContact?.id === id) { _files?.clear(); _voiceInput?.cleanup(); } },
+    cancelFile: id => { if (activeContact?.id === id) { _locUI?.stopAll({ blocked: true }); _files?.clear(); _voiceInput?.cleanup(); } },
     discardDraft(id) {
       if (_ac.signal.aborted || _vault.isBlocked()) return;
-      if (activeContact?.id === id) { _voiceInput?.cleanup(); _cancelDraftSave?.(); clearInput(); _clearReply(); _smartReplies?.clear(); }
+      if (activeContact?.id === id) { _locUI?.stopAll(); _voiceInput?.cleanup(); _cancelDraftSave?.(); clearInput(); _clearReply(); _smartReplies?.clear(); }
       if (_pendingDraft?.[id]) _pendingDraft = null;
       _draftStore?.discard(id);
     },
@@ -9007,7 +9007,7 @@ async function initMessenger(dbName) {
   window.addEventListener('breeze-before-update', () => {
     if (activeContact && !_vault.isBlocked()) _saveComposerDraft();
   }, { signal: _ac.signal });
-  _vault.caches.add({ clear: () => { _voiceInput?.cleanup(); _groupProtection?.clear(); _draftStore?.clear(); _drafts = {}; _replyDrafts = {}; _pendingDraft = null; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
+  _vault.caches.add({ clear: () => { _locUI?.stopAll(); _voiceInput?.cleanup(); _groupProtection?.clear(); _draftStore?.clear(); _drafts = {}; _replyDrafts = {}; _pendingDraft = null; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let _fileSelectionGeneration = 0;
   // Pager for the currently open conversation, registered by openConversation:
@@ -10348,6 +10348,8 @@ async function initMessenger(dbName) {
   }
   async function sendMessage(quick) {
     if (!activeContact || _ac.signal.aborted || _vault.isBlocked()) return;
+    const canceled = () => quick?.canSend && !quick.canSend();
+    if (canceled()) return;
     if (_isSending) { if (quick) showToast(t('toastSendFail'), 'error'); return; }
     const contact = { ...activeContact }, startedTs = correctedNow();
     if (contact.offlinePairing && contact.offlinePairing.state !== 'paired') { showToast(t('opPending'), 'info'); return; }
@@ -10387,7 +10389,7 @@ async function initMessenger(dbName) {
       if (nrn) { _noReplyNeeded = false; _updateNrnButton(); }
     }
     const permitted = await _contactVerify.permit(contact);
-    if (_ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
+    if (canceled() || _ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
     if (!permitted) { restoreDraft(); showToast(t('cvBlocked'), 'error'); return; }
     // Monotonic send timestamp: two sends in the same millisecond would otherwise share a
     // wire ts AND (below) a msgId. The +1ms bump mirrors the Worker's inbox guarantee.
@@ -10404,7 +10406,7 @@ async function initMessenger(dbName) {
     }
     if (!_expiry) throw new Error('expiry policy unavailable');
     const prepared = await _expiry.prepare(contact, text, ts);
-    if (_ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
+    if (canceled() || _ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
     Object.assign(meta, prepared.meta);
     const wireText = prepared.wire;
     // No-reply-needed is a one-shot flag: this message raises no unread count.
@@ -10422,9 +10424,9 @@ async function initMessenger(dbName) {
     if (contact.isGroup) { msgRecord.failed = true; msgRecord.groupPending = (contact.members || []).filter(m => m.id !== myId).map(m => m.id); }
     // Retry once after quota cleanup (dbPut triggers cleanupOldMessages on QuotaExceededError
     // and resolves false; by the time we see false the cleanup is done and space is freed).
-    saved = await dbPut('messages', msgRecord);
-    if (!saved && !_ac.signal.aborted && !_vault.isBlocked()) saved = await dbPut('messages', msgRecord);
-    if (_ac.signal.aborted || _vault.isBlocked()) return;
+    saved = await dbPut('messages', msgRecord, undefined, quick?.signal);
+    if (!saved && !canceled() && !_ac.signal.aborted && !_vault.isBlocked()) saved = await dbPut('messages', msgRecord, undefined, quick?.signal);
+    if (canceled() || _ac.signal.aborted || _vault.isBlocked()) return;
     if (!saved) throw new Error('message persistence failed');
     if (!quick && reply) {
       if (reply === (_replyTo || window._breezeReplyTo)) _clearReply();
@@ -10440,6 +10442,7 @@ async function initMessenger(dbName) {
     // and writing it back verbatim erases fields the receive path persisted after the snapshot
     // was taken (e.g. the TOFU-pinned sigPub — which the device-registry verification needs).
     const _storedC = await dbGet('contacts', contact.id).catch(() => null);
+    if (canceled() || (quick?.canSend && (!_storedC || _storedC.blocked || _storedC.kicked || _storedC.pubB64 !== contact.pubB64))) return;
     if (_storedC) {
       if (!(_storedC.lastMsgAt > ts)) {
         _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = ts; _storedC.lastDisappearAt = meta.disappearAt; _storedC.lastMsgRef = contact.lastMsgRef;
@@ -10448,8 +10451,9 @@ async function initMessenger(dbName) {
       await dbPut('contacts', _storedC);
     } else if (!contact.isGroup) await dbPut('contacts', contact);
 
+    if (canceled()) return;
     if (contact.isGroup) {
-      await _sendGroupText(msgRecord, { group: _storedC, wire: wireText });
+      await _sendGroupText(msgRecord, { group: _storedC, wire: wireText, canSend: quick?.canSend });
     } else {
       // 1:1: v3 Double Ratchet + P2P + Sealed Sender
       const _frank = {};
@@ -10495,13 +10499,14 @@ async function initMessenger(dbName) {
       await timingDelay();
 
       // P2P direct (preferred)
+      if (canceled()) return;
       let directAcked = false;
       const attempted = peer?.connected && peer.dc?.readyState === 'open';
       if (attempted) {
         let ackWait;
         try {
           await waitForBuffer(peer.dc);
-          if (_expiryModule.expired(meta, correctedNow())) return;
+          if (canceled() || _expiryModule.expired(meta, correctedNow())) return;
           // Register before writing so an immediate storage ACK cannot race us.
           ackWait = _directAck?.expect(contact.pubB64, ts);
           peer.dc.send(JSON.stringify(envelope));
@@ -10517,7 +10522,7 @@ async function initMessenger(dbName) {
       // A timed-out direct write is still pending. Keep one editable copy, not
       // an independent ciphertext retry that survives a later edit or deletion.
       if (!directAcked) {
-        if (_expiryModule.expired(meta, correctedNow())) return;
+        if (canceled() || _expiryModule.expired(meta, correctedNow())) return;
         const queued = queueOutbox(contact.pubB64, wireText, { ...meta, ts }, envelope, !!attempted);
         if (!queued) { await updateMsgStatus(ts, 'failed', contact.id, msgId); showToast(t('toastSendFail'), 'error'); return; }
         // Peer relay: try relaying via connected peers
@@ -10537,7 +10542,7 @@ async function initMessenger(dbName) {
       // sfPub/sfName let a sibling device CREATE a conversation it has never seen, so messages
       // sent before the contact ever replies are not dropped on a freshly linked device.
       _fanOut(contact, wireText, ts,
-        { sig: envelope.sig, sigPub: envelope.sigPub }, { sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name });
+        { sig: envelope.sig, sigPub: envelope.sigPub }, { sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name }, quick?.canSend);
       _profileUI?.sendTo(contact).catch(e => _dbg(e, 'profile-first')); // my profile follows the first chat message (never opens the session — see profile.js); a no-op once delivered
     }
     if (_ac.signal.aborted || _vault.isBlocked()) return;
@@ -10575,7 +10580,7 @@ async function initMessenger(dbName) {
         if (allowed && (!retry || await _contactVerify.permit(group)) && valid()) {
           const wire = retry ? _expiryModule.encodeExpiry(text, record, 'text') : initial.wire;
           // Keep the initial offline relay queue. Explicit retries use the current roster and key position.
-          result = await _sendGroupTransport(group, wire, ts, msgId, null, record, retry ? valid : undefined, true, undefined, { redistribute: retry, report: true });
+          result = await _sendGroupTransport(group, wire, ts, msgId, null, record, retry ? valid : initial.canSend, true, undefined, { redistribute: retry, report: true });
         }
       } catch (err) { _dbg(err, 'group-text'); }
       if (sender !== myId) return;
@@ -11040,7 +11045,7 @@ async function initMessenger(dbName) {
   _DOM.get('b-msg-sticker')?.addEventListener('click', () => { _stickersUI?.togglePanel().catch(e => _dbg(e, 'sticker-panel')); });
   // The location button shipped with no handler at all (the panel was only
   // reachable via /location); wire it to the same panel, like the sticker one.
-  _DOM.get('b-msg-loc')?.addEventListener('click', () => { _locUI?.showPanel().catch(e => _dbg(e, 'loc-panel')); });
+  _DOM.get('b-msg-loc')?.addEventListener('click', () => { _locUI?.showPanel().catch(e => _dbg(e, 'loc-panel')); }, { signal: _ac.signal });
 
   // Listen for incoming calls via signal poll (piggyback on the messenger
   // signal poll): 'call-offer' detection lives in its message handling.
@@ -11111,11 +11116,11 @@ async function initMessenger(dbName) {
   const _groupLive = globalThis.__breezeGroupLive?.createGroupLive({ devicesFor: _devicesFor, myOtherDevices: _myOtherDevices, relaySend, encryptFor, getSenderKey: getGroupSenderKey, poolMap: _poolMap, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, myRootPub: () => _myAcctRoot || myPubB64, acctRoot: () => (_isSecondaryDevice && _myAcctRoot) ? _myAcctRoot : undefined, groupRatchetV5: () => CONFIG.GROUP_RATCHET_V5, skRedistEvery: () => CONFIG.SK_REDIST_EVERY, authorFields: (gid, ct) => _groupAuthor.sign(gid, ct), authorCapability: gid => _groupAuthor?.capability(gid) });
   _locUI = globalThis.__breezeLocationUI?.createLocationShare({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg,
-    offerMesh: (c, payload, ts, flags) => _offerPeerRelay(c, payload, ts, flags),
+    offerMesh: _offerPeerRelay,
     fanOut: (c, wire, ts, extra, sfExtra, canSend) => _fanOut(c, wire, ts, extra, sfExtra, canSend),
     sendGroupTransport: (c, wire, ts, mid, cb, expiry, canSend) => _sendGroupTransport(c, wire, ts, mid, cb, expiry, canSend),
     fetchMemberCapsBatch: (ids) => _fetchMemberCapsBatch(ids),
-    sendTextFallback: (text) => _sendTextFallback(text),
+    sendTextFallback: (text, canSend, signal) => sendMessage({ text, canSend, signal }),
     shouldAlert: (c, text) => _shouldAlert(c, text),
     renderContactsThrottled: () => _renderContactsThrottled(),
     playNotif: () => playNotif(), playSendSound: () => playSendSound(), hapticSend: () => haptic.send(),
@@ -11125,7 +11130,7 @@ async function initMessenger(dbName) {
     myId: () => myId, myName: () => myName, myPubB64: () => myPubB64,
     isSecondary: () => _isSecondaryDevice, replayCache: () => _replayCache, intervals: () => _intervals,
     lastSendTs: () => _lastSendTs, setLastSendTs: (v) => { _lastSendTs = v; },
-    isBlocked: () => _vault.isBlocked(),
+    isBlocked: () => _ac.signal.aborted || _vault.isBlocked(),
   });
   const _safetyUI = globalThis.__breezeSafety?.createSafetyCheckin({
     t, esc, dbg: _dbg,
@@ -13581,7 +13586,7 @@ async function initMessenger(dbName) {
   // copy as plain text, shadowing the correctly flagged mailbox copy.
   // Caps that cannot be fetched fail closed (no typed offer), matching the
   // safety caps posture. Untyped envelopes keep the stage-1 behaviour.
-  async function _offerPeerRelay(contact, payload, ts, flags) {
+  async function _offerPeerRelay(contact, payload, ts, flags, canSend) {
     if (!_meshRelay || !payload) return false;
     const targetPeer = peers[contact.pubB64];
     if (targetPeer?.connected && targetPeer.dc?.readyState === 'open') return false;
@@ -13598,7 +13603,7 @@ async function initMessenger(dbName) {
     }
     let offered = 0; // Multi-hold (decision 2026-12-13 #1): up to 3 holders, still 1 hop — holders never re-forward.
     for (const [pubB64, p] of candidates) {
-      if (offered >= 3) break;
+      if (offered >= 3 || (canSend && !canSend())) break;
       if (typed && !(caps?.[pubB64.slice(0, 12)] || []).includes(CAPS_MESH_TYPED)) continue;
       try {
         p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: contact.id, payload, ts, ...(typed ? { flags: cleanFlags } : {}) }));

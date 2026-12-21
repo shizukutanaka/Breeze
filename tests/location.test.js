@@ -81,14 +81,14 @@ describe('stage 5 step 6 wiring + server-blindness audit', () => {
   it('live sessions are in-memory with a stop path that clears the timer first', () => {
     const mod = readFileSync(new URL('../src/app/location.js', import.meta.url), 'utf8');
     expect(mod).toContain('const _liveShares = new Map();');
-    expect(mod).toContain('function _stopLiveShare(contactId, silent)');
+    expect(mod).toContain("function _stopLiveShare(contactId, mode = 'notify')");
     const stop = mod.slice(mod.indexOf('function _stopLiveShare'), mod.indexOf('function _stopLiveShare') + 900);
     expect(stop.indexOf('clearInterval')).toBeLessThan(stop.indexOf('stopped: true'));
   });
 
   it('the module is bridged and precached', () => {
-    expect(html).toContain("from './src/app/location.js';");
-    expect(sw).toContain("'/src/app/location.js'");
+    expect(html).toContain("from './src/app/location.js?sharing=1';");
+    expect(sw).toContain("'/src/app/location.js?sharing=1'");
   });
 });
 
@@ -342,16 +342,89 @@ describe('location engine runs (send, receive, render)', () => {
     expect(a.toasts).toContainEqual(['toastSendFail', 'error']);
   });
 
-  it('does not append a capable share in a chat opened during storage', async () => {
+  it('cancels a capable share when the chat changes during storage', async () => {
     stubGeo();
     let resolve;
     const pending = new Promise(r => { resolve = r; });
     const bob = { id: 'bob', pubB64: 'pub-bob' };
-    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] }, overrides: { dbPut: async store => { if (store === 'messages') await pending; } } });
+    let signal;
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] }, overrides: {
+      dbPut: async (store, rec, key, abort) => { signal = abort; await pending; },
+    } });
     await a.ui.showPanel(); a.buttons['.loc-once'].onclick(); await settle();
-    a.setActive({ id: 'carol', pubB64: 'pub-carol' }); resolve(); await settle();
+    expect(signal.aborted).toBe(false);
+    a.ui.stopAll(); a.setActive({ id: 'carol', pubB64: 'pub-carol' }); resolve(); await settle();
+    expect(signal.aborted).toBe(true);
     expect(a.appended).toEqual([]);
-    expect(a.sent[0].to).toBe('bob');
+    expect(a.sent).toEqual([]);
+  });
+
+  it.each(['unblock', 'reopen', 'vault', 'deleted', 'blocked elsewhere', 'key replaced'])('discards stale GPS before map-link fallback: %s', async action => {
+    let resolve, locked = false;
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: ok => { resolve = ok; } } });
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob], overrides: { isBlocked: () => locked } });
+    await a.ui.showPanel(); a.buttons['.loc-once'].onclick();
+    if (action === 'unblock') { bob.blocked = true; a.ui.stopAll({ blocked: true }); bob.blocked = false; }
+    if (action === 'reopen') { a.ui.stopAll(); a.setActive({ ...bob }); }
+    if (action === 'vault') locked = true;
+    if (action === 'deleted') a.stores.contacts.delete('bob');
+    if (action === 'blocked elsewhere') a.stores.contacts.set('bob', { ...bob, blocked: true });
+    if (action === 'key replaced') a.stores.contacts.set('bob', { ...bob, pubB64: 'new-key' });
+    resolve({ coords: { latitude: 1, longitude: 2 } }); await settle();
+    expect(a.sent).toEqual([]);
+    expect(a.errors).toEqual([]);
+  });
+
+  it('does not request GPS from a stale panel or a blocked chat', async () => {
+    const getCurrentPosition = vi.fn();
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob] });
+    await a.ui.showPanel(); a.ui.stopAll();
+    a.buttons['.loc-once'].onclick(); a.buttons['.loc-live-15'].onclick();
+    const blocked = host({ active: { ...bob, blocked: true } });
+    await blocked.ui.showPanel();
+    expect(blocked.buttons).toEqual({});
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  it.each(['encrypt', 'relay'])('withdraws the one-shot share on block during %s', async stage => {
+    stubGeo();
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const offerMesh = vi.fn(), fanOut = vi.fn();
+    const cancel = () => a.ui.stopAll({ blocked: true });
+    const relaySend = vi.fn(async (...args) => {
+      const valid = args[5];
+      cancel();
+      return valid();
+    });
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] }, overrides: {
+      encryptFor: async () => { if (stage === 'encrypt') cancel(); return 'cipher'; },
+      relaySend, offerMesh, fanOut,
+    } });
+    await a.ui.showPanel(); a.buttons['.loc-once'].onclick(); await settle();
+    expect(relaySend).toHaveBeenCalledTimes(stage === 'encrypt' ? 0 : 1);
+    if (stage === 'relay') expect(await relaySend.mock.results[0].value).toBe(false);
+    expect(offerMesh).not.toHaveBeenCalled();
+    expect(fanOut).not.toHaveBeenCalled();
+    expect(bob.lastMsg).toBeUndefined();
+    expect(a.errors).toEqual([]);
+  });
+
+  it('checks storage again when a live GPS update races a block in another tab', async () => {
+    const dom = liveDOM(); stubGeo();
+    const bob = { id: 'bob', pubB64: 'pub-bob' };
+    const a = host({ active: bob, contacts: [bob], caps: { bob: [CAPS_LOC] } });
+    await a.ui.showPanel(); a.buttons['.loc-live-15'].onclick(); await settle();
+    let resolve;
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: ok => { resolve = ok; } } });
+    dom.tick(); await settle();
+    a.stores.contacts.set('bob', { ...bob, blocked: true });
+    resolve({ coords: { latitude: 1, longitude: 2 } }); await settle();
+    expect(a.sent).toHaveLength(1);
+    expect([...a.stores.messages.values()][0]).toMatchObject({ loc: { lat: 35.681236 }, liveEnded: true });
+    expect(clearInterval).toHaveBeenCalled();
   });
 
   it('does not send if there is no selection or GPS fails', async () => {

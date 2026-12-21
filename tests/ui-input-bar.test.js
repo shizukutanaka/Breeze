@@ -99,7 +99,7 @@ describe('"+" panel wiring', () => {
     expect(html).toContain("_DOM.get('b-msg-emoji')?.addEventListener('click', () => _closeMorePanel());");
   });
   it('the location button finally opens the location panel (it shipped unwired)', () => {
-    expect(html).toContain("_DOM.get('b-msg-loc')?.addEventListener('click', () => { _locUI?.showPanel().catch(e => _dbg(e, 'loc-panel')); });");
+    expect(html).toContain("_DOM.get('b-msg-loc')?.addEventListener('click', () => { _locUI?.showPanel().catch(e => _dbg(e, 'loc-panel')); }, { signal: _ac.signal });");
   });
 });
 
