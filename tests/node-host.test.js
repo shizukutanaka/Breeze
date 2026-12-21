@@ -15,6 +15,7 @@
 // per-IP request counts far under the router's per-minute limits.
 import { describe, it, expect, beforeEach, beforeAll, afterAll } from 'vitest';
 import http from 'node:http';
+import net from 'node:net';
 import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -382,6 +383,43 @@ describe('node host — TRUST_PROXY client address', () => {
 });
 
 describe('node host — request body size cap (OOM DoS guard)', () => {
+  it.each(['fixed', 'chunked', 'stalled'])('sends 413 before the upload finishes and bounds the drain (%s)', async mode => {
+    const host = await boot(join(tmp, 'drain-' + mode + '.db'));
+    const socket = net.connect(host.port, '127.0.0.1');
+    try {
+      let request;
+      host.server.once('request', req => { request = req; });
+      const chunked = mode === 'chunked';
+      const data = Buffer.alloc(524289, 0x61);
+      const framing = chunked ? 'Transfer-Encoding: chunked' : 'Content-Length: ' + data.length;
+      socket.write('POST /api/sealed/send HTTP/1.1\r\nHost: localhost\r\n' + framing + '\r\n\r\n');
+      if (chunked) {
+        socket.write(data.length.toString(16) + '\r\n');
+        socket.write(data);
+        socket.write('\r\n');
+      }
+      // Hold the final bytes until a full 413 arrives. A stalled sender
+      // never finishes and the server must still close the connection.
+      let reply = '', finished = false;
+      socket.setTimeout(3000, () => socket.destroy(new Error('relay did not close')));
+      for await (const part of socket) {
+        reply += part;
+        if (!finished && reply.includes('}') && mode !== 'stalled') {
+          finished = true;
+          socket.write(chunked ? '0\r\n\r\n' : data);
+        }
+      }
+      const [headers, body] = reply.split('\r\n\r\n');
+      expect(headers).toMatch(/^HTTP\/1\.1 413 /);
+      expect(request.complete).toBe(mode !== 'stalled');
+      expect(headers).toContain('Content-Length: ' + Buffer.byteLength(body));
+      expect(JSON.parse(body)).toMatchObject({ code: 'BODY_TOO_LARGE', max: 524288 });
+    } finally {
+      socket.destroy();
+      await host.close();
+    }
+  });
+
   it('rejects oversized chunked POST streams with 413 BODY_TOO_LARGE before buffering unbounded data', async () => {
     const host = await boot(join(tmp, 'body-limit-chunked.db'));
     const res = await new Promise((resolve, reject) => {
@@ -453,10 +491,10 @@ describe('node host — request body size cap (OOM DoS guard)', () => {
     await host.close();
   });
 
-  it('still rejects backup uploads above the 6MB backup ceiling with 413 and the backup max', async () => {
+  it.each(['upload', 'simple-upload'])('rejects backup/%s above 6MB with 413 and the backup max', async route => {
     const host = await boot(join(tmp, 'body-limit-backup-max.db'));
     const big = 'x'.repeat(6 * 1024 * 1024 + 1);
-    const res = await fetch(host.base + '/api/backup/upload', {
+    const res = await fetch(host.base + '/api/backup/' + route, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: big,
