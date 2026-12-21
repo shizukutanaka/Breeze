@@ -8936,6 +8936,7 @@ async function initMessenger(dbName) {
   }
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
+    signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
     cancelFile: id => { if (activeContact?.id === id) _files?.clear(); },
     get _requests() { return _requests; }, get renderSelfCard() { return renderSelfCard; }, get _listTab() { return _listTab; }, get dbGetAll() { return dbGetAll; },
     get _nameTools() { return _nameTools; }, get _DOM() { return _DOM; }, get _contactSort() { return _contactSort; }, get _collator() { return _collator; },
@@ -9996,6 +9997,7 @@ async function initMessenger(dbName) {
   }, { signal: _ac.signal });
   function paintMessageChange(stored, notify = true) {
     const { msgId, contactId, text, deleted } = stored;
+    _contactList?.messageChanged?.(stored, notify);
     if (notify) broadcastToTabs('message-change', { account: myId, msgId });
     if (_replyDrafts[contactId]?.msgId === msgId) {
       if (deleted) delete _replyDrafts[contactId];
@@ -10091,7 +10093,7 @@ async function initMessenger(dbName) {
           const saved = await dbPut('messages', { msgId, contactId: target.id, text: msg.text, mine: true, ts, forwarded: true });
           if (!saved) throw new Error('forward message persistence failed');
           target.lastMsg = msg.text.slice(0, 40);
-          target.lastMsgAt = ts;
+          target.lastMsgAt = ts; target.lastMsgRef = { id: msgId, ts };
           await dbPut('contacts', target);
           const confirmed = await relaySend(target.id, { to: target.id, from: myId, fromPub: myPubB64, fromName: myName, payload: encrypted, ts, msgId }, target.pubB64, target, true);
           if (confirmed !== true) { _dbg(null, 'forward relay not confirmed'); continue; }
@@ -10356,11 +10358,7 @@ async function initMessenger(dbName) {
     let ts = startedTs;
     if (ts <= _lastSendTs) ts = _lastSendTs + 1;
     _lastSendTs = ts;
-    // Message identity must MATCH on both ends: every receiver stores an incoming message
-    // as `${senderId}:${ts}`, so the sender must store its own copy under the same id —
-    // otherwise an edit/delete/reaction signal (which carries the sender's msgId) can never
-    // find its target remotely. genMsgId()'s random-seq ids meant 1:1 remote mutations
-    // NEVER matched — silently broken until the multi-device edit E2E asked (Socratic).
+    // Match the receiver's message ID so edits, deletes and reactions reach the same record.
     const msgId = myId + ':' + ts;
 
     // Build metadata
@@ -10406,14 +10404,14 @@ async function initMessenger(dbName) {
     delete _drafts[contact.id]; _persistDrafts();
     delete _replyDrafts[contact.id]; _persistReplyDrafts();
     contact.lastMsg = text.slice(0, 40);
-    contact.lastMsgAt = ts; contact.lastDisappearAt = meta.disappearAt;
+    contact.lastMsgAt = ts; contact.lastDisappearAt = meta.disappearAt; contact.lastMsgRef = { id: msgId, ts };
     // Read-modify-write against the STORED record: activeContact is a render-time snapshot,
     // and writing it back verbatim erases fields the receive path persisted after the snapshot
     // was taken (e.g. the TOFU-pinned sigPub — which the device-registry verification needs).
     const _storedC = await dbGet('contacts', contact.id).catch(() => null);
     if (_storedC) {
       if (!(_storedC.lastMsgAt > ts)) {
-        _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = ts; _storedC.lastDisappearAt = meta.disappearAt;
+        _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = ts; _storedC.lastDisappearAt = meta.disappearAt; _storedC.lastMsgRef = contact.lastMsgRef;
       }
       if (_storedC.sigPub && !contact.sigPub) contact.sigPub = _storedC.sigPub;
       await dbPut('contacts', _storedC);
@@ -11723,7 +11721,7 @@ async function initMessenger(dbName) {
           return;
         }
         await dbPut('messages', { msgId: syncId, contactId: target.id, text: syncText, mine: true, ts: msg.ts, synced: true, disappearAt: msg.disappearAt });
-        target.lastMsg = syncText.slice(0, 40); target.lastMsgAt = msg.ts; target.lastDisappearAt = msg.disappearAt;
+        target.lastMsg = syncText.slice(0, 40); target.lastMsgAt = msg.ts; target.lastDisappearAt = msg.disappearAt; target.lastMsgRef = { id: syncId, ts: msg.ts };
         await dbPut('contacts', target);
         if (activeContact?.id === target.id) appendMsg(syncText, true, msg.ts, null, null, { msgId: syncId, synced: true, disappearAt: msg.disappearAt });
         renderContacts();
@@ -12008,6 +12006,7 @@ async function initMessenger(dbName) {
       if (ackOut) ackOut.stored = true;
       if (!(group.lastMsgAt > msg.ts)) {
         group.lastMsg = text.slice(0, 30);
+        group.lastMsgRef = { id: msgId, ts: msg.ts };
         group.lastMsgSender = senderName;
         group.lastMsgAt = msg.ts; group.lastDisappearAt = msg.disappearAt;
       }
@@ -12287,7 +12286,7 @@ async function initMessenger(dbName) {
 
     if (_expiryModule?.expired(meta, correctedNow())) return;
     contact.lastMsg = text.slice(0, 40);
-    contact.lastMsgAt = msg.ts; contact.lastDisappearAt = meta.disappearAt;
+    contact.lastMsgAt = msg.ts; contact.lastDisappearAt = meta.disappearAt; contact.lastMsgRef = { id: msgId, ts: msg.ts };
     if (activeContact?.id !== contactId) {
       // A message marked "no reply needed" is delivered in full but never adds to the unread
       // count and never rings: the sender explicitly said it does not require you.
@@ -12825,7 +12824,6 @@ async function initMessenger(dbName) {
 
     // Poll for signals (WebRTC + typing/read)
     (async () => {
-      // Trigger initial negotiation for impolite peer (initiator)
       if (isInit) {
         try {
           makingOffer = true;
@@ -12844,6 +12842,7 @@ async function initMessenger(dbName) {
       };
       // ICE can beat the signed SDP across polls. Bound the queue to one relay window.
       const pendingICE = new Set();
+      let lastTypingTs = 0; // Relays repeat consumed signals for 30 seconds.
       peerState._sigPoll = startSignalPoll(async (isStopped) => {
         let activity = false;
         try {
@@ -12855,11 +12854,14 @@ async function initMessenger(dbName) {
           for (const s of (data.messages || [])) {
             if (isStopped()) break;
             if (s.sender === myId) continue;
-            // Typing/read indicators (works both pre- and post-P2P connection)
-            if (s.type === 'typing') { showTyping(contact.id, s.senderName || contact.name); continue; }
+            if (s.type === 'typing') {
+              if (Number.isFinite(s.ts) && s.ts > lastTypingTs && Math.abs(correctedNow() - s.ts) < CONFIG.TYPING_TIMEOUT_MS) {
+                lastTypingTs = s.ts;
+                showTyping(contact.id, s.senderName || contact.name);
+              }
+              continue;
+            }
             if (s.type === 'read') { try { const r = JSON.parse(s.data); showReadReceipt(contact.id, r.ts || r, r.upTo); } catch(e) { _dbg(e, 'read-parse'); } continue; }
-            // WebRTC signaling
-
             try {
               if (s.type === 'offer' || s.type === 'answer') {
                 activity = true;
@@ -12878,10 +12880,12 @@ async function initMessenger(dbName) {
                     const valid = await verifySignature(wrapper.sdp, wrapper.sig, wrapper.sigPub);
                     if (isStopped()) return false;
                     if (valid !== true) { _dbg(null, 'P2P: SDP signature invalid — rejecting'); continue; }
-                    // TOFU: pin the peer's signing key on first signed SDP
+                    // The connection snapshot can predate the first message and its pin.
                     if (!contact.sigPub && wrapper.sigPub && _hasEd25519) {
+                      const latest = await dbGet('contacts', contact.id);
+                      if (!latest || isStopped() || latest.pubB64 !== contact.pubB64 || (latest.sigPub && latest.sigPub !== wrapper.sigPub)) continue;
+                      if (!latest.sigPub && !await dbPut('contacts', { ...latest, sigPub: wrapper.sigPub })) continue;
                       contact.sigPub = wrapper.sigPub;
-                      dbPut('contacts', contact).catch(() => {});
                     }
                     sdpJson = wrapper.sdp;
                   }
@@ -13818,9 +13822,7 @@ async function initMessenger(dbName) {
   const _groupTypingState = {};
   const _typingContacts = {}; // v3.6: Track typing state per-contact for sidebar preview
   function showTyping(contactId, senderName) {
-    // v3.6: Update sidebar typing state
-    _typingContacts[contactId] = Date.now();
-    _renderContactsThrottled();
+    _contactList?.showTyping?.(contactId);
     if (activeContact?.id !== contactId) return;
     const typingEl = _DOM.get('typing-indicator');
     const el = _DOM.get('msg-conv-status');

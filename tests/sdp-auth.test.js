@@ -21,7 +21,7 @@ async function harness(hasEd25519 = true) {
   let data;
   const emit = new AsyncFunction('crypto', '_signingKey', '_signingPubB64', '_dbg', '_signal', signer + send + '\nawait _sendSignedSDP("room", "offer", {type: "offer", sdp: "test"});');
   await emit(webcrypto, key, pub, () => {}, (_room, _type, payload) => { data = payload; });
-  const consume = new AsyncFunction('crypto', '_hasEd25519', '_dbg', 'dbPut', 'contact', 's', 'isStopped', verifier + '\nconst accepted = []; for (const unused of [0]) {\n' + receive + '\naccepted.push(description); } return accepted;');
+  const consume = new AsyncFunction('crypto', '_hasEd25519', '_dbg', 'dbPut', 'contact', 's', 'isStopped', 'dbGet', verifier + '\nconst accepted = []; for (const unused of [0]) {\n' + receive + '\naccepted.push(description); } return accepted;');
   const writes = [];
   return {
     pub, data, writes,
@@ -30,7 +30,7 @@ async function harness(hasEd25519 = true) {
       const sig = Buffer.from(await webcrypto.subtle.sign('Ed25519', key.privateKey, new TextEncoder().encode(sdp))).toString('base64');
       return JSON.stringify({ sdp, sig, sigPub: pub });
     },
-    read: (payload, contact = {}) => consume(webcrypto, hasEd25519, () => {}, async (...args) => { writes.push(args); }, contact, { data: payload }, () => false),
+    read: (payload, contact = {}, stored = contact) => consume(webcrypto, hasEd25519, () => {}, async (...args) => { writes.push(args); return true; }, contact, { data: payload }, () => false, async () => stored),
   };
 }
 
@@ -40,6 +40,16 @@ describe('deployed signed SDP authentication', () => {
     const contact = { id: 'peer' };
     expect(await h.read(h.data, contact)).toEqual([{ type: 'offer', sdp: 'test' }]);
     expect(contact.sigPub).toBe(h.pub);
+    expect(h.writes).toHaveLength(1);
+  });
+  it('pins against current storage without clobbering a preview or replacing an existing pin', async () => {
+    const h = await harness();
+    const snapshot = { id: 'peer', pubB64: 'peer-key' };
+    const stored = { ...snapshot, lastMsg: 'new', unread: 1 };
+    expect(await h.read(h.data, { ...snapshot }, stored)).toHaveLength(1);
+    expect(h.writes).toEqual([['contacts', { ...stored, sigPub: h.pub }]]);
+    expect(await h.read(h.data, { ...snapshot }, { ...stored, sigPub: 'different' })).toEqual([]);
+    expect(await h.read(h.data, { ...snapshot }, null)).toEqual([]);
     expect(h.writes).toHaveLength(1);
   });
   it('rejects tampered payloads, malformed signatures and key-pin mismatches without pinning', async () => {
@@ -77,11 +87,12 @@ async function connectedPoll({ polite = true, state = 'stable', makingOffer = fa
   };
   const contact = { id: 'peer', sigPub: h.pub };
   const peerState = { connected: true, dc: { readyState: 'open' } };
-  const answer = vi.fn();
+  const answer = vi.fn(), typing = vi.fn();
   let messages = [];
   const create = new AsyncFunction('crypto', 'pc', 'contact', 'peerState', 'polite', 'makingOffer', '_signalAwait', '_sendSignedSDP', 'controller', verifier + `
     const _hasEd25519 = true, _dbg = () => {}, dbPut = async () => {}, myId = 'self', sigRoom = 'room';
-    const showTyping = () => {}, showReadReceipt = () => {}, _p2pStats = null;
+    const showTyping = controller.typing, showReadReceipt = () => {}, _p2pStats = null;
+    const correctedNow = () => 10000, CONFIG = { TYPING_TIMEOUT_MS: 3000 };
     let ignoreOffer = false, poll;
     const seenSDP = new Set();
     let remoteSDPOrigin = null;
@@ -89,6 +100,7 @@ async function connectedPoll({ polite = true, state = 'stable', makingOffer = fa
     ${pollSetup}
     return poll;
   `);
+  controller.typing = typing;
   const poll = await create(webcrypto, pc, contact, peerState, polite, makingOffer,
     async () => ({ ok: true, json: async () => ({ messages }) }), answer, controller);
   return { ...h, pc, contact, controller, answer,
@@ -99,6 +111,15 @@ async function connectedPoll({ polite = true, state = 'stable', makingOffer = fa
 
 describe('connected DM perfect negotiation (deployed poll callback)', () => {
   const ice = n => ({ sender: 'peer', type: 'ice', data: JSON.stringify({ candidate: 'candidate:' + n, sdpMid: '0' }) });
+  it('does not extend typing for stale or repeated relay signals', async () => {
+    const h = await connectedPoll();
+    const signal = ts => ({ sender: 'peer', type: 'typing', ts });
+    await h.poll([signal(6000), signal(9500)]);
+    await h.poll([signal(9500), signal(9000)]);
+    expect(h.controller.typing).toHaveBeenCalledOnce();
+    await h.poll([signal(9900)]);
+    expect(h.controller.typing).toHaveBeenCalledTimes(2);
+  });
   it('holds early ICE across glare and duplicate polls until the answer is accepted', async () => {
     const h = await connectedPoll({ polite: false, state: 'have-local-offer' });
     const answer = { sender: 'peer', type: 'answer', data: await h.signed({ type: 'answer', sdp: 'answer' }) };
