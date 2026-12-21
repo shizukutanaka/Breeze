@@ -26,7 +26,7 @@ function world(kind, initial) {
     renderReactions: () => 'reaction',
   };
   const receive = new AsyncFunction('D', 'signal', 'ackOut', `
-    const _ac = new AbortController(), _contactList = null;
+    const _ac = new AbortController(), _contactList = null, _expiry = null;
     const { _replyDrafts, _replyTo, _messageActions, _persistReplyDrafts, _clearReply, _renderReplyPreview,
       dbGet, dbPut, document, safeSetHTML, _safeAppend, _safeReplace, _dbg, broadcastToTabs,
       safeMsgId, t, esc, renderLinks, renderMarkdown, renderReactions } = D;

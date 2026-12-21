@@ -2,8 +2,18 @@ export const EXPIRY_CAP = 'expiry-v1';
 const PREFIX = '\u001eBreezeExpiry/1\n';
 export const expired = (record, now = Date.now()) => record?.disappearAt !== undefined &&
   (!Number.isSafeInteger(record.disappearAt) || record.disappearAt <= now);
+// Old clients render only the wire excerpt. Give them a label, never a copy of another message.
+export function wireReply(reply, now, t) {
+  if (!reply?.msgId || expired(reply, now)) return undefined;
+  return { msgId: reply.msgId, disappearAt: reply.disappearAt, text: t('reply') };
+}
+export function withoutQuoteText(record) {
+  if (record?.replyTo?.text === undefined) return record;
+  const { text, ...replyTo } = record.replyTo;
+  return { ...record, replyTo };
+}
 export const liveRecords = (records, now = Date.now()) => (records || []).filter(r => !expired(r, now)).map(r => {
-  if (!expired(r?.replyTo, now)) return r;
+  if (!expired(r?.replyTo, now)) return withoutQuoteText(r);
   const next = { ...r }; delete next.replyTo; return next;
 });
 export function filterBackupExpiry(data, now = Date.now()) {
@@ -57,7 +67,7 @@ export function createDisappearing(D) {
     deadlines.delete(id);
     D.document.querySelectorAll('[data-msgid], [data-reply]').forEach(el => {
       if (el.dataset.msgid === id) { el.querySelectorAll('audio,video').forEach(media => { media.pause(); media.removeAttribute('src'); media.load(); }); el.remove(); }
-      else if (el.dataset.reply === id) el.replaceChildren();
+      else if (el.dataset.reply === id) { quotes.delete(el); el.remove(); }
     });
     D.clearReply(id);
   }
@@ -67,18 +77,83 @@ export function createDisappearing(D) {
     if (url) urls.get(id).add(url);
     if (disappearAt) deadlines.set(id, disappearAt);
   }
+  // A quote is a reference, not a second copy of the original message.
+  const quotes = new WeakMap();
+  function paintQuote(el, original) {
+    const ref = quotes.get(el);
+    if (!ref || !original || original.contactId !== ref.contactId || original.msgId !== el.dataset.reply) return;
+    ref.resolved = true;
+    if (expired(original, now()) || expired(ref, now()) || closed || D.signal?.aborted || D.blocked() || D.active()?.id !== ref.contactId) {
+      el.textContent = '';
+      el.hidden = true;
+      return;
+    }
+    if (original.disappearAt) track(original.msgId, null, original.disappearAt);
+    const box = el.parentElement?.parentElement;
+    const atBottom = box && box.scrollHeight - box.scrollTop - box.clientHeight <= 1;
+    el.textContent = original.deleted ? D.t('deleted') : D.sliceNoSplit(original.text || '', 80);
+    el.hidden = !el.textContent;
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }
+  async function bindQuote(bubble, contactId, reply) {
+    if (!contactId || !reply?.msgId || D.safeMsgId(reply.msgId) !== reply.msgId || expired(reply, now())) return;
+    const el = D.document.createElement('div');
+    el.className = 'msg-quote';
+    el.dataset.reply = reply.msgId;
+    el.title = D.t('ttClickToJump');
+    el.hidden = true;
+    const sender = bubble.querySelector('.msg-sender');
+    if (sender) sender.after(el);
+    else bubble.prepend(el);
+    const ref = { contactId, disappearAt: reply.disappearAt, resolved: false };
+    quotes.set(el, ref);
+    try {
+      const original = await D.getMessage(reply.msgId);
+      // A newer edit or deletion may already have painted this quote.
+      if (!ref.resolved) paintQuote(el, original);
+    } catch (e) { D.dbg(e, 'reply-quote'); }
+  }
+  function updateQuotes(original, missingOnly = false) {
+    for (const el of D.document.querySelectorAll('.msg-quote[data-reply]')) {
+      if (missingOnly && quotes.get(el)?.resolved) continue;
+      if (el.dataset.reply === original.msgId) paintQuote(el, original);
+    }
+  }
+  // Clean legacy excerpts in the existing sweep. Re-read inside the write transaction
+  // so a concurrent edit or receipt cannot be replaced by the earlier sweep snapshot.
+  function cleanQuotes(ids) {
+    return new Promise((resolve, reject) => {
+      const tx = D.db.transaction('messages', 'readwrite');
+      const store = tx.objectStore('messages');
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = () => { if (!closed && !D.signal.aborted) D.dirty('messages'); resolve(); };
+      for (const id of ids) {
+        const req = store.get(id);
+        req.onsuccess = () => {
+          if (closed || D.signal.aborted || D.blocked()) return;
+          const row = req.result;
+          if (row?.replyTo?.text !== undefined) store.put(withoutQuoteText(row));
+        };
+      }
+    });
+  }
   async function sweep() {
     if (closed || D.blocked() || D.idle?.()) return;
     if (running) return running;
     running = (async () => {
       try {
         for (const [id, at] of deadlines) if (at <= now()) release(id);
+        for (const el of D.document.querySelectorAll('.msg-quote[data-reply]')) {
+          if (expired(quotes.get(el), now())) { quotes.delete(el); el.remove(); }
+        }
         const records = await D.all(), gone = records.filter(r => expired(r, now()));
         const ids = new Set(gone.map(r => r.msgId));
         for (const r of gone) { release(r.msgId); await D.del(r.msgId); }
         for (const r of records) if (!ids.has(r.msgId) && (ids.has(r.replyTo?.msgId) || expired(r.replyTo, now()))) {
           const next = { ...r }; delete next.replyTo; await D.putMessage(next);
         }
+        const legacy = records.filter(r => r.replyTo?.text !== undefined && !ids.has(r.msgId) && !ids.has(r.replyTo.msgId));
+        if (legacy.length && !closed && !D.blocked()) await cleanQuotes(legacy.map(r => r.msgId));
         for (const c of await D.contacts()) if (gone.some(r => r.contactId === c.id && r.ts === c.lastMsgAt)) {
           const last = records.filter(r => r.contactId === c.id && !expired(r, now())).sort((a, b) => b.ts - a.ts)[0];
           c.lastMsg = last?.text?.slice(0, 40) || ''; c.lastMsgAt = last?.ts || 0; c.lastDisappearAt = last?.disappearAt; delete c.lastMsgSender;
@@ -141,5 +216,5 @@ export function createDisappearing(D) {
   function start() { timer = D.schedule(tick, Math.max(D.checkMs, D.floor())); }
   function clear() { closed = true; D.cancel(timer); for (const id of urls.keys()) release(id); }
   D.dom('b-msg-timer')?.addEventListener('click', change, { signal: D.signal });
-  return { seconds, prepare, receive, sweep, update, track, release, start, clear };
+  return { seconds, prepare, receive, sweep, update, track, release, start, clear, bindQuote, updateQuotes };
 }

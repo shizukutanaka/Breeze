@@ -28,7 +28,7 @@ describe('every packaged/precached file exists', () => {
   it('sw.js precache ASSETS all resolve to real files', () => {
     const declared = read('sw.js').match(/const ASSETS = \[([^\]]*)\]/)[1];
     for (const m of declared.matchAll(/'\/([^']*)'/g)) {
-      const rel = m[1] || 'index.html'; // '/' serves index.html
+      const rel = m[1].split('?')[0] || 'index.html'; // '/' serves index.html
       expect(existsSync(join(root, rel)), `precached /${rel} missing`).toBe(true);
     }
   });

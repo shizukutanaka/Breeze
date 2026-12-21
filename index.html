@@ -1517,7 +1517,7 @@ import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
 import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };
 import { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow } from './src/app/setup-flow.js'; window.__breezeSetupFlow = { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow };
-import * as expiryModule from './src/app/disappearing.js'; window.__breezeDisappearing = expiryModule;
+import * as expiryModule from './src/app/disappearing.js?quotes=1'; window.__breezeDisappearing = expiryModule;
 import { createFileTransfer } from './src/app/file-transfer.js'; window.__breezeFiles = { createFileTransfer };
 import { createQRHelper } from './src/app/qr.js';
 window.__breezeQR = createQRHelper();
@@ -3769,6 +3769,7 @@ function _msgDiagBump(field) { if (typeof _diagBump === 'function') _diagBump(fi
 function _msgAad(msgId) { return new TextEncoder().encode(_MSG_AAD_DOMAIN + ':' + msgId); }
 function _msgIsSealed(rec) { return !!(rec && rec.enc && rec.enc.v === 1 && typeof rec.enc.iv === 'string' && typeof rec.enc.ct === 'string'); }
 async function _msgSealRecord(rec) {
+  if (rec?.replyTo?.text !== undefined) rec = globalThis.__breezeDisappearing.withoutQuoteText(rec);
   if (!rec || _msgIsSealed(rec) || !rec.msgId || typeof rec.text !== 'string' || rec.text === '') return rec;
   if (!_msgStoreKey) { _msgDiagBump('msgPlaintextSave'); return rec; } // R02: no key loaded — body persists as plaintext; counted, never silent
   try {
@@ -3778,6 +3779,7 @@ async function _msgSealRecord(rec) {
   } catch(e) { _dbg(e, 'msg-seal'); _msgDiagBump('msgPlaintextSave'); return rec; }
 }
 async function _msgOpenRecord(rec, includeExpired = false) {
+  if (!includeExpired && rec?.replyTo?.text !== undefined) rec = globalThis.__breezeDisappearing.withoutQuoteText(rec);
   if (!includeExpired && rec?.disappearAt !== undefined && (!Number.isSafeInteger(rec.disappearAt) || rec.disappearAt <= Date.now())) return null;
   if (!includeExpired && rec?.replyTo?.disappearAt <= Date.now()) { rec = { ...rec }; delete rec.replyTo; }
   if (!rec || !_msgIsSealed(rec) || !_msgStoreKey) return rec;
@@ -7079,7 +7081,7 @@ async function initMessenger(dbName) {
     if (canSend && !canSend()) return false;
     const waits = new Map();
     const pending = new Set(members.map(m => m.id));
-    const replyTo = _expiryModule?.expired(expiry.replyTo, correctedNow()) ? undefined : expiry.replyTo;
+    const replyTo = expiry.replyTo && _expiryModule?.wireReply(expiry.replyTo, correctedNow(), t);
     // D25: a secondary skips the direct path (DCs are keyed by the ROOT pub) — relay deposits are its path.
     for (const m of _isSecondaryDevice ? [] : members) {
       const peer = peers[m.pubB64];
@@ -9104,7 +9106,7 @@ async function initMessenger(dbName) {
         }
         const m = msgs[i];
         appendMsg(m.text, m.mine, m.ts, box, m.fileData, {
-          msgId: m.msgId, replyTo: m.replyTo, edited: m.edited,
+          msgId: m.msgId, contactId: m.contactId, replyTo: m.replyTo, edited: m.edited,
           deleted: m.deleted, pinned: m.pinned, senderName: m.senderName, senderId: m.senderId,
           disappearAt: m.disappearAt, voice: m.voice, reactions: m.reactions, sticker: m.sticker,
           loc: m.loc, liveUntil: m.liveUntil, liveEnded: m.liveEnded, safety: m.safety,
@@ -9403,13 +9405,6 @@ async function initMessenger(dbName) {
       content += `<div class="msg-sender">${esc(contactDisplayName(sender))}${_nameTools?.warningHtml(sender) || ''}</div>`;
     }
 
-    // Reply/quote
-    if (meta.replyTo && !(meta.replyTo.disappearAt <= Date.now())) {
-      _expiry?.track(meta.replyTo.msgId, null, meta.replyTo.disappearAt);
-      const replyMsgId = safeMsgId(meta.replyTo.msgId || '');
-      content += `<div class="msg-quote" data-reply="${replyMsgId}" title="${esc(t('ttClickToJump'))}">${esc(meta.replyTo.text?.slice(0, 80) || '')}</div>`;
-    }
-
     // Edited indicator
     const editMark = meta.edited ? ' <span class="msg-edit">' + t('edited') + '</span>' : '';
     // v3.6: Disappearing message timer badge
@@ -9544,6 +9539,8 @@ async function initMessenger(dbName) {
     const replyCountHtml = meta.replyCount > 0 ? `<span class="reply-count" data-action="reply-scroll" role="button" tabindex="0" title="${t('replyCountLabel', meta.replyCount)}">${meta.replyCount} 💬</span>` : '';
     safeSetHTML(d, content + editMark + sigMark + timerBadge + statusHtml + replyCountHtml + `<span class="ts" title="${fullDate}">${time}</span>` + reactionsHtml);
     if (meta.poll) globalThis.__breezeGroupPolls?.sizePollBars(d);
+    if (meta.replyTo) _expiry?.bindQuote?.(d, action.contactId, meta.replyTo);
+    if (meta._animate) _expiry?.updateQuotes?.(action, true);
     // v3.2: Copy text button (hover to show)
     if (text && !meta.deleted) {
       const cpBtn = document.createElement('button');
@@ -9998,6 +9995,7 @@ async function initMessenger(dbName) {
   function paintMessageChange(stored, notify = true) {
     const { msgId, contactId, text, deleted } = stored;
     _contactList?.messageChanged?.(stored, notify);
+    _expiry?.updateQuotes?.(stored);
     if (notify) broadcastToTabs('message-change', { account: myId, msgId });
     if (_replyDrafts[contactId]?.msgId === msgId) {
       if (deleted) delete _replyDrafts[contactId];
@@ -10021,9 +10019,10 @@ async function initMessenger(dbName) {
       el.onclick = null; el.classList.remove('selectable');
       safeSetHTML(el, '<span class="msg-deleted">' + t('deleted') + '</span>');
     } else {
-      const copy = el.querySelector('.msg-copy');
+      const copy = el.querySelector('.msg-copy'), quote = el.querySelector('.msg-quote');
       const time = new Date(stored.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       safeSetHTML(el, renderLinks(renderMarkdown(esc(text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
+      if (quote) el.prepend(quote);
       if (copy) el.appendChild(copy);
     }
   }
@@ -10269,6 +10268,7 @@ async function initMessenger(dbName) {
   // ===== Send (unified: 1:1 + group + reply + disappearing) =====
   const _expiryModule = globalThis.__breezeDisappearing;
   const _expiry = _expiryModule?.createDisappearing({
+    db, dirty: _notifyBackupDirty, getMessage: id => dbGet('messages', id), safeMsgId, sliceNoSplit,
     ms: MS, now: correctedNow, myId: () => myId, active: () => activeContact, dom: id => _DOM.get(id), document, signal: _ac.signal,
     getContact: id => dbGet('contacts', id), putContact: c => dbPut('contacts', c), putMessage: r => dbPut('messages', r),
     all: () => dbGetAll('messages', true), contacts: () => dbGetAll('contacts'), del: id => dbDel('messages', id), decrypt: decryptFrom,
@@ -10366,7 +10366,7 @@ async function initMessenger(dbName) {
     if (_replyTo || window._breezeReplyTo) {
       const reply = _replyTo || window._breezeReplyTo;
       if (!_ac.signal.aborted && reply.contactId === contact.id && reply.contactPub === contact.pubB64 && reply.accountPub === myPubB64 && !(reply.disappearAt <= correctedNow())) {
-        meta.replyTo = { msgId: reply.msgId, text: reply.text, disappearAt: reply.disappearAt };
+        meta.replyTo = { msgId: reply.msgId, disappearAt: reply.disappearAt };
       }
       _clearReply();
     }
@@ -10451,7 +10451,7 @@ async function initMessenger(dbName) {
         const sig = await signMessage(text);
         if (sig) { envelope.sig = sig; envelope.sigPub = _signingPubB64; }
       }
-      if (meta.replyTo) envelope.replyTo = { msgId: meta.replyTo.msgId, text: meta.replyTo.text?.slice(0, 80), disappearAt: meta.replyTo.disappearAt };
+      if (meta.replyTo) envelope.replyTo = _expiryModule.wireReply(meta.replyTo, correctedNow(), t);
       if (meta.disappearAt) envelope.disappearAt = meta.disappearAt;
 
       // v3.5 SPEC: Client-side rate limiting
@@ -11600,14 +11600,12 @@ async function initMessenger(dbName) {
     // enforces this via sanitizeString(name, 64); the P2P group path (msg.name || contact.name
     // at line 10109) does not go through the relay, so guard here to keep IDB clean.
     if (typeof msg.fromName === 'string' && msg.fromName.length > 64) msg = { ...msg, fromName: sliceNoSplit(msg.fromName, 64) };
-    // Cap peer-supplied replyTo fields before IDB storage (display already caps at render time
-    // but unbounded writes bloat the messages store; no server-side check on the P2P path).
-    if (msg.replyTo && typeof msg.replyTo === 'object') {
+    // Never trust or persist a peer's snapshot of another message.
+    if (msg.replyTo) {
       const rt = msg.replyTo;
-      const cappedRt = { msgId: typeof rt.msgId === 'string' ? rt.msgId.slice(0, 64) : '',
-                         text: typeof rt.text === 'string' ? rt.text.slice(0, 80) : '' };
-      if (Number.isSafeInteger(rt.disappearAt)) cappedRt.disappearAt = rt.disappearAt;
-      msg = { ...msg, replyTo: cappedRt.disappearAt <= Date.now() ? undefined : cappedRt };
+      const id = safeMsgId(rt.msgId);
+      msg = { ...msg, replyTo: id && id === rt.msgId && !_expiryModule?.expired(rt, correctedNow())
+        ? { msgId: id, disappearAt: rt.disappearAt } : undefined };
     }
     // Reject non-finite disappearAt to prevent Infinity/NaN from entering IDB
     // (would never expire, silently preventing message cleanup).
@@ -14592,7 +14590,7 @@ async function initMessenger(dbName) {
       } else {
         box.replaceChildren();
         for (const m of pinned.sort((a, b) => a.ts - b.ts)) {
-          appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, pinned: true, senderName: m.senderName, replyTo: m.replyTo });
+          appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, contactId: m.contactId, pinned: true, senderName: m.senderName, replyTo: m.replyTo });
         }
         const d = document.createElement('div');
         d.className = 'cmd-center';
@@ -14705,7 +14703,7 @@ async function initMessenger(dbName) {
       } else {
         box.replaceChildren();
         for (const m of matches.sort((a,b) => a.ts - b.ts)) {
-          appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, pinned: m.pinned, senderName: m.senderName, replyTo: m.replyTo, edited: m.edited });
+          appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, contactId: m.contactId, pinned: m.pinned, senderName: m.senderName, replyTo: m.replyTo, edited: m.edited });
         }
         // Highlight search terms in results
         highlightSearch(query);

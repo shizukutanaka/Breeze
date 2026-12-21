@@ -31,7 +31,8 @@ function importClosure() {
     const p = pending.pop();
     if (seen.has(p)) continue;
     seen.add(p);
-    const file = join(root, p);
+    // Match the whole URL in the precache, but only the path on disk.
+    const file = join(root, p.split('?')[0]);
     if (!existsSync(file)) continue;
     for (const s of staticSpecs(readFileSync(file, 'utf8'))) {
       const dir = p.slice(0, p.lastIndexOf('/'));
@@ -73,7 +74,7 @@ describe('sw.js precache covers the static import closure of index.html (R01)', 
   it('every ASSETS entry still names a real file (no stale precache entries)', () => {
     for (const a of precacheAssets()) {
       if (a === '/') continue;
-      expect(existsSync(join(root, a)), `${a} in ASSETS does not exist`).toBe(true);
+      expect(existsSync(join(root, a.split('?')[0])), `${a} in ASSETS does not exist`).toBe(true);
     }
   });
 });

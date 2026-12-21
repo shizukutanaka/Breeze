@@ -5,6 +5,12 @@ import { encodeExpiry } from '../src/app/disappearing.js';
 import { outboxWorld, NOW, PEER, ME } from './helpers/outbox-world.js';
 
 describe('reliable outbox', () => {
+  it('never copies a legacy quote excerpt into a newly prepared envelope', async () => {
+    const w = outboxWorld();
+    w.item.meta.replyTo = { msgId: 'peer:1', text: 'private snapshot' };
+    await w.flush();
+    expect(JSON.parse(w.peer.dc.send.mock.calls[0][0]).replyTo).toEqual({ msgId: 'peer:1', text: 'reply' });
+  });
   it.each([false, true])('requires a positive deposit ACK on file retry: %s', async ack => {
     const w = outboxWorld({ canRelay: () => true, peer: () => null, post: vi.fn(async () => ({ ok: true, json: async () => ({ ack }) })) });
     w.item.env = { type: 'msg', ts: NOW, isFile: true, payload: 'original', sender: ME };

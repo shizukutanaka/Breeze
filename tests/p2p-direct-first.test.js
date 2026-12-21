@@ -278,7 +278,7 @@ describe('group text confirmation and retry', () => {
     await Promise.all([retryGroupText(timed), retryGroupText(timed)]);
     expect(wires).toEqual([expiry.encodeExpiry(timed.text, timed, 'text')]);
     expect(calls.skDist).toEqual([{ pub: PUB2, force: true }]);
-    const fields = { replyTo, ts: TS, disappearAt: timed.disappearAt };
+    const fields = { replyTo: { msgId: replyTo.msgId, text: 'reply' }, ts: TS, disappearAt: timed.disappearAt };
     expect(direct).toMatchObject([{ ...fields, msgId: record.msgId, payload: 'fresh' }]);
     expect(calls.deposits).toMatchObject([{ to: 'two', requireAck: true, payload: { ...fields, payload: 'fresh' } }]);
     expect(calls.copies).toMatchObject([fields]);

@@ -48,6 +48,14 @@ describe('history format and authenticated inventory', () => {
     await expect(filterHistoryExpiry(db, original, codec, 2000)).rejects.toThrow();
   });
 
+  it('strips legacy quote text from a vault snapshot even without expired messages', async () => {
+    const input = records();
+    input.messages.push(['reply', { msgId: 'reply', replyTo: { msgId: 'message-id', text: 'Old content' } }]);
+    const db = database(input), snapshot = await stageHistory(db, codec);
+    const opened = await inspectHistory(db, await filterHistoryExpiry(db, snapshot, codec), codec);
+    expect([...opened.stores.get('messages').values()].find(r => r.key === 'reply').value.replyTo).toEqual({ msgId: 'message-id' });
+  });
+
   it('leaves an authenticated snapshot byte-identical if no content has expired', async () => {
     const db = database(records()), snapshot = await stageHistory(db, codec);
     expect(await filterHistoryExpiry(db, snapshot, codec, 2000)).toBe(snapshot);
