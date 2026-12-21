@@ -236,7 +236,7 @@ describe('mesh relay stage 2: typed envelopes', () => {
   it('wires the typed offer, the caps gate and flag forwarding through index.html', () => {
     expect(html).toContain("const CAPS_MESH_TYPED = 'mesh-typed-v1';");
     expect(html).toContain('caps.push(CAPS_MESH_TYPED);');
-    expect(html).toContain('async function _offerPeerRelay(contact, payload, ts, flags)');
+    expect(html).toContain('async function _offerPeerRelay(contact, payload, ts, flags, canSend)');
     expect(html).toContain('...(msg.flags ? { flags: msg.flags } : {})');
     expect(html).toContain('sanitizeRelayFlags(msg.flags)');
     expect(html).toContain('offerMesh: (c, payload, ts, flags) => _offerPeerRelay(c, payload, ts, flags),');

@@ -184,6 +184,15 @@ function fakePeer(onSend) {
 
 describe('composer ownership while contact verification is pending', () => {
   const first = { id: 'first', pubB64: PUB1 }, second = { id: 'second', pubB64: PUB2 };
+  it('cancels a location link if sharing stops during contact verification', async () => {
+    const h = buildSendMessage({ activeContact: first });
+    const controller = new AbortController();
+    const sent = h.sendMessage({ text: '📍 map link', canSend: () => !controller.signal.aborted, signal: controller.signal });
+    controller.abort(); await sent;
+    expect(h.calls.saved).toEqual([]);
+    expect(h.calls.outbox).toEqual([]);
+    expect(h.input.value).toBe('hello world');
+  });
   it.each(['sent', 'denied', 'storage failure'])('one-tap reply leaves the composer alone: %s', async outcome => {
     const h = buildSendMessage({ activeContact: first, permit: outcome !== 'denied', saveMessage: () => outcome !== 'storage failure' });
     h.toggleNrn();

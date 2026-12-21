@@ -105,6 +105,16 @@ const L = { sanitizeLoc, buildLocationPayload, groupTextForLocation };
 
 export function createLocationShare(D) {
     const _liveShares = new Map();
+    let selection = new AbortController();
+    function _matches(contact, current) {
+      return current && !current.blocked && !current.kicked && current.id === contact.id &&
+        current.pubB64 === contact.pubB64 && !!current.isGroup === !!contact.isGroup;
+    }
+    async function _stillAllowed(contact) {
+      // Another tab may have blocked or removed this contact during GPS acquisition.
+      const stored = await D.dbGet('contacts', contact.id).catch(() => null);
+      return !D.isBlocked?.() && _matches(contact, stored);
+    }
     function _geoPos() {
       return new Promise((resolve, reject) => {
         if (!navigator.geolocation) { reject(new Error('unsupported')); return; }
@@ -117,42 +127,41 @@ export function createLocationShare(D) {
       return (capsById[contact.id] || []).includes(CAPS_LOC);
     }
     async function _sendLocationWire(contact, payload, ts, msgId, canSend) {
-      if (canSend && !canSend()) return false;
+      if (!canSend()) return false;
       if (contact.isGroup) {
         const wire = L?.groupTextForLocation(payload);
         return wire ? D.sendGroupTransport(contact, wire, ts, msgId, null, {}, canSend) : false;
       }
       const wire = L?.buildLocationPayload(payload);
       const enc = wire && await D.encryptFor(wire, contact.pubB64);
-      if (!enc || canSend && !canSend()) return false;
-      await D.relaySend(contact.id, { to: contact.id, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: enc, ts, isLocation: true }, contact.pubB64, undefined, false, canSend);
+      if (!enc || !await _stillAllowed(contact) || !canSend()) return false;
+      const deposited = await D.relaySend(contact.id, { to: contact.id, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: enc, ts, isLocation: true }, contact.pubB64, undefined, false, canSend);
       // Mesh stage 2: one-shot shares also ride the peer mesh (same
       // ciphertext, deposit stays the guarantee). Live ticks are NOT
       // offered — they supersede each other and would churn the holder's
       // bounded queue; a live session presumes both sides are around.
+      if (!await _stillAllowed(contact) || !canSend()) return false;
+      let offered = false;
       if (!payload.live && D.offerMesh) {
-        try { await D.offerMesh(contact, enc, ts, { isLocation: true }); }
+        try { offered = await D.offerMesh(contact, enc, ts, { isLocation: true }, canSend); }
         catch (e) { D.dbg(e, 'loc-mesh-offer'); }
       }
-      if (canSend && !canSend()) return false;
+      if (!canSend()) return false;
       D.fanOut(contact, wire, ts, { isLocation: true }, { isLocation: true, sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name }, canSend);
-      return true;
+      return deposited !== false || offered;
     }
-    async function _touchContact(contact, label, ts, alertText) {
+    async function _touchContact(contact, label, ts, alertText, signal) {
       contact.lastMsg = label; contact.lastMsgAt = ts;
       if (D.activeId() !== contact.id) {
         contact.unread = (contact.unread || 0) + 1;
         if (alertText && D.shouldAlert(contact, alertText)) D.playNotif();
       }
       const stored = await D.dbGet('contacts', contact.id).catch(() => null);
-      if (stored) { stored.lastMsg = label; stored.lastMsgAt = ts; stored.unread = contact.unread; await D.dbPut('contacts', stored); }
+      if (signal && (signal.aborted || !_matches(contact, stored))) return;
+      if (stored) { stored.lastMsg = label; stored.lastMsgAt = ts; stored.unread = contact.unread; await D.dbPut('contacts', stored, undefined, signal); }
       D.renderContactsThrottled();
     }
-    async function _shareLocationOnce() {
-      const selected = D.activeContact();
-      if (!selected || !L) return;
-      const contact = { ...selected }, sender = D.myPubB64();
-      const isSelected = () => D.activeId() === contact.id && D.activeContact()?.pubB64 === contact.pubB64 && D.myPubB64() === sender;
+    async function _shareLocationOnce(contact, isSelected, signal) {
       let pos;
       try { pos = await _geoPos(); } catch(e) { D.showToast(D.t(e?.code === 1 ? 'locDenied' : 'locUnavailable'), 'error'); return; }
       if (!isSelected()) { D.showToast(D.t('toastSendFail'), 'error'); return; }
@@ -163,25 +172,35 @@ export function createLocationShare(D) {
       D.setLastSendTs(ts);
       const msgId = D.myId() + ':' + ts;
       const capable = await _peerLocCap(contact);
-      if (!isSelected()) { D.showToast(D.t('toastSendFail'), 'error'); return; }
-      if (!capable) { await D.sendTextFallback('📍 ' + osmUrl(loc)); return; }
+      if (!await _stillAllowed(contact) || !isSelected()) { D.showToast(D.t('toastSendFail'), 'error'); return; }
+      if (!capable) { await D.sendTextFallback('📍 ' + osmUrl(loc), isSelected, signal); return; }
       const label = locLabel(loc);
-      await D.dbPut('messages', { msgId, contactId: contact.id, text: label, mine: true, ts, loc, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
-      if (D.activeId() === contact.id) D.appendMsg(label, true, ts, null, null, { msgId, loc, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
-      if (!await _sendLocationWire(contact, { loc }, ts, msgId)) { D.showToast(D.t('toastSendFail'), 'error'); return; }
-      await _touchContact(contact, label, ts, null);
-      D.playSendSound(); D.hapticSend();
+      const saved = await D.dbPut('messages', { msgId, contactId: contact.id, text: label, mine: true, ts, loc, ...(contact.isGroup ? { senderName: D.myName() } : {}) }, undefined, signal);
+      if (!isSelected()) return;
+      if (saved === false) { D.showToast(D.t('toastSendFail'), 'error'); return; }
+      D.appendMsg(label, true, ts, null, null, { msgId, loc, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
+      if (!await _sendLocationWire(contact, { loc }, ts, msgId, isSelected)) { D.showToast(D.t('toastSendFail'), 'error'); return; }
+      await _touchContact(contact, label, ts, null, signal);
+      if (isSelected()) { D.playSendSound(); D.hapticSend(); }
     }
     function _isLive(sess) {
       if (_liveShares.get(sess.contact.id) !== sess) return false;
-      if (D.myId() !== sess.senderId || D.myPubB64() !== sess.senderPub || D.isBlocked?.() || D.activeId() !== sess.contact.id || D.activeContact()?.pubB64 !== sess.contact.pubB64) {
-        _stopLiveShare(sess.contact.id, true);
+      if (D.myId() !== sess.senderId || D.myPubB64() !== sess.senderPub || D.isBlocked?.() || !_matches(sess.contact, D.activeContact())) {
+        _stopLiveShare(sess.contact.id, 'discard');
         return false;
       }
       return true;
     }
-    function _stopAllLiveShares() {
-      for (const id of _liveShares.keys()) _stopLiveShare(id, true);
+    function _stopAllShares({ blocked = false } = {}) {
+      selection.abort();
+      selection = new AbortController();
+      for (const id of _liveShares.keys()) _stopLiveShare(id, blocked ? 'local' : 'discard');
+    }
+    async function _liveAllowed(sess) {
+      const allowed = await _stillAllowed(sess.contact);
+      if (!_isLive(sess)) return false;
+      if (!allowed) _stopLiveShare(sess.contact.id, 'local');
+      return !!allowed;
     }
     async function _startLiveShare(contact, minutes) {
       if (!L || _liveShares.has(contact.id)) { if (_liveShares.has(contact.id)) D.showToast(D.t('locLiveAlready'), 'info'); return; }
@@ -195,24 +214,25 @@ export function createLocationShare(D) {
       try {
       const capable = await _peerLocCap(contact);
       if (!valid()) return;
-      if (!capable) { _stopLiveShare(contact.id, true); D.showToast(D.t(contact.isGroup ? 'locGroupNoCap' : 'locPeerNoCap'), 'error'); return; }
+      if (!capable) { _stopLiveShare(contact.id, 'discard'); D.showToast(D.t(contact.isGroup ? 'locGroupNoCap' : 'locPeerNoCap'), 'error'); return; }
       let pos;
-      try { pos = await _geoPos(); } catch(e) { if (valid()) { _stopLiveShare(contact.id, true); D.showToast(D.t(e?.code === 1 ? 'locDenied' : 'locUnavailable'), 'error'); } return; }
-      if (!valid()) return;
+      try { pos = await _geoPos(); } catch(e) { if (valid()) { _stopLiveShare(contact.id, 'discard'); D.showToast(D.t(e?.code === 1 ? 'locDenied' : 'locUnavailable'), 'error'); } return; }
+      if (!valid() || !await _liveAllowed(sess)) return;
       const loc = sanitizeLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy });
-      if (!loc) { _stopLiveShare(contact.id, true); D.showToast(D.t('locUnavailable'), 'error'); return; }
+      if (!loc) { _stopLiveShare(contact.id, 'discard'); D.showToast(D.t('locUnavailable'), 'error'); return; }
       const msgId = liveRecordId(sess.senderId, sid);
       const ts = D.correctedNow();
       await D.dbPut('messages', { msgId, contactId: contact.id, text: locLabel(loc), mine: true, ts, loc, liveUntil: until, ...(contact.isGroup ? { senderName: D.myName() } : {}) }, undefined, sess.controller.signal);
       if (!valid()) return;
       if (D.activeId() === contact.id) D.appendMsg(locLabel(loc), true, ts, null, null, { msgId, loc, liveUntil: until, ...(contact.isGroup ? { senderName: D.myName() } : {}) });
-      await _sendLocationWire(contact, { loc, live: sid, seq: 0, until }, ts, msgId, valid);
+      const sent = await _sendLocationWire(contact, { loc, live: sid, seq: 0, until }, ts, msgId, valid);
       if (!valid()) return;
+      if (!sent) { _stopLiveShare(contact.id, 'local'); D.showToast(D.t('toastSendFail'), 'error'); return; }
       sess.timer = setInterval(() => { _liveTick(contact.id).catch(e => D.dbg(e, 'live-tick')); }, LIVE_INTERVAL_MS);
       D.intervals().push(sess.timer);
       _renderLiveChip();
       D.showToast(D.t('locLiveStarted'), 'success');
-      } catch(e) { if (valid()) _stopLiveShare(contact.id, true); D.dbg(e, 'loc-live'); }
+      } catch(e) { if (valid()) _stopLiveShare(contact.id, 'discard'); D.dbg(e, 'loc-live'); }
     }
     async function _liveTick(contactId) {
       const sess = _liveShares.get(contactId);
@@ -221,12 +241,10 @@ export function createLocationShare(D) {
       sess.busy = true;
       const valid = () => _isLive(sess);
       try {
-      const contact = await D.dbGet('contacts', contactId).catch(() => null);
-      if (!valid()) return;
-      if (!contact || contact.pubB64 !== sess.contact.pubB64 || !!contact.isGroup !== !!sess.contact.isGroup) { _stopLiveShare(contactId, true); return; }
+      if (!await _liveAllowed(sess)) return;
       let pos;
       try { pos = await _geoPos(); } catch(e) { D.dbg(e, 'live-geo'); if (valid()) _stopLiveShare(contactId); return; }
-      if (!valid()) return;
+      if (!valid() || !await _liveAllowed(sess)) return;
       const loc = sanitizeLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy });
       if (!loc) return;
       sess.seq++;
@@ -238,21 +256,21 @@ export function createLocationShare(D) {
       await _sendLocationWire(sess.contact, { loc, live: sess.sid, seq: sess.seq, until: sess.until }, ts, msgId, valid);
       } finally { sess.busy = false; }
     }
-    function _stopLiveShare(contactId, silent) {
+    function _stopLiveShare(contactId, mode = 'notify') {
       const sess = _liveShares.get(contactId);
       if (!sess) return;
       clearInterval(sess.timer);
       _liveShares.delete(contactId);
       sess.controller.abort();
       _renderLiveChip();
-      if (silent) return;
+      if (mode === 'discard') return;
       const sameIdentity = () => D.myId() === sess.senderId && D.myPubB64() === sess.senderPub && !D.isBlocked?.();
       (async () => {
         const msgId = liveRecordId(sess.senderId, sess.sid);
         const rec = await D.dbGet('messages', msgId).catch(() => null);
         if (!sameIdentity()) return;
         if (rec) { rec.liveEnded = true; await D.dbPut('messages', rec); _rerenderLocBubble(rec); }
-        if (!silent) {
+        if (mode === 'notify') {
           await _sendLocationWire(sess.contact, { live: sess.sid, stopped: true }, D.correctedNow(), msgId, sameIdentity);
           D.showToast(D.t('locLiveStopped'), 'info');
         }
@@ -321,8 +339,10 @@ export function createLocationShare(D) {
       D.domGet('msg-input-bar')?.before(chip);
     }
     async function _showLocationPanel() {
-      if (!D.activeContact()) return;
-      const contact = D.activeContact();
+      const selected = D.activeContact();
+      if (!selected || selected.blocked || selected.kicked || D.isBlocked?.()) return;
+      const contact = { ...selected }, sender = D.myPubB64(), { signal } = selection;
+      const isSelected = () => !signal.aborted && !D.isBlocked?.() && D.myPubB64() === sender && _matches(contact, D.activeContact());
       const [dlg, titleId] = D.makeDialog();
       D.safeSetHTML(dlg, `
         <h3 id="${titleId}" class="i-m-0-12">${D.esc(D.t('locTitle'))}</h3>
@@ -337,12 +357,12 @@ export function createLocationShare(D) {
       const close = () => { dlg.close(); dlg.remove(); };
       dlg.querySelector('[value="cancel"]').onclick = close;
       D.wireDialogDismiss(dlg, close);
-      dlg.querySelector('.loc-once').onclick = () => { close(); _shareLocationOnce().catch(e => D.dbg(e, 'loc-once')); };
+      dlg.querySelector('.loc-once').onclick = () => { close(); if (isSelected()) _shareLocationOnce(contact, isSelected, signal).catch(e => D.dbg(e, 'loc-once')); };
       for (const [cls, min] of [['loc-live-15', 15], ['loc-live-60', 60], ['loc-live-480', 480]]) {
-        dlg.querySelector('.' + cls).onclick = () => { close(); _startLiveShare(contact, min).catch(e => D.dbg(e, 'loc-live')); };
+        dlg.querySelector('.' + cls).onclick = () => { close(); if (isSelected()) _startLiveShare(contact, min).catch(e => D.dbg(e, 'loc-live')); };
       }
     }
 
 
-  return { showPanel: _showLocationPanel, applyLocation: _applyLocation, renderLiveChip: _renderLiveChip, locCardInner: _locCardInner, stopAll: _stopAllLiveShares };
+  return { showPanel: _showLocationPanel, applyLocation: _applyLocation, renderLiveChip: _renderLiveChip, locCardInner: _locCardInner, stopAll: _stopAllShares };
 }
