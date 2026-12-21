@@ -188,12 +188,24 @@ describe('reliable outbox', () => {
     await w.flush();
     expect(JSON.parse(w.peer.dc.send.mock.calls[0][0]).replyTo).toEqual({ msgId: 'peer:1', text: 'reply' });
   });
-  it.each([false, true])('requires a positive deposit ACK on file retry: %s', async ack => {
-    const w = outboxWorld({ canRelay: () => true, peer: () => null, post: vi.fn(async () => ({ ok: true, json: async () => ({ ack }) })) });
-    w.item.env = { type: 'msg', ts: NOW, isFile: true, payload: 'original', sender: ME };
+  it.each([false, true])('requires an explicit storage ACK before removing a queued message (file: %s)', async isFile => {
+    const post = vi.fn(async () => ({ ok: true, json: async () => ({ ack: true }) }));
+    post.mockResolvedValueOnce({ ok: true, json: async () => ({ ack: false }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ok: true, dedup: true }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ack: 'false' }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ok: false, ack: true }) });
+    const w = outboxWorld({ canRelay: () => true, peer: () => null, post });
+    w.item.env = { type: 'msg', ts: NOW, isFile, payload: 'original', sender: ME };
+    for (let i = 0; i < 4; i++) {
+      await w.flush();
+      expect(w.queue.get(PEER)).toEqual([w.item]);
+      expect(w.records.get(w.item.meta.msgId).dep).toBeFalsy();
+      w.advance(w.item.nextAt - w.now());
+    }
     await w.flush();
-    expect(w.queue.get(PEER)).toHaveLength(ack ? 0 : 1);
-    expect(!!w.records.get(w.item.meta.msgId).dep).toBe(ack);
+    expect(w.queue.get(PEER)).toHaveLength(0);
+    expect(w.records.get(w.item.meta.msgId).dep).toBe(true);
+    expect(new Set(post.mock.calls.map(([, , body]) => body.envelope)).size).toBe(1);
   });
   it('does nothing for an empty peer queue', async () => {
     const w = outboxWorld({ items: [] });
@@ -371,10 +383,10 @@ describe('reliable outbox', () => {
     expect(w.queue.get(PEER)).toHaveLength(1);
   });
 
-  it('tries the next known home after a refused sealed deposit, with no plain fallback', async () => {
+  it.each([new Response('', { status: 503 }), new Response('invalid'), Response.json({ dedup: true })])('tries the next home after a refused or unconfirmed sealed deposit', async first => {
     const w = outboxWorld({ canRelay: () => true, peer: () => null,
       homes: async () => ({ homes: [{ url: 'https://first.test' }, { url: 'https://second.test' }] }),
-      post: vi.fn(async entry => ({ ok: entry.url.includes('second') })),
+      post: vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(Response.json({ ack: NOW })),
     });
     await w.flush();
     expect(w.D.post).toHaveBeenCalledTimes(2);
@@ -418,13 +430,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import * as outbox from './src/app/outbox.js?mutations=2'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?mutations=3'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js?mutations=2'");
+    expect(sw).toContain("'/src/app/outbox.js?mutations=3'");
   });
 });

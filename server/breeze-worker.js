@@ -1688,6 +1688,54 @@ function plainPathDisabled(request) {
   return json({ error: 'Plain relay path is disabled on this server — sealed sender required', code: 'PLAIN_PATH_DISABLED' }, 410, request);
 }
 
+// Per-isolate duplicate suppression is not proof of storage. A second request
+// cannot share the first request's I/O; let it retry until the append commits.
+async function storeDeposit(cache, key, mailbox, item, request) {
+  const now = Date.now();
+  const previous = cache.get(key);
+  const busy = () => ({ response: json({ error: 'Deposit pending', code: 'STORE_UNCONFIRMED' }, 503, request) });
+  if (previous?.ack && now - previous.ack < TTL.WEEK * 1000) {
+    return { response: json({ ok: true, dedup: true, ack: previous.ack }, 200, request) };
+  }
+  // A cancelled Worker request can leave an abandoned reservation.
+  const pending = entry => entry && !entry.ack && now - entry.started < TTL.MIN * 1000;
+  if (pending(previous)) return busy();
+  if (cache.size >= 500) {
+    for (const [id, entry] of cache) {
+      if (!pending(entry)) cache.delete(id);
+      if (cache.size < 200) break;
+    }
+    if (cache.size >= 500) return busy();
+  }
+
+  const entry = { started: now };
+  cache.set(key, entry);
+  try {
+    // Both mailbox families share the same frequency and quota budget.
+    const gate = await mailbox.checkDeposit();
+    if (!gate.ok) {
+      if (gate.quotaExceeded) {
+        return { response: json({ error: 'Mailbox usage quota exceeded', code: 'USAGE_QUOTA_EXCEEDED', quotaScope: gate.quotaScope, quotaLimit: gate.quotaLimit, retryAfter: gate.retryAfterSec }, 429, request) };
+      }
+      return { response: json({ error: 'Mailbox deposit rate limited', code: 'MAILBOX_RATE_LIMITED', retryAfter: gate.retryAfterSec }, 429, request) };
+    }
+
+    // appendQueue owns serialization on DO and read-back recovery on KV.
+    const appended = await mailbox.appendQueue(item, TTL.WEEK);
+    if (!appended.ok) {
+      if (appended.unconfirmed) {
+        return { response: json({ error: 'Failed to confirm sealed delivery', code: 'STORE_UNCONFIRMED' }, 500, request) };
+      }
+      const error = item.envelope ? 'Failed to store sealed message' : 'Failed to store message';
+      return { response: json({ error, code: 'STORE_FAILED' }, 500, request) };
+    }
+    entry.ack = Date.now();
+    return { ack: entry.ack };
+  } finally {
+    if (!entry.ack && cache.get(key) === entry) cache.delete(key);
+  }
+}
+
 async function handleMsgSend(body, ip, env, request) {
   if (env.PLAIN_PATH_DISABLED === 'true') return plainPathDisabled(request);
   const { to, from, fromPub, fromName, payload, ts, isFile, isGroupInvite, isVoice, isCall, isVideoCall, isSenderKey, isGroupSK, isGroupKick, groupId, groupName, replyTo, disappearAt, sig, sigPub, authorSigV, authorSig } = body;
@@ -1729,36 +1777,6 @@ async function handleMsgSend(body, ip, env, request) {
     }
   }
 
-  // v3.6: In-memory dedup (saves 1 KV write per message — critical for free tier)
-  // Trade-off: duplicate detection is per-isolate (~5min window), not global.
-  // Client-side _replayCache provides secondary dedup layer.
-  if (!globalThis._msgDedup) globalThis._msgDedup = new Map();
-  // Dedup on payload content, not a time bucket: a time-bucket key collapsed two
-  // *distinct* messages sent to the same recipient within 10s into one and silently
-  // dropped the second. Ciphertext is unique per message but identical across a
-  // client retransmission, so content-keyed dedup still catches genuine duplicates.
-  const dedupKey = `${to}:${payload.length}:${payload.slice(0, 64)}`;
-  if (globalThis._msgDedup.has(dedupKey)) return json({ ok: true, dedup: true }, 200, request);
-  globalThis._msgDedup.set(dedupKey, 1);
-  // Prune old entries every 100 messages
-  if (globalThis._msgDedup.size > 500) {
-    const entries = [...globalThis._msgDedup.entries()];
-    globalThis._msgDedup = new Map(entries.slice(-200));
-  }
-
-  const mb = mailboxStore(env, 'inbox', to);
-  // Enforce the same per-mailbox deposit frequency gate and usage quota as
-  // handleSealedSend: MailboxCore tracks ONE window spanning both families
-  // (`inbox` and `sealed`), so omitting checkDeposit here let callers bypass
-  // DEPOSIT_LIMIT and USAGE_QUOTA via the legacy plain path.
-  const gate = await mb.checkDeposit();
-  if (!gate.ok) {
-    globalThis._msgDedup.delete(dedupKey);
-    if (gate.quotaExceeded) {
-      return json({ error: 'Mailbox usage quota exceeded', code: 'USAGE_QUOTA_EXCEEDED', quotaScope: gate.quotaScope, quotaLimit: gate.quotaLimit, retryAfter: gate.retryAfterSec }, 429, request);
-    }
-    return json({ error: 'Mailbox deposit rate limited', code: 'MAILBOX_RATE_LIMITED', retryAfter: gate.retryAfterSec }, 429, request);
-  }
   const safePub  = typeof fromPub  === 'string' ? fromPub.slice(0, 200)  : undefined;
   const safeName = typeof fromName === 'string' ? sliceNoSplit(fromName, 64)  : undefined;
   const msg = { from, fromPub: safePub, fromName: safeName, payload, ts: ts || Date.now() };
@@ -1807,26 +1825,10 @@ async function handleMsgSend(body, ip, env, request) {
   if (disappearAt) msg.disappearAt = (typeof disappearAt === 'number' && Number.isFinite(disappearAt)) ? disappearAt : undefined;
   if (sig) msg.sig = typeof sig === 'string' ? sig.slice(0, 200) : undefined;
   if (sigPub) msg.sigPub = typeof sigPub === 'string' ? sigPub.slice(0, 200) : undefined;
-  // D16 stage 2: the append is ONE store op now. The strictly-
-  // increasing ts guarantee (against the queue tail AND the persistent
-  // hwm — the §4 residual anchor that survives the inbox draining to
-  // empty, audit 2026-11-13 §2.2), the caps and the dropped accounting
-  // all live inside it: on the DO backend they run in the recipient's
-  // serialized mailbox core (exactly-once); on KV the store method
-  // carries the read-back recovery this handler used to run inline
-  // (identity is the server-assigned msg.id, the re-append ts is
-  // recomputed from the current tail and hwm). SECURITY.md states
-  // the two tiers.
-  const appended = await mb.appendQueue(msg, TTL.WEEK);
-  if (!appended.ok) {
-    // Un-mark the dedup key on a failed store: it was set BEFORE this
-    // write, so leaving it would make the client's retry of the
-    // identical ciphertext hit the dedup short-circuit (ok:true,
-    // dedup:true) and be silently dropped — a message lost despite
-    // never being stored. Deleting it lets the retry actually persist.
-    globalThis._msgDedup.delete(dedupKey);
-    return json({ error: 'Failed to store message', code: 'STORE_FAILED' }, 500, request);
-  }
+  // Equal-length ciphertexts can share a long header; match the entire payload.
+  const key = `${to}:${from}:${await sha256Short(payload)}`;
+  const { ack, response } = await storeDeposit(globalThis._msgDedup ??= new Map(), key, mailboxStore(env, 'inbox', to), msg, request);
+  if (response) return response;
 
   // Trigger Web Push notification (non-blocking)
   // Cap push title to match the stored msg.groupName limit (50 chars) — prevents
@@ -1837,7 +1839,7 @@ async function handleMsgSend(body, ip, env, request) {
   const pushBody = isCall ? (isVideoCall ? 'Video call' : 'Voice call') : isFile ? '📎 File' : isVoice ? '🎤 Voice' : 'New message';
   sendPushToUser(to, { title: pushTitle, body: pushBody, tag: 'breeze-' + (groupId || from), contactId: from }, env).catch(() => {});
 
-  return json({ ok: true, ack: Date.now() }, 200, request);
+  return json({ ok: true, ack }, 200, request);
 }
 
 // Queue-read auth (msg/poll, sealed/poll, sealed/ack). These three endpoints expose one
@@ -4919,79 +4921,11 @@ async function handleSealedSend(body, env, request) {
   if (!to || !envelope) return json({ error: 'to and envelope required', code: 'MISSING_FIELDS' }, 400, request);
   if (!validateUserId(to)) return json({ error: 'invalid recipient id', code: 'INVALID_USER_ID' }, 400, request);
   if (typeof envelope !== 'string' || envelope.length > 256 * 1024) return json({ error: 'Envelope too large', code: 'PAYLOAD_TOO_LARGE' }, 400, request);
-  // v3.6: In-memory dedup (saves 1 KV read + 1 KV write per sealed send)
-  // The key is a hash of the WHOLE envelope (plus length, mirroring
-  // handleMsgSend). It used to be the first 32 bytes — but an envelope's
-  // head is routing metadata ({"to":…,"ts":…}), not ciphertext, so two
-  // DISTINCT messages to the same recipient with equal envelope length
-  // collided whenever their timestamps shared a 32-byte prefix (in
-  // practice: anything sent within the same ~hour), and the second was
-  // silently dropped as a false duplicate while the sender saw ok.
-  // Found by the stage-2 step-6 fan-out drill, whose second message to
-  // a relay that already held the first one's copy vanished this way.
-  // Identical bytes — a retransmission, or the same message's copy on
-  // its way to another mailbox — hash identically and still dedup.
-  if (!globalThis._sealedDedup) globalThis._sealedDedup = new Map();
-  const dedupKey = `${to}:${envelope.length}:${await sha256Short(envelope)}`;
-  if (globalThis._sealedDedup.has(dedupKey)) return json({ ok: true, dedup: true }, 200, request);
-  globalThis._sealedDedup.set(dedupKey, 1);
-  if (globalThis._sealedDedup.size > 500) { const e = [...globalThis._sealedDedup.entries()]; globalThis._sealedDedup = new Map(e.slice(-200)); }
-
-  const mb = mailboxStore(env, 'sealed', to);
-  // Stage-1 step 3: per-mailbox deposit frequency gate. Deposits to a
-  // sealed mailbox are unauthenticated by design (that is what sealed
-  // sender means), so the per-IP router limit was the only frequency
-  // control — and it does nothing against a flood aimed at ONE
-  // recipient from many IPs, which churns the victim's 100-entry queue
-  // (evicting undelivered mail, counted in `dropped` but lost) and
-  // burns the mailbox's storage writes. checkDeposit enforces
-  // DEPOSIT_LIMIT inside the recipient's DO; on the KV backend it is a
-  // documented no-op (enforcement arrives with MAILBOX_BACKEND=do).
-  // The fair-use usage quota (USAGE_QUOTA, docs/COST_MODEL.md §10)
-  // rides the same check: same op, same fail-open, same no-op on KV.
-  const gate = await mb.checkDeposit();
-  if (!gate.ok) {
-    // Un-mark the dedup key (set above) before answering 429: the
-    // envelope was NOT stored, so a client retry must not be swallowed
-    // as a duplicate — the same rule the STORE_FAILED path below
-    // already follows.
-    globalThis._sealedDedup.delete(dedupKey);
-    if (gate.quotaExceeded) {
-      // A quota denial is NOT a rate limit, and the body says so with
-      // a distinct code: "slow down" (MAILBOX_RATE_LIMITED) is wrong
-      // advice for "this mailbox has spent the relay's free frame
-      // until the window resets". quotaScope/quotaLimit/retryAfter
-      // give clients what they need to say that honestly — and the
-      // recipient stays reachable over P2P and via their home relay,
-      // which this relay's budget does not govern. Nothing was
-      // stored, so nothing is lost: the sender's outbox keeps the
-      // message and a later retry is judged afresh.
-      return json({ error: 'Mailbox usage quota exceeded', code: 'USAGE_QUOTA_EXCEEDED', quotaScope: gate.quotaScope, quotaLimit: gate.quotaLimit, retryAfter: gate.retryAfterSec }, 429, request);
-    }
-    return json({ error: 'Mailbox deposit rate limited', code: 'MAILBOX_RATE_LIMITED', retryAfter: gate.retryAfterSec }, 429, request);
-  }
-  // D16 stage 2: the append is ONE store op now. The strictly-
-  // increasing ts guarantee (handleSealedAck filters on `m.ts > hwm`,
-  // so a same-millisecond entry would be acked away unpolled), the
-  // caps and the dropped accounting all live inside it: on the DO
-  // backend they run in the recipient's serialized mailbox core —
-  // dedup included — and the append is exactly-once; on KV the store
-  // method carries the stage-1 verified recovery (see its comment)
-  // and reports `unconfirmed` when the envelope cannot be seen after
-  // every repair round. SECURITY.md states the two tiers.
-  const appended = await mb.appendQueue({ envelope }, TTL.WEEK);
-  if (!appended.ok) {
-    // Un-mark the dedup key on a failed store (set before this write):
-    // otherwise the client's retry of the identical envelope is
-    // swallowed as a duplicate and lost on the "reliable" sealed path.
-    globalThis._sealedDedup.delete(dedupKey);
-    if (appended.unconfirmed) {
-      return json({ error: 'Failed to confirm sealed delivery', code: 'STORE_UNCONFIRMED' }, 500, request);
-    }
-    return json({ error: 'Failed to store sealed message', code: 'STORE_FAILED' }, 500, request);
-  }
+  const key = `${to}:${await sha256Short(envelope)}`;
+  const { ack, response } = await storeDeposit(globalThis._sealedDedup ??= new Map(), key, mailboxStore(env, 'sealed', to), { envelope }, request);
+  if (response) return response;
   sendPushToUser(to, { title: 'Breeze', body: 'New message', tag: 'breeze-sealed', contactId: to }, env).catch(() => {});
-  return json({ ok: true, ack: Date.now() }, 200, request);
+  return json({ ok: true, ack }, 200, request);
 }
 
 async function handleSealedPoll(body, env, request) {

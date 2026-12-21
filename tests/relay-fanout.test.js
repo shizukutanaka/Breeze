@@ -39,6 +39,7 @@
 //     volume is destroyed.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createRelayRetryStore } from '../src/app/relay-retry.js';
+import * as outbox from '../src/app/outbox.js';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -176,10 +177,10 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     'renderContacts', '_signalAuth', '_auditKeyHistory', '_auditKeyTransparency',
     'showKeyChangeWarning', 'genRatchetKey', '_x3dhInitiator', 'ecdhBits', 'hkdf', 'myKeys',
     '_hasEd25519', '_signingKey', '_signingPubB64', 'updateMsgStatus', 'registerBackgroundSync',
-    '_updateOutboxBadge', 'setTimeout', '_peerSealV2', 'createRelayRetryStore', '_ktHeadC',
+    '_updateOutboxBadge', 'setTimeout', '_peerSealV2', 'createRelayRetryStore', '_ktHeadC', 'outbox',
     `const _nameTools = null, _requests = null;
      const _ac = new AbortController(), _vault = { isBlocked: () => false, enabled: () => false }, navigator = {};
-     const window = { __breezeRelayRetry: { createRelayRetryStore } };
+     const window = { __breezeRelayRetry: { createRelayRetryStore }, __breezeOutbox: outbox };
      ${sliceBetween('const _retryQueue = [];', '// ---- Multi-device (Phase 1) ----')}
      const _isOffline = false;
      ${sliceBetween('const CAPS_X3DH_V5', 'function _negotiateGroupCaps')}
@@ -229,7 +230,7 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     (fn) => { capturedTimer = fn; return 1; },
     async () => false,
     createRelayRetryStore,
-    _ktHeadCInline,
+    _ktHeadCInline, outbox,
   );
   return {
     ...world, gate: gate._relayPinGate, postAPIRaw: gate.postAPIRaw, settings, calls, stores,
