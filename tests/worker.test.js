@@ -5953,6 +5953,52 @@ describe('group mutation KV failure propagation (item 33)', () => {
 describe('relay dedup released on STORE_FAILED so retry persists (item 57)', () => {
   const req = (b) => apiRequest('/api/x', b);
 
+  it.each(['sealed', 'inbox'])('%s: a reservation is not a receipt; retry after failure stores once and returns the original ACK', async family => {
+    const env = makeEnv();
+    const to = 'user00100';
+    const send = () => family === 'sealed'
+      ? handleSealedSend({ to, envelope: 'same envelope' }, env, req({}))
+      : handleMsgSend({ to, from: 'sender01', payload: 'same payload' }, 'ip', env, req({}));
+    const put = env.KV.put;
+    const key = family + ':' + to;
+    let started, release;
+    const writing = new Promise(resolve => { started = resolve; });
+    const paused = new Promise(resolve => { release = resolve; });
+    env.KV.put = async (k, ...args) => {
+      if (k !== key) return put(k, ...args);
+      started();
+      await paused;
+      throw new Error('store unavailable');
+    };
+    const first = send();
+    await writing;
+    const concurrent = await send();
+    release();
+    expect((await first).status).toBe(500);
+    expect(concurrent.status).toBe(503);
+    expect(await concurrent.json()).toMatchObject({ code: 'STORE_UNCONFIRMED' });
+    expect(await env.KV.get(key)).toBeNull();
+    env.KV.put = put;
+    const stored = await (await send()).json();
+    expect(stored.ack).toBeGreaterThan(0);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(stored.ack + 1000);
+    try {
+      expect(await (await send()).json()).toMatchObject({ ok: true, dedup: true, ack: stored.ack });
+    } finally { clock.mockRestore(); }
+    const queue = JSON.parse(await env.KV.get(key));
+    expect(family === 'sealed' ? queue.q : queue).toHaveLength(1);
+  });
+
+  it('does not reuse a receipt for a different plain-path message with the same prefix and length', async () => {
+    const env = makeEnv();
+    const to = 'user00101';
+    for (const suffix of ['a', 'b']) {
+      const body = { to, from: 'sender01', payload: 'x'.repeat(64) + suffix };
+      expect((await (await handleMsgSend(body, 'ip', env, req({}))).json()).ack).toBeGreaterThan(0);
+    }
+    expect(JSON.parse(await env.KV.get('inbox:' + to))).toHaveLength(2);
+  });
+
   it('handleMsgSend: failed store un-marks dedup; identical retry then persists', async () => {
     const env = makeEnv();
     globalThis._msgDedup = new Map();

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHistorySender, createHistoryReceiver, HISTORY_PARTIAL_TTL } from '../src/app/history-sync.js';
 import { createDeviceLink } from '../src/app/device-link.js';
+import * as outbox from '../src/app/outbox.js';
 
 const root = 'r'.repeat(44), device = 'd'.repeat(44), contact = { id: 'peer', pubB64: 'p'.repeat(44), name: 'Peer' };
 const record = n => ({ msgId: 'peer:' + n, contactId: contact.id, ts: n + 1, mine: false, text: String(n).repeat(120000) });
@@ -91,15 +92,15 @@ describe('complete linked history transfers', () => {
 });
 
 describe('history result UI', () => {
-  it.each([true, 1796614723307, false, undefined])('recognizes the relay deposit ack format (%s)', async ack => {
+  it.each([[true, true], [1796614723307, true], [false, false], [undefined, false], ['false', false], [-1, false], [0, false]])('recognizes the relay deposit ack format (%s)', async (ack, accepted) => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const start = html.indexOf('      if (resp.ok) {', html.indexOf("const resp = await postAPIRaw('/sealed/send',", html.indexOf('async function relaySend(')));
     const end = html.indexOf('      if (resp.status === 429)', start);
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-    const deposit = new AsyncFunction('resp', 'msgTs', 'deposited', html.slice(start, end));
+    const deposit = new AsyncFunction('resp', 'msgTs', 'deposited', 'window', html.slice(start, end));
     const deposited = vi.fn();
-    expect(await deposit({ ok: true, json: async () => ({ ack }) }, 1000, deposited)).toBe(!!ack);
-    expect(deposited).toHaveBeenCalledTimes(ack ? 1 : 0);
+    expect(await deposit(Response.json({ ack }), 1000, deposited, { __breezeOutbox: outbox })).toBe(accepted);
+    expect(deposited).toHaveBeenCalledTimes(accepted ? 1 : 0);
   });
   it.each([
     [{ sent: 1, complete: false }, 'histFailed', 'error'],

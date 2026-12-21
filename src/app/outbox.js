@@ -1,5 +1,16 @@
 import { decodeExpiry, encodeExpiry, expired, wireReply } from './disappearing.js?quotes=1';
 
+// Older relays can report a duplicate before storage completes.
+export async function hasDepositAck(response) {
+  if (!response?.ok) return false;
+  try {
+    const receipt = await response.json();
+    const ack = receipt?.ack;
+    return (receipt?.ok === undefined || receipt.ok === true) &&
+      (ack === true || (Number.isSafeInteger(ack) && ack > 0));
+  } catch { return false; }
+}
+
 export async function currentEdit({ edit, to }, get, now) {
   const message = await get('messages', edit.msgId);
   return !!message?.mine && message.contactId === to && message.editId === edit.editId &&
@@ -257,7 +268,7 @@ export function createAppOutbox(D) {
         try {
           const r = await D.post(entry, '/sealed/send', { to: payload.to, envelope: JSON.stringify(item.wire) });
           if (!active(valid)) return false;
-          if (r?.ok && (!item.env.isFile || (await r.json()).ack)) return 'deposited';
+          if (await hasDepositAck(r)) return 'deposited';
           if (r?.status === 429) D.quota(await r.json().catch(() => ({})));
         } catch(e) { D.log(e); }
       }

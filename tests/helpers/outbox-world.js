@@ -29,7 +29,7 @@ export function outboxWorld({ items = [{ text: 'hello', ts: NOW, attempts: 0, me
     peer: () => peer, ack: () => ack, buffer: vi.fn(async () => {}), stat: vi.fn(), canRelay: () => false,
     homeMetadata: () => ({}), buildWire: vi.fn(async (_to, payload) => ({ ...payload, sv: 2, se: { ct: 'sealed' } })),
     homes: vi.fn(async () => ({ homes: [{ url: 'https://relay.test' }] })),
-    origin: () => true, verdict: vi.fn(async () => 'ok'), post: vi.fn(async () => ({ ok: true })), quota: vi.fn(),
+    origin: () => true, verdict: vi.fn(async () => 'ok'), post: vi.fn(async () => Response.json({ ok: true, ack: now })), quota: vi.fn(),
     contact: () => null, dom: () => null, t: key => key, log: vi.fn(), stale,
     ...overrides,
   };

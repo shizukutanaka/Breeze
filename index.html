@@ -1531,7 +1531,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?mutations=2'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?mutations=3'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js';
@@ -7553,7 +7553,7 @@ async function initMessenger(dbName) {
     const post = (path, body) => canSend && !canSend() ? null : isOriginRelay(entry) ? postAPIRaw(path, body, { canSend }) : _contactRelayPost(entry, path, body, undefined, canSend);
     try {
       const resp = await post('/sealed/send', { to, envelope: JSON.stringify(wire) });
-      if (resp?.ok) { const d = await resp.json().catch(() => ({})); return { ok: true, ack: !!d.ack }; }
+      if (resp?.ok) { const ack = await window.__breezeOutbox.hasDepositAck(resp); return { ok: ack, ack }; }
       if (resp?.status === 429) {
         const d = await resp.json().catch(() => ({}));
         const rej = _classifyRejection(d);
@@ -7568,7 +7568,7 @@ async function initMessenger(dbName) {
     if (wire.sv === 2) return { ok: false };
     try {
       const resp = await post('/msg/send', payload);
-      if (resp?.ok) { const d = await resp.json().catch(() => ({})); return { ok: true, ack: !!d.ack }; }
+      if (resp?.ok) { const ack = await window.__breezeOutbox.hasDepositAck(resp); return { ok: ack, ack }; }
       if (resp?.status === 429) {
         const d = await resp.json().catch(() => ({}));
         const rej = _classifyRejection(d);
@@ -7708,9 +7708,9 @@ async function initMessenger(dbName) {
     try {
       const resp = await postAPIRaw('/sealed/send', { to, envelope: JSON.stringify(wire) });
       if (resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        if (data.ack && msgTs) deposited();
-        return !!data.ack;
+        const ack = await window.__breezeOutbox.hasDepositAck(resp);
+        if (ack && msgTs) deposited();
+        return ack;
       }
       if (resp.status === 429) {
         const d = await resp.json().catch(() => ({}));
@@ -7744,9 +7744,9 @@ async function initMessenger(dbName) {
         _dbg(null, 'relay: server marks the plain path deprecated (sealed-only migration in progress)');
       }
       if (resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        if (data.ack && msgTs) deposited();
-        return !!data.ack;
+        const ack = await window.__breezeOutbox.hasDepositAck(resp);
+        if (ack && msgTs) deposited();
+        return ack;
       }
       if (resp.status === 410) {
         // Plain path disabled server-side. The sealed attempt above already

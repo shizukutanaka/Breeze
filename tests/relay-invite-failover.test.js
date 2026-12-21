@@ -29,6 +29,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import worker from '../_worker.js';
+import * as outbox from '../src/app/outbox.js';
 import { makeEnv } from './helpers/mockKV.js';
 import { loadOrCreateRelayIdentity } from '../server/relay-identity.js';
 
@@ -150,7 +151,7 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     'checkAndReplenishPreKeys', 'maybeStartMailboxWs', 'MS', 'CONFIG', 'dbGet', 'dbPut',
     'renderContacts', '_auditKeyTransparency',
     'updateMsgStatus', 'registerBackgroundSync',
-    '_updateOutboxBadge', 'setTimeout', '_peerSealV2', '_saveRetryQueue',
+    '_updateOutboxBadge', 'setTimeout', '_peerSealV2', '_saveRetryQueue', 'window',
     `const _nameTools = null;
      let _retryTimer = null;
      const _retryQueue = [];
@@ -191,7 +192,7 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     () => {},
     (fn) => { capturedTimer = fn; return 1; },
     async () => false,
-    () => { calls.retrySaves++; },
+    () => { calls.retrySaves++; }, { __breezeOutbox: outbox },
   );
   return {
     ...world, gate: gate._relayPinGate, settings, calls, stores,

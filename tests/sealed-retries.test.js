@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { sealMeta, unsealMeta } from '../src/crypto/seal.js';
 import { createRelayRetryStore } from '../src/app/relay-retry.js';
+import * as outbox from '../src/app/outbox.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const slice = (start, end) => html.slice(html.indexOf(start), html.indexOf(end));
@@ -29,7 +30,7 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
   const seal = vi.fn((...args) => sealMeta(subtle, ...args));
   let timer;
   const deps = {
-    window: { __breezeRelayRetry: { createRelayRetryStore } }, _ac: new AbortController(),
+    window: { __breezeRelayRetry: { createRelayRetryStore }, __breezeOutbox: outbox }, _ac: new AbortController(),
     _vault: { isBlocked: () => false }, dbName: 'test', navigator: {},
     API: ORIGIN + '/api', MS: { SEC: 1000, MIN: 60000, HOUR: 3600000 }, CONFIG: { SEAL_V2_ENABLED: true },
     CAPS_SEAL_V2: 'seal-v2', _settings: {}, myId: META.from, myPubB64: META.fromPub,
@@ -75,6 +76,14 @@ function assertSealed(body) {
 }
 
 describe('deployed sealed sender retries and fallbacks', () => {
+  it('never treats a malformed receipt as a successful origin or alternate-home deposit', async () => {
+    const w = await world();
+    w.state.ack = 'false';
+    expect(await w.relaySend(w.to, w.payload, w.pub)).toBe(false);
+    expect(await w._depositCopy({ url: OTHER }, w.to, { sv: 2 }, w.payload)).toEqual({ ok: false, ack: false });
+    expect(w.updateMsgStatus).not.toHaveBeenCalled();
+  });
+
   it('does nothing with an empty retry queue', async () => {
     const w = await world();
     w.scheduleRetry(); await w.retry();

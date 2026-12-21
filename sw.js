@@ -2,7 +2,7 @@ const VERSION = '3.8.0';
 const CACHE = 'breeze-v' + VERSION + '-setup-friction';
 const ASSETS = ['/src/app/scheduled-send.js', '/src/app/outbox.js', '/src/app/disappearing.js', '/src/app/file-transfer.js', '/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
   // The previous worker can still serve the old unversioned module on first navigation.
-  '/src/app/disappearing.js?quotes=1', '/src/app/outbox.js?mutations=2', '/src/app/relay-retry.js',
+  '/src/app/disappearing.js?quotes=1', '/src/app/outbox.js?mutations=3', '/src/app/relay-retry.js',
   '/src/app/device-alerts.js', '/src/app/device-keys.js', '/src/app/device-revocation.js', '/src/app/idle-lock.js', '/src/app/push-review.js', '/src/app/notification-privacy.js',
   // Stage-3 step 3: the PQ prekey helper module closure index.html imports
   // at runtime (INTEGRATION.md §0(A)) — precached so a first offline boot

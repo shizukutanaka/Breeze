@@ -15,7 +15,7 @@
 // IndexedDB (a standard Web API, unlike the app's own closure state) and every other
 // step is driven through real clicks/inputs against the shipped UI.
 import { test, expect } from '@playwright/test';
-import { createIdentity, readMessages, openAddContact } from './helpers.mjs';
+import { createIdentity, readMessages, readOutbox, openAddContact } from './helpers.mjs';
 import { createHash } from 'node:crypto';
 
 
@@ -62,6 +62,46 @@ test('two browsers exchange a 1:1 message over the sealed-sender relay', async (
 
   await aliceCtx.close();
   await bobCtx.close();
+});
+
+test('a relay HTTP success without a storage receipt survives reload and retries the same message', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const contexts = [];
+  try {
+    for (const ip of [226, 227]) contexts.push(await browser.newContext({
+      serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+    }));
+    for (const ctx of contexts) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob');
+    await addAndOpen(alice, bp);
+    await addAndOpen(bob, ap);
+    let restored = false;
+    const refused = [], accepted = [];
+    await alice.route('**/api/sealed/send', route => {
+      const wire = route.request().postDataJSON().envelope;
+      if (restored) { accepted.push(wire); return route.continue(); }
+      refused.push(wire);
+      return route.fulfill({ status: 200, json: { ok: true, dedup: true } });
+    });
+    const text = 'keep until stored';
+    await alice.locator('#msg-input').fill(text);
+    await alice.locator('#b-msg-send').click();
+    await expect.poll(() => refused.length).toBeGreaterThan(0);
+    await expect(alice.locator('#b-msg-send')).toBeEnabled();
+    const [sent] = (await readMessages(alice)).filter(m => m.text === text);
+    expect(sent.dep).not.toBe(true);
+    expect(sent.ack).not.toBe(true);
+    expect((await readOutbox(alice))[bp]).toMatchObject([{ meta: { msgId: sent.msgId } }]);
+    await alice.reload();
+    await alice.locator('#msg-contacts .contact:not(.self-card)').click();
+    restored = true;
+    await expect.poll(() => accepted.length, { timeout: 25_000 }).toBe(1);
+    await expect.poll(async () => (await readOutbox(alice))[bp] || []).toEqual([]);
+    await expect(bob.locator('#msg-messages')).toContainText(text, { timeout: 15_000 });
+    expect(accepted).toEqual([refused[0]]);
+    expect((await readMessages(bob)).filter(m => m.text === text).map(m => m.msgId)).toEqual([sent.msgId]);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
 });
 
 // Serve-time patch flipping one CONFIG flag for a single browser context, without touching the
