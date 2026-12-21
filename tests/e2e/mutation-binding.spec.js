@@ -217,6 +217,82 @@ test('message actions follow edits and stop using deleted text without reloading
   } finally { await ac.close(); await bc.close(); }
 });
 
+async function withDirectPair(browser, baseURL, firstIP, run) {
+  test.setTimeout(90_000);
+  const contexts = [];
+  try {
+    for (const ip of [firstIP, firstIP + 1]) {
+      const context = await browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+      contexts.push(context);
+      await context.grantPermissions(['local-network-access'], { origin: baseURL });
+    }
+    const a = await contexts[0].newPage(), b = await contexts[1].newPage();
+    const ap = await createIdentity(a, 'Direct Alice'), bp = await createIdentity(b, 'Direct Bob');
+    await enableDirectConnections(a); await enableDirectConnections(b);
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    for (const page of [a, b]) await expect(page.locator('#msg-conv-status')).toContainText('Direct', { timeout: 30_000 });
+    await run(a, b, bp);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+}
+
+test('unacknowledged direct sends retry only the current text after relay recovery', async ({ browser, baseURL }) => {
+  await withDirectPair(browser, baseURL, 248, async (a, b, bp) => {
+    await send(a, 'ready');
+    await expect(b.locator('#msg-messages')).toContainText('ready');
+    await expect(a.locator('#b-msg-send')).toBeEnabled();
+    const dropDirect = () => {
+      const send = RTCDataChannel.prototype.send;
+      window.dropped = [];
+      RTCDataChannel.prototype.send = function(data) {
+        const frame = typeof data === 'string' && data.startsWith('{') && JSON.parse(data);
+        if (frame?.type === 'msg') return void window.dropped.push(frame.ts);
+        if (frame?.type !== 'mutation') return send.call(this, data);
+      };
+    };
+    await a.evaluate(dropDirect);
+    await a.addInitScript(dropDirect);
+    const blocked = new Set(), retries = [];
+    let restored = false;
+    await a.route('**/api/sealed/send', route => {
+      const wire = route.request().postDataJSON().envelope;
+      if (!restored) {
+        blocked.add(wire);
+        return route.fulfill({ status: 503, json: {} });
+      }
+      retries.push(wire);
+      return route.continue();
+    });
+    for (const text of ['obsolete address', 'private address']) {
+      await send(a, text);
+      await expect.poll(async () => {
+        const record = (await readMessages(a)).find(m => m.text === text);
+        return record && [...blocked].some(wire => JSON.parse(wire).ts === record.ts);
+      }, { timeout: 12_000 }).toBe(true);
+      await expect(a.locator('#b-msg-send')).toBeEnabled({ timeout: 10_000 });
+    }
+    const obsolete = new Set(blocked);
+    const originals = (await readMessages(a)).filter(m => m.text.endsWith('address'));
+    const timestamps = originals.map(m => m.ts);
+    expect(timestamps).toHaveLength(2);
+    expect(await a.evaluate(() => [...new Set(window.dropped)])).toEqual(timestamps);
+    await remove(a, 'private address');
+    await edit(a, 'obsolete address', 'current address');
+    await expect(a.locator('#msg-messages')).toContainText('current address');
+    await a.reload();
+    await a.locator('#msg-contacts .contact:not(.self-card)').click();
+    restored = true;
+    await expect.poll(async () => (await readSetting(a, 'retryQueue') || []).length, { timeout: 35_000 }).toBe(0);
+    await expect.poll(async () => (await readOutbox(a))[bp] || [], { timeout: 25_000 }).toEqual([]);
+    const resent = retries.filter(wire => timestamps.includes(JSON.parse(wire).ts));
+    expect(resent.filter(wire => obsolete.has(wire))).toEqual([]);
+    expect(resent).toHaveLength(1);
+    await expect(b.locator('#msg-messages')).toContainText('current address', { timeout: 25_000 });
+    const received = (await readMessages(b)).filter(m => timestamps.includes(m.ts));
+    expect(received.map(m => m.text)).toEqual(['current address']);
+    expect(received[0].msgId).toBe(originals.find(m => m.text === 'obsolete address').msgId);
+  });
+});
+
 test('direct edits and deletes persist with the relay unavailable', async ({ browser, baseURL }) => {
   await exerciseDirectMutations(browser, baseURL, false);
 });
@@ -226,19 +302,7 @@ test('edits and deletes fall back to the relay when the peer ignores mutation fr
 });
 
 async function exerciseDirectMutations(browser, baseURL, legacy) {
-  test.setTimeout(90_000);
-  const contexts = [];
-  try {
-    for (const ip of legacy ? ['203.0.113.235', '203.0.113.236'] : ['203.0.113.233', '203.0.113.234']) {
-      const context = await browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': ip } });
-      contexts.push(context);
-      await context.grantPermissions(['local-network-access'], { origin: baseURL });
-    }
-    const a = await contexts[0].newPage(), b = await contexts[1].newPage();
-    const ap = await createIdentity(a, 'Direct Alice'), bp = await createIdentity(b, 'Direct Bob');
-    await enableDirectConnections(a); await enableDirectConnections(b);
-    await addAndOpen(a, bp); await addAndOpen(b, ap);
-    for (const page of [a, b]) await expect(page.locator('#msg-conv-status')).toContainText('Direct', { timeout: 30_000 });
+  await withDirectPair(browser, baseURL, legacy ? 235 : 233, async (a, b) => {
     await send(a, 'direct original');
     await expect(b.locator('#msg-messages')).toContainText('direct original');
     const { msgId } = (await readMessages(b)).find(m => m.text === 'direct original');
@@ -268,7 +332,7 @@ async function exerciseDirectMutations(browser, baseURL, legacy) {
     await b.locator('#msg-contacts .contact:not(.self-card)').click();
     await expect(b.locator('#msg-messages')).toContainText('Message deleted');
     expect((await readMessages(b)).find(m => m.msgId === msgId)).toMatchObject({ deleted: true, text: '' });
-  } finally { await Promise.all(contexts.map(c => c.close())); }
+  });
 }
 
 test('an authenticated contact cannot edit our bubble or another conversation through the relay', async ({ browser }) => {

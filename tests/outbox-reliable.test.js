@@ -101,6 +101,86 @@ describe('queued edits and deletions', () => {
   });
 });
 
+describe('relay fallback after an unconfirmed direct send', () => {
+  function pending(overrides = {}) {
+    const w = outboxWorld({
+      canRelay: () => true, deposit: vi.fn(async () => ({ ok: true, ack: false })),
+      noteQuota: vi.fn(), queueCopy: vi.fn(), fallback: () => [{ url: 'origin' }], ...overrides,
+    });
+    w.item.afterDirect = true;
+    w.item.env = { ts: NOW, type: 'msg', payload: 'original', sender: ME };
+    return w;
+  }
+
+  it.each(['timer', 'manual'])('requires relay ACK, then allows a direct %s retry', async retry => {
+    const w = pending({ homes: async () => ({ homes: [] }) });
+    await w.flush();
+    expect(w.peer.dc.send).not.toHaveBeenCalled();
+    expect(w.D.deposit).toHaveBeenCalledTimes(1);
+    expect(w.D.deposit.mock.calls[0][0]).toEqual({ url: 'origin' });
+    expect(w.D.queueCopy).not.toHaveBeenCalled();
+    expect(w.queue.get(PEER)).toHaveLength(1);
+    if (retry === 'timer') { w.advance(5000); await w.flush(); }
+    else await w.delivery.retry(PEER, w.item);
+    expect(w.peer.dc.send.mock.calls).toEqual([[JSON.stringify(w.item.env)]]);
+    expect(w.D.deposit).toHaveBeenCalledTimes(1);
+    expect(w.records.get(w.item.meta.msgId).ack).toBe(true);
+    expect(w.queue.get(PEER)).toHaveLength(0);
+  });
+
+  it.each([0, 2])('shares the wire across negotiated copies and fails over only when needed (ACK at %i)', async ackAt => {
+    const homes = [{ id: 0 }, { id: 1 }, { id: 2 }, { id: 3 }];
+    const w = pending({ homes: async () => ({ homes, fan: 2 }),
+      deposit: vi.fn(async entry => ({ ok: true, ack: entry.id === ackAt })) });
+    await w.flush();
+    const calls = w.D.deposit.mock.calls;
+    expect(calls.map(([entry]) => entry)).toEqual(homes.slice(0, Math.max(2, ackAt + 1)));
+    for (const [, , wire] of calls) expect(wire).toBe(w.item.wire);
+    if (ackAt === 0) {
+      expect(w.D.queueCopy).toHaveBeenCalledTimes(1);
+      const [to, , , copy] = w.D.queueCopy.mock.calls[0];
+      expect(copy.relays).toEqual([homes[1]]);
+      expect(copy.wire).toBe(JSON.stringify(w.item.wire));
+      expect(await currentEdit({ ...copy, to }, w.D.db.get, w.now)).toBe(true);
+      w.records.get(w.item.meta.msgId).editId = 'newer';
+      expect(await currentEdit({ ...copy, to }, w.D.db.get, w.now)).toBe(false);
+    } else expect(w.D.queueCopy).not.toHaveBeenCalled();
+    expect(w.records.get(w.item.meta.msgId).dep).toBe(true);
+    expect(w.queue.get(PEER)).toHaveLength(0);
+  });
+
+  it('stops a pending deposit and later copies if deletion wins the race', async () => {
+    const w = pending({ homes: async () => ({ homes: [{}, {}], fan: 2 }) });
+    w.D.deposit.mockImplementation(async (_entry, _to, _wire, _payload, canSend) => {
+      const record = w.records.get(w.item.meta.msgId);
+      syncQueuedMessage(w.queue, { ...record, deleted: true, text: '' });
+      expect(canSend()).toBe(false);
+      return { ok: false };
+    });
+    await w.flush();
+    expect(w.D.deposit).toHaveBeenCalledTimes(1);
+    expect(w.queue.get(PEER)).toHaveLength(0);
+    expect(w.D.log).not.toHaveBeenCalled();
+  });
+
+  it('flushes a new fallback queued while a previous deposit is in flight without repeating either', async () => {
+    const w = pending();
+    let second;
+    w.D.deposit.mockImplementationOnce(async () => {
+      const ts = NOW + 1, msgId = ME + ':' + ts;
+      const next = { text: 'second', ts, meta: { msgId }, attempts: 0, afterDirect: true };
+      w.records.set(msgId, { ...w.records.get(w.item.meta.msgId), ts, msgId, text: next.text });
+      w.queue.get(PEER).push(next);
+      second = w.delivery.flush(PEER, next);
+      return { ack: true };
+    }).mockResolvedValueOnce({ ack: true });
+    await w.flush();
+    await second;
+    expect(w.D.deposit.mock.calls.map(call => call[3].ts)).toEqual([NOW, NOW + 1]);
+    expect(w.queue.get(PEER)).toHaveLength(0);
+  });
+});
+
 describe('reliable outbox', () => {
   it('never copies a legacy quote excerpt into a newly prepared envelope', async () => {
     const w = outboxWorld();
@@ -338,13 +418,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import * as outbox from './src/app/outbox.js?mutations=1'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?mutations=2'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js?mutations=1'");
+    expect(sw).toContain("'/src/app/outbox.js?mutations=2'");
   });
 });

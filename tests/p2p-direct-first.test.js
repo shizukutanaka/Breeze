@@ -148,7 +148,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     'https://relay.test', () => auxiliaryPending ? new Promise(() => {}) : Promise.resolve({ ok: true }),
     null, async () => null, '', { consume: () => true }, async () => {},
     peers, async () => {},
-    (pub, text, meta, env) => { const item = { pub, text, meta, env }; calls.outbox.push(item); return item; },
+    (pub, text, meta, env, afterDirect) => { const item = { pub, text, meta, env, afterDirect }; calls.outbox.push(item); return item; },
     async (to, payload, pub, hint, requireAck) => { calls.deposits.push({ to, ts: payload.ts, payload, requireAck }); return relayAck; },
     () => { calls.fanOut++; return auxiliaryPending ? new Promise(() => {}) : undefined; },
     () => {},
@@ -201,6 +201,20 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
     expect(calls.deposits[0].to).toBe(contact.id);
     expect(calls.fanOut).toBe(1);
     expect(calls.stats).toEqual(['directNoAck']);
+    expect(calls.outbox).toMatchObject([{ pub: PUB1, afterDirect: true, env: { ts: TS, payload: 'CT-1TO1' } }]);
+  });
+
+  it('1:1 socket closes mid-write → cancels the waiter and queues the same envelope for relay', async () => {
+    const waiter = createDirectAckWaiter({ timeoutMs: 5000 });
+    const contact = { id: 'c1c1c1c1c1c1', pubB64: PUB1 };
+    let frame;
+    const peers = { [PUB1]: fakePeer(data => { frame = JSON.parse(data); throw new Error('closed'); }) };
+    const { sendMessage, calls } = buildSendMessage({ peers, waiter, activeContact: contact });
+    await sendMessage();
+    expect(waiter.size).toBe(0);
+    expect(calls.outbox).toMatchObject([{ afterDirect: true, env: frame }]);
+    expect(calls.deposits).toHaveLength(1);
+    expect(calls.fanOut).toBe(1);
   });
 
   it('1:1 peer offline → outbox queue + deposit, exactly as before Step 2', async () => {
@@ -411,7 +425,8 @@ describe('direct-first wiring (index.html / sw.js)', () => {
   });
 
   it('both send paths register the expectation BEFORE the direct send', () => {
-    const oneToOne = sliceBetween('// P2P direct (preferred)', '// Relay: Sealed Sender');
+    const oneToOne = sliceBetween('// P2P direct (preferred)', 'if (!directAcked) {');
+    expect(oneToOne).toContain('_directAck?.expect(contact.pubB64, ts)');
     expect(oneToOne.indexOf('_directAck?.expect(contact.pubB64, ts)'))
       .toBeLessThan(oneToOne.indexOf('peer.dc.send(JSON.stringify(envelope))'));
     expect(html).toContain('_directAck?.expect(m.pubB64, ts)');
@@ -419,7 +434,8 @@ describe('direct-first wiring (index.html / sw.js)', () => {
 
   it('the 1:1 deposit is guarded by the ack, and _fanOut sits OUTSIDE the guard', () => {
     const guard = sliceBetween('if (!directAcked) {', '_fanOut(contact, wireText, ts,');
-    expect(guard).toContain('await relaySend(contact.id,');
+    expect(guard).toContain('await flushOutbox(contact.pubB64, { added: queued })');
+    expect(guard).not.toContain('await relaySend(contact.id,');
     expect(guard).not.toContain('_fanOut(');
   });
 
