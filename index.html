@@ -1553,7 +1553,7 @@ import { createEmojiPicker } from './src/app/emoji-picker.js'; window.__breezeEm
 import { initInstallBanner } from './src/app/install-banner.js'; window.__breezeInstallBanner = { initInstallBanner };
 import { showContextMenu as _showContextMenuMod } from './src/app/context-menu.js'; window.__breezeContextMenu = { showContextMenu: _showContextMenuMod };
 import { createLightbox } from './src/app/lightbox.js'; window.__breezeLightbox = { createLightbox };
-import { createSmartReplies } from './src/app/smart-replies.js'; window.__breezeSmartReplies = { createSmartReplies };
+import { createSmartReplies } from './src/app/smart-replies.js?recipient=1'; window.__breezeSmartReplies = { createSmartReplies };
 import { createChatSearch } from './src/app/chat-search.js'; window.__breezeChatSearch = { createChatSearch };
 import { createMock, createMockApi, mockEnabled, mockApi } from './src/app/mock.js'; window.__breezeMock = { createMock, createMockApi, enabled: mockEnabled, api: mockApi };
 import { createAccountTabs } from './src/app/account-tabs.js'; window.__breezeAccountTabs = { createAccountTabs };
@@ -4429,7 +4429,8 @@ async function initMessenger(dbName) {
 
   // Smart Reply + Local message summarization live in src/app/smart-replies.js
   const _smartReplies = globalThis.__breezeSmartReplies?.createSmartReplies({
-    DOM: _DOM, config: CONFIG, t, getLang: () => LANG, getActiveContact: () => activeContact, sendMessage: () => sendMessage(),
+    DOM: _DOM, config: CONFIG, t, getLang: () => LANG, getActiveContact: () => activeContact,
+    signal: _ac.signal, sendReply: text => sendMessage({ text }),
   });
   function summarizeMessages(messages, maxSentences = 3) {
     return _smartReplies ? _smartReplies.summarizeMessages(messages, maxSentences) : '';
@@ -7052,12 +7053,7 @@ async function initMessenger(dbName) {
   }
   async function _sendTextFallback(text, canSend) {
     if (canSend && !canSend()) return false;
-    const contactId = activeContact?.id;
-    const input = _DOM.get('msg-input');
-    const draft = input.value;
-    input.value = text;
-    try { await sendMessage(); } catch(e) { _dbg(e, 'sticker-fallback'); }
-    if (activeContact?.id === contactId && input.value === '') input.value = draft;
+    return sendMessage({ text });
   }
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
   // Cached poll/file modules still pass options in slot ten and expect a boolean.
@@ -9025,6 +9021,7 @@ async function initMessenger(dbName) {
     }
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
       _locUI?.stopAll();
+      _smartReplies?.clear();
       _clearReply();
       _fileSelectionGeneration++;
       _DOM.get('msg-input-bar')?.querySelector('.file-preview')?.remove();
@@ -10301,7 +10298,7 @@ async function initMessenger(dbName) {
     save: async (c, text, fileData, ts, meta) => { if (!await dbPut('messages', { ...meta, contactId: c.id, text, fileData, ts, mine: true })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, true, ts, null, fileData, meta); renderContacts(); },
     accept: async (c, fileData, ts, meta) => { if (await dbGet('messages', meta.msgId)) return; const text = '📎 ' + JSON.parse(fileData).name; if (!await dbPut('messages', { ...meta, contactId: c.id, text, ts, fileData, mine: false })) throw new Error('file persistence failed'); const latest = await dbGet('contacts', c.id); if (latest) await dbPut('contacts', { ...latest, lastMsg: text, lastMsgAt: ts, lastDisappearAt: meta.disappearAt }); if (activeContact?.id === c.id) appendMsg(text, false, ts, null, fileData, meta); renderContacts(); },
   });
-  _vault.caches.add({ clear: () => { _expiry?.clear(); _files?.clear(); } });
+  _vault.caches.add({ clear: () => { _expiry?.clear(); _files?.clear(); _smartReplies?.clear(); } });
 
   let _isSending = false; // v3.3: Double-submit prevention
   let _scheduler = null;
@@ -10330,8 +10327,9 @@ async function initMessenger(dbName) {
     });
     return _scheduler;
   }
-  async function sendMessage() {
-    if (!activeContact || _isSending || _ac.signal.aborted || _vault.isBlocked()) return;
+  async function sendMessage(quick) {
+    if (!activeContact || _ac.signal.aborted || _vault.isBlocked()) return;
+    if (_isSending) { if (quick) showToast(t('toastSendFail'), 'error'); return; }
     const contact = { ...activeContact }, startedTs = correctedNow();
     if (contact.offlinePairing && contact.offlinePairing.state !== 'paired') { showToast(t('opPending'), 'info'); return; }
     if (contact.blocked || contact.kicked) return;
@@ -10341,19 +10339,19 @@ async function initMessenger(dbName) {
       return;
     }
     // Claim this submission before verification yields to another input or chat switch.
-    const input = _DOM.get('msg-input');
-    const draft = input.value, text = draft.trim();
+    // One-tap actions own their text, never the composer's draft or reply state.
+    const input = quick ? null : _DOM.get('msg-input');
+    const draft = quick ? quick.text : input.value, text = draft.trim();
     if (!text) return;
     // Programmatic callers can bypass the composer's limit.
     if (text.length > 65536) { showToast(t('toastMsgTooLong'), 'error'); return; }
     _isSending = true;
     const sendBtn = _DOM.get('b-msg-send');
     if (sendBtn) { sendBtn.disabled = true; sendBtn.classList.add('op-half'); sendBtn.classList.add('pulse'); }
-    input.value = '';
-    const reply = _replyTo || window._breezeReplyTo, nrn = _noReplyNeeded;
+    const reply = quick ? quick.reply : _replyTo || window._breezeReplyTo, nrn = !quick && _noReplyNeeded;
     let saved = false;
     const restoreDraft = () => {
-      if (saved || _ac.signal.aborted || _vault.isBlocked()) return;
+      if (quick || saved || _ac.signal.aborted || _vault.isBlocked()) return;
       if (activeContact?.id !== contact.id) {
         if (!_drafts[contact.id]) { _drafts[contact.id] = draft; _persistDrafts(); }
       } else if (activeContact.pubB64 === contact.pubB64 && !input.value) {
@@ -10363,9 +10361,12 @@ async function initMessenger(dbName) {
     };
 
     try {
-    _pendingDraft = { [contact.id]: draft };
-    delete _drafts[contact.id];
-    if (nrn) { _noReplyNeeded = false; _updateNrnButton(); }
+    if (!quick) {
+      input.value = '';
+      _pendingDraft = { [contact.id]: draft };
+      delete _drafts[contact.id];
+      if (nrn) { _noReplyNeeded = false; _updateNrnButton(); }
+    }
     const permitted = await _contactVerify.permit(contact);
     if (_ac.signal.aborted || _vault.isBlocked()) return;
     if (!permitted) { restoreDraft(); showToast(t('cvBlocked'), 'error'); return; }
@@ -10406,9 +10407,8 @@ async function initMessenger(dbName) {
     if (!saved && !_ac.signal.aborted && !_vault.isBlocked()) saved = await dbPut('messages', msgRecord);
     if (_ac.signal.aborted || _vault.isBlocked()) return;
     if (!saved) throw new Error('message persistence failed');
-    _pendingDraft = null;
-    _persistDrafts();
-    if (reply) {
+    if (!quick) { _pendingDraft = null; _persistDrafts(); }
+    if (!quick && reply) {
       if (reply === (_replyTo || window._breezeReplyTo)) _clearReply();
       if (_replyDrafts[contact.id]?.msgId === reply.msgId) { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
     }
@@ -11165,19 +11165,15 @@ async function initMessenger(dbName) {
     else showToast(t('checkinSendFailed'), 'error');
   }
 
-  // One-tap acknowledgement: replies to the safety card with the canned
-  // acknowledgement for its kind (same _setReply + sendMessage path as
-  // the /reply command).
   async function _safetyAckReply(msgId) {
     if (!activeContact || !msgId) return;
+    const { id, pubB64 } = activeContact;
     let stored = null;
     try { stored = await dbGet('messages', msgId); } catch (e) { _dbg(e, 'safety-ack'); }
-    if (!stored || stored.contactId !== activeContact.id) return;
-    const kind = stored.safety?.kind === 'help' ? 'help' : 'safe';
-    if (!_setReply({ msgId, text: stored.text || '', disappearAt: stored.disappearAt })) return;
-    const input = _DOM.get('msg-input');
-    if (input) input.value = t(kind === 'help' ? 'checkinAckHelp' : 'checkinAckSafe');
-    await sendMessage();
+    if (_ac.signal.aborted || activeContact?.id !== id || activeContact.pubB64 !== pubB64 ||
+        !stored?.safety || stored.deleted || stored.mine || stored.contactId !== id) return;
+    const text = t(stored.safety.kind === 'help' ? 'checkinAckHelp' : 'checkinAckSafe');
+    return sendMessage({ text, reply: { msgId, disappearAt: stored.disappearAt, contactId: id, contactPub: pubB64, accountPub: myPubB64 } });
   }
 
   _DOM.get('b-msg-safety')?.addEventListener('click', () => { _refreshSafetyBar(); _openSafetySheet(); });

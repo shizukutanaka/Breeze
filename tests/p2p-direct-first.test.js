@@ -130,7 +130,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
      const _profileUI = null, _mock = null, _updateDeliveryHint = () => {};
      const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
      ${sliceBetween('async function _sendGroupTransport(', '// Devices of a CONTACT')}
-     ${sliceBetween('async function sendMessage()', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
+     ${sliceBetween('async function sendMessage(', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
      return { sendMessage, retryGroupText: _sendGroupText, switchChat: c => { activeContact = c; },
        toggleNrn: () => { _noReplyNeeded = !_noReplyNeeded; }, nrn: () => _noReplyNeeded };`);
   const methods = fn(
@@ -182,6 +182,20 @@ function fakePeer(onSend) {
 
 describe('composer ownership while contact verification is pending', () => {
   const first = { id: 'first', pubB64: PUB1 }, second = { id: 'second', pubB64: PUB2 };
+  it.each(['sent', 'denied', 'storage failure'])('one-tap reply leaves the composer alone: %s', async outcome => {
+    const h = buildSendMessage({ activeContact: first, permit: outcome !== 'denied', saveMessage: () => outcome !== 'storage failure' });
+    h.toggleNrn();
+    h.drafts.first = h.input.value;
+    const sent = h.sendMessage({ text: 'Tomorrow works' });
+    expect(h.input.value).toBe('hello world');
+    await h.sendMessage({ text: 'duplicate' });
+    await sent;
+    expect(h.nrn()).toBe(true);
+    expect(h.input.value).toBe('hello world');
+    expect(h.drafts.first).toBe('hello world');
+    expect(h.calls.outbox.map(item => item.text)).toEqual(outcome === 'sent' ? ['Tomorrow works'] : []);
+    expect(h.calls.saved[0]?.nrn).toBeUndefined();
+  });
   it('takes the lock and text synchronously and keeps the next draft through a chat switch', async () => {
     const h = buildSendMessage({ activeContact: first });
     const sent = h.sendMessage();

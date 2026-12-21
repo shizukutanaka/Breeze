@@ -60,7 +60,9 @@ describe('src/app/smart-replies.js', () => {
     vi.useFakeTimers();
     const bar = makeNode();
     const input = makeNode();
-    let sent = 0;
+    input.value = 'my draft';
+    const sendReply = vi.fn(), ac = new AbortController();
+    const contact = { id: 'bob', pubB64: 'bob-key', name: 'Bob' };
     Object.defineProperty(globalThis, 'document', {
       value: { createElement: () => makeNode() },
       configurable: true,
@@ -72,27 +74,47 @@ describe('src/app/smart-replies.js', () => {
       config: { SMART_REPLY_HIDE_MS: 5000 },
       t: (k) => k,
       getLang: () => 'en',
-      getActiveContact: () => ({ name: 'Bob' }),
-      sendMessage: () => { sent++; },
+      getActiveContact: () => contact,
+      sendReply, signal: ac.signal,
     });
 
     sr.showSmartReplies('When are we meeting?');
     expect(bar.classList.contains('hidden')).toBe(false);
     expect(bar.children).toHaveLength(3);
 
-    bar.children[1].click();
-    expect(input.value).toBe('Tomorrow works');
-    expect(sent).toBe(1);
+    const clicked = bar.children[1];
+    clicked.click(); clicked.click();
+    expect(input.value).toBe('my draft');
+    expect(sendReply).toHaveBeenCalledWith('Tomorrow works');
     expect(bar.classList.contains('hidden')).toBe(true);
 
     sr.showSmartReplies('Hello!');
+    const stale = bar.children[0];
+    vi.advanceTimersByTime(3000);
+    sr.showSmartReplies('Bye!');
+    stale.click();
+    vi.advanceTimersByTime(2000);
     expect(bar.classList.contains('hidden')).toBe(false);
-    vi.advanceTimersByTime(5000);
+    const expired = bar.children[0];
+    vi.advanceTimersByTime(3000);
+    expired.click();
     expect(bar.classList.contains('hidden')).toBe(true);
+
+    sr.showSmartReplies('Hello!');
+    contact.pubB64 = 'new-key';
+    bar.children[0].click();
+    sr.showSmartReplies('Hello!');
+    const beforeSwitch = bar.children[0];
+    ac.abort();
+    beforeSwitch.click();
+    sr.showSmartReplies('Hello!');
+    expect(bar.children).toHaveLength(0);
+    expect(sendReply).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('wiring: index.html exposes window.__breezeSmartReplies and delegates summarizeMessages/showSmartReplies', () => {
-    expect(html).toContain("import { createSmartReplies } from './src/app/smart-replies.js'; window.__breezeSmartReplies = { createSmartReplies };");
+    expect(html).toContain("import { createSmartReplies } from './src/app/smart-replies.js?recipient=1'; window.__breezeSmartReplies = { createSmartReplies };");
     expect(html).toContain('globalThis.__breezeSmartReplies?.createSmartReplies');
   });
 });

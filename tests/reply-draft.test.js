@@ -100,7 +100,7 @@ describe('reply drafts: wiring', () => {
   });
 
   it('clears the stored reply on send, on preview close, and on target deletion', () => {
-    const sendStart = INDEX.indexOf('  async function sendMessage()');
+    const sendStart = INDEX.indexOf('  async function sendMessage(');
     const sendSlice = INDEX.slice(sendStart, INDEX.indexOf('  // File send', sendStart));
     expect(sendSlice).toContain('delete _replyDrafts[contact.id]; _persistReplyDrafts();');
     const closeAt = INDEX.indexOf('if (e.target.closest(\'[data-action="close-reply"]\'))');

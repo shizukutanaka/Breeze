@@ -6,9 +6,9 @@ function source(name) {
   const start = html.indexOf('  function ' + name + '(');
   return html.slice(start, html.indexOf('\n  }\n', start) + 5);
 }
-const metaStart = html.indexOf('    const meta = { msgId };', html.indexOf('  async function sendMessage()'));
+const metaStart = html.indexOf('    const meta = { msgId };', html.indexOf('  async function sendMessage('));
 const metadata = html.slice(metaStart, html.indexOf('    if (!_expiry)', metaStart));
-const consumeAt = html.indexOf('    if (reply) {', html.indexOf("throw new Error('message persistence failed')", metaStart));
+const consumeAt = html.indexOf('    if (!quick && reply) {', html.indexOf("throw new Error('message persistence failed')", metaStart));
 const consume = html.slice(consumeAt, html.indexOf('    if (activeContact?.id === contact.id) appendMsg', consumeAt));
 const commandStart = html.indexOf("    if (val.startsWith('/reply ')) {");
 const command = html.slice(commandStart, html.indexOf('    // v3.2: /print', commandStart));
@@ -23,7 +23,7 @@ function harness() {
   };
   const methods = new Function('D', `with(D){${source('_clearReply')}${source('_setReply')}
     return { set: _setReply, clear: _clearReply,
-      take: (reply = _replyTo || window._breezeReplyTo) => { const contact = activeContact, msgId = 'outgoing'; ${metadata} ${consume} return meta.replyTo; },
+      take: (reply = _replyTo || window._breezeReplyTo, quick = false) => { const contact = activeContact, msgId = 'outgoing'; ${metadata} ${consume} return meta.replyTo; },
       slash: async () => { const val = _DOM.get('msg-input').value.trim(); ${command} }
     }; }`)(scope);
   return { ...methods, scope, input, ac, remove };
@@ -31,6 +31,14 @@ function harness() {
 const quote = { msgId: 'bob:1', contactId: 'bob', text: 'private result', disappearAt: 2000 };
 
 describe('reply metadata stays in its originating conversation and account', () => {
+  it('does not consume the pending quote when acknowledging a safety card', () => {
+    const h = harness(); h.set(quote);
+    const pending = h.scope._replyTo;
+    h.scope._replyDrafts.bob = pending;
+    expect(h.take({ ...pending, msgId: 'bob:2' }, true)).toEqual({ msgId: 'bob:2', disappearAt: 2000 });
+    expect(h.scope._replyTo).toBe(pending);
+    expect(h.scope._replyDrafts.bob).toBe(pending);
+  });
   it('does not take or clear a newly selected reply while verifying a submission', () => {
     const h = harness(); h.set(quote);
     const submitted = h.scope._replyTo;
