@@ -112,9 +112,12 @@ test('unconfirmed group text retries after reload and key redistribution without
   } finally { await Promise.all(contexts.map(c => c.close())); }
 });
 
-test('partial group send survives reload and retries only the missing recipient', async ({ browser }) => {
+for (const queued of [false, true]) test(queued
+  ? 'manual group retry clears the pending automatic deposit after reload'
+  : 'partial group send survives reload and retries only the missing recipient', async ({ browser }) => {
   test.setTimeout(90_000);
-  const contexts = await Promise.all([221, 222, 223].map(n => browser.newContext({
+  const addresses = queued ? [227, 228, 229] : [221, 222, 223];
+  const contexts = await Promise.all(addresses.map(n => browser.newContext({
     ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block', locale: 'en-US',
   })));
   try {
@@ -136,7 +139,7 @@ test('partial group send survives reload and retries only the missing recipient'
       const { to, envelope } = route.request().postDataJSON();
       if (JSON.parse(JSON.parse(envelope).payload).g) {
         if (!reject) retries.push(to);
-        else if (to === target.id) return route.fulfill({ json: { ack: false } });
+        else if (to === target.id) return route.fulfill(queued ? { status: 503 } : { json: { ack: false } });
       }
       return route.continue();
     });
@@ -150,9 +153,12 @@ test('partial group send survives reload and retries only the missing recipient'
     await alice.reload();
     await row.click();
     await expect(retry).toContainText('Members: 1');
+    const badge = alice.locator('#outbox-badge');
+    if (queued) await expect(badge).toHaveClass(/active/);
     reject = false;
     await retry.click();
     await expect(bubble.locator('.msg-status.deposited')).toBeVisible();
+    if (queued) await expect(badge).not.toHaveClass(/active/, { timeout: 10_000 });
     await expect(cara.locator('#msg-messages')).toContainText(text, { timeout: 20_000 });
     expect(retries).toEqual([target.id]);
     const [original] = await records(alice);

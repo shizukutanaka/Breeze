@@ -6944,9 +6944,12 @@ async function initMessenger(dbName) {
   let _retryTimer = null;
 
   // Keep the durable copy until the relay confirms or we transfer to dead letters.
+  const _readFailed = () => dbGet('settings', 'deadLetterQueue');
+  const _writeFailed = items => dbPut('settings', items, 'deadLetterQueue', _ac.signal);
   const _retryStore = window.__breezeRelayRetry.createRelayRetryStore({
     queue: _retryQueue, active: () => !_ac.signal.aborted && !_vault.isBlocked(), log: _dbg,
     read: () => dbGet('settings', 'retryQueue'), write: items => dbPut('settings', items, 'retryQueue', _ac.signal),
+    readFailed: _readFailed, writeFailed: _writeFailed,
     lock: (name, work) => navigator.locks ? navigator.locks.request('breeze-retry:' + dbName + ':' + name, { signal: _ac.signal }, work) : work(),
   });
   const _saveRetryQueue = _retryStore.save;
@@ -7106,7 +7109,7 @@ async function initMessenger(dbName) {
     if (!report) return !pending.size;
     // A targeted retry cannot prove that earlier relay deposits reached devices.
     const status = pending.size ? 'failed' : owed.length || redistribute ? 'deposited' : 'delivered';
-    return { status, pending: [...pending] };
+    return { status, pending: [...pending], confirmed: members.map(m => m.id).filter(id => !pending.has(id)) };
   }
 
   // Devices of a CONTACT (for send fan-out). 1-min cache on the contact object
@@ -7806,10 +7809,10 @@ async function initMessenger(dbName) {
     if (typeof _contactVerify !== 'undefined' && _contactVerify) { const c = await dbGet('contacts', item.to); if (c && !await _contactVerify.permit(c)) return false; }
     if (item.attempts >= 3) {
       try {
-        const dlq = await dbGet('settings', 'deadLetterQueue');
+        const dlq = await _readFailed();
         if (dlq === null) throw new Error('dead-letter read failed');
         const next = [...(dlq || []), { ...item, failedAt: Date.now() }];
-        if (!await dbPut('settings', next.slice(-100), 'deadLetterQueue', _ac.signal)) throw new Error('dead-letter write failed');
+        if (!await _writeFailed(next.slice(-100))) throw new Error('dead-letter write failed');
         showToast(t('toastDeliveryFailed'), 'error');
         return true;
       } catch(e) { _dbg(e, 'dead-letter-store'); _diagBump('deadLetterStoreFail'); }
@@ -10570,6 +10573,7 @@ async function initMessenger(dbName) {
       const status = result?.status || 'failed';
       await updateMsgStatus(ts, status, contactId, msgId, undefined, result || {});
       if (status === 'failed') showToast(t('sendFailed'), 'error');
+      return result?.confirmed;
     } finally { _groupTextFlights.delete(msgId); }
   }
 
@@ -13961,7 +13965,10 @@ async function initMessenger(dbName) {
             if (retryContact.isGroup) {
               if (stored.isPoll) return _groupPolls?.send(retryContact.id, null, null, stored);
               if (stored.fileData) await _sendGroupFile(retryContact, null, stored.ts, stored);
-              else await _sendGroupText(stored);
+              else if (_retryStore.retryGroupText) {
+                try { await _retryStore.retryGroupText(stored, id => dbGet('messages', id), _sendGroupText); }
+                finally { _updateOutboxBadge(); }
+              } else await _sendGroupText(stored); // Cached pre-coordination module.
             } else {
               const item = stored.fileData ? _outbox.get(retryContact.pubB64)?.find(entry => entry.meta?.msgId === stored.msgId) : queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
               if (!item) return;
@@ -15173,7 +15180,7 @@ async function initMessenger(dbName) {
     if (val === '/retry') {
       e.preventDefault(); clearInput();
       try {
-        const count = await _retryStore.requeueFailed(() => dbGet('settings', 'deadLetterQueue'), items => dbPut('settings', items, 'deadLetterQueue', _ac.signal));
+        const count = await _retryStore.requeueFailed(_readFailed, _writeFailed);
         if (count) showToast(t('retryDLQSuccess', count), 'success');
         else showToast(t('retryDLQEmpty'), 'info');
       } catch(err) { _dbg(err, 'retry-dlq'); showToast(t('toastSendFail'), 'error'); }

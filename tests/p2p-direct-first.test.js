@@ -240,6 +240,7 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
     expect(calls.stats.sort()).toEqual(['directAck', 'directNoAck']);
     expect(calls.status).toEqual([{ ts: TS, status }]);
     expect(calls.result.pending).toEqual(relayAck ? [] : ['m2m2m2m2m2m2']);
+    expect(calls.result.confirmed).toEqual(relayAck ? ['m1m1m1m1m1m1', 'm2m2m2m2m2m2'] : ['m1m1m1m1m1m1']);
   });
 });
 
