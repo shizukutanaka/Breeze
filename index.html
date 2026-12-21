@@ -8095,27 +8095,26 @@ async function initMessenger(dbName) {
     } catch(_e) { _dbg(_e, 'rotateGroupKeyOnKickNotice'); }
   }
 
-  // Extracted to a named function, callable from BOTH boot paths below, rather than an
-  // inline assignment living inside just one of them. It used to be defined only inside
-  // _boot()'s `if (hasId)` branch — which runs on every boot EXCEPT the very first one
-  // for a brand-new identity (that path shows the setup screen and returns instead).
-  // A fresh account's setup completion (the click handler further down) duplicates
-  // _boot()'s startPresence()/startPolling()/etc. calls to reach the same live state,
-  // but never reached this assignment — so _messengerCleanup stayed null for that
-  // account's entire first session. The very first switch AWAY from a just-created
-  // account found it null, skipped calling it entirely, and left every _ac-scoped
-  // listener (wake lock, panic-wipe, idle-lock, presence/poll visibilitychange, the
-  // account-switcher click handler) attached forever — E2E-confirmed via a real CDP
-  // DOMDebugger.getEventListeners() count: document-level listeners for these exact
-  // event types grew with every switch away from a freshly-created account, never
-  // shrinking back down, while switching between accounts that had ALREADY been
-  // through one full "existing identity" boot cleaned up correctly every time.
+  // Both fresh setup and existing-account boot must tear down the previous
+  // account's listeners and composer before the shared DOM is reused.
   function _registerMessengerCleanup() {
     _messengerCleanup = () => {
       _locUI?.stopAll();
       _historyReceiver?.stop();
       _scheduler?.stop();
+      if (activeContact && !_vault.isBlocked()) _saveComposerDraft();
+      _pendingDraft = null;
+      clearInput();
+      _DOM.get('msg-input-bar').classList.add('hidden');
+      _DOM.get('msg-input-bar').querySelector('.file-preview')?.remove();
+      _DOM.get('msg-file').value = '';
+      _noReplyNeeded = false; _updateNrnButton();
+      activeContact = null;
+      _DOM.get('msg-messages')?.replaceChildren();
+      _DOM.get('msg-conv-name').textContent = t('selectContact');
       _ac.abort(); // Remove all event listeners registered with signal
+      const sendBtn = _DOM.get('b-msg-send');
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.remove('op-half', 'pulse'); }
       _intervals.forEach(i => clearInterval(i));
       // These are setTimeout (not setInterval) calls so _intervals doesn't catch them.
       // Without clearing them, each fires after account switch and spawns a ghost timer
@@ -8128,14 +8127,7 @@ async function initMessenger(dbName) {
       if (_typingTimeout) { clearTimeout(_typingTimeout); _typingTimeout = null; }
       // The network-quality probe self-reschedules outside _intervals; stop its chain too.
       if (_netQualityTimer) { clearTimeout(_netQualityTimer); _netQualityTimer = null; }
-      // _updateFocusBanner() self-reschedules every minute for as long as /focus is
-      // active, and #focus-bar is a static element that survives every account switch
-      // (only _DOM's memoization cache is cleared, not the DOM itself) — so an
-      // uncleared timer from an account switched away from WHILE focus mode was on
-      // would keep firing forever, reading that old account's stale _settings/myId and
-      // racing the new account's own timer to write the same banner. Found live with
-      // setTimeout/clearTimeout instrumentation: switching accounts with focus mode on
-      // left the old timer's id out of the cleared set entirely.
+      // The focus timer reschedules itself and writes to a shared banner.
       if (_focusTimer) { clearTimeout(_focusTimer); _focusTimer = null; }
       // A pending delayed read receipt (openConversation) can stay scheduled for
       // ~2 minutes; it must not fire from a torn-down session after account switch.
@@ -8988,18 +8980,16 @@ async function initMessenger(dbName) {
 
   let _notifRequested = false;
   let _drafts = {};
-  // Multi-account isolation: drafts are account-scoped. The pre-fix
-  // shared 'brz-drafts' key let one account's unsent text surface in
-  // another account's composer for the same contact. The legacy shared
-  // value is claimed once by the first account that inits (the outbox
-  // migration pattern) and the shared key is removed.
+  // Only the first account may claim the legacy shared key.
+  let _pendingDraft = null;
   const _draftsKey = 'brz-drafts-' + getActiveAccountId();
   try {
     let rawDrafts = localStorage.getItem(_draftsKey);
     if (rawDrafts === null) { rawDrafts = localStorage.getItem('brz-drafts'); if (rawDrafts !== null) { try { localStorage.setItem(_draftsKey, rawDrafts); } catch {} try { localStorage.removeItem('brz-drafts'); } catch {} } }
     _drafts = JSON.parse(rawDrafts || '{}');
   } catch { _drafts = {}; }
-  function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_drafts)); } catch {} }
+  // A switch may persist drafts before the submitted message has been saved.
+  function _persistDrafts() { try { localStorage.setItem(_draftsKey, JSON.stringify(_pendingDraft ? { ..._pendingDraft, ..._drafts } : _drafts)); } catch {} }
   // Reply targets are composer state too, so they persist per conversation
   // alongside the draft text (same account-scoped pattern). Before this, a
   // conversation switch restored the typed text but _clearReply() silently
@@ -9017,33 +9007,32 @@ async function initMessenger(dbName) {
   // the initially rendered page; read through the window exposure below so it
   // always reflects the conversation open NOW, not the one open at wiring time.
   let _convPager = null;
+  function _saveComposerDraft() {
+    const text = _DOM.get('msg-input')?.value?.trim();
+    if (text) _drafts[activeContact.id] = text;
+    else delete _drafts[activeContact.id];
+    _persistDrafts();
+    const reply = _replyTo || window._breezeReplyTo;
+    if (reply?.contactId === activeContact.id) { _replyDrafts[activeContact.id] = { msgId: reply.msgId }; _persistReplyDrafts(); }
+  }
   let openConversation = async function(contact) {
+    if (_ac.signal.aborted) return;
+    if (activeContact) _saveComposerDraft();
+    else {
+      // Adopt text composed on the talk list only within this account.
+      const stray = _DOM.get('msg-input')?.value?.trim();
+      if (stray) { _drafts[contact.id] = stray; _persistDrafts(); }
+    }
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
       _locUI?.stopAll();
-      // Stash the outgoing conversation's reply target before clearing it, so
-      // it is restored with the draft when the user comes back (see below).
-      const _outReply = _replyTo || window._breezeReplyTo;
-      if (activeContact && _outReply && _outReply.contactId === activeContact.id) { _replyDrafts[activeContact.id] = _outReply; _persistReplyDrafts(); }
       _clearReply();
       _fileSelectionGeneration++;
       _DOM.get('msg-input-bar')?.querySelector('.file-preview')?.remove();
       const fileInput = _DOM.get('msg-file'); if (fileInput) fileInput.value = '';
     }
-    // v3.3: Save draft for current contact before switching
-    if (activeContact) {
-      const input = _DOM.get('msg-input');
-      const text = input?.value?.trim();
-      if (text) _drafts[activeContact.id] = text;
-      else delete _drafts[activeContact.id];
-      _persistDrafts();
-    } else {
-      // Arriving from the talk list: adopt text left in the composer as this conversation's draft.
-      const stray = _DOM.get('msg-input')?.value?.trim();
-      if (stray) { _drafts[contact.id] = stray; _persistDrafts(); }
-    }
-    // Snapshot the input NOW: the draft restore below runs after awaits, and anything the
-    // user types in that gap must never be clobbered (fast type-after-click loses text — E2E-found).
-    const _inputAtSwitch = _DOM.get('msg-input')?.value ?? '';
+    // Switch the draft and its recipient together, before the first await.
+    const _msgInput = _DOM.get('msg-input');
+    _msgInput.value = _drafts[contact.id] || '';
     // v3.1: Request notification permission on first conversation (contextual). A5: explain in-app first — a denied system prompt cannot be re-asked; declining leaves 'default', so Settings can still ask.
     if (!_notifRequested && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       _notifRequested = true;
@@ -9052,15 +9041,14 @@ async function initMessenger(dbName) {
         .catch(e => _dbg(e));
     }
     activeContact = contact;
+    _setConvName(contact);
+    contact.blocked ? _DOM.get('msg-input-bar').classList.add('hidden') : _DOM.get('msg-input-bar').classList.remove('hidden');
     _expiry?.update(contact); refreshSignalPolls(); _updateDeliveryHint(); // D12: the newly open conversation's poll returns to the 15s fallback at once; the one left behind thins out
     contact.unread = 0;
     await dbPut('contacts', contact);
+    if (_ac.signal.aborted || activeContact?.id !== contact.id) return;
     _locUI?.renderLiveChip();
-    // v3.6: Show member count for groups in header — the header name
-    // renders through the shared display-name path (_setConvName).
-    _setConvName(contact);
     updateConvStatus(contact); // v3.3: Show connection quality + relative time
-    contact.blocked ? _DOM.get('msg-input-bar').classList.add('hidden') : _DOM.get('msg-input-bar').classList.remove('hidden');
     _DOM.get('b-msg-clear')?.classList.remove('hidden');
     _DOM.get('b-msg-timer')?.classList.remove('hidden');
     _DOM.get('b-msg-search')?.classList.remove('hidden');
@@ -9083,6 +9071,7 @@ async function initMessenger(dbName) {
     const PAGE_SIZE = 50;
     const totalMsgCount = await dbCountMsgs(contact.id);
     const recentMsgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE);
+    if (_ac.signal.aborted || activeContact?.id !== contact.id) return;
     const box = _DOM.get('msg-messages');
     // v3.4: Revoke all blob URLs from previous conversation to prevent memory leaks
     _blobUrls.forEach(url => URL.revokeObjectURL(url));
@@ -9197,10 +9186,7 @@ async function initMessenger(dbName) {
       },
     };
     await renderContacts(); await _groupProtection?.paint();
-    const _msgInput = _DOM.get('msg-input');
-    // v3.3: Restore draft for this contact — but only if the user hasn't typed while the
-    // switch was in flight (see _inputAtSwitch above).
-    if (_msgInput.value === _inputAtSwitch) _msgInput.value = _drafts[contact.id] || '';
+    if (activeContact?.id !== contact.id || _ac.signal.aborted) return;
     // Restore the reply target stashed for this conversation. The stored entry
     // is never trusted directly: the target is re-fetched and re-validated
     // through _setReply (provenance, deleted, blocked), and a stale entry is
@@ -9208,8 +9194,11 @@ async function initMessenger(dbName) {
     const _savedReply = _replyDrafts[contact.id];
     if (_savedReply && !_replyTo && !window._breezeReplyTo) {
       const _replyTarget = await dbGet('messages', _savedReply.msgId).catch(() => null);
-      if (_replyTarget && _setReply(_replyTarget)) _renderReplyPreview(_replyTarget.text);
-      else { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
+      if (activeContact?.id !== contact.id || _ac.signal.aborted) return;
+      if (_replyDrafts[contact.id] === _savedReply && !_replyTo && !window._breezeReplyTo) {
+        if (_replyTarget && _setReply(_replyTarget)) _renderReplyPreview(_replyTarget.text);
+        else { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
+      }
     }
     // v3.6: Paste shared text from Web Share Target
     const shared = sessionStorage.getItem('brz-shared-text');
@@ -10342,9 +10331,8 @@ async function initMessenger(dbName) {
     return _scheduler;
   }
   async function sendMessage() {
-    if (!activeContact) return;
+    if (!activeContact || _isSending || _ac.signal.aborted || _vault.isBlocked()) return;
     const contact = { ...activeContact }, startedTs = correctedNow();
-    if (typeof _contactVerify !== 'undefined' && _contactVerify && !await _contactVerify.permit(contact)) { showToast(t('cvBlocked'), 'error'); return; }
     if (contact.offlinePairing && contact.offlinePairing.state !== 'paired') { showToast(t('opPending'), 'info'); return; }
     if (contact.blocked || contact.kicked) return;
     // v3.3: Announce-only groups — only admins can send
@@ -10352,20 +10340,35 @@ async function initMessenger(dbName) {
       showToast(t('toastAnnounceOnlySend'), 'error');
       return;
     }
-    if (_isSending) return; // v3.3: Prevent double-submit
+    // Claim this submission before verification yields to another input or chat switch.
     const input = _DOM.get('msg-input');
-    const text = input.value.trim();
+    const draft = input.value, text = draft.trim();
     if (!text) return;
-    // Hard cap: relay rejects payloads >256 KB and receiver drops text >64 KB.
-    // Enforcing here prevents a programmatic caller (quick-reply, speech-to-text, scheduled draft)
-    // from sending an oversized message that the peer would silently drop.
-    if (text.length > 65536) { showToast(t('toastMsgTooLong'), 'error'); _isSending = false; return; }
+    // Programmatic callers can bypass the composer's limit.
+    if (text.length > 65536) { showToast(t('toastMsgTooLong'), 'error'); return; }
     _isSending = true;
     const sendBtn = _DOM.get('b-msg-send');
     if (sendBtn) { sendBtn.disabled = true; sendBtn.classList.add('op-half'); sendBtn.classList.add('pulse'); }
     input.value = '';
+    const reply = _replyTo || window._breezeReplyTo, nrn = _noReplyNeeded;
+    let saved = false;
+    const restoreDraft = () => {
+      if (saved || _ac.signal.aborted || _vault.isBlocked()) return;
+      if (activeContact?.id !== contact.id) {
+        if (!_drafts[contact.id]) { _drafts[contact.id] = draft; _persistDrafts(); }
+      } else if (activeContact.pubB64 === contact.pubB64 && !input.value) {
+        input.value = draft;
+        if (nrn) { _noReplyNeeded = true; _updateNrnButton(); }
+      }
+    };
 
     try {
+    _pendingDraft = { [contact.id]: draft };
+    delete _drafts[contact.id];
+    if (nrn) { _noReplyNeeded = false; _updateNrnButton(); }
+    const permitted = await _contactVerify.permit(contact);
+    if (_ac.signal.aborted || _vault.isBlocked()) return;
+    if (!permitted) { restoreDraft(); showToast(t('cvBlocked'), 'error'); return; }
     // Monotonic send timestamp: two sends in the same millisecond would otherwise share a
     // wire ts AND (below) a msgId. The +1ms bump mirrors the Worker's inbox guarantee.
     let ts = startedTs;
@@ -10376,22 +10379,16 @@ async function initMessenger(dbName) {
 
     // Build metadata
     const meta = { msgId };
-    if (_replyTo || window._breezeReplyTo) {
-      const reply = _replyTo || window._breezeReplyTo;
-      if (!_ac.signal.aborted && reply.contactId === contact.id && reply.contactPub === contact.pubB64 && reply.accountPub === myPubB64 && !(reply.disappearAt <= correctedNow())) {
-        meta.replyTo = { msgId: reply.msgId, disappearAt: reply.disappearAt };
-      }
-      _clearReply();
+    if (reply && !_ac.signal.aborted && reply.contactId === contact.id && reply.contactPub === contact.pubB64 && reply.accountPub === myPubB64 && !(reply.disappearAt <= correctedNow())) {
+      meta.replyTo = { msgId: reply.msgId, disappearAt: reply.disappearAt };
     }
     if (!_expiry) throw new Error('expiry policy unavailable');
     const prepared = await _expiry.prepare(contact, text, ts);
+    if (_ac.signal.aborted || _vault.isBlocked()) return;
     Object.assign(meta, prepared.meta);
     const wireText = prepared.wire;
-    // "No reply needed": the sender states, in the message itself, that no answer is owed.
-    // The recipient sees a badge and the message does NOT raise their unread count — the
-    // obligation is removed at its source instead of being managed after the fact. One-shot:
-    // it applies to this message only, so it can never silently mute a conversation.
-    if (_noReplyNeeded) { meta.nrn = true; _noReplyNeeded = false; _updateNrnButton(); }
+    // No-reply-needed is a one-shot flag: this message raises no unread count.
+    if (nrn) meta.nrn = true;
     if (contact.isGroup) {
       // D25 (Phase 2): a linked SECONDARY sends with its OWN per-device sender key and names its
       // account root (acctRoot) on every deposit; receivers attribute via the root's SIGNED registry.
@@ -10400,22 +10397,24 @@ async function initMessenger(dbName) {
     }
 
     meta._animate = true;
-    if (!contact.isGroup && activeContact?.id === contact.id) appendMsg(text, true, ts, null, null, meta);
-    if (localStorage.getItem('brz-send-sound') !== '0') playSendSound();
-    haptic.send();
-    // Snapshot activeContact before any await: a contact switch mid-async-chain would
-    // otherwise mutate the NEW contact's lastMsg with the old message text.
     const msgRecord = { msgId, contactId: contact.id, text, mine: true, ts, ...meta };
     // An interrupted send must still be retryable after a reload. Only the live bubble is pending.
     if (contact.isGroup) { msgRecord.failed = true; msgRecord.groupPending = (contact.members || []).filter(m => m.id !== myId).map(m => m.id); }
     // Retry once after quota cleanup (dbPut triggers cleanupOldMessages on QuotaExceededError
     // and resolves false; by the time we see false the cleanup is done and space is freed).
-    let saved = await dbPut('messages', msgRecord);
-    if (!saved) saved = await dbPut('messages', msgRecord);
+    saved = await dbPut('messages', msgRecord);
+    if (!saved && !_ac.signal.aborted && !_vault.isBlocked()) saved = await dbPut('messages', msgRecord);
+    if (_ac.signal.aborted || _vault.isBlocked()) return;
     if (!saved) throw new Error('message persistence failed');
-    if (contact.isGroup && activeContact?.id === contact.id) appendMsg(text, true, ts, null, null, { ...meta, pendingGroupText: true });
-    delete _drafts[contact.id]; _persistDrafts();
-    delete _replyDrafts[contact.id]; _persistReplyDrafts();
+    _pendingDraft = null;
+    _persistDrafts();
+    if (reply) {
+      if (reply === (_replyTo || window._breezeReplyTo)) _clearReply();
+      if (_replyDrafts[contact.id]?.msgId === reply.msgId) { delete _replyDrafts[contact.id]; _persistReplyDrafts(); }
+    }
+    if (activeContact?.id === contact.id) appendMsg(text, true, ts, null, null, contact.isGroup ? { ...meta, pendingGroupText: true } : meta);
+    if (localStorage.getItem('brz-send-sound') !== '0') playSendSound();
+    haptic.send();
     contact.lastMsg = text.slice(0, 40);
     contact.lastMsgAt = ts; contact.lastDisappearAt = meta.disappearAt; contact.lastMsgRef = { id: msgId, ts };
     // Read-modify-write against the STORED record: activeContact is a render-time snapshot,
@@ -10522,17 +10521,18 @@ async function initMessenger(dbName) {
         { sig: envelope.sig, sigPub: envelope.sigPub }, { sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name });
       _profileUI?.sendTo(contact).catch(e => _dbg(e, 'profile-first')); // my profile follows the first chat message (never opens the session — see profile.js); a no-op once delivered
     }
+    if (_ac.signal.aborted || _vault.isBlocked()) return;
     _mock?.afterSend(contact);
     _updateDeliveryHint();
     renderContacts();
     } catch(err) {
       _dbg(err, 'sendMessage');
+      if (_ac.signal.aborted || _vault.isBlocked()) return;
       showToast(t('toastSendFail'), 'error');
-      // Restore message text so user doesn't lose it
-      if (!input.value) input.value = text;
+      restoreDraft();
     } finally {
-      // v3.1: Reset send button state
-      if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.add('i-op-full'); sendBtn.classList.remove('pulse'); }
+      _pendingDraft = null;
+      if (sendBtn && !_ac.signal.aborted) { sendBtn.disabled = false; sendBtn.classList.remove('op-half', 'pulse'); }
       _isSending = false; // v3.3: Reset double-submit lock
     }
     // v3.6: Track engagement for PWA install gating

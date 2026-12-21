@@ -109,14 +109,15 @@ const TS = 1700000000000;
 const PUB1 = 'PUB1PUB1PUB1';
 const PUB2 = 'PUB2PUB2PUB2';
 
-function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryPending = false,
+function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryPending = false, saveMessage = () => true,
   storedContact = activeContact, permit = true, relayAck = false, keyAck = true, offline = false, encryptGroup = async () => 'GROUP-CT' }) {
   const keyDeposits = new Set();
   const calls = { deposits: [], fanOut: 0, outbox: [], stats: [], status: [], dcSent: [], skDist: [], saved: [], copies: [] };
   const input = { value: 'hello world' };
+  const ac = new AbortController(), drafts = {};
   const sendBtn = { disabled: false, classList: { add() {}, remove() {} } };
   const fn = new Function(
-    'activeContact', '_isSending', '_DOM', 'document', 'window', 'localStorage',
+    'activeContact', '_isSending', '_DOM', 'document', 'window', 'localStorage', '_ac', '_vault',
     't', 'showToast', '_dbg', '_replyTo', '_disappearTimer', '_noReplyNeeded', '_updateNrnButton',
     '_drafts', '_persistDrafts', '_replyDrafts', '_persistReplyDrafts', 'appendMsg', 'playSendSound', 'haptic',
     'correctedNow', '_lastSendTs', 'myId', 'myName', 'myPubB64',
@@ -125,21 +126,30 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     '_signingKey', 'signMessage', '_signingPubB64', '_rateLimiter', 'timingDelay',
     'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts', '_outbox', 'flushOutbox',
     'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule', '_contactVerify',
-    `const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
+    `let _pendingDraft = null;
+     const _profileUI = null, _mock = null, _updateDeliveryHint = () => {};
+     const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
      ${sliceBetween('async function _sendGroupTransport(', '// Devices of a CONTACT')}
      ${sliceBetween('async function sendMessage()', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
-     return { sendMessage, retryGroupText: _sendGroupText };`);
+     return { sendMessage, retryGroupText: _sendGroupText, switchChat: c => { activeContact = c; },
+       toggleNrn: () => { _noReplyNeeded = !_noReplyNeeded; }, nrn: () => _noReplyNeeded };`);
   const methods = fn(
     activeContact, false,
     { get: (id) => (id === 'msg-input' ? input : sendBtn) },
     { querySelector: () => null },
     { _breezeReplyTo: null },
-    { getItem: () => null, setItem: () => {} },
+    { getItem: () => null, setItem: () => {} }, ac, { isBlocked: () => false },
     (k) => k, () => {}, () => {},
     null, 0, false, () => {},
-    {}, () => {}, {}, () => {}, () => {}, () => {}, { send() {} },
+    drafts, () => {}, {}, () => {}, () => {}, () => {}, { send() {} },
     () => TS, 0, 'meId00000001', 'Me', 'MEPUBMEPUBME',
-    async (store, row) => { if (store === 'messages') calls.saved.push(row); return true; },
+    async (store, row) => {
+      if (store === 'messages') {
+        if (!saveMessage()) return false;
+        calls.saved.push(row);
+      }
+      return true;
+    },
     async store => store === 'contacts' ? structuredClone(storedContact) : null, () => false, false,
     keyDeposits, offline,
     async (gid, pub, force) => { calls.skDist.push({ pub, force }); if (keyAck) keyDeposits.add(gid + ':' + pub); },
@@ -161,14 +171,86 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     poolMap,
     { distributeKey: async () => {}, distributeOwnKey: async () => {}, depositCopies: async (_, ct, fields) => calls.copies.push(fields) },
     { sign: async () => ({ authorSigV: 1, authorSig: 'test-signature' }) }, expiry,
-    { permit: async () => permit },
+    { permit: typeof permit === 'function' ? permit : async () => permit },
   );
-  return { ...methods, calls, input };
+  return { ...methods, calls, input, sendBtn, ac, drafts };
 }
 
 function fakePeer(onSend) {
   return { connected: true, dc: { readyState: 'open', send(str) { onSend?.(str); } } };
 }
+
+describe('composer ownership while contact verification is pending', () => {
+  const first = { id: 'first', pubB64: PUB1 }, second = { id: 'second', pubB64: PUB2 };
+  it('takes the lock and text synchronously and keeps the next draft through a chat switch', async () => {
+    const h = buildSendMessage({ activeContact: first });
+    const sent = h.sendMessage();
+    expect(h.sendBtn.disabled).toBe(true);
+    expect(h.input.value).toBe('');
+    h.input.value = 'next draft';
+    const duplicate = h.sendMessage();
+    h.drafts.first = h.input.value;
+    h.switchChat(second);
+    h.input.value = 'private to second';
+    await Promise.all([sent, duplicate]);
+    expect(h.calls.saved).toMatchObject([{ contactId: first.id, text: 'hello world' }]);
+    expect(h.calls.outbox).toMatchObject([{ pub: PUB1, text: 'hello world' }]);
+    expect(h.drafts.first).toBe('next draft');
+    expect(h.input.value).toBe('private to second');
+    expect(h.sendBtn.disabled).toBe(false);
+  });
+  it.each(['denied', 'error'])('restores only an empty original composer on verification %s', async reason => {
+    const permit = async () => { if (reason === 'error') throw Error('unavailable'); return false; };
+    const h = buildSendMessage({ activeContact: first, permit });
+    h.input.value = '  unsent  ';
+    await h.sendMessage();
+    expect(h.input.value).toBe('  unsent  ');
+    const again = h.sendMessage();
+    h.input.value = 'newer';
+    await again;
+    expect(h.input.value).toBe('newer');
+    const changed = h.sendMessage();
+    h.switchChat(second);
+    await changed;
+    expect(h.input.value).toBe('');
+    expect(h.drafts.first).toBe('newer');
+    expect(h.calls.saved).toEqual([]);
+    expect(h.calls.deposits).toEqual([]);
+    expect(h.sendBtn.disabled).toBe(false);
+  });
+  it('neither sends nor restores into another account after cleanup', async () => {
+    const h = buildSendMessage({ activeContact: first });
+    const sent = h.sendMessage();
+    h.ac.abort();
+    await sent;
+    expect(h.calls.saved).toEqual([]);
+    expect(h.calls.deposits).toEqual([]);
+    expect(h.input.value).toBe('');
+    expect(h.drafts).toEqual({});
+  });
+  it('consumes the submitted no-reply flag without resetting the next one', async () => {
+    const h = buildSendMessage({ activeContact: first });
+    h.toggleNrn();
+    const sent = h.sendMessage();
+    expect(h.nrn()).toBe(false);
+    h.toggleNrn();
+    await sent;
+    expect(h.calls.saved).toMatchObject([{ nrn: true }]);
+    expect(h.nrn()).toBe(true);
+  });
+  it('restores the unsaved draft and flag when the quota retry also fails', async () => {
+    let attempts = 0;
+    const h = buildSendMessage({ activeContact: first, saveMessage: () => { attempts++; return false; } });
+    h.toggleNrn();
+    await h.sendMessage();
+    expect(attempts).toBe(2);
+    expect(h.input.value).toBe('hello world');
+    expect(h.nrn()).toBe(true);
+    expect(h.calls.outbox).toEqual([]);
+    expect(h.calls.deposits).toEqual([]);
+    expect(h.sendBtn.disabled).toBe(false);
+  });
+});
 
 describe('sendMessage direct-first (sliced from index.html)', () => {
   it('DC delivery and direct ACK do not await hanging franking registration or fan-out', async () => {

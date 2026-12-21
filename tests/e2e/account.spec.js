@@ -6,7 +6,7 @@
 // (per-account databases, switching, cross-account unread, Ctrl+1..9) was complete and
 // unreachable. The bar now renders for one account too; these tests keep the door open.
 import { test, expect } from '@playwright/test';
-import { createIdentity, submitSetup, openAddContact } from './helpers.mjs';
+import { createIdentity, submitSetup, openAddContact, openCommandChat } from './helpers.mjs';
 
 const ctxOpts = (ip) => ({ extraHTTPHeaders: { 'CF-Connecting-IP': ip } });
 
@@ -26,6 +26,8 @@ test('a second account is reachable, isolated, and switching back restores the f
   await addDlg.locator('button.btn-g').click();
   await expect(addDlg).toBeHidden();
   await expect(page.locator('#msg-contacts .contact:not(.self-card)')).toHaveCount(1);
+  await page.locator('#msg-contacts .contact:not(.self-card)').click();
+  await page.locator('#msg-input').fill('unfinished work draft');
 
   // Create the second account through the always-visible account tab bar.
   await page.locator('.acc-add').click();
@@ -43,6 +45,8 @@ test('a second account is reachable, isolated, and switching back restores the f
   await expect(page.locator('#msg-main')).toBeVisible();
   // The second account starts clean: its own database, so account 1's contact is absent.
   await expect(page.locator('#msg-contacts .contact:not(.self-card)')).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator('#msg-input')).toHaveValue('');
+  await expect(page.locator('#msg-input-bar')).toBeHidden();
   // ...and the tab bar now exists, because two accounts is when switching becomes meaningful.
   await expect(page.locator('#acc-tabs')).toBeVisible();
   await expect(page.locator('.acc-add')).toBeVisible();
@@ -56,6 +60,8 @@ test('a second account is reachable, isolated, and switching back restores the f
   // have damaged the first account's state (the boot sequence runs again on every switch).
   await page.locator('#acc-tabs .acc-tab, #acc-tabs > div').first().click();
   await expect(page.locator('#msg-contacts .contact:not(.self-card)')).toHaveCount(1, { timeout: 20_000 });
+  await page.locator('#msg-contacts .contact:not(.self-card)').click();
+  await expect(page.locator('#msg-input')).toHaveValue('unfinished work draft');
 
   await ctxA.close(); await ctxB.close();
 });
@@ -231,6 +237,7 @@ test('turning off /focus, switching accounts, does not leave the old account\'s 
   await expect(page.locator('#msg-main')).toBeVisible();
 
   // Enable focus mode — this is what schedules the recurring self-rescheduling timer.
+  await openCommandChat(page);
   await page.locator('#msg-input').fill('/focus 30');
   await page.locator('#msg-input').press('Enter');
   await expect.poll(() => page.evaluate(() => window.__focusTimers.size)).toBe(1);

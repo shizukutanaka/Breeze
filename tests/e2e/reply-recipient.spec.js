@@ -12,6 +12,37 @@ async function send(page, text) {
   await page.locator('#msg-input').fill(text); await page.locator('#b-msg-send').click();
 }
 
+test('a chat switch immediately isolates drafts even while a send is being verified', async ({ browser }) => {
+  const contexts = await Promise.all([231, 232, 233].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  })));
+  try {
+    const [alice, bob, carol] = await Promise.all(contexts.map(c => c.newPage()));
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob'), cp = await createIdentity(carol, 'Carol');
+    await add(alice, bp, 'Bob'); await add(alice, cp, 'Carol');
+    await add(bob, ap, 'Alice'); await row(bob, 'Alice').click();
+    const input = alice.locator('#msg-input');
+    await row(alice, 'Carol').click();
+    await input.fill('private to Carol');
+    await row(alice, 'Bob').click();
+    await expect(input).toHaveValue('');
+    await input.fill('send to Bob');
+    const switchedDraft = await row(alice, 'Carol').evaluate(contact => {
+      document.querySelector('#b-msg-send').click();
+      const composer = document.querySelector('#msg-input');
+      composer.value = 'next Bob draft';
+      contact.click();
+      return composer.value;
+    });
+    expect(switchedDraft).toBe('private to Carol');
+    await expect(bob.locator('.msg.them')).toContainText('send to Bob', { timeout: 15_000 });
+    await expect(input).toHaveValue('private to Carol');
+    await row(alice, 'Bob').click();
+    await expect(input).toHaveValue('next Bob draft');
+    expect((await readMessages(alice)).filter(m => m.mine).map(m => m.text)).toEqual(['send to Bob']);
+  } finally { for (const c of contexts) await c.close(); }
+});
+
 test('reply quotes cannot follow the composer into a different chat', async ({ browser }) => {
   test.setTimeout(90_000);
   const contexts = [];

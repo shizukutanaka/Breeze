@@ -5,21 +5,10 @@
 // actually suppress. None of those throw — they just quietly restore the pressure the
 // features exist to remove. So they are asserted in a real browser, end to end.
 import { test, expect } from '@playwright/test';
-import { createIdentity, readMessages, openAddContact } from './helpers.mjs';
+import { createIdentity, readMessages, openAddContact, openCommandChat } from './helpers.mjs';
 
 const ip = (n) => ({ extraHTTPHeaders: { 'CF-Connecting-IP': `203.0.113.${n}` } });
 
-
-// Add a contact WITHOUT opening it: unread only accrues while you are not looking at the
-// conversation, so the badge assertions need a contact that was never opened.
-async function addOnly(page, pubB64) {
-  await openAddContact(page);
-  const dialog = page.locator('dialog[open] .add-form-contact');
-  await dialog.locator('.modal-input').fill(pubB64);
-  await dialog.locator('button.btn-g').click();
-  await expect(dialog).toBeHidden();
-  await expect(page.locator('#msg-contacts .contact:not(.self-card)').first()).toBeVisible();
-}
 
 async function addAndOpen(page, pubB64) {
   await openAddContact(page);
@@ -45,7 +34,8 @@ test('a "no reply needed" message arrives in full but raises no unread badge', a
   const pubA = await createIdentity(A, 'Sender');
   const pubB = await createIdentity(B, 'Receiver');
   await addAndOpen(A, pubB);
-  await addOnly(B, pubA); // never opened -> unread can accrue
+  await addAndOpen(B, pubA);
+  await openCommandChat(B); // adding a contact opens it; move away so unread can accrue
 
   // Baseline: an ordinary message DOES raise the badge, or the test proves nothing.
   const normal = 'ordinary message ' + Date.now();
@@ -112,9 +102,10 @@ test('focus mode suppresses the alert but keeps the unread count honest', async 
   const A = await ctxA.newPage(), B = await ctxB.newPage();
   const pubA = await createIdentity(A, 'Busy');
   const pubB = await createIdentity(B, 'Caller');
-  await addOnly(A, pubB); // never opened -> an incoming message would normally alert + badge
+  await addAndOpen(A, pubB);
   await addAndOpen(B, pubA);
 
+  await openCommandChat(A);
   await runCommand(A, '/focus 60 all');
   await expect(A.locator('#focus-bar')).toBeVisible({ timeout: 10_000 });
   await expect(A.locator('#focus-bar')).toContainText(/60|59/);

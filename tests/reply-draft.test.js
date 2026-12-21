@@ -70,15 +70,23 @@ describe('reply drafts: storage', () => {
 });
 
 describe('reply drafts: wiring', () => {
-  it('stashes the outgoing reply before _clearReply() on a conversation switch', () => {
-    const switchStart = INDEX.indexOf('    if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {');
-    expect(switchStart).toBeGreaterThan(-1);
-    const slice = INDEX.slice(switchStart, INDEX.indexOf('    // v3.3: Save draft', switchStart));
-    const stashAt = slice.indexOf('_replyDrafts[activeContact.id] = _outReply;');
-    const clearAt = slice.indexOf('_clearReply();');
-    expect(stashAt).toBeGreaterThan(-1);
-    expect(clearAt).toBeGreaterThan(stashAt);
-    expect(slice).toContain('_outReply.contactId === activeContact.id');
+  it('stashes only the outgoing conversation’s reply before chat or account cleanup', () => {
+    const start = INDEX.indexOf('  function _saveComposerDraft()');
+    const end = INDEX.indexOf('  let openConversation =', start);
+    const save = new Function('activeContact', '_replyTo', '_replyDrafts', `
+      const _DOM = { get: () => ({ value: 'draft' }) }, _drafts = {};
+      function _persistDrafts() {} function _persistReplyDrafts() {}
+      ${INDEX.slice(start, end)}
+      _saveComposerDraft();
+    `);
+    const replies = {}, quote = { contactId: 'bob', msgId: 'bob:7', text: 'private quote' };
+    save({ id: 'alice' }, quote, replies);
+    expect(replies).toEqual({});
+    save({ id: 'bob' }, quote, replies);
+    expect(replies).toEqual({ bob: { msgId: 'bob:7' } });
+    expect(INDEX.slice(end, INDEX.indexOf('_clearReply();', end))).toContain('_saveComposerDraft();');
+    const cleanup = INDEX.indexOf('  function _registerMessengerCleanup()');
+    expect(INDEX.slice(cleanup, INDEX.indexOf('_ac.abort();', cleanup))).toContain('_saveComposerDraft();');
   });
 
   it('restores via re-fetch and _setReply validation, dropping stale entries', () => {

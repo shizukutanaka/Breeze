@@ -8,20 +8,22 @@ function source(name) {
 }
 const metaStart = html.indexOf('    const meta = { msgId };', html.indexOf('  async function sendMessage()'));
 const metadata = html.slice(metaStart, html.indexOf('    if (!_expiry)', metaStart));
+const consumeAt = html.indexOf('    if (reply) {', html.indexOf("throw new Error('message persistence failed')", metaStart));
+const consume = html.slice(consumeAt, html.indexOf('    if (activeContact?.id === contact.id) appendMsg', consumeAt));
 const commandStart = html.indexOf("    if (val.startsWith('/reply ')) {");
 const command = html.slice(commandStart, html.indexOf('    // v3.2: /print', commandStart));
 function harness() {
   const ac = new AbortController(), input = { value: '/reply private answer' };
   const remove = vi.fn();
   const scope = { _replyTo: null, activeContact: { id: 'bob', pubB64: 'bob-key' }, myPubB64: 'alice-key', _ac: ac,
-    window: {}, document: { querySelector: () => ({ remove }) }, correctedNow: () => 1000,
+    window: {}, document: { querySelector: () => ({ remove }) }, correctedNow: () => 1000, _replyDrafts: {}, _persistReplyDrafts: vi.fn(),
     _DOM: { get: () => input }, e: { preventDefault() {} }, clearInput: vi.fn(() => { input.value = ''; }),
     showToast: vi.fn(), t: key => key, _dbg: vi.fn(), sendMessage: vi.fn(),
     dbGetByIndex: vi.fn(async () => [{ msgId: 'bob:1', contactId: 'bob', text: 'private result', ts: 1 }]),
   };
   const methods = new Function('D', `with(D){${source('_clearReply')}${source('_setReply')}
     return { set: _setReply, clear: _clearReply,
-      take: () => { const contact = activeContact, msgId = 'outgoing'; ${metadata} return meta.replyTo; },
+      take: (reply = _replyTo || window._breezeReplyTo) => { const contact = activeContact, msgId = 'outgoing'; ${metadata} ${consume} return meta.replyTo; },
       slash: async () => { const val = _DOM.get('msg-input').value.trim(); ${command} }
     }; }`)(scope);
   return { ...methods, scope, input, ac, remove };
@@ -29,6 +31,15 @@ function harness() {
 const quote = { msgId: 'bob:1', contactId: 'bob', text: 'private result', disappearAt: 2000 };
 
 describe('reply metadata stays in its originating conversation and account', () => {
+  it('does not take or clear a newly selected reply while verifying a submission', () => {
+    const h = harness(); h.set(quote);
+    const submitted = h.scope._replyTo;
+    h.set({ ...quote, msgId: 'bob:2' });
+    h.scope._replyDrafts.bob = h.scope._replyTo;
+    expect(h.take(submitted)).toEqual({ msgId: quote.msgId, disappearAt: quote.disappearAt });
+    expect(h.scope._replyTo.msgId).toBe('bob:2');
+    expect(h.scope._replyDrafts.bob).toBe(h.scope._replyTo);
+  });
   it('keeps unchanged-recipient replies and sends only wire quote fields', () => {
     const h = harness(); expect(h.set(quote)).toBe(true);
     expect(h.take()).toEqual({ msgId: quote.msgId, disappearAt: quote.disappearAt });
@@ -62,7 +73,7 @@ describe('reply metadata stays in its originating conversation and account', () 
   it('wires selection changes, account cleanup, and all reply entry points', () => {
     expect(html).toContain("_ac.signal.addEventListener('abort', _clearReply, { once: true });");
     const switchStart = html.indexOf('    if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64)');
-    expect(html.slice(switchStart, html.indexOf('    // v3.3: Save draft', switchStart))).toContain('_clearReply();');
+    expect(html.slice(switchStart, html.indexOf('    activeContact = contact;', switchStart))).toContain('_clearReply();');
     expect(html).toContain('if (!_setReply(msg)) return;');
     expect(html).toContain('startReply(action);');
     expect(html).toContain("startReply({ ...action, text: (action.text || '').slice(0, 80) });");
