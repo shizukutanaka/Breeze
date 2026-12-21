@@ -12,6 +12,71 @@ async function send(page, text) {
   await page.locator('#msg-input').fill(text); await page.locator('#b-msg-send').click();
 }
 
+test('smart replies stay in their original chat and never replace a draft', async ({ browser }) => {
+  const contexts = await Promise.all([225, 226, 227].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  })));
+  try {
+    const [alice, bob, carol] = await Promise.all(contexts.map(c => c.newPage()));
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob'), cp = await createIdentity(carol, 'Carol');
+    await add(alice, bp, 'Bob'); await add(alice, cp, 'Carol');
+    await add(bob, ap, 'Alice'); await add(carol, ap, 'Alice');
+    await row(bob, 'Alice').click(); await row(carol, 'Alice').click();
+    const input = alice.locator('#msg-input'), bar = alice.locator('#smart-reply-bar');
+    await input.fill('Carol draft');
+    await row(alice, 'Bob').click();
+    await input.fill('Bob draft');
+    await send(bob, 'When are we meeting?');
+    const chip = bar.locator('button').first();
+    await expect(chip).toBeVisible({ timeout: 15000 });
+    const oldChip = await chip.elementHandle();
+    await row(alice, 'Carol').click();
+    await expect(input).toHaveValue('Carol draft');
+    await expect(bar).toBeHidden();
+    await oldChip.evaluate(el => el.click());
+    await expect(input).toHaveValue('Carol draft');
+    await row(alice, 'Bob').click();
+    await expect(input).toHaveValue('Bob draft');
+    await oldChip.evaluate(el => el.click());
+    await send(bob, 'How are you?');
+    await expect(chip).toBeVisible({ timeout: 15000 });
+    await alice.locator('.msg.them', { hasText: 'When are we meeting?' }).dblclick();
+    await expect(alice.locator('.reply-preview')).toContainText('When are we meeting?');
+    const answer = await chip.textContent();
+    await chip.click();
+    await expect(bob.locator('.msg.them')).toContainText(answer, { timeout: 15000 });
+    await expect(bob.locator('.msg-quote')).toHaveCount(0);
+    await expect(alice.locator('.reply-preview')).toContainText('When are we meeting?');
+    await expect(input).toHaveValue('Bob draft');
+    await row(alice, 'Carol').click();
+    await expect(input).toHaveValue('Carol draft');
+    expect((await readMessages(alice)).filter(m => m.mine).map(m => m.text)).toEqual([answer]);
+    expect(await readMessages(carol)).toEqual([]);
+  } finally { for (const c of contexts) await c.close(); }
+});
+
+test('a safety acknowledgement quotes the card without taking an unrelated draft', async ({ browser }) => {
+  const contexts = await Promise.all([223, 224].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  })));
+  try {
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob');
+    await add(alice, bp, 'Bob'); await add(bob, ap, 'Alice');
+    await row(alice, 'Bob').click(); await row(bob, 'Alice').click();
+    await alice.locator('#msg-input').fill('private draft');
+    await bob.locator('#b-msg-safety').click();
+    await bob.locator('dialog[open] .safety-actions [value="safe"]').click();
+    const ack = alice.locator('.safety-ack');
+    await expect(ack).toBeVisible({ timeout: 15000 });
+    const id = await ack.getAttribute('data-msgid');
+    await ack.click();
+    await expect(bob.locator('.msg.them')).toContainText("glad you're safe", { timeout: 15000 });
+    expect((await readMessages(bob)).find(m => !m.mine)?.replyTo?.msgId).toBe(id);
+    await expect(alice.locator('#msg-input')).toHaveValue('private draft');
+  } finally { for (const c of contexts) await c.close(); }
+});
+
 test('a chat switch immediately isolates drafts even while a send is being verified', async ({ browser }) => {
   const contexts = await Promise.all([231, 232, 233].map(ip => browser.newContext({
     serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },

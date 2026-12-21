@@ -65,23 +65,40 @@ export function summarizeMessages(messages, { t, activeContactName = '?', maxSen
   return summary.join('\n');
 }
 
-export function createSmartReplies({ DOM, config, t, getLang, getActiveContact, sendMessage } = {}) {
-  function showSmartReplies(lastMsgText) {
+export function createSmartReplies({ DOM, config, t, getLang, getActiveContact, sendReply, signal } = {}) {
+  let timer, generation = 0;
+  function clear() {
+    generation++;
+    clearTimeout(timer);
     const bar = DOM.get('smart-reply-bar');
-    if (!bar) return;
-    // Show local replies immediately (no latency)
+    bar?.classList.add('hidden');
+    bar?.replaceChildren();
+  }
+  signal?.addEventListener('abort', clear, { once: true });
+
+  function showSmartReplies(lastMsgText) {
+    if (signal?.aborted || !sendReply) return;
+    clear();
+    const contact = getActiveContact();
+    const bar = DOM.get('smart-reply-bar');
+    if (!bar || !contact?.id || contact.blocked || contact.kicked) return;
+    const { id, pubB64 } = contact, current = generation;
     const localReplies = generateSmartReplies(lastMsgText, getLang ? getLang() : 'en');
-    if (localReplies.length === 0) { bar.classList.add('hidden'); return; }
-    bar.replaceChildren();
+    if (!localReplies.length) return;
     bar.classList.remove('hidden');
     for (const r of localReplies) {
       const btn = document.createElement('button');
       btn.className = 'btn btn-o btn-sm smart-reply';
       btn.textContent = r;
-      btn.onclick = () => { DOM.get('msg-input').value = r; sendMessage(); bar.classList.add('hidden'); };
+      btn.onclick = () => {
+        if (current !== generation || signal?.aborted) return;
+        const active = getActiveContact();
+        clear();
+        if (active?.id === id && active.pubB64 === pubB64 && !active.blocked && !active.kicked) sendReply(r);
+      };
       bar.appendChild(btn);
     }
-    setTimeout(() => { bar.classList.add('hidden'); }, config.SMART_REPLY_HIDE_MS);
+    timer = setTimeout(clear, config.SMART_REPLY_HIDE_MS);
   }
 
   return {
@@ -92,5 +109,6 @@ export function createSmartReplies({ DOM, config, t, getLang, getActiveContact, 
       maxSentences,
     }),
     showSmartReplies,
+    clear,
   };
 }

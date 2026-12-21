@@ -35,6 +35,7 @@ test('delayed GPS cannot share coordinates with a newly selected chat; unchanged
       await route.fulfill({ response, json: body });
     });
     async function start() {
+      await alice.evaluate(() => { delete window.__finishLocation; });
       await alice.locator('#msg-input').fill('/location');
       await alice.locator('#msg-input').press('Enter');
       await alice.locator('dialog[open] .loc-once').click();
@@ -48,8 +49,11 @@ test('delayed GPS cannot share coordinates with a newly selected chat; unchanged
     expect(await readMessages(bob)).toEqual([]);
     expect(await readMessages(carol)).toEqual([]);
     await row(alice, 'Bob').click(); await start();
+    await alice.locator('#msg-input').fill('unfinished draft');
     await alice.evaluate(() => window.__finishLocation());
+    await expect(alice.locator('#msg-messages')).toContainText('openstreetmap.org');
     await expect(bob.locator('#msg-messages')).toContainText('openstreetmap.org', { timeout: 20000 });
+    await expect(alice.locator('#msg-input')).toHaveValue('unfinished draft');
     const messages = await readMessages(alice);
     expect(messages.filter(m => m.mine)).toHaveLength(1);
     expect(messages[0].contactId).toBe(bp.slice(0, 12));
