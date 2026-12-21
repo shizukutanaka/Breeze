@@ -4,10 +4,10 @@
 // persists per conversation next to the draft text (account-scoped, like
 // _drafts) and is restored through the same provenance validation as a
 // fresh selection (_setReply), never trusted from storage directly.
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createDraftStore } from '../src/app/drafts.js';
+import { createDraftStore, watchDraft } from '../src/app/drafts.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -21,6 +21,64 @@ function makeLocalStorage(initial = {}) {
     removeItem: (k) => store.delete(k),
   };
 }
+
+describe('active composer autosave', () => {
+  afterEach(() => vi.useRealTimers());
+  function composer() {
+    vi.useFakeTimers();
+    const ac = new AbortController(), doc = new EventTarget(), input = new EventTarget();
+    doc.defaultView = new EventTarget();
+    input.ownerDocument = doc;
+    const saved = [];
+    let id = 'bob';
+    const cancel = watchDraft({ input, signal: ac.signal, delay: 300, currentId: () => id,
+      save: () => saved.push([id, input.value]) });
+    return { ac, doc, input, saved, cancel, switchTo: next => { id = next; },
+      type: value => { input.value = value; input.dispatchEvent(new Event('input')); } };
+  }
+
+  it('coalesces keystrokes, flushes once when hidden, and clears immediately', () => {
+    const { type, doc, saved } = composer();
+    type('first'); vi.advanceTimersByTime(250);
+    type('second'); vi.advanceTimersByTime(250);
+    expect(saved).toEqual([]);
+    vi.advanceTimersByTime(50);
+    type('third');
+    doc.hidden = true;
+    doc.dispatchEvent(new Event('visibilitychange'));
+    doc.defaultView.dispatchEvent(new Event('pagehide'));
+    doc.hidden = false;
+    type('');
+    vi.runAllTimers();
+    expect(saved).toEqual([['bob', 'second'], ['bob', 'third'], ['bob', '']]);
+  });
+
+  it('never hands delayed text to another chat or a new account', () => {
+    const { type, switchTo, saved, ac, doc } = composer();
+    type('only bob');
+    switchTo('carol');
+    vi.runAllTimers();
+    type('only carol');
+    ac.abort();
+    doc.defaultView.dispatchEvent(new Event('pagehide'));
+    type('other account');
+    vi.runAllTimers();
+    expect(saved).toEqual([]);
+  });
+
+  it('skips commands and never writes a captured copy after send or deletion', () => {
+    const { type, input, doc, saved, cancel } = composer();
+    type('replaced'); type('   /lock reset');
+    doc.defaultView.dispatchEvent(new Event('pagehide'));
+    type('discarded'); cancel();
+    vi.runAllTimers();
+    expect(saved).toEqual([]);
+    type('submitted');
+    input.value = '';
+    doc.defaultView.dispatchEvent(new Event('pagehide'));
+    expect(saved).toEqual([['bob', '']]);
+  });
+});
 
 describe('reply drafts: storage', () => {
   it('migrates only reply IDs, with their text drafts, and keeps accounts isolated', () => {
@@ -61,6 +119,16 @@ describe('reply drafts: storage', () => {
     expect(loaded.replies).toEqual({});
   });
 
+  it('discards the deleted chat even if it was never opened in this tab', () => {
+    const ls = makeLocalStorage({ 'brz-drafts-A': JSON.stringify({ bob: 'remove', carol: 'keep' }),
+      'brz-reply-drafts-A': JSON.stringify({ bob: { msgId: 'bob:2' } }) });
+    const tab = createDraftStore(ls, 'A', vi.fn());
+    tab.discard('bob');
+    tab.preload([{ id: 'bob' }, { id: 'carol' }]);
+    expect(tab.texts).toEqual({ carol: 'keep' });
+    expect(tab.replies).toEqual({});
+  });
+
   it('falls back to empty on corrupt stored JSON', () => {
     const ls = makeLocalStorage({ 'brz-reply-drafts-A': '{not json' });
     const drafts = createDraftStore(ls, 'A', () => {});
@@ -74,7 +142,7 @@ describe('reply drafts: wiring', () => {
     const start = INDEX.indexOf('  function _saveComposerDraft()');
     const end = INDEX.indexOf('  let openConversation =', start);
     const save = new Function('activeContact', '_replyTo', '_replyDrafts', `
-      const _DOM = { get: () => ({ value: 'draft' }) }, _drafts = {};
+      const _DOM = { get: () => ({ value: 'draft' }) }, _drafts = {}, _cancelDraftSave = null;
       function _persistDrafts() {} function _persistReplyDrafts() {}
       ${INDEX.slice(start, end)}
       _saveComposerDraft();

@@ -259,6 +259,7 @@ export function createContactList(D) {
           for (const m of msgs) tx.objectStore('messages').delete(m.msgId);
           const tx2 = D.db.transaction('contacts', 'readwrite');
           tx2.objectStore('contacts').delete(c.id);
+          D.discardDraft?.(c.id);
           // Clean up the ratchet session key material stored in the identity store — the
           // session is no longer needed and leaving it orphaned wastes IDB space.
           D.dbDel('identity', 'sess:' + c.id).catch(() => {});

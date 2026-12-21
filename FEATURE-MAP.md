@@ -475,7 +475,7 @@
 | `dialogs.js` | ネイティブ `<dialog>` モーダル（prompt 代替） | `__breezeDialogs` |
 | `direct-ack.js` | direct-delivery ack 待機（P2P 直接配信の確認） | `__breezeDirectAck` |
 | `disappearing.js` | 消えるメッセージ（expiry-v1 認証付きコンテンツ、vault 連携削除） | `__breezeDisappearing` |
-| `drafts.js` | 会話別の下書きと返信先の保存・復元、旧形式からの移行 | `__breezeDrafts` |
+| `drafts.js` | 会話別の下書きと返信先を入力休止時・ページを離れる時に自動保存（スラッシュコマンドを除く）。連絡先の削除時に破棄。旧形式からの移行にも対応 | `__breezeDrafts` |
 | `emoji-picker.js` | 絵文字ピッカー（カテゴリ、最近使用、検索） | `__breezeEmojiPicker` |
 | `file-transfer.js` | ファイル送受信（タイムドバイナリマニフェスト） | `__breezeFiles` |
 | `group-author.js` | グループ署名トランスクリプト（BreezeGroupAuthor/v1、Ed25519） | `__breezeGroupAuthor` |

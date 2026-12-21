@@ -132,6 +132,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
      ${sliceBetween('async function _sendGroupTransport(', '// Devices of a CONTACT')}
      ${sliceBetween('async function sendMessage(', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
      return { sendMessage, retryGroupText: _sendGroupText, switchChat: c => { activeContact = c; },
+       discardDraft: () => { _pendingDraft = null; activeContact = null; },
        toggleNrn: () => { _noReplyNeeded = !_noReplyNeeded; }, nrn: () => _noReplyNeeded };`);
   const methods = fn(
     activeContact, false,
@@ -196,6 +197,17 @@ describe('composer ownership while contact verification is pending', () => {
     expect(h.calls.outbox.map(item => item.text)).toEqual(outcome === 'sent' ? ['Tomorrow works'] : []);
     expect(h.calls.saved[0]?.nrn).toBeUndefined();
   });
+  it.each([true, false])('deleting a draft during verification neither sends nor restores it (permit=%s)', async permit => {
+    const h = buildSendMessage({ activeContact: first, permit });
+    const sent = h.sendMessage();
+    h.discardDraft();
+    await sent;
+    expect(h.calls.saved).toEqual([]);
+    expect(h.drafts).toEqual({});
+    expect(h.input.value).toBe('');
+    expect(h.sendBtn.disabled).toBe(false);
+  });
+
   it('takes the lock and text synchronously and keeps the next draft through a chat switch', async () => {
     const h = buildSendMessage({ activeContact: first });
     const sent = h.sendMessage();

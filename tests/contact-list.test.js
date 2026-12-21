@@ -94,16 +94,16 @@ describe('contact-list extraction contract', () => {
     await h.rows()[0].oncontextmenu({ preventDefault() {}, clientX: 1, clientY: 2 });
     expect(c.blocked).toBe(true);
   });
-  it('keeps the original function verbatim apart from dependency qualification', () => {
+  it('pins the reviewed contact list including draft deletion, apart from dependency qualification', () => {
     const start = source.indexOf('  async function renderContacts() {');
     const end = source.indexOf('  return { renderContacts,', start);
     const body = source.slice(start, end).replace(/\bD\./g, '');
-    expect(createHash('sha256').update(body).digest('hex')).toBe('165519a76ab94ad83677c8ccce055a241fe2a8509d49d09e1041dacf7931fa18');
+    expect(createHash('sha256').update(body).digest('hex')).toBe('6aecbe3d94185135ea74882b124b413121c5200db193bd6d0d61f893e1bc737c');
   });
 
   it('creates the factory without eagerly reading closure bindings, and wires an inert absent bridge', () => {
     expect(typeof createContactList(new Proxy({}, { get() { throw Error('eager dependency read'); } })).renderContacts).toBe('function');
-    expect(html).toContain("import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };");
+    expect(html).toContain("import { createContactList } from './src/app/contact-list.js?draft=1'; window.__breezeContactList = { createContactList };");
     expect(html).toContain('const _contactList = globalThis.__breezeContactList?.createContactList({');
     expect(html).toContain('async function renderContacts() { return _contactList?.renderContacts(); }');
     expect(html).toContain('set activeContact(v) { activeContact = v; }');

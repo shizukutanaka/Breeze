@@ -98,6 +98,25 @@ function noPlaintext(snapshot, seeded, extra = []) {
   expect(snapshot.session.map(([key]) => key)).toEqual(['brz-vault-browser-v1']);
 }
 
+test('an idle composer autosaves inside the vault and survives locking without a chat switch', async ({ page }) => {
+  const seeded = await seed(page);
+  await enable(page);
+  await unlock(page);
+  const chat = page.locator('#msg-contacts .contact:not(.self-card)');
+  await chat.click();
+  const text = 'vault-private-live-composer';
+  await page.locator('#msg-input').fill(text);
+  await expect.poll(() => page.evaluate(id =>
+    JSON.parse(localStorage.getItem('brz-draft:' + JSON.stringify(['0', id])))?.text, seeded.id)).toBe(text);
+  noPlaintext(await raw(page), seeded, [text]);
+  await command(page, '/vault lock');
+  await expect(page.locator('#vault-gate')).toBeVisible();
+  noPlaintext(await raw(page), seeded, [text]);
+  await unlock(page);
+  await chat.click();
+  await expect(page.locator('#msg-input')).toHaveValue(text);
+});
+
 test('real app encrypts all raw stores, drafts and metadata; unlock restores previews/search and exports only ciphertext', async ({ page }) => {
   test.setTimeout(120_000);
   const seeded = await seed(page);
