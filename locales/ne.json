@@ -217,6 +217,7 @@
   "use1to1": "१:१ च्याटमा प्रयोग गर्नुहोस्",
   "backupBtn": "ब्याकअप सिर्जना गर्नुहोस्",
   "helpSetBackup": "ब्याकअप भण्डारण उपलब्ध हुँदा तपाइँको रिलेमा एन्क्रिप्टेड ब्याकअप सिर्जना गर्दछ। रिले केवल सिफरटेक्स्ट भण्डार गर्दछ, तर पासफ्रेज बिर्सनुको अर्थ ब्याकअप पुनर्स्थापित गर्न सकिँदैन।",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "ब्याकअप रिस्टोर गर्नुहोस्",
   "helpSetRestore": "तपाईंको गृह रिलेमा यो खाताको इन्क्रिप्टेड ब्याकअप फेला पार्छ र तपाईंले आवश्यक पासफ्रेज प्रविष्ट गरेपछि यसलाई पुनर्स्थापित गर्दछ। पुनर्स्थापनाले यस यन्त्रमा डेटा प्रतिस्थापन गर्छ, त्यसैले यसलाई सावधानीपूर्वक प्रयोग गर्नुहोस्।",
   "autoBackupLabel": "स्वचालित ब्याकअप",

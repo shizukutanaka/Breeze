@@ -217,6 +217,7 @@
   "use1to1": "1:1 чатаар ашиглах",
   "backupBtn": "Нөөцлөлт үүсгэх",
   "helpSetBackup": "Нөөц хадгалах сан байгаа үед таны реле дээр шифрлэгдсэн нөөцлөлт үүсгэнэ. Реле нь зөвхөн шифр текстийг хадгалдаг боловч нэвтрэх үгийг мартсан нь нөөцлөлтийг сэргээх боломжгүй гэсэн үг юм.",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "Нөөцлөлтийг сэргээх",
   "helpSetRestore": "Таны гэрийн реле дээрх энэ бүртгэлийн шифрлэгдсэн нөөцлөлтийг олж, шаардлагатай нэвтрэх үгийг оруулсны дараа сэргээнэ. Сэргээх нь энэ төхөөрөмж дээрх өгөгдлийг солих тул үүнийг болгоомжтой ашиглаарай.",
   "autoBackupLabel": "Автомат нөөцлөлт",

@@ -217,6 +217,7 @@
   "use1to1": "1:1 ચેટમાં ઉપયોગ કરો",
   "backupBtn": "બેકઅપ બનાવો",
   "helpSetBackup": "જ્યારે બેકઅપ સ્ટોરેજ ઉપલબ્ધ હોય ત્યારે તમારા રિલે પર એન્ક્રિપ્ટેડ બેકઅપ બનાવે છે. રિલે માત્ર સાઇફરટેક્સ્ટ સ્ટોર કરે છે, પરંતુ પાસફ્રેઝ ભૂલી જવાનો અર્થ છે કે બેકઅપ પુનઃસ્થાપિત કરી શકાતું નથી.",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "બેકઅપ પુનઃસ્થાપિત કરો",
   "helpSetRestore": "તમારા હોમ રિલે પર આ એકાઉન્ટનું એન્ક્રિપ્ટેડ બેકઅપ શોધે છે અને તમે જરૂરી પાસફ્રેઝ દાખલ કરો તે પછી તેને પુનઃસ્થાપિત કરે છે. પુનઃસ્થાપિત કરવું આ ઉપકરણ પરના ડેટાને બદલે છે, તેથી તેનો કાળજીપૂર્વક ઉપયોગ કરો.",
   "autoBackupLabel": "આપોઆપ બેકઅપ",

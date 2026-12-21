@@ -217,6 +217,7 @@
   "use1to1": "1:1 කතාබහක භාවිතා කරන්න",
   "backupBtn": "උපස්ථ සාදන්න",
   "helpSetBackup": "උපස්ථ ආචයනය පවතින විට ඔබේ රිලේ මත සංකේතාත්මක උපස්ථයක් සාදයි. රිලේ ගබඩා කරන්නේ කේතාංකය පමණි, නමුත් මුරපදය අමතක වීම යනු උපස්ථය ප්‍රතිසාධනය කළ නොහැක.",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "උපස්ථය ප්‍රතිසාධනය කරන්න",
   "helpSetRestore": "ඔබගේ නිවසේ රිලේ මත මෙම ගිණුමේ සංකේතනය කළ උපස්ථය සොයාගෙන ඔබ අවශ්‍ය මුර-වැකිකඩ ඇතුළත් කළ පසු එය ප්‍රතිසාධන කරයි. ප්‍රතිසාධනය මෙම උපාංගයේ දත්ත ප්‍රතිස්ථාපනය කරයි, එබැවින් එය ප්‍රවේශමෙන් භාවිතා කරන්න.",
   "autoBackupLabel": "ස්වයංක්‍රීය උපස්ථය",

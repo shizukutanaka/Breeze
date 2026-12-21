@@ -216,6 +216,7 @@
   "use1to1": "ໃຊ້ໃນການສົນທະນາ 1:1",
   "backupBtn": "ສ້າງສໍາຮອງຂໍ້ມູນ",
   "helpSetBackup": "ສ້າງການສໍາຮອງທີ່ເຂົ້າລະຫັດໄວ້ຢູ່ໃນ relay ຂອງທ່ານເມື່ອມີບ່ອນເກັບຂໍ້ມູນສຳຮອງ. relay ເກັບຮັກສາພຽງແຕ່ ciphertext, ແຕ່ການລືມ passphrase ຫມາຍຄວາມວ່າການສໍາຮອງຂໍ້ມູນບໍ່ສາມາດຟື້ນຟູໄດ້.",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "ຟື້ນຟູການສໍາຮອງຂໍ້ມູນ",
   "helpSetRestore": "ຊອກຫາການສຳຮອງຂໍ້ມູນທີ່ເຂົ້າລະຫັດລັບຂອງບັນຊີນີ້ຢູ່ໃນລີເລບ້ານຂອງເຈົ້າ ແລະກູ້ມັນຄືນມາ ຫຼັງຈາກທີ່ເຈົ້າໃສ່ວະລີຜ່ານທີ່ຕ້ອງການ. ການ​ກູ້​ຄືນ​ມາ​ແທນ​ທີ່​ຂໍ້​ມູນ​ໃນ​ອຸ​ປະ​ກອນ​ນີ້, ສະ​ນັ້ນ​ໃຫ້​ໃຊ້​ມັນ​ຢ່າງ​ລະ​ມັດ​ລະ​ວັງ.",
   "autoBackupLabel": "ສໍາຮອງຂໍ້ມູນອັດຕະໂນມັດ",

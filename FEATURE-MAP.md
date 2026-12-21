@@ -219,7 +219,7 @@
 
 | 機能 | UI での到達方法 | 識別子 | 備考 |
 |---|---|---|---|
-| バックアップ | 設定「バックアップ」→ backup／`/backup` | `data-action="backup"`、`src/app/backup.js`（`__breezeBackup`） | 暗号化ファイルバックアップ |
+| バックアップ | 設定「バックアップと復元」→「バックアップ作成」／「ファイルに保存」 | `data-action="backup"` / `"backup-file"`、`src/app/backup.js`（`__breezeBackup`） | 中継への保存／暗号化ファイルの保存。チャット不要 |
 | バックアップ（コマンドパネル） | `/backup` の出力パネル内のボタン | `data-action="backup-file"`（ファイルへ書き出し）/ `data-action="backup-simple"`（簡易バックアップ、条件付き表示）/ `data-action="recovery-kit"`（リカバリーキット作成） | パネルはコマンド出力として描画される |
 | キーラップの促し | nudge カード（会話内の通知カード） | `data-action="keywrap-open"`（`/keywrap` を実行）。nudge カード全般の却下は `data-action="dismiss-card"` | |
 | 復元 | 設定 → restore / restore-file、初回セットアップの復元ボタン群 | `data-action="restore"` / `"restore-file"` | |

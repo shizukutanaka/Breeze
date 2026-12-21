@@ -235,6 +235,25 @@ describe('private presence reads', () => {
 });
 
 describe('request IDB transaction', () => {
+  it.each([
+    ['new account', undefined, false, false],
+    ['legacy placeholder', { v: 1, entries: [], blocked: [] }, false, true],
+    ['pending request', { v: 1, entries: [{ pub: pub(1) }], blocked: [] }, true, false],
+    ['blocked sender', { v: 1, entries: [], blocked: [{ pub: pub(1) }] }, true, false],
+    ['additional data', { v: 1, entries: [], blocked: [], extra: true }, true, false],
+  ])('keeps only meaningful state on refresh: %s', async (_, result, write, remove) => {
+    const req = { result };
+    const store = { get: () => req, put: vi.fn(), delete: vi.fn() };
+    const tx = { objectStore: () => store };
+    const done = requestTransaction({ transaction: () => tx }, state => state.entries.length);
+    req.onsuccess();
+    tx.oncomplete();
+    expect(await done).toBe(result?.entries.length ?? 0);
+    expect(store.put).toHaveBeenCalledTimes(Number(write));
+    expect(store.delete).toHaveBeenCalledTimes(Number(remove));
+    if (remove) expect(store.delete).toHaveBeenCalledWith('requests:v1');
+  });
+
   it('rejects unsupported stored formats instead of replacing them or accepting messages', async () => {
     let tx;
     const db = { transaction: () => (tx = { objectStore: () => ({ get: () => { const req = { result: { v: 2 } }; queueMicrotask(() => req.onsuccess()); return req; } }), abort: () => queueMicrotask(() => tx.onabort()) }) };
