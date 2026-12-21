@@ -161,6 +161,57 @@ test('partial group send survives reload and retries only the missing recipient'
   } finally { await Promise.all(contexts.map(c => c.close())); }
 });
 
+test('group relay retries survive two reloads before recovery and do not resend to confirmed members', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexts = await Promise.all([224, 225, 226].map(n => browser.newContext({
+    ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block',
+  })));
+  try {
+    const [alice, bob, cara] = await Promise.all(contexts.map(c => c.newPage()));
+    await createIdentity(alice, 'Alice');
+    const link = await createGroupWithInviteLink(alice, 'Weekend');
+    await joinGroup(bob, 'Bob', link, 'Weekend');
+    await joinGroup(cara, 'Cara', link, 'Weekend');
+    const row = alice.locator('#msg-contacts .contact:not(.self-card)').filter({ hasText: 'Weekend' });
+    await row.click();
+    await waitForMemberCount(alice, 3);
+    const target = (await readGroupFromIdb(alice)).members.find(m => m.name === 'Cara');
+    const text = 'Catch the early train';
+    const bubble = alice.locator('#msg-messages .msg.me').filter({ hasText: text });
+    const send = async message => {
+      await alice.locator('#msg-input').fill(message);
+      await alice.locator('#b-msg-send').click();
+    };
+    let unavailable = true;
+    const recovered = [];
+    await alice.route('**/api/sealed/send', route => {
+      const { to, envelope } = route.request().postDataJSON();
+      if (JSON.parse(JSON.parse(envelope).payload).g) {
+        if (!unavailable) recovered.push(to);
+        else if (to === target.id) return route.fulfill({ status: 503 });
+      }
+      return route.continue();
+    });
+    await send(text);
+    await expect(bubble.locator('.msg-status.failed')).toBeVisible({ timeout: 15_000 });
+    await alice.reload();
+    await expect(alice.locator('#outbox-badge')).toHaveClass(/active/);
+    await alice.reload();
+    unavailable = false;
+    await row.click();
+    await expect(bubble.locator('.msg-status.deposited')).toBeVisible({ timeout: 15_000 });
+    await expect(alice.locator('#outbox-badge')).not.toHaveClass(/active/);
+    expect(recovered).toEqual([target.id]);
+    for (const page of [bob, cara]) await expect(page.locator('#msg-messages')).toContainText(text, { timeout: 20_000 });
+    const next = 'Platform two';
+    await send(next);
+    for (const page of [bob, cara]) {
+      await expect(page.locator('#msg-messages')).toContainText(next, { timeout: 20_000 });
+      expect((await readMessages(page)).filter(m => m.text === text)).toHaveLength(1);
+    }
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
+
 test('group polls retry one failed deposit, exchange votes and survive reload', async ({ browser }) => {
   test.setTimeout(90_000);
   const contexts = await Promise.all([211, 212].map(n => browser.newContext({

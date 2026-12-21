@@ -3,9 +3,8 @@
 // composer drafts and the retry queue's emergency localStorage copy
 // both used one shared key for every account, so account A's unsent
 // draft (same contact) surfaced in account B's composer, and A's
-// queued sends could be restored (and retried) under B. Both are now
-// account-scoped, with the legacy shared value claimed once by the
-// first account that inits (the outbox migration pattern).
+// queued sends could be restored (and retried) under B. Drafts now use
+// scoped keys; the relay queue writes only to the account's settings store.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,10 +66,10 @@ describe('multi-account isolation: drafts', () => {
 });
 
 describe('multi-account isolation: retry queue emergency copy', () => {
-  it('the beforeunload save writes the account-scoped key', () => {
-    const at = INDEX.indexOf("localStorage.setItem('brz-retry-queue-' + getActiveAccountId()");
-    expect(at, 'scoped emergency save present').toBeGreaterThan(-1);
-    expect(INDEX).not.toContain("localStorage.setItem('brz-retry-queue',");
+  it('does not write queued messages to localStorage or clear migration data on unload', () => {
+    expect(INDEX).not.toContain("localStorage.setItem('brz-retry-queue");
+    const unload = INDEX.slice(INDEX.indexOf("window.addEventListener('beforeunload'"), INDEX.indexOf('// v3.1: Pause polling'));
+    expect(unload).not.toContain('brz-retry-queue');
   });
 
   it('the restore reads scoped first, then the legacy key, and clears both', () => {
