@@ -64,7 +64,8 @@ describe('reply metadata stays in its originating conversation and account', () 
     const switchStart = html.indexOf('    if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64)');
     expect(html.slice(switchStart, html.indexOf('    // v3.3: Save draft', switchStart))).toContain('_clearReply();');
     expect(html).toContain('if (!_setReply(msg)) return;');
-    expect(html).toContain("if (!_setReply({ msgId: d.dataset.msgid,");
+    expect(html).toContain('startReply(action);');
+    expect(html).toContain("startReply({ ...action, text: (action.text || '').slice(0, 80) });");
     expect(command).toContain('if (!_setReply({ ...lastTheir,');
   });
 });
