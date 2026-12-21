@@ -16,7 +16,7 @@ async function send(page, text) {
 }
 
 async function edit(page, oldText, text) {
-  await page.locator('#msg-messages .msg', { hasText: oldText }).click({ button: 'right' });
+  await page.locator('#msg-messages .msg.me', { hasText: oldText }).click({ button: 'right' });
   await page.locator('.ctx-menu div', { hasText: /^Edit$|^編集$/ }).click();
   const dialog = page.locator('dialog[aria-labelledby]');
   await dialog.locator('.modal-input').fill(text);
@@ -28,6 +28,64 @@ async function remove(page, text) {
   await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
   await page.locator('dialog[open] [value=ok]').click();
 }
+
+test('sent replies follow edits and do not retain a deleted quote, even after reload', async ({ browser }) => {
+  test.setTimeout(100_000);
+  const ac = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.242' } });
+  const bc = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.243' } });
+  try {
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const original = 'private address', revised = 'updated address', answer = 'Thanks for the details';
+    await send(a, original);
+    await expect(b.locator('.msg.them')).toContainText(original, { timeout: 15_000 });
+    await b.locator('.msg.them').dblclick();
+    await expect(b.locator('.reply-preview')).toContainText(original);
+    await send(b, answer);
+    await expect(a.locator('.msg.them')).toContainText(answer, { timeout: 15_000 });
+    const otherTab = await bc.newPage();
+    await otherTab.goto('/');
+    await otherTab.locator('#msg-contacts .contact:not(.self-card)').click();
+    for (const page of [a, b, otherTab]) await expect(page.locator('.msg-quote')).toHaveText(original);
+    await edit(a, original, revised);
+    await expect(b.locator('.msg.them')).toContainText(revised, { timeout: 15_000 });
+    for (const page of [a, b, otherTab]) await expect(page.locator('.msg-quote')).toHaveText(revised);
+    await edit(b, answer, 'Thank you');
+    await expect(a.locator('.msg.them')).toContainText('Thank you', { timeout: 15_000 });
+    for (const page of [a, b, otherTab]) await expect(page.locator('.msg-quote')).toHaveText(revised);
+    await remove(a, revised);
+    await expect(b.locator('.msg.them')).toContainText('Message deleted', { timeout: 15_000 });
+    for (const page of [a, b, otherTab]) await expect(page.locator('.msg-quote')).toHaveText('Message deleted');
+    for (const page of [a, b]) {
+      const rows = await readMessages(page);
+      const reply = rows.find(m => m.text === 'Thank you');
+      expect(reply.replyTo).toEqual({ msgId: rows.find(m => m.deleted).msgId });
+      // Simulate an older client leaving an excerpt next to the sealed body.
+      if (page === a) await page.evaluate(({ id, original }) => new Promise((resolve, reject) => {
+        const req = indexedDB.open('breeze-messenger');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction('messages', 'readwrite');
+          const store = tx.objectStore('messages'), get = store.get(id);
+          get.onsuccess = () => {
+            const record = get.result;
+            record.replyTo.text = original;
+            store.put(record);
+          };
+          tx.onabort = () => reject(tx.error);
+          tx.oncomplete = () => { req.result.close(); resolve(); };
+        };
+      }), { id: reply.msgId, original });
+      await page.reload();
+      await page.locator('#msg-contacts .contact:not(.self-card)').click();
+      await expect(page.locator('#msg-messages')).toContainText('Thank you');
+      await expect(page.locator('.msg-quote')).toHaveText('Message deleted');
+      await expect.poll(async () => (await readMessages(page)).find(m => m.text === 'Thank you')?.replyTo,
+        { timeout: 20_000 }).toEqual(reply.replyTo);
+    }
+  } finally { await ac.close(); await bc.close(); }
+});
 
 test('chat previews follow edits and deletion of the latest message on both sides, including after reload', async ({ browser }) => {
   test.setTimeout(90_000);

@@ -1,4 +1,4 @@
-import { expired } from './disappearing.js';
+import { expired, withoutQuoteText } from './disappearing.js?quotes=1';
 
 const MARKER = 'vault:manifest';
 const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
@@ -67,7 +67,7 @@ export async function filterHistoryExpiry(db, snapshot, codec, now = Date.now())
   const gone = new Set(removed.map(r => r.msgId));
   const stalePreview = value => value?.lastDisappearAt <= now || removed.some(r => r.contactId === value?.id && r.ts === value?.lastMsgAt);
   const needsPruning = [...opened.stores].some(([name, records]) => [...records.values()].some(({ key, value }) =>
-    name === 'messages' && expired(value?.replyTo, now) || name === 'contacts' && stalePreview(value) || name === 'settings' && (
+    name === 'messages' && (expired(value?.replyTo, now) || value?.replyTo?.text !== undefined) || name === 'contacts' && stalePreview(value) || name === 'settings' && (
       key === 'retryQueue' && Array.isArray(value) && value.some(r => expired(r.payload, now)) ||
       key === 'outbox' && value && Object.values(value).some(q => Array.isArray(q) && q.some(r => expired(r.meta, now))))));
   if (!gone.size && !needsPruning) return snapshot;
@@ -79,6 +79,7 @@ export async function filterHistoryExpiry(db, snapshot, codec, now = Date.now())
       let value = record.value;
       if (name === 'messages' && gone.has(value.msgId)) { changed = true; continue; }
       if (name === 'messages' && (gone.has(value.replyTo?.msgId) || expired(value.replyTo, now))) { value = { ...value }; delete value.replyTo; changed = true; }
+      if (name === 'messages' && value.replyTo?.text !== undefined) { value = withoutQuoteText(value); changed = true; }
       if (name === 'contacts' && stalePreview(value)) { value = { ...value, lastMsg: '', lastMsgSender: '' }; changed = true; }
       if (name === 'settings' && record.key === 'retryQueue' && Array.isArray(value)) { value = value.filter(r => !expired(r.payload, now)); changed ||= value.length !== record.value.length; }
       if (name === 'settings' && record.key === 'outbox' && value && typeof value === 'object') { value = Object.fromEntries(Object.entries(value).map(([k, q]) => [k, Array.isArray(q) ? q.filter(r => !expired(r.meta, now)) : q])); changed ||= JSON.stringify(value) !== JSON.stringify(record.value); }

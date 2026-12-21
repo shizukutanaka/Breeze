@@ -76,6 +76,8 @@ test('reply quotes cannot follow the composer into a different chat', async ({ b
     await row(alice, 'Bob').click(); await alice.locator('#msg-input').fill('/reply Thanks Bob');
     await alice.locator('#msg-input').press('Enter');
     await expect(bob.locator('#msg-messages')).toContainText('Thanks Bob', { timeout: 20_000 });
-    expect((await readMessages(bob)).find(m => m.text === 'Thanks Bob').replyTo.text).toBe('Bob private medical result');
+    const messages = await readMessages(bob);
+    expect(messages.find(m => m.text === 'Thanks Bob').replyTo).toEqual({ msgId: messages.find(m => m.text === 'Bob private medical result').msgId });
+    await expect(bob.locator('.msg.them', { hasText: 'Thanks Bob' }).locator('.msg-quote')).toHaveText('Bob private medical result');
   } finally { for (const c of contexts) await c.close(); }
 });

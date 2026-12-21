@@ -1,3 +1,5 @@
+import { wireReply } from './disappearing.js?quotes=1';
+
 export function createReliableOutbox(D) {
   const flights = new Map();
   const cap = 5;
@@ -109,7 +111,7 @@ export function createAppOutbox(D) {
     async prepare(peer, item) {
       const payload = await D.encrypt(item.text, peer);
       return payload && { v: D.version, type: 'msg', payload, ts: item.ts, sender: identity.pub, name: identity.name,
-        disappearAt: item.meta?.disappearAt, replyTo: item.meta?.replyTo, nrn: item.meta?.nrn };
+        disappearAt: item.meta?.disappearAt, replyTo: wireReply(item.meta?.replyTo, D.now(), D.t), nrn: item.meta?.nrn };
     },
     async handoff(peer, item, valid) {
       const p = D.peer(peer);

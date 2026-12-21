@@ -31,7 +31,7 @@ const quote = { msgId: 'bob:1', contactId: 'bob', text: 'private result', disapp
 describe('reply metadata stays in its originating conversation and account', () => {
   it('keeps unchanged-recipient replies and sends only wire quote fields', () => {
     const h = harness(); expect(h.set(quote)).toBe(true);
-    expect(h.take()).toEqual({ msgId: quote.msgId, text: quote.text, disappearAt: quote.disappearAt });
+    expect(h.take()).toEqual({ msgId: quote.msgId, disappearAt: quote.disappearAt });
     expect(h.scope._replyTo).toBeNull(); expect(h.scope.window._breezeReplyTo).toBeNull();
   });
   it.each([
@@ -45,7 +45,7 @@ describe('reply metadata stays in its originating conversation and account', () 
   });
   it('also binds group replies, whose contacts have no public key', () => {
     const h = harness(); h.scope.activeContact = { id: 'group-a', isGroup: true };
-    h.set({ ...quote, contactId: 'group-a' }); expect(h.take()?.text).toBe(quote.text);
+    h.set({ ...quote, contactId: 'group-a' }); expect(h.take()).toEqual({ msgId: quote.msgId, disappearAt: quote.disappearAt });
     h.set({ ...quote, contactId: 'group-a' }); h.scope.activeContact.id = 'group-b'; expect(h.take()).toBeUndefined();
   });
   it('handles no reply and refuses unknown legacy global reply provenance', () => {
@@ -73,7 +73,7 @@ describe('reply metadata stays in its originating conversation and account', () 
 describe('asynchronous slash reply lookup', () => {
   it('sends an unchanged-recipient reply', async () => {
     const h = harness(); await h.slash(); expect(h.scope.sendMessage).toHaveBeenCalledOnce();
-    expect(h.input.value).toBe('private answer'); expect(h.take()?.text).toBe('private result');
+    expect(h.input.value).toBe('private answer'); expect(h.take()).toEqual({ msgId: 'bob:1' });
   });
   it.each([
     ['chat', h => { h.scope.activeContact = { id: 'carol', pubB64: 'carol-key' }; h.input.value = 'Carol draft'; }],

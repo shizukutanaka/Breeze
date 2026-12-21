@@ -18,6 +18,80 @@ function harness() {
 }
 const meta = { authenticated: true, ts: 1000, msgId: 'me:1000', disappearAt: 31000 };
 
+describe('reference-only reply quotes', () => {
+  const reply = { msgId: 'peer:1', text: 'stale snapshot' };
+  const source = { msgId: reply.msgId, contactId: 'peer', text: 'original' };
+  function chat(original) {
+    const h = harness(), elements = [];
+    Object.assign(h.D, {
+      signal: new AbortController().signal,
+      getMessage: vi.fn(async () => original),
+      safeMsgId: id => id.replace(/[^a-z0-9:]/g, ''),
+      sliceNoSplit: (text, length) => text.slice(0, length),
+      document: {
+        createElement: () => ({ dataset: {}, textContent: '', remove: vi.fn() }),
+        querySelectorAll: () => elements,
+      },
+    });
+    const bind = (ref = reply) => h.policy.bindQuote({ querySelector: () => null, prepend: el => elements.push(el) }, 'peer', ref);
+    return { ...h, elements, bind };
+  }
+  it('ignores legacy text and updates all quotes without relying on the original being rendered', async () => {
+    const h = chat(source);
+    await h.bind(); await h.bind();
+    expect(h.elements.map(el => el.textContent)).toEqual(['original', 'original']);
+    h.policy.updateQuotes({ ...source, contactId: 'foreign', text: 'unrelated' });
+    expect(h.elements[0].textContent).toBe('original');
+    h.policy.updateQuotes({ ...source, text: 'a'.repeat(90) });
+    expect(h.elements.map(el => el.textContent)).toEqual(['a'.repeat(80), 'a'.repeat(80)]);
+    h.policy.updateQuotes({ ...source, deleted: true });
+    expect(h.elements.map(el => el.textContent)).toEqual(['deleted', 'deleted']);
+  });
+  it.each([undefined, { ...source, msgId: 'wrong' }, { ...source, contactId: 'other' }, { ...source, disappearAt: 2000 }])('does not show an unavailable source: %j', async original => {
+    const h = chat(original);
+    await h.bind();
+    expect(h.elements[0]).toMatchObject({ hidden: true, textContent: '' });
+  });
+  it('ignores invalid or expired references before reading from disk', async () => {
+    const h = chat(source);
+    await h.bind({ ...reply, msgId: 'peer:1!' });
+    await h.bind({ ...reply, disappearAt: 2000 });
+    expect(h.D.getMessage).not.toHaveBeenCalled();
+  });
+  it('never overwrites a newer deletion with an in-flight read', async () => {
+    const h = chat(source), pending = h.bind();
+    h.policy.updateQuotes({ ...source, deleted: true });
+    await pending;
+    expect(h.elements[0].textContent).toBe('deleted');
+  });
+  it('resolves a late source once without reverting a subsequent deletion on duplicate delivery', async () => {
+    const h = chat(undefined);
+    await h.bind();
+    h.policy.updateQuotes(source, true);
+    expect(h.elements[0].textContent).toBe('original');
+    h.policy.updateQuotes({ ...source, deleted: true });
+    h.policy.updateQuotes(source, true);
+    expect(h.elements[0].textContent).toBe('deleted');
+  });
+  it('does not display an in-flight read after account teardown', async () => {
+    const h = chat(source), pending = h.bind();
+    h.policy.clear();
+    await pending;
+    expect(h.elements[0].textContent).toBe('');
+  });
+  it('removes the quote on source expiry even if the peer omitted the deadline', async () => {
+    const h = chat({ ...source, disappearAt: 2001 });
+    await h.bind();
+    h.time(2001); await h.policy.sweep();
+    expect(h.elements[0].remove).toHaveBeenCalledOnce();
+  });
+  it('strips legacy snapshots from backups and imports without changing the input', () => {
+    const record = { msgId: 'me:2', replyTo: reply };
+    expect(filterBackupExpiry({ messages: [record] }).messages).toEqual([{ msgId: 'me:2', replyTo: { msgId: reply.msgId } }]);
+    expect(record.replyTo.text).toBe('stale snapshot');
+  });
+});
+
 describe('expiry-v1 authenticated content', () => {
   it.each([undefined, null, {}, 'invalid', []])('ignores empty or malformed backup messages %s', messages => {
     expect(filterBackupExpiry({ messages })).toEqual({ messages: [], contacts: [] });
