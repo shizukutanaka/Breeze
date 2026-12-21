@@ -12,6 +12,74 @@ async function send(page, text) {
   await page.locator('#msg-input').fill(text); await page.locator('#b-msg-send').click();
 }
 
+test('an active reply survives a reload without switching chats; cancel and send stay cleared', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const contexts = await Promise.all([223, 224].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  })));
+  try {
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob');
+    await add(alice, bp, 'Bob'); await add(bob, ap, 'Alice');
+    await row(alice, 'Bob').click(); await row(bob, 'Alice').click();
+    const input = alice.locator('#msg-input'), quote = alice.locator('.reply-preview');
+    const reopen = async () => { await alice.reload(); await row(alice, 'Bob').click(); };
+    await send(bob, 'Leave at noon?');
+    await alice.locator('.msg.them', { hasText: 'Leave at noon?' }).dblclick({ timeout: 15000 });
+    await expect(quote).toContainText('Leave at noon?');
+    const draft = '  First line\nSecond line ';
+    await input.fill(draft);
+    await reopen();
+    await expect(input).toHaveValue(draft);
+    await expect(quote).toContainText('Leave at noon?');
+    await quote.locator('[data-action="close-reply"]').click();
+    await input.fill('A newer draft');
+    const records = () => alice.evaluate(() => Object.keys(localStorage)
+      .filter(k => k.startsWith('brz-draft:')).map(k => JSON.parse(localStorage.getItem(k))));
+    await expect.poll(records).toEqual([{ text: 'A newer draft' }]);
+    await input.fill('/help');
+    await row(alice, 'Bob').click();
+    await expect(input).toHaveValue('/help');
+    expect(await records()).toEqual([{ text: 'A newer draft' }]);
+    await input.fill('');
+    await reopen();
+    await expect(input).toHaveValue('');
+    await expect(quote).toHaveCount(0);
+    await input.fill('Confirmed');
+    await expect.poll(records).toEqual([{ text: 'Confirmed' }]);
+    await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('.msg.them')).toContainText('Confirmed', { timeout: 15000 });
+    await reopen();
+    await expect(input).toHaveValue('');
+    expect(await records()).toEqual([]);
+  } finally { for (const c of contexts) await c.close(); }
+});
+
+test('deleting the open chat never hands its draft to the next contact', async ({ page }) => {
+  await createIdentity(page, 'Alice');
+  for (const name of ['Bob', 'Carol']) {
+    const pub = await page.evaluate(async () => {
+      const keys = await crypto.subtle.generateKey('X25519', true, ['deriveBits']);
+      return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey))));
+    });
+    await add(page, pub, name);
+  }
+  const input = page.locator('#msg-input');
+  await row(page, 'Bob').click();
+  await input.fill('Only for Bob');
+  await row(page, 'Carol').click();
+  await input.fill('Only for Carol');
+  await row(page, 'Bob').click();
+  await expect(input).toHaveValue('Only for Bob');
+  await row(page, 'Bob').click({ button: 'right' });
+  await page.locator('.ctx-menu .ctx-item', { hasText: /^Delete$/ }).click();
+  await page.locator('dialog[aria-labelledby] [value="ok"]').click();
+  await expect(row(page, 'Bob')).toHaveCount(0);
+  await row(page, 'Carol').click();
+  await expect(input).toHaveValue('Only for Carol');
+  expect(await page.evaluate(() => Object.values(localStorage).join(' '))).not.toContain('Only for Bob');
+});
+
 test('two tabs keep independent drafts and quotes after switching and reloading', async ({ browser }) => {
   const contexts = await Promise.all([220, 221, 222].map(ip => browser.newContext({
     serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },

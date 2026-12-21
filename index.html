@@ -1515,8 +1515,8 @@ import { createBackupTools } from './src/app/backup.js';
 window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
-import { createContactList } from './src/app/contact-list.js'; window.__breezeContactList = { createContactList };
-import { createDraftStore } from './src/app/drafts.js'; window.__breezeDrafts = { createDraftStore };
+import { createContactList } from './src/app/contact-list.js?draft=1'; window.__breezeContactList = { createContactList };
+import { createDraftStore, watchDraft } from './src/app/drafts.js?autosave=1'; window.__breezeDrafts = { createDraftStore, watchDraft };
 import { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow } from './src/app/setup-flow.js'; window.__breezeSetupFlow = { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow };
 import * as expiryModule from './src/app/disappearing.js?quotes=1'; window.__breezeDisappearing = expiryModule;
 import { createFileTransfer } from './src/app/file-transfer.js'; window.__breezeFiles = { createFileTransfer };
@@ -8934,6 +8934,12 @@ async function initMessenger(dbName) {
   const _contactList = globalThis.__breezeContactList?.createContactList({
     signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
     cancelFile: id => { if (activeContact?.id === id) _files?.clear(); },
+    discardDraft(id) {
+      if (_ac.signal.aborted || _vault.isBlocked()) return;
+      if (activeContact?.id === id) { _cancelDraftSave?.(); clearInput(); _clearReply(); _smartReplies?.clear(); }
+      if (_pendingDraft?.[id]) _pendingDraft = null;
+      _draftStore?.discard(id);
+    },
     get _requests() { return _requests; }, get renderSelfCard() { return renderSelfCard; }, get _listTab() { return _listTab; },
     async dbGetAll(store) {
       const contacts = await dbGetAll(store);
@@ -8986,6 +8992,14 @@ async function initMessenger(dbName) {
   let _pendingDraft = null;
   function _persistDrafts(id, cleanup = false) { _draftStore?.save(id, _pendingDraft, cleanup); }
   function _persistReplyDrafts(id) { _persistDrafts(id, true); }
+  const _cancelDraftSave = globalThis.__breezeDrafts?.watchDraft({
+    input: _DOM.get('msg-input'), signal: _ac.signal, delay: MS.SEC / 3,
+    currentId: () => activeContact?.id,
+    save: () => {
+      // A wipe must not be undone by a trailing timer or pagehide.
+      if (!_vault.isBlocked() && getAccounts().some(a => a.id === _draftAccount)) _saveComposerDraft();
+    },
+  });
   window.addEventListener('breeze-before-update', () => {
     if (activeContact && !_vault.isBlocked()) _saveComposerDraft();
   }, { signal: _ac.signal });
@@ -8999,8 +9013,10 @@ async function initMessenger(dbName) {
   // always reflects the conversation open NOW, not the one open at wiring time.
   let _convPager = null;
   function _saveComposerDraft() {
-    const text = _DOM.get('msg-input')?.value?.trim();
-    if (text) _drafts[activeContact.id] = text;
+    _cancelDraftSave?.();
+    const text = _DOM.get('msg-input')?.value;
+    if (text?.trimStart().startsWith('/')) return;
+    if (text?.trim()) _drafts[activeContact.id] = text;
     else delete _drafts[activeContact.id];
     const reply = _replyTo || window._breezeReplyTo;
     if (reply?.contactId === activeContact.id) _replyDrafts[activeContact.id] = { msgId: reply.msgId };
@@ -9008,11 +9024,12 @@ async function initMessenger(dbName) {
   }
   let openConversation = async function(contact) {
     if (_ac.signal.aborted) return;
+    const _msgInput = _DOM.get('msg-input');
     if (activeContact) _saveComposerDraft();
     if (activeContact?.id !== contact.id && !_pendingDraft?.[contact.id]) _draftStore?.load(contact.id);
     if (!activeContact) {
       // Adopt text composed on the talk list only within this account.
-      const stray = _DOM.get('msg-input')?.value?.trim();
+      const stray = _msgInput.value.trimStart().startsWith('/') ? '' : _msgInput.value.trim();
       if (stray) { _drafts[contact.id] = stray; _persistDrafts(contact.id); }
     }
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
@@ -9022,10 +9039,9 @@ async function initMessenger(dbName) {
       _fileSelectionGeneration++;
       _DOM.get('msg-input-bar')?.querySelector('.file-preview')?.remove();
       const fileInput = _DOM.get('msg-file'); if (fileInput) fileInput.value = '';
+      // A same-chat refresh must not replace live input (including commands) with a stored draft.
+      _msgInput.value = _drafts[contact.id] || '';
     }
-    // Switch the draft and its recipient together, before the first await.
-    const _msgInput = _DOM.get('msg-input');
-    _msgInput.value = _drafts[contact.id] || '';
     // v3.1: Request notification permission on first conversation (contextual). A5: explain in-app first — a denied system prompt cannot be re-asked; declining leaves 'default', so Settings can still ask.
     if (!_notifRequested && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       _notifRequested = true;
@@ -9968,6 +9984,7 @@ async function initMessenger(dbName) {
   }
   function startReply(msg) {
     if (!_setReply(msg)) return;
+    _saveComposerDraft();
     _renderReplyPreview(msg.text);
     _DOM.get('msg-input').focus();
   }
@@ -10347,7 +10364,7 @@ async function initMessenger(dbName) {
     const reply = quick ? quick.reply : _replyTo || window._breezeReplyTo, nrn = !quick && _noReplyNeeded;
     let saved = false;
     const restoreDraft = () => {
-      if (quick || saved || _ac.signal.aborted || _vault.isBlocked()) return;
+      if (quick || saved || !_pendingDraft || _ac.signal.aborted || _vault.isBlocked()) return;
       if (activeContact?.id !== contact.id) {
         if (!_drafts[contact.id]) { _drafts[contact.id] = draft; _persistDrafts(contact.id); }
       } else if (activeContact.pubB64 === contact.pubB64 && !input.value) {
@@ -10364,7 +10381,7 @@ async function initMessenger(dbName) {
       if (nrn) { _noReplyNeeded = false; _updateNrnButton(); }
     }
     const permitted = await _contactVerify.permit(contact);
-    if (_ac.signal.aborted || _vault.isBlocked()) return;
+    if (_ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
     if (!permitted) { restoreDraft(); showToast(t('cvBlocked'), 'error'); return; }
     // Monotonic send timestamp: two sends in the same millisecond would otherwise share a
     // wire ts AND (below) a msgId. The +1ms bump mirrors the Worker's inbox guarantee.
@@ -10381,7 +10398,7 @@ async function initMessenger(dbName) {
     }
     if (!_expiry) throw new Error('expiry policy unavailable');
     const prepared = await _expiry.prepare(contact, text, ts);
-    if (_ac.signal.aborted || _vault.isBlocked()) return;
+    if (_ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
     Object.assign(meta, prepared.meta);
     const wireText = prepared.wire;
     // No-reply-needed is a one-shot flag: this message raises no unread count.
@@ -10796,6 +10813,7 @@ async function initMessenger(dbName) {
         ta.value = ta.value.substring(0, start) + wrap + selected + wrap + ta.value.substring(end);
         ta.selectionStart = start + wrap.length;
         ta.selectionEnd = end + wrap.length;
+        if (activeContact) _saveComposerDraft();
         return;
       }
     }
@@ -10855,6 +10873,7 @@ async function initMessenger(dbName) {
       item.onclick = () => {
         const name = item.dataset.name;
         input.value = val.replace(/@\w*$/, '@' + name + ' ');
+        if (activeContact) _saveComposerDraft();
         pk.remove();
         input.focus();
       };

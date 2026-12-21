@@ -39,7 +39,7 @@ describe('composer visibility follows the open conversation', () => {
     expect(block).toContain("_msgInput.value = _drafts[contact.id] || '';");
     expect(block).toContain('if (activeContact) _saveComposerDraft();');
     expect(block).toContain('if (!activeContact) {');
-    expect(block).toContain('const stray = _DOM.get(\'msg-input\')?.value?.trim();');
+    expect(block).toContain("const stray = _msgInput.value.trimStart().startsWith('/') ? '' : _msgInput.value.trim();");
     expect(block).toContain('if (stray) { _drafts[contact.id] = stray; _persistDrafts(contact.id); }');
   });
 });
