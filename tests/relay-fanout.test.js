@@ -38,6 +38,7 @@
 //     from the surviving relay's bundle copy after the primary's
 //     volume is destroyed.
 import { describe, it, expect, beforeEach } from 'vitest';
+import { createRelayRetryStore } from '../src/app/relay-retry.js';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -146,13 +147,12 @@ function makeFetchT(routes) {
 // carriers, the bundle builder and the X3DH initiator, sharing one
 // in-memory IDB and one settings object.
 function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs = {} }) {
-  const calls = { toasts: [], announces: [], audits: [], saveSettings: 0, closedWs: [], delivered: [], retrySaves: 0 };
+  const calls = { toasts: [], announces: [], audits: [], saveSettings: 0, closedWs: [], delivered: [] };
   const stores = { contacts: new Map(), identity: new Map(), settings: new Map() };
   const dbGet = async (store, key) => {
     const s = stores[store];
     if (!s) return null;
-    const v = s.get(key);
-    return v === undefined ? null : v;
+    return s.get(key);
   };
   const dbPut = async (store, value, key) => {
     const s = stores[store];
@@ -176,10 +176,11 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     'renderContacts', '_signalAuth', '_auditKeyHistory', '_auditKeyTransparency',
     'showKeyChangeWarning', 'genRatchetKey', '_x3dhInitiator', 'ecdhBits', 'hkdf', 'myKeys',
     '_hasEd25519', '_signingKey', '_signingPubB64', 'updateMsgStatus', 'registerBackgroundSync',
-    '_updateOutboxBadge', 'setTimeout', '_peerSealV2', '_saveRetryQueue', '_ktHeadC',
+    '_updateOutboxBadge', 'setTimeout', '_peerSealV2', 'createRelayRetryStore', '_ktHeadC',
     `const _nameTools = null, _requests = null;
-     let _retryTimer = null;
-     const _retryQueue = [];
+     const _ac = new AbortController(), _vault = { isBlocked: () => false, enabled: () => false }, navigator = {};
+     const window = { __breezeRelayRetry: { createRelayRetryStore } };
+     ${sliceBetween('const _retryQueue = [];', '// ---- Multi-device (Phase 1) ----')}
      const _isOffline = false;
      ${sliceBetween('const CAPS_X3DH_V5', 'function _negotiateGroupCaps')}
      ${sliceBetween('// ===== Relay identity pin (stage-2 step 4) =====', '// v3.6: Proactive storage quota check')}
@@ -227,7 +228,7 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     () => {},
     (fn) => { capturedTimer = fn; return 1; },
     async () => false,
-    () => { calls.retrySaves++; },
+    createRelayRetryStore,
     _ktHeadCInline,
   );
   return {

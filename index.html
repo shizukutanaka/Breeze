@@ -1533,6 +1533,8 @@ import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import { createAppOutbox } from './src/app/outbox.js';
 window.__breezeOutbox = { createAppOutbox };
+import { createRelayRetryStore } from './src/app/relay-retry.js';
+window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js';
 window.__breezeScheduledSend = { createScheduledSend };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
@@ -3358,10 +3360,6 @@ if (navigator.connection) {
     if (_effectiveType === '4g' || _networkType === 'wifi') {
       _adaptiveConfig.update(_effectiveType, false); // Force reset to defaults
       if (typeof _reconnectAllPeers === 'function') _reconnectAllPeers();
-      // Flush retry queue on network restore
-      if (typeof scheduleRetry === 'function' && typeof _retryQueue !== 'undefined' && _retryQueue.length > 0) {
-        scheduleRetry();
-      }
     } else if (_effectiveType === '3g') {
       if (typeof _reconnectAllPeers === 'function') _reconnectAllPeers();
     }
@@ -3403,14 +3401,6 @@ window.addEventListener('beforeunload', () => {
   if ((globalThis.__brzApiReady?.() ?? !!API) && typeof myId !== 'undefined' && myId) {
     if (!globalThis.__breezeMock?.enabled?.()) try { navigator.sendBeacon((globalThis.__brzApiBase?.() ?? API) + '/presence', JSON.stringify({ ids: [myId], offline: true })); } catch(e) {}
   }
-  // v3.6: Emergency save retry queue (sync — beforeunload can't await)
-  try {
-    if (typeof _retryQueue !== 'undefined' && _retryQueue.length > 0) {
-      localStorage.setItem('brz-retry-queue-' + getActiveAccountId(), JSON.stringify(_retryQueue.slice(0, 50)));
-    } else {
-      localStorage.removeItem('brz-retry-queue-' + getActiveAccountId());
-    }
-  } catch {}
 });
 // v3.1: Pause polling when tab hidden (save battery)
 document.addEventListener('visibilitychange', () => {
@@ -5414,7 +5404,7 @@ async function initMessenger(dbName) {
         return saved;
       } catch(e) { _dbg(e, 'keywrap-write'); return false; }
     }
-    return new Promise(r => { try { const tx = db.transaction(store, 'readwrite', { durability: 'relaxed' }); if (signal) { const cancel = () => { try { tx.abort(); } catch(e) { _dbg(e, 'write-abort'); } }; signal.addEventListener('abort', cancel, { once: true }); tx.oncomplete = tx.onabort = () => { signal.removeEventListener('abort', cancel); r(!signal.aborted); }; } const req = key !== undefined ? tx.objectStore(store).put(val, key) : tx.objectStore(store).put(val); req.onsuccess = () => { _notifyBackupDirty(store, key); if (!signal) r(true); }; req.onerror = (e) => {
+    return new Promise(r => { try { const tx = db.transaction(store, 'readwrite', { durability: 'relaxed' }); if (signal) { const cancel = () => { try { tx.abort(); } catch(e) { _dbg(e, 'write-abort'); } }; signal.addEventListener('abort', cancel, { once: true }); tx.oncomplete = tx.onabort = e => { signal.removeEventListener('abort', cancel); r(e.type === 'complete' && !signal.aborted); }; } const req = key !== undefined ? tx.objectStore(store).put(val, key) : tx.objectStore(store).put(val); req.onsuccess = () => { _notifyBackupDirty(store, key); if (!signal) r(true); }; req.onerror = (e) => {
       // v3.1: Handle QuotaExceededError — auto-cleanup old messages
       if (e.target?.error?.name === 'QuotaExceededError') {
         _dbg(null, 'IDB quota exceeded — cleaning old messages');
@@ -6953,27 +6943,29 @@ async function initMessenger(dbName) {
   const _retryQueue = [];
   let _retryTimer = null;
 
-  // v3.6: Persist retry queue across page reloads (prevents message loss)
-  async function _saveRetryQueue() {
-    try { await dbPut('settings', _retryQueue.length > 0 ? _retryQueue.slice(0, 50) : [], 'retryQueue'); } catch {}
-  }
+  // Keep the durable copy until the relay confirms or we transfer to dead letters.
+  const _retryStore = window.__breezeRelayRetry.createRelayRetryStore({
+    queue: _retryQueue, active: () => !_ac.signal.aborted && !_vault.isBlocked(), log: _dbg,
+    read: () => dbGet('settings', 'retryQueue'), write: items => dbPut('settings', items, 'retryQueue', _ac.signal),
+    lock: (name, work) => navigator.locks ? navigator.locks.request('breeze-retry:' + dbName + ':' + name, { signal: _ac.signal }, work) : work(),
+  });
+  const _saveRetryQueue = _retryStore.save;
   async function _loadRetryQueue() {
     try {
-      // Primary: IDB settings store
       const saved = await dbGet('settings', 'retryQueue');
-      // Fallback: localStorage (from beforeunload emergency save)
+      if (_ac.signal.aborted || _vault.isBlocked() || saved === null) return;
       const _rqAcct = typeof getActiveAccountId === 'function' ? getActiveAccountId() : '0';
-      const lsScoped = localStorage.getItem('brz-retry-queue-' + _rqAcct);
-      const lsFallback = lsScoped != null ? lsScoped : localStorage.getItem('brz-retry-queue');
-      const items = (Array.isArray(saved) && saved.length > 0) ? saved : (lsFallback ? JSON.parse(lsFallback) : []);
-      if (Array.isArray(items) && items.length > 0) {
-        for (const item of items) { if (item.to && item.payload) _retryQueue.push({ ...item, attempts: 0 }); }
-        _dbg(null, `Retry queue: restored ${_retryQueue.length} pending messages`);
-        if (_retryQueue.length > 0) scheduleRetry();
+      if (Array.isArray(saved) && saved.length) _retryStore.restore(saved);
+      else {
+        const scoped = localStorage.getItem('brz-retry-queue-' + _rqAcct);
+        const legacy = scoped ?? localStorage.getItem('brz-retry-queue');
+        if (!legacy) return;
+        const items = JSON.parse(legacy).filter(item => item?.payload?.from === myId);
+        if (!items.length) return;
+        await _retryStore.transfer(items);
+        if (scoped == null) localStorage.removeItem('brz-retry-queue');
       }
-      // Clean up both sources
-      await dbPut('settings', [], 'retryQueue');
-      localStorage.removeItem('brz-retry-queue');
+      scheduleRetry();
       localStorage.removeItem('brz-retry-queue-' + _rqAcct);
     } catch(e) { _dbg(e, 'retry-restore'); _diagBump('retryRestoreFail'); }
   }
@@ -7539,8 +7531,8 @@ async function initMessenger(dbName) {
   } }) || null;
   function _noteQuota(r) { if (r && r.quota) _quotaNotice?.note(r.quota); }
 
-  function _queueRelaySend(to, payload, sealPub, extra = {}) {
-    if (_retryQueue.length < 50) { _retryQueue.push({ to, payload, sealPub, attempts: 0, ...extra }); _saveRetryQueue(); scheduleRetry(); }
+  async function _queueRelaySend(to, payload, sealPub, extra = {}) {
+    if (_retryQueue.length < 50) { _retryQueue.push({ to, payload, sealPub, attempts: 0, ...extra }); await _saveRetryQueue(); scheduleRetry(); }
   }
 
   async function _depositCopy(entry, to, wire, payload, canSend) {
@@ -7627,7 +7619,7 @@ async function initMessenger(dbName) {
     // the envelope (sealed for v2 peers); default-only stays identical.
     if (payload && !payload.groupId && !payload.isGroupSK && Array.isArray(_settings.relays) && _settings.relays.length) payload = { ...payload, fromRelays: _myHomeWire() };
     if (canSend && (!canSend() || _isOffline)) return false;
-    if (_isOffline) { _queueRelaySend(to, payload, sealPub); registerBackgroundSync(); return; }
+    if (_isOffline) { await _queueRelaySend(to, payload, sealPub); registerBackgroundSync(); return; }
     const msgTs = payload.ts;
     // Confirmed group sends publish one aggregate status, never one success per mailbox.
     const deposited = () => { if (!(requireAck && payload.isGroupSK)) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs); };
@@ -7642,7 +7634,7 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'relay-targets'); fanTargets = []; homeCandidates = []; }
     let wire;
     try { wire = await _buildWire(to, payload, sealPub, msgTs); }
-    catch(e) { _dbg(e, 'seal-wire'); if (!canSend) _queueRelaySend(to, payload, sealPub); return; }
+    catch(e) { _dbg(e, 'seal-wire'); if (!canSend) await _queueRelaySend(to, payload, sealPub); return; }
     if (canSend) {
       let sent = false;
       for (const entry of fanTargets.length ? fanTargets : [{ url: _servingRelayUrl() }]) {
@@ -7700,8 +7692,7 @@ async function initMessenger(dbName) {
       // wire bytes, so the copies stay identical.
       if (anyAck && msgTs) deposited();
       if (owed.length) {
-        _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire), relays: owed });
-        scheduleRetry();
+        await _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire), relays: owed });
       }
       return requireAck ? anyAck : anyDeposited;
     }
@@ -7723,8 +7714,7 @@ async function initMessenger(dbName) {
           // exhausted quota. Queue the message as owed instead and
           // tell the user once why delivery is waiting.
           _quotaNotice?.note(rej);
-          _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) });
-          scheduleRetry();
+          await _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) });
           return;
         }
       }
@@ -7736,7 +7726,7 @@ async function initMessenger(dbName) {
         _noteQuota(r);
         if (r.ok && !r.withheld) { if (r.ack && msgTs) deposited(); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
       }
-      _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) }); return;
+      await _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) }); return;
     }
     // Standard relay fallback (DEPRECATED path — servers announce it via the
     // Deprecation response header and can disable it with PLAIN_PATH_DISABLED)
@@ -7765,13 +7755,12 @@ async function initMessenger(dbName) {
           // promise a retry in seconds for a window that resets in
           // hours. Queue as owed and surface the quota notice instead.
           _quotaNotice?.note(rej);
-          _queueRelaySend(to, payload, sealPub);
-          scheduleRetry();
+          await _queueRelaySend(to, payload, sealPub);
           return;
         }
         const retryAfter = (parseInt(resp.headers.get('Retry-After') || '5') || 5) * MS.SEC;
         showToast(t('toastRateLimit') + ' ' + Math.ceil(retryAfter/MS.SEC) + 's', 'info');
-        setTimeout(() => _queueRelaySend(to, payload, sealPub), retryAfter);
+        await _queueRelaySend(to, payload, sealPub, { notBefore: Date.now() + retryAfter });
         return;
       }
       throw new Error('relay-' + resp.status);
@@ -7793,52 +7782,60 @@ async function initMessenger(dbName) {
           return requireAck ? !!r.ack : true;
         }
       }
-      _queueRelaySend(to, payload, sealPub);
-      scheduleRetry();
+      await _queueRelaySend(to, payload, sealPub);
     }
   }
 
   function scheduleRetry() {
     _updateOutboxBadge();
-    if (_retryTimer || _retryQueue.length === 0) return;
+    if (_retryTimer || !_retryQueue.length || _ac.signal.aborted || _vault.isBlocked()) return;
     _retryTimer = setTimeout(async () => {
+      // Leave the head in every snapshot while network requests are pending.
+      const item = _retryQueue[0];
+      try { if (item && !_isOffline) await _retryStore.attempt(item, _retryDeposit); }
+      catch(e) { _dbg(e, 'retry-lock'); }
+      if (!_retryTimer || _ac.signal.aborted) return;
       _retryTimer = null;
-      if (_isOffline || _retryQueue.length === 0) return;
-      const item = _retryQueue.shift();
-      if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) { _saveRetryQueue(); scheduleRetry(); return; }
-      if (typeof _contactVerify !== 'undefined' && _contactVerify) { const c = await dbGet('contacts', item.to); if (c && !await _contactVerify.permit(c)) { _retryQueue.push(item); scheduleRetry(); return; } }
-      if (item.attempts >= 3) {
-        // v3.6: Dead letter queue — don't silently drop; store in IDB + notify user
-        _dbg(null, 'Retry exhausted for msg to ' + item.to + ' — moving to dead letter');
-        try {
-          const dlq = (await dbGet('settings', 'deadLetterQueue')) || [];
-          dlq.push({ to: item.to, payload: item.payload, failedAt: Date.now() });
-          await dbPut('settings', dlq.slice(-100), 'deadLetterQueue'); // Keep last 100
-        } catch(e) { _dbg(e, 'dead-letter-store'); _diagBump('deadLetterStoreFail'); }
-        showToast(t('toastDeliveryFailed'), 'error');
-        _updateOutboxBadge(); _saveRetryQueue(); return;
-      }
+      if (!_isOffline) scheduleRetry(); else _updateOutboxBadge();
+    }, 5000 * Math.pow(2, Math.min(_retryQueue[0]?.attempts || 0, 3)));
+  }
+  async function _retryDeposit(item) {
+    if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
+    if (item.notBefore > Date.now()) return false;
+    if (item.sealPub && await _deviceRevocation.allowed(item.sealPub) === false) return true;
+    if (typeof _contactVerify !== 'undefined' && _contactVerify) { const c = await dbGet('contacts', item.to); if (c && !await _contactVerify.permit(c)) return false; }
+    if (item.attempts >= 3) {
       try {
-        let previous;
-        try { previous = JSON.parse(item.wire); } catch {}
-        const wireObj = await _buildWire(item.to, item.payload, item.sealPub, item.payload.ts, previous);
-        item.wire = JSON.stringify(wireObj);
-        item.attempts++;
-        const targets = Array.isArray(item.relays) && item.relays.length ? item.relays : (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? homeRelays().slice(0, 1) : [{ url: _servingRelayUrl(), pin: '' }]);
-        let anyAck = false;
-        const still = [];
-        for (const entry of targets) {
-          const r = await _depositCopy(entry, item.to, wireObj, item.payload);
-          _noteQuota(r);
-          if (r.ok) { if (r.ack) anyAck = true; }
-          else still.push(entry);
-        }
-        if (anyAck && item.payload?.ts) updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts, undefined, { member: item.to });
-        if (still.length) { item.relays = still; _retryQueue.push(item); }
-      } catch(e) { _retryQueue.push(item); _saveRetryQueue(); }
-      _updateOutboxBadge(); _saveRetryQueue();
-      if (_retryQueue.length > 0) scheduleRetry();
-    }, 5000 * Math.pow(2, Math.min(_retryQueue[0]?.attempts || 0, 3))); // Exponential backoff: 5s, 10s, 20s, 40s
+        const dlq = await dbGet('settings', 'deadLetterQueue');
+        if (dlq === null) throw new Error('dead-letter read failed');
+        const next = [...(dlq || []), { ...item, failedAt: Date.now() }];
+        if (!await dbPut('settings', next.slice(-100), 'deadLetterQueue', _ac.signal)) throw new Error('dead-letter write failed');
+        showToast(t('toastDeliveryFailed'), 'error');
+        return true;
+      } catch(e) { _dbg(e, 'dead-letter-store'); _diagBump('deadLetterStoreFail'); }
+      return false;
+    }
+    let previous;
+    try { if (item.wire) previous = JSON.parse(item.wire); } catch(e) { _dbg(e, 'retry-wire'); }
+    const wire = await _buildWire(item.to, item.payload, item.sealPub, item.payload.ts, previous);
+    item.wire = JSON.stringify(wire);
+    const targets = Array.isArray(item.relays) && item.relays.length ? item.relays : (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? homeRelays().slice(0, 1) : [{ url: _servingRelayUrl(), pin: '' }]);
+    if (!targets.length) return false;
+    item.attempts++;
+    const still = [];
+    let anyAck = false;
+    for (const entry of targets) {
+      if (!_retryTimer || _retryQueue[0] !== item || _ac.signal.aborted) return false;
+      if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
+      const r = await _depositCopy(entry, item.to, wire, item.payload);
+      _noteQuota(r);
+      if (r.ack) anyAck = true;
+      else if (!r.withheld) still.push(entry);
+    }
+    if (_ac.signal.aborted || _retryQueue[0] !== item) return false;
+    if (anyAck && item.payload.ts) await updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts, undefined, { member: item.to });
+    if (still.length) item.relays = still;
+    return !still.length;
   }
 
   // v3.6: Outbox badge — show pending message count
@@ -8999,7 +8996,7 @@ async function initMessenger(dbName) {
   const _replyDraftsKey = 'brz-reply-drafts-' + getActiveAccountId();
   try { _replyDrafts = JSON.parse(localStorage.getItem(_replyDraftsKey) || '{}'); } catch { _replyDrafts = {}; }
   function _persistReplyDrafts() { try { localStorage.setItem(_replyDraftsKey, JSON.stringify(_replyDrafts)); } catch {} }
-  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _replyDrafts = {}; _settings = {}; _retryQueue.length = 0; _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
+  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _drafts = {}; _replyDrafts = {}; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let _fileSelectionGeneration = 0;
   // Pager for the currently open conversation, registered by openConversation:
@@ -15176,22 +15173,11 @@ async function initMessenger(dbName) {
     if (val === '/retry') {
       e.preventDefault(); clearInput();
       try {
-        const dlq = (await dbGet('settings', 'deadLetterQueue')) || [];
-        if (dlq.length === 0) { showToast(t('retryDLQEmpty'), 'info'); return; }
-        showToast(t('retryDLQ'), 'info');
-        let count = 0;
-        for (const item of dlq) {
-          if (item.to && item.payload) {
-            _retryQueue.push({ to: item.to, payload: item.payload, attempts: 0 });
-            count++;
-          }
-        }
-        await dbPut('settings', [], 'deadLetterQueue');
-        _saveRetryQueue();
-        if (count > 0) scheduleRetry();
-        showToast(t('retryDLQSuccess', count), 'success');
-        _updateOutboxBadge();
-      } catch(err) { _dbg(err, 'retry-dlq'); }
+        const count = await _retryStore.requeueFailed(() => dbGet('settings', 'deadLetterQueue'), items => dbPut('settings', items, 'deadLetterQueue', _ac.signal));
+        if (count) showToast(t('retryDLQSuccess', count), 'success');
+        else showToast(t('retryDLQEmpty'), 'info');
+      } catch(err) { _dbg(err, 'retry-dlq'); showToast(t('toastSendFail'), 'error'); }
+      finally { scheduleRetry(); }
     }
 
     // v3.3: /changelog — Version history

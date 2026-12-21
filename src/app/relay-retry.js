@@ -1,0 +1,96 @@
+// A restored relay queue can be open in multiple tabs. Serialize attempts
+// separately from short storage edits so a slow relay never blocks new saves.
+export function createRelayRetryStore({ queue, read, write, lock, active, log }) {
+  let known = new Set();
+  const same = (a, b) => a?.payload && b?.payload && a.to === b.to &&
+    a.payload.ts === b.payload.ts && a.payload.payload === b.payload.payload;
+
+  function restore(items, persisted = true) {
+    for (const item of items) {
+      if (!item?.to || !item.payload || queue.some(other => same(item, other))) continue;
+      if (!Number.isInteger(item.attempts) || item.attempts < 0) item.attempts = 0;
+      queue.push(item);
+      if (persisted) known.add(item);
+    }
+  }
+
+  // Commit only our changes; another tab may have added or finished work.
+  async function commit(changed) {
+    try {
+      return await lock('store', async () => {
+        if (!active()) return false;
+        const current = new Set(queue);
+        const removed = [...known].filter(item => !current.has(item) || item === changed);
+        const added = queue.filter(item => !known.has(item) || item === changed);
+        if (!removed.length && !added.length) return true;
+        const saved = await read();
+        if (saved !== undefined && !Array.isArray(saved)) return false;
+        const next = (saved || []).filter(item => !removed.some(r => same(item, r)));
+        for (const item of added) if (!next.some(other => same(item, other))) next.push(item);
+        if (!active() || !await write(next) || !active()) return false;
+        known = current;
+        return true;
+      });
+    } catch (e) { log(e, 'retry-save'); return false; }
+  }
+
+  // Even without Web Locks, writes from this tab must finish in order.
+  let tail = Promise.resolve();
+  function save(changed) {
+    tail = tail.then(() => commit(changed));
+    return tail;
+  }
+
+  // If persistence failed, the source still owns these entries. Don't send
+  // an in-memory copy now and then replay the original on the next load.
+  async function transfer(items) {
+    restore(items, false);
+    if (await save()) return;
+    for (const item of items) {
+      const index = queue.indexOf(item);
+      if (index !== -1 && !known.has(item)) queue.splice(index, 1);
+    }
+    throw new Error('retry transfer failed');
+  }
+
+  async function attempt(item, deposit) {
+    return lock('send', async () => {
+      if (!active() || queue[0] !== item) return;
+      let done = false, refreshed = false;
+      try {
+        await tail;
+        if (known.has(item)) {
+          const saved = await read();
+          if (!Array.isArray(saved)) return;
+          const latest = saved.find(other => same(item, other));
+          if (!latest) done = true; // Another tab already finished this copy.
+          else if (latest.attempts > item.attempts) {
+            Object.assign(item, latest);
+            refreshed = true; // Don't spend a second attempt in the same interval.
+          }
+        }
+        if (!done && !refreshed && active() && queue[0] === item) done = await deposit(item);
+      } catch (e) { log(e, 'retry-deposit'); }
+      if (!active() || queue[0] !== item) return;
+      queue.shift();
+      if (!done) queue.push(item);
+      if (!refreshed) await save(item);
+    });
+  }
+
+  // Serialize /retry with attempts that may be adding to the dead-letter list.
+  function requeueFailed(load, store) {
+    return lock('send', async () => {
+      const failed = await load();
+      if (!active() || failed === null) throw new Error('dead-letter read failed');
+      if (!failed?.length) return 0;
+      if (queue.length >= 50) throw new Error('retry queue full');
+      const batch = failed.slice(0, 50 - queue.length);
+      await transfer(batch.map(({ failedAt, ...item }) => ({ ...item, attempts: 0 })));
+      if (!active() || !await store(failed.slice(batch.length))) throw new Error('dead-letter update failed');
+      return batch.length;
+    });
+  }
+
+  return { restore, transfer, save, attempt, requeueFailed, clear() { queue.length = 0; known.clear(); } };
+}

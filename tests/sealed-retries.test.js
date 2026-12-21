@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { sealMeta, unsealMeta } from '../src/crypto/seal.js';
+import { createRelayRetryStore } from '../src/app/relay-retry.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const slice = (start, end) => html.slice(html.indexOf(start), html.indexOf(end));
@@ -23,18 +24,20 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
     if (path === '/prekey/status') return new Response(JSON.stringify({ identityKey: pub, caps: state.caps }), { status: state.status });
     const status = path === '/sealed/send' ? state.sealed : state.plain;
     if (status === 'throw') throw new Error('Offline');
-    return new Response(JSON.stringify({ ack: true }), { status });
+    return new Response(JSON.stringify({ ack: state.ack ?? true }), { status });
   });
   const seal = vi.fn((...args) => sealMeta(subtle, ...args));
   let timer;
   const deps = {
-    API: ORIGIN + '/api', MS: { MIN: 60000, HOUR: 3600000 }, CONFIG: { SEAL_V2_ENABLED: true },
+    window: { __breezeRelayRetry: { createRelayRetryStore } }, _ac: new AbortController(),
+    _vault: { isBlocked: () => false }, dbName: 'test', navigator: {},
+    API: ORIGIN + '/api', MS: { SEC: 1000, MIN: 60000, HOUR: 3600000 }, CONFIG: { SEAL_V2_ENABLED: true },
     CAPS_SEAL_V2: 'seal-v2', _settings: {}, myId: META.from, myPubB64: META.fromPub,
     postAPIRaw: post, _servingRelayUrl: () => ORIGIN, isOriginRelay: e => e.url === ORIGIN,
     _normalizeRelayUrl: url => new URL(url).origin,
     _parsePeerCaps: data => data?.caps || [], sealMeta: seal,
-    dbGet: async (store, id) => stores[store]?.get(id),
-    dbPut: async (store, value, id) => stores[store].set(id, structuredClone(value)),
+    dbGet: async (store, id) => structuredClone(stores[store]?.get(id)),
+    dbPut: vi.fn(async (store, value, id) => stores[store].set(id, structuredClone(value))),
     _deviceRevocation: { allowed: async () => null },
     _updateOutboxBadge: vi.fn(), updateMsgStatus: vi.fn(), registerBackgroundSync: vi.fn(),
     _dbg: vi.fn(), _diagBump: vi.fn(), showToast: vi.fn(), announceToSR: vi.fn(), auditLog: vi.fn(), t: s => s,
@@ -196,6 +199,171 @@ describe('deployed sealed sender retries and fallbacks', () => {
     await w._loadRetryQueue(); await w.retry();
     expect(w._retryQueue).toHaveLength(0);
     assertSealed(w.deposits()[0][1]);
+  });
+
+  it.each(['idb', 'localStorage'])('keeps restored %s entries durable until a confirmed retry', async source => {
+    const w = await world();
+    const item = { to: w.to, payload: w.payload, sealPub: w.pub, attempts: 1 };
+    if (source === 'idb') w.stores.settings.set('retryQueue', [item]);
+    else w.ls.set('brz-retry-queue-0', JSON.stringify([item]));
+    await w._loadRetryQueue();
+    expect(w.stores.settings.get('retryQueue')).toEqual([item]);
+    expect(w.ls.size).toBe(0);
+    w.state.ack = false;
+    await w.retry();
+    expect(w.updateMsgStatus).not.toHaveBeenCalled();
+    expect(w.stores.settings.get('retryQueue')).toMatchObject([{ attempts: 2 }]);
+    w.state.ack = true;
+    await w.retry();
+    expect(w.stores.settings.get('retryQueue')).toEqual([]);
+    expect(w.deposits()[1][1]).toEqual(w.deposits()[0][1]);
+    expect(w.updateMsgStatus).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the emergency copy if migration to IndexedDB fails', async () => {
+    const w = await world();
+    const saved = JSON.stringify([{ to: w.to, payload: w.payload, attempts: 1 }]);
+    w.ls.set('brz-retry-queue-0', saved);
+    w.dbPut.mockResolvedValueOnce(false);
+    await w._loadRetryQueue();
+    expect(w.ls.get('brz-retry-queue-0')).toBe(saved);
+    expect(w._retryQueue).toEqual([]);
+  });
+
+  it('leaves a legacy emergency copy for its own account', async () => {
+    const w = await world();
+    const saved = JSON.stringify([{ to: w.to, payload: { ...w.payload, from: 'other' } }]);
+    w.ls.set('brz-retry-queue', saved);
+    await w._loadRetryQueue();
+    await w.retry();
+    expect(w.ls.get('brz-retry-queue')).toBe(saved);
+    expect(w.deposits()).toEqual([]);
+  });
+
+  it('persists a rate-limited legacy fallback without sending before Retry-After', async () => {
+    const w = await world({ caps: [] });
+    w.state.sealed = 503;
+    w.state.plain = 429;
+    await w.relaySend(w.to, w.payload, w.pub);
+    expect(w.stores.settings.get('retryQueue')[0].notBefore).toBeGreaterThan(Date.now());
+    expect(w.deposits()).toHaveLength(2);
+    await w.retry();
+    expect(w.deposits()).toHaveLength(2);
+    expect(w._retryQueue[0].attempts).toBe(0);
+  });
+
+  it('does not send queued copies to a device revoked before recovery', async () => {
+    const w = await world();
+    w.setOffline(true);
+    await w.relaySend(w.to, w.payload, w.pub);
+    w._deviceRevocation.allowed = async () => false;
+    w.setOffline(false);
+    await w.retry();
+    expect(w.deposits()).toEqual([]);
+    expect(w.updateMsgStatus).not.toHaveBeenCalled();
+    expect(w.stores.settings.get('retryQueue')).toEqual([]);
+  });
+
+  it('transfers only the recoverable batch, after saving it with fresh attempts', async () => {
+    const queue = [], read = vi.fn(async () => []), write = vi.fn(async () => true);
+    const retry = createRelayRetryStore({ queue, read, write, active: () => true, lock: (_, fn) => fn(), log: vi.fn() });
+    const failed = Array.from({ length: 51 }, (_, ts) => ({ to: 'recipient', payload: { ts }, attempts: 3, failedAt: 123 }));
+    const store = vi.fn(async () => true);
+    write.mockResolvedValueOnce(false);
+    await expect(retry.requeueFailed(async () => failed, store)).rejects.toThrow();
+    expect(store).not.toHaveBeenCalled();
+    expect(queue).toEqual([]);
+    expect(await retry.requeueFailed(async () => failed, store)).toBe(50);
+    expect(store).toHaveBeenCalledWith(failed.slice(50));
+    expect(write.mock.calls[1][0]).toEqual(queue);
+    expect(queue[0]).toEqual({ to: 'recipient', payload: { ts: 0 }, attempts: 0 });
+  });
+
+  it('merges another tab’s new work without replaying an already confirmed copy', async () => {
+    const first = await world(), second = await world();
+    second.stores.settings = first.stores.settings;
+    first.setOffline(true);
+    await first.relaySend(first.to, first.payload, first.pub);
+    await second._loadRetryQueue();
+    second.setOffline(true);
+    await second.relaySend(second.to, second.payload, second.pub);
+    first.setOffline(false);
+    await first.retry();
+    expect(first.stores.settings.get('retryQueue')).toMatchObject([{ to: second.to }]);
+    second.setOffline(false);
+    await second.retry();
+    expect(second.deposits()).toHaveLength(0);
+    await second.retry();
+    expect(second.deposits().map(([, body]) => body.to)).toEqual([second.to]);
+    expect(first.stores.settings.get('retryQueue')).toEqual([]);
+  });
+
+  it('does not spend another retry when a second tab has just attempted the same deposit', async () => {
+    const first = await world(), second = await world();
+    second.stores.settings = first.stores.settings;
+    first.state.sealed = 503;
+    await first.relaySend(first.to, first.payload, first.pub);
+    await second._loadRetryQueue();
+    await first.retry();
+    await second.retry();
+    expect(second.deposits()).toHaveLength(0);
+    expect(second._retryQueue[0].attempts).toBe(1);
+    await second.retry();
+    expect(second.deposits()[0][1]).toEqual(first.deposits()[0][1]);
+    await first.retry();
+    expect(first._retryQueue).toEqual([]);
+  });
+
+  it('does not start a pending deposit after switching accounts', async () => {
+    const w = await world();
+    w.setOffline(true);
+    await w.relaySend(w.to, w.payload, w.pub);
+    w.setOffline(false);
+    w._ac.abort();
+    await w.retry();
+    expect(w.deposits()).toEqual([]);
+    expect(w.stores.settings.get('retryQueue')).toMatchObject([{ to: w.to }]);
+  });
+
+  it('continues after exhausting one recipient and retains it if dead-letter storage fails', async () => {
+    const w = await world();
+    const exhausted = { to: w.to, payload: w.payload, sealPub: w.pub, attempts: 3, relays: [{ url: OTHER }] };
+    const next = { to: w.to, payload: { ...w.payload, ts: w.payload.ts + 1 }, attempts: 0 };
+    w.enqueue(exhausted);
+    w.enqueue(next);
+    w.dbPut.mockResolvedValueOnce(false);
+    await w.retry();
+    expect(w.stores.settings.get('retryQueue')).toEqual([next, exhausted]);
+    await w.retry();
+    expect(w.deposits()[0][1].to).toBe(w.to);
+    await w.retry();
+    expect(w.stores.settings.get('deadLetterQueue')).toMatchObject([exhausted]);
+    expect(w.stores.settings.get('retryQueue')).toEqual([]);
+    w.enqueue({ ...exhausted });
+    w.enqueue({ ...next });
+    await w.retry();
+    await w.retry();
+    expect(w.deposits()).toHaveLength(2);
+  });
+
+  it('keeps a pending deposit in snapshots and prevents a second timer during the request', async () => {
+    const w = await world();
+    const pending = Promise.withResolvers();
+    w.seal.mockImplementationOnce(() => pending.promise);
+    const first = { to: w.to, payload: w.payload, sealPub: w.pub, attempts: 0 };
+    w.enqueue(first);
+    const flight = w.retry();
+    await vi.waitFor(() => expect(w.seal).toHaveBeenCalledOnce());
+    const newer = { ...w.payload, ts: w.payload.ts + 1 };
+    w.setOffline(true);
+    await w.relaySend(w.to, newer, w.pub);
+    w.setOffline(false);
+    expect(w.stores.settings.get('retryQueue')).toMatchObject([first, { payload: newer }]);
+    await w.retry();
+    expect(w.deposits()).toHaveLength(0);
+    pending.resolve(null);
+    await flight;
+    expect(w._retryQueue.map(item => item.payload.ts)).toEqual([newer.ts, first.payload.ts]);
   });
 
   it.each(['legacy', 'corrupt'])('reseals %s persisted fan-out wires and owes only unsuccessful relays', async kind => {

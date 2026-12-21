@@ -500,6 +500,7 @@
 | `message-requests.js` | メッセージリクエスト（未知の送信者の受信箱） | `__breezeRequests` |
 | `mesh-relay.js` | メッシュ中継の保持キュー（同意・上限・任意の永続化） | `__breezeMeshRelay` |
 | `outbox.js` | 送信 outbox の信頼性層（再試行・指数バックオフ・期限切れ処理） | `__breezeOutbox` |
+| `relay-retry.js` | 中継の再送待ちをアカウントごとに保存し、再読み込みや複数タブをまたいで再試行 | `__breezeRelayRetry` |
 | `scheduled-send.js` | 予約送信の実行層（永続化・タイマー・身元変更での停止） | `__breezeScheduledSend` |
 | `mock.js` | モック/ショールームモード（完全ローカルの疑似リレー） | `__breezeMock` |
 | `modal-a11y.js` | オーバーレイモーダルのアクセシビリティ（フォーカストラップ等） | なし（`installModalA11y()` を直接呼ぶ） |

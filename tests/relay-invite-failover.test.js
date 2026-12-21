@@ -154,6 +154,7 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     `const _nameTools = null;
      let _retryTimer = null;
      const _retryQueue = [];
+     const _ac = new AbortController(), _vault = { isBlocked: () => false, enabled: () => false };
      const _isOffline = false;
      ${sliceBetween('const CAPS_X3DH_V5', 'const CAPS_GROUP_V5')}
      ${sliceBetween('// ===== Relay identity pin (stage-2 step 4) =====', '// v3.6: Proactive storage quota check')}
