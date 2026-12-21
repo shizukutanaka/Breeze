@@ -1509,7 +1509,7 @@ import { CAPS_SAFETY as _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayloa
 window.__breezeSafety = { CAPS_SAFETY: _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload };
 import * as groupPolls from './src/app/group-polls.js'; window.__breezeGroupPolls = groupPolls;
 import { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX } from './src/app/group-file.js'; window.__breezeGroupFile = { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX };
-import { planLiveTargets, createGroupLive } from './src/app/group-live.js'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
+import { planLiveTargets, createGroupLive } from './src/app/group-live.js?mutations=1'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
 import { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields } from './src/app/group-author.js'; window.__breezeGroupAuthor = { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields };
 import { createBackupTools } from './src/app/backup.js';
 window.__breezeBackup = { createBackupTools };
@@ -1531,7 +1531,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?mutations=3'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?mutations=4'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js';
@@ -7271,7 +7271,7 @@ async function initMessenger(dbName) {
   // per-peer, so nothing serialises them but the old sequential `await` in the loop — which
   // made fan-out latency linear in device count (an account with 3 devices paid three
   // round-trips before the last one saw the message). Now it costs one.
-  async function _fanOut(snapContact, plaintext, ts, peerExtra, selfExtra, canSend) {
+  async function _fanOut(snapContact, plaintext, ts, peerExtra, selfExtra, canSend, mutation) {
     try {
       if (!snapContact?.pubB64 || !plaintext) return;
       const acct = await dbGet('identity', 'account').catch(() => null);
@@ -7281,7 +7281,7 @@ async function initMessenger(dbName) {
         const enc = await encryptFor(plaintext, devPub);
         if (!enc || canSend && !canSend()) return;
         await relaySend(devPub.slice(0, 12), { to: devPub.slice(0, 12), from: myId,
-          fromPub: myPubB64, fromName: myName, payload: enc, ts, ...extra }, devPub, hint, false, canSend);
+          fromPub: myPubB64, fromName: myName, payload: enc, ts, ...extra }, devPub, hint, false, canSend, mutation);
       };
       await Promise.all([
         // The contact's OTHER devices (registry-verified; the primary was already sent to).
@@ -7614,8 +7614,9 @@ async function initMessenger(dbName) {
     }
   }
 
-  async function relaySend(to, payload, sealPub, contactHint, requireAck = false, canSend, edit) {
+  async function relaySend(to, payload, sealPub, contactHint, requireAck = false, canSend, mutation) {
     // The edit revision is local retry state, not part of the relay envelope.
+    const edit = mutation?.editId ? mutation : undefined;
     const enqueue = extra => _queueRelaySend(to, payload, sealPub, edit ? { ...extra, edit } : extra);
     if (canSend && !canSend()) return false;
     if (globalThis.__breezeDisappearing?.expired(payload, correctedNow())) return;
@@ -7703,15 +7704,17 @@ async function initMessenger(dbName) {
       }
       return requireAck ? anyAck : anyDeposited;
     }
+    const confirmOrigin = async resp => {
+      const ack = await window.__breezeOutbox.hasDepositAck(resp);
+      if (ack && msgTs) deposited();
+      if (!ack && mutation) await enqueue({ wire: JSON.stringify(wire) });
+      return ack;
+    };
     // Sealed Sender (preferred — and with v2, actually sealed: see sealMeta above).
     // Every relay receives the identical capability-gated wire bytes.
     try {
       const resp = await postAPIRaw('/sealed/send', { to, envelope: JSON.stringify(wire) });
-      if (resp.ok) {
-        const ack = await window.__breezeOutbox.hasDepositAck(resp);
-        if (ack && msgTs) deposited();
-        return ack;
-      }
+      if (resp.ok) return confirmOrigin(resp);
       if (resp.status === 429) {
         const d = await resp.json().catch(() => ({}));
         const rej = _classifyRejection(d);
@@ -7743,11 +7746,7 @@ async function initMessenger(dbName) {
         window._plainDepLogged = 1;
         _dbg(null, 'relay: server marks the plain path deprecated (sealed-only migration in progress)');
       }
-      if (resp.ok) {
-        const ack = await window.__breezeOutbox.hasDepositAck(resp);
-        if (ack && msgTs) deposited();
-        return ack;
-      }
+      if (resp.ok) return confirmOrigin(resp);
       if (resp.status === 410) {
         // Plain path disabled server-side. The sealed attempt above already
         // failed, so fall through to the retry queue below — it retries sealed
@@ -7807,7 +7806,7 @@ async function initMessenger(dbName) {
     }, 5000 * Math.pow(2, Math.min(_retryQueue[0]?.attempts || 0, 3)));
   }
   async function _retryDeposit(item) {
-    if (item.edit && !await globalThis.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
+    if (item.edit && !await window.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
     if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
     if (item.notBefore > Date.now()) return false;
     if (item.sealPub && await _deviceRevocation.allowed(item.sealPub) === false) return true;
@@ -7834,7 +7833,7 @@ async function initMessenger(dbName) {
     let anyAck = false;
     for (const entry of targets) {
       if (!_retryTimer || _retryQueue[0] !== item || _ac.signal.aborted) return false;
-      if (item.edit && !await globalThis.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
+      if (item.edit && !await window.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
       if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
       const r = await _depositCopy(entry, item.to, wire, item.payload);
       _noteQuota(r);
@@ -10148,6 +10147,8 @@ async function initMessenger(dbName) {
     if (!await _contactVerify.permit(contact)) return false;
     const signalPayload = JSON.stringify(data);
     const reaction = data.type === 'reaction';
+    const mutation = reaction ? undefined : data.type === 'delete' ? { type: 'delete' }
+      : { msgId: data.msgId, contactId: contact.id, editId };
     // Keep the original timestamp inside the edit, not on the new delivery envelope.
     const ts = Math.max(correctedNow(), _lastSendTs + 1);
     _lastSendTs = ts;
@@ -10161,8 +10162,8 @@ async function initMessenger(dbName) {
           if (reaction && peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(signalPayload);
           const encrypted = await encryptFor(signalPayload, member.pubB64);
           if (!encrypted || !await relaySend(member.id, { to: member.id, from: myId, fromPub: myPubB64,
-            fromName: myName, payload: encrypted, ...fields }, member.pubB64, undefined, true)) confirmed = false;
-          await _groupLive?.depositEncrypted(member, signalPayload, fields).catch(e => _dbg(e, 'group-signal-dev'));
+            fromName: myName, payload: encrypted, ...fields }, member.pubB64, undefined, true, undefined, mutation)) confirmed = false;
+          await _groupLive?.depositEncrypted(member, signalPayload, fields, mutation).catch(e => _dbg(e, 'group-signal-dev'));
         } catch(e) { _dbg(e, 'group-signal'); confirmed = false; }
       }
       return confirmed;
@@ -10184,11 +10185,10 @@ async function initMessenger(dbName) {
     if (!confirmed) {
       const acct = await dbGet('identity', 'account').catch(() => null);
       const acctRoot = (acct?.root && acct.root !== myPubB64) ? acct.root : undefined;
-      const edit = data.type === 'edit' && editId ? { msgId: data.msgId, editId } : undefined;
       confirmed = await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64,
-        fromName: myName, payload, ts, isSignal: true, acctRoot }, pub, undefined, true, undefined, edit);
+        fromName: myName, payload, ts, isSignal: true, acctRoot }, pub, undefined, true, undefined, mutation);
     }
-    _fanOut(contact, signalPayload, ts, { isSignal: true }, { isSignal: true });
+    _fanOut(contact, signalPayload, ts, { isSignal: true }, { isSignal: true }, undefined, mutation);
     return confirmed;
   }
 
@@ -11645,7 +11645,7 @@ async function initMessenger(dbName) {
           const stored = await dbGet('messages', smId);
           if (!stored || stored.deleted) return;
           if (signal.type === 'edit' && typeof signal.text === 'string') {
-            stored.text = signal.text.slice(0, 65536); stored.edited = true;
+            stored.text = signal.text.slice(0, 65536); stored.edited = true; stored.editId = genMsgId();
             if (await dbPut('messages', stored)) paintMessageChange(stored);
           } else if (signal.type === 'delete') {
             stored.deleted = true; stored.text = '';

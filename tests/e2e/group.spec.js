@@ -4,7 +4,7 @@
 // screen, contact click, compose, send). Exercises createGroup/createGroupInviteLink/
 // processJoinToken/startGroupMemberPoll/encryptGroupMsg/distributeSenderKey end to end.
 import { test, expect } from '@playwright/test';
-import { createIdentity, openAddContact, readMessages } from './helpers.mjs';
+import { createIdentity, editMessage, openAddContact, readMessages, readSetting } from './helpers.mjs';
 import { createHash } from 'node:crypto';
 
 // Distinct synthetic CF-Connecting-IP per context — see messaging.spec.js for why: without
@@ -58,6 +58,48 @@ async function waitForMemberCount(page, n) {
     expect(group?.members?.length || 0).toBeGreaterThanOrEqual(n);
   }).toPass({ timeout: 20_000, intervals: [1000] });
 }
+
+test('group edit retries use the latest revision after reload, not the member mailbox as the chat', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexts = await Promise.all([203, 204].map(n => browser.newContext({
+    ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block',
+  })));
+  try {
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    await createIdentity(alice, 'Alice');
+    const link = await createGroupWithInviteLink(alice, 'Plans');
+    await joinGroup(bob, 'Bob', link, 'Plans');
+    const group = alice.locator('#msg-contacts .contact:not(.self-card)').filter({ hasText: 'Plans' });
+    await group.click();
+    await waitForMemberCount(alice, 2);
+    await alice.locator('#msg-input').fill('Meet at noon');
+    await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('#msg-messages')).toContainText('Meet at noon', { timeout: 15_000 });
+    const retries = [];
+    let recovered = false;
+    await alice.route('**/api/sealed/send', route => {
+      if (!recovered) return route.fulfill({ json: { ok: true, dedup: true } });
+      retries.push(route.request().postDataJSON().envelope);
+      return route.continue();
+    });
+    const pending = async () => (await readSetting(alice, 'retryQueue') || []).filter(item => item.edit);
+    await editMessage(alice, 'Meet at noon', 'Meet at one');
+    await expect.poll(async () => (await pending()).length).toBe(1);
+    await editMessage(alice, 'Meet at one', 'Meet at two');
+    await expect(alice.locator('#msg-messages')).toContainText('Meet at two');
+    const latest = (await readMessages(alice)).find(m => m.text === 'Meet at two');
+    const queued = async () => (await pending()).find(item => item.edit.editId === latest.editId);
+    await expect.poll(queued).toBeTruthy();
+    const expected = (await queued()).wire;
+    await alice.reload();
+    await group.click();
+    recovered = true;
+    await expect(bob.locator('#msg-messages')).toContainText('Meet at two', { timeout: 35_000 });
+    await expect.poll(pending).toEqual([]);
+    expect(retries).toEqual([expected]);
+    expect((await readMessages(bob)).filter(m => m.msgId === latest.msgId)).toMatchObject([{ text: 'Meet at two' }]);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
 
 test('unconfirmed group text retries after reload and key redistribution without duplicating the message', async ({ browser }) => {
   test.setTimeout(90_000);

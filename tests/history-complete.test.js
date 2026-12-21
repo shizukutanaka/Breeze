@@ -94,10 +94,10 @@ describe('complete linked history transfers', () => {
 describe('history result UI', () => {
   it.each([[true, true], [1796614723307, true], [false, false], [undefined, false], ['false', false], [-1, false], [0, false]])('recognizes the relay deposit ack format (%s)', async (ack, accepted) => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-    const start = html.indexOf('      if (resp.ok) {', html.indexOf("const resp = await postAPIRaw('/sealed/send',", html.indexOf('async function relaySend(')));
-    const end = html.indexOf('      if (resp.status === 429)', start);
+    const start = html.indexOf('    const confirmOrigin =', html.indexOf('async function relaySend('));
+    const end = html.indexOf('    // Sealed Sender', start);
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-    const deposit = new AsyncFunction('resp', 'msgTs', 'deposited', 'window', html.slice(start, end));
+    const deposit = new AsyncFunction('resp', 'msgTs', 'deposited', 'window', 'mutation', html.slice(start, end) + 'return confirmOrigin(resp);');
     const deposited = vi.fn();
     expect(await deposit(Response.json({ ack }), 1000, deposited, { __breezeOutbox: outbox })).toBe(accepted);
     expect(deposited).toHaveBeenCalledTimes(accepted ? 1 : 0);

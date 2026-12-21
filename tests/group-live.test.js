@@ -68,8 +68,8 @@ function harness({ devices = {}, ownDevices = [], secondary = false, epoch = 7 }
     myRootPub: () => B.pubB64,
     myId: () => (secondary ? DEV_B1 : B.pubB64).slice(0, 12),
     myName: () => 'Me',
-    relaySend: async (to, payload, sealPub, hint, requireAck) => {
-      deposits.push({ to, payload, sealPub, requireAck });
+    relaySend: async (to, payload, sealPub, hint, requireAck, canSend, mutation) => {
+      deposits.push({ to, payload, sealPub, requireAck, mutation });
       return !state.unconfirmed.has(sealPub);
     },
     encryptFor: async (text, pub) => 'ENC[' + pub + '](' + text + ')',
@@ -186,16 +186,19 @@ describe('depositEncrypted — per-device ciphertexts for signals and kick notic
     expect(deposits).toHaveLength(1);
     expect(deposits[0].payload.isGroupKick).toBe(true);
     expect(deposits[0].payload.payload).toBe('ENC[' + DEV_A1 + ']({"type":"group_kick"})');
-    await live.depositEncrypted(A, 'SIG', { ts: 99, isSignal: true, groupId: 'g1' });
+    const revision = { contactId: 'g1', msgId: 'm1', editId: 'revision' };
+    await live.depositEncrypted(A, 'SIG', { ts: 99, isSignal: true, groupId: 'g1' }, revision);
     expect(deposits[1].payload.ts).toBe(99);
+    expect(deposits[1].mutation).toEqual(revision);
+    expect(deposits[1].payload).not.toHaveProperty('editId');
   });
 });
 
 describe('wave 10 wiring', () => {
   it('index.html imports the module and builds the factory once', () => {
-    expect(html).toContain("from './src/app/group-live.js'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };");
+    expect(html).toContain("from './src/app/group-live.js?mutations=1'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };");
     expect(html).toContain('globalThis.__breezeGroupLive?.createGroupLive({');
-    expect(sw).toContain("'/src/app/group-live.js'");
+    expect(sw).toContain("'/src/app/group-live.js?mutations=1'");
   });
 
   it('the shared group transport deposits device copies and distributes keys to devices', () => {
@@ -210,7 +213,7 @@ describe('wave 10 wiring', () => {
 
   it('signals and kick notices fan out to devices too', () => {
     expect(html).toContain('const fields = { ts, isSignal: true, groupId: contact.id }');
-    expect(html).toContain('_groupLive?.depositEncrypted(member, signalPayload, fields)');
+    expect(html).toContain('_groupLive?.depositEncrypted(member, signalPayload, fields, mutation)');
     expect(html).toContain("_groupLive?.depositEncrypted(m, JSON.stringify({ type: 'group_kick', groupId, kickedId, epoch }), { isGroupKick: true })");
   });
 
