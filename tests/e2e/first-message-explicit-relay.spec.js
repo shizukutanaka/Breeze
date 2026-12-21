@@ -50,6 +50,9 @@ test('distribution build: server gate -> add own relay -> pair -> first message 
     extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.212' },
   });
   try {
+    for (const context of [aliceCtx, bobCtx]) {
+      await context.grantPermissions(['notifications'], { origin: releaseServer.url });
+    }
     const alice = await aliceCtx.newPage();
     const bob = await bobCtx.newPage();
     await seedConsent(alice);
