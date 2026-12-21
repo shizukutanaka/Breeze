@@ -239,7 +239,7 @@ describe('deployed rendezvous wiring and relay preservation', () => {
     expect(relay).toContain('contact.sigPub !== wrapper.sigPub');
     expect(relay).toContain('verifySignature(wrapper.sdp, wrapper.sig, wrapper.sigPub)');
     const untouched = html.slice(end, html.indexOf('  // ===== Presence heartbeat', end)) + '  // ===== Presence heartbeat (v3.3: adaptive — slower in background) =====\n';
-    expect(createHash('sha256').update(untouched).digest('hex')).toBe('50691f2a2b556184898f939ef29a29a2879f784b46906d419c03953e66f78eaf'); // Includes the bounded early ICE queue and signing-pin invalidation.
+    expect(createHash('sha256').update(untouched).digest('hex')).toBe('e4cf4f29605d8523accedb74c3c91eeb69d616aeda6d4f11d8da9e03c3ed0bf1'); // Includes typing deduplication and pinning against the current contact.
   });
   it('runs actual connectPeer setup with no API and never trickles / starts polling in manual mode', async () => {
     vi.useFakeTimers();

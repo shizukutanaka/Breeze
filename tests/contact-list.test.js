@@ -45,6 +45,45 @@ function harness(contacts = []) {
   return { D, nodes, render: createContactList(D).renderContacts, rows: () => nodes.get('msg-contacts').querySelectorAll('.contact') };
 }
 
+describe('chat preview updates', () => {
+  function update(contact, message, write = true) {
+    const { D } = harness();
+    const request = { result: contact }, put = vi.fn();
+    const tx = { objectStore: () => ({ get: () => request, put }) };
+    Object.assign(D, {
+      db: { transaction: () => tx }, signal: new AbortController().signal,
+      activeContact: { ...contact }, dirty: vi.fn(), refresh: vi.fn(),
+      sliceNoSplit: (s, n) => s.slice(0, n),
+    });
+    createContactList(D).messageChanged(message, write);
+    request.onsuccess();
+    tx.oncomplete({ type: 'complete' });
+    return { D, put };
+  }
+  const record = { contactId: 'g', msgId: 'a:10', ts: 10, senderName: 'Alice', text: 'new'.repeat(20) };
+  const group = { id: 'g', isGroup: true, unread: 3, lastMsgAt: 10, lastMsg: 'before' };
+
+  it('keeps the group sender, unread state and expiry for an edit on a legacy preview', () => {
+    const contact = { ...group, lastDisappearAt: Date.now() + 60_000 };
+    const { D, put } = update(contact, record);
+    expect(put).toHaveBeenCalledWith(expect.objectContaining({ ...contact, lastMsg: 'new'.repeat(10), lastMsgSender: 'Alice' }));
+    expect(D.activeContact.lastMsg).toBe('new'.repeat(10));
+    expect(D.dirty).toHaveBeenCalledWith('contacts');
+  });
+  it.each([{ lastMsgAt: 11 }, { lastMsgRef: { id: 'b:10', ts: 10 } }, { lastDisappearAt: 1 }])(
+    'does not replace a different or expired preview: %j', fields => {
+      const { D, put } = update({ ...group, ...fields }, { ...record, deleted: true });
+      expect(put).not.toHaveBeenCalled();
+      expect(D.activeContact.lastMsg).toBe('before');
+    });
+  it('refreshes another tab without writing the deletion twice', () => {
+    const { D, put } = update(group, { ...record, deleted: true }, false);
+    expect(D.activeContact).toMatchObject({ lastMsg: 'deleted', lastMsgSender: '' });
+    expect(D.refresh).toHaveBeenCalledOnce();
+    expect(put).not.toHaveBeenCalled();
+  });
+});
+
 describe('contact-list extraction contract', () => {
   it('cancels a pending file before persisting a block even when the active contact is a separate object', async () => {
     const c = { id: 'f', pubB64: 'pub', name: 'Friend' }, h = harness([c]);
@@ -57,7 +96,7 @@ describe('contact-list extraction contract', () => {
   });
   it('keeps the original function verbatim apart from dependency qualification', () => {
     const start = source.indexOf('  async function renderContacts() {');
-    const end = source.indexOf('  return { renderContacts };', start);
+    const end = source.indexOf('  return { renderContacts,', start);
     const body = source.slice(start, end).replace(/\bD\./g, '');
     expect(createHash('sha256').update(body).digest('hex')).toBe('165519a76ab94ad83677c8ccce055a241fe2a8509d49d09e1041dacf7931fa18');
   });

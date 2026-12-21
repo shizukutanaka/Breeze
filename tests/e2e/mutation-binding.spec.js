@@ -29,6 +29,35 @@ async function remove(page, text) {
   await page.locator('dialog[open] [value=ok]').click();
 }
 
+test('chat previews follow edits and deletion of the latest message on both sides, including after reload', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const ac = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.239' } });
+  const bc = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.240' } });
+  try {
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const preview = page => page.locator('#msg-contacts .contact:not(.self-card) .preview');
+    const listOnly = await bc.newPage();
+    await listOnly.goto('/');
+    await expect(preview(listOnly)).toHaveCount(1);
+    const original = 'private appointment location', edited = 'corrected appointment location';
+    await send(a, original);
+    await expect(b.locator('.msg.them')).toContainText(original, { timeout: 15_000 });
+    for (const page of [a, b]) await expect(preview(page)).toHaveText(original, { timeout: 8_000 });
+    await edit(a, original, edited);
+    await expect(b.locator('.msg.them')).toContainText(edited, { timeout: 15_000 });
+    for (const page of [a, b, listOnly]) await expect(preview(page)).toHaveText(edited);
+    await remove(a, edited);
+    await expect(b.locator('.msg.them')).toContainText('Message deleted', { timeout: 15_000 });
+    for (const page of [a, b, listOnly]) await expect(preview(page)).toHaveText('Message deleted');
+    for (const page of [a, b]) {
+      await page.reload();
+      await expect(preview(page)).toHaveText('Message deleted');
+    }
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('message actions follow edits and stop using deleted text without reloading', async ({ browser }) => {
   test.setTimeout(90_000);
   const ac = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.237' } });

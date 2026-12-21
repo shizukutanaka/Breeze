@@ -1,6 +1,56 @@
 // Contact-list rendering and row actions, extracted from initMessenger.
 // Dependencies are live accessors: account and list state can change across awaits.
 export function createContactList(D) {
+  const typingTimers = new Map();
+  function showTyping(contactId) {
+    clearTimeout(typingTimers.get(contactId));
+    D._typingContacts[contactId] = Date.now();
+    D.refresh();
+    typingTimers.set(contactId, setTimeout(() => {
+      typingTimers.delete(contactId);
+      delete D._typingContacts[contactId];
+      if (!D.signal.aborted) D.refresh();
+    }, D.CONFIG.TYPING_TIMEOUT_MS));
+  }
+
+  // Read and patch in the same vault-aware transaction: a newer message or a
+  // changed unread count must not be overwritten by an old contact snapshot.
+  function messageChanged(message, write) {
+    if (D.signal.aborted) return;
+    const { contactId, msgId, ts, deleted } = message;
+    try {
+      const tx = D.db.transaction('contacts', write ? 'readwrite' : 'readonly');
+      const store = tx.objectStore('contacts');
+      const request = store.get(contactId);
+      const cancel = () => tx.abort();
+      D.signal.addEventListener('abort', cancel, { once: true });
+      let preview;
+      request.onsuccess = () => {
+        const contact = request.result;
+        if (!contact || contact.lastMsgAt !== ts || contact.lastDisappearAt <= Date.now()) return;
+        // Legacy previews only have a timestamp. New ones disambiguate two
+        // group members posting in the same millisecond.
+        if (contact.lastMsgRef?.ts === ts && contact.lastMsgRef.id !== msgId) return;
+        preview = {
+          lastMsg: deleted ? D.t('deleted') : D.sliceNoSplit(message.text, contact.isGroup && !message.mine ? 30 : 40),
+          lastMsgAt: ts, lastMsgRef: { id: msgId, ts }, lastDisappearAt: contact.lastDisappearAt,
+          lastMsgSender: !deleted && contact.isGroup && !message.mine ? message.senderName || contact.lastMsgSender : '',
+        };
+        if (write) store.put({ ...contact, ...preview });
+      };
+      tx.onabort = tx.oncomplete = event => {
+        D.signal.removeEventListener('abort', cancel);
+        if (D.signal.aborted) return;
+        if (event.type === 'abort') { D._dbg(tx.error, 'contact-preview'); return; }
+        if (!preview) return;
+        if (write) D.dirty('contacts');
+        const active = D.activeContact;
+        if (active?.id === contactId && !(active.lastMsgAt > ts)) Object.assign(active, preview);
+        D.refresh();
+      };
+    } catch (e) { D._dbg(e, 'contact-preview'); }
+  }
+
   async function renderContacts() {
     D._requests?.refresh().catch(e => D._dbg(e, 'requests-refresh'));
     D.renderSelfCard().catch(e => D._dbg(e, 'self-card-render')); if (D._listTab === 'calls') { await globalThis.__breezeCallHistoryUI?.render(); return; } // Calls mode: the history module owns the list surface
@@ -324,5 +374,5 @@ export function createContactList(D) {
       try { window.breeze.setBadge(totalUnread); } catch(e) {}
     }
   }
-  return { renderContacts };
+  return { renderContacts, messageChanged, showTyping };
 }
