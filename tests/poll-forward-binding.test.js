@@ -77,7 +77,8 @@ describe('direct poll vote conversation and membership binding', () => {
 function forwardWorld({ confirmed = true, saved = true, encrypted = 'cipher', targets = [{ id: 'bob', pubB64: 'bob-key' }], lastTs = 999 } = {}) {
   const records = [], toasts = [];
   const D = {
-    targets, msg: { text: 'forward me' }, encryptFor: vi.fn(async () => encrypted),
+    targets, msg: { msgId: 'alice:1', contactId: 'alice', text: 'forward me' }, encryptFor: vi.fn(async () => encrypted),
+    dbGet: vi.fn(async () => ({ ...D.msg })), _ac: new AbortController(),
     correctedNow: () => 1000, myId: 'self', myPubB64: 'self-key', myName: 'Me',
     dbPut: vi.fn(async (store, value) => { if (store === 'messages') records.push(structuredClone(value)); return saved; }),
     relaySend: vi.fn(async () => confirmed), showToast: (...a) => toasts.push(a),
@@ -85,14 +86,24 @@ function forwardWorld({ confirmed = true, saved = true, encrypted = 'cipher', ta
     renderContacts: vi.fn(), _dbg: vi.fn(),
   };
   // Select the forwarding callback rather than any earlier "let sent" helper.
-  const start = html.indexOf('      let sent = 0;', html.indexOf('// Multi-forward'));
+  const start = html.indexOf('      const source = await dbGet(', html.indexOf('// Multi-forward'));
   const body = html.slice(start, html.indexOf('      renderContacts();', start));
   const send = new AsyncFunction('D', 'lastTs',
-    'const { targets, msg, encryptFor, correctedNow, myId, myPubB64, myName, dbPut, relaySend, showToast, t, _dbg } = D; let _lastSendTs = lastTs;\n' + body + '\nreturn _lastSendTs;');
+    'const { targets, msg, encryptFor, correctedNow, myId, myPubB64, myName, dbGet, dbPut, relaySend, showToast, t, _dbg, _ac } = D; let _lastSendTs = lastTs;\n' + body + '\nreturn _lastSendTs;');
   return { D, records, toasts, send: () => send(D, lastTs) };
 }
 
 describe('forward identity and confirmation', () => {
+  it.each([null, { deleted: true }, { text: 'updated' }, { contactId: 'other' }, { disappearAt: 1000 }])(
+    'rejects a stale picker before encrypting or saving: %j', async change => {
+      const w = forwardWorld();
+      w.D.dbGet.mockResolvedValue(change && { ...w.D.msg, ...change });
+      await w.send();
+      expect(w.D.dbGet).toHaveBeenCalledWith('messages', 'alice:1');
+      expect(w.D.encryptFor).not.toHaveBeenCalled();
+      expect(w.D.dbPut).not.toHaveBeenCalled();
+      expect(w.toasts).toEqual([['toastFwdFail', 'error']]);
+    });
   it('matches receiver-derived ids, uses monotonic timestamps and requests explicit deposit ACKs', async () => {
     const w = forwardWorld({ targets: [{ id: 'bob', pubB64: 'bob-key' }, { id: 'carol', pubB64: 'carol-key' }] });
     expect(await w.send()).toBe(1001);

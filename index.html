@@ -9333,6 +9333,7 @@ async function initMessenger(dbName) {
   // v3.4: Track blob URLs for memory leak prevention
   const _blobUrls = new Set();
 
+  const _messageActions = new WeakMap();
   function appendMsg(text, isMine, ts, box, fileData, meta) {
     if (globalThis.__breezeDisappearing?.expired(meta)) return;
     meta = meta || {};
@@ -9381,6 +9382,8 @@ async function initMessenger(dbName) {
     d.dataset.msgid = meta.msgId || (ts + '-' + (isMine ? '1' : '0'));
     d.dataset.ts = ts;
     if (meta.deleted) { safeSetHTML(d, '<span class="msg-deleted">' + t('deleted') + '</span>'); box.appendChild(d); return; }
+    const action = { msgId: d.dataset.msgid, text, isMine, ts, contactId: meta.contactId ?? activeContact?.id, disappearAt: meta.disappearAt };
+    _messageActions.set(d, action);
     if (meta.pinned) d.classList.add('msg-pinned');
     if (meta.bookmarked) d.classList.add('msg-bookmarked');
     if (meta.nrn) { const nb = document.createElement('span'); nb.className = 'msg-nrn'; nb.textContent = '🕊 ' + t('nrnBadge'); d.appendChild(nb); }
@@ -9547,7 +9550,7 @@ async function initMessenger(dbName) {
       cpBtn.textContent = '📋';
       cpBtn.title = t('copy');
       cpBtn.setAttribute('aria-label', t('copy'));
-      cpBtn.onclick = (ev) => { ev.stopPropagation(); navigator.clipboard?.writeText(text).then(() => { cpBtn.textContent = '✓'; setTimeout(() => { cpBtn.textContent = '📋'; }, MS.SEC); }).catch(() => {}); };
+      cpBtn.onclick = (ev) => { ev.stopPropagation(); if (!action.deleted) navigator.clipboard?.writeText(action.text).then(() => { cpBtn.textContent = '✓'; setTimeout(() => { cpBtn.textContent = '📋'; }, MS.SEC); }).catch(() => {}); };
       d.appendChild(cpBtn);
     }
     box.appendChild(d);
@@ -9556,7 +9559,7 @@ async function initMessenger(dbName) {
     let _lastTap = 0;
     d.addEventListener('touchend', (e) => {
       const now = Date.now();
-      if (now - _lastTap < 300) { showReactPicker(d, d.dataset.msgid); e.preventDefault(); }
+      if (!action.deleted && now - _lastTap < 300) { showReactPicker(d, action.msgId); e.preventDefault(); }
       _lastTap = now;
     }, { passive: false });
 
@@ -9564,13 +9567,13 @@ async function initMessenger(dbName) {
     d.oncontextmenu = (e) => {
       e.preventDefault();
       haptic.tap();
-      showMsgMenu(d, { msgId: d.dataset.msgid, text, isMine, ts, contactId: activeContact?.id });
+      showMsgMenu(d, action);
     };
     let _lpt = null;
     let _swipeStartX = 0, _swipeDx = 0, _swiping = false;
     d.addEventListener('touchstart', (e) => {
       _swipeStartX = e.touches[0].clientX; _swipeDx = 0; _swiping = false;
-      _lpt = setTimeout(() => { _lpt = null; haptic.tap(); showMsgMenu(d, { msgId: d.dataset.msgid, text, isMine, ts, contactId: activeContact?.id }); }, CONFIG.LONG_PRESS_MS);
+      _lpt = setTimeout(() => { _lpt = null; haptic.tap(); showMsgMenu(d, action); }, CONFIG.LONG_PRESS_MS);
     }, { passive: true });
     d.addEventListener('touchmove', (e) => {
       if (_lpt) { clearTimeout(_lpt); _lpt = null; }
@@ -9590,7 +9593,7 @@ async function initMessenger(dbName) {
     d.addEventListener('touchend', () => {
       if (_lpt) { clearTimeout(_lpt); _lpt = null; }
       if (_swiping && _swipeDx >= 60) {
-        startReply({ msgId: d.dataset.msgid, text, sender: isMine ? myName : '' });
+        startReply(action);
       }
       d.classList.remove('swiping');
       d.classList.add('swipe-back');
@@ -9609,23 +9612,11 @@ async function initMessenger(dbName) {
     }, { passive: true });
     // v3.5: Double-click: reply on others' messages, quick-react on own
     d.addEventListener('dblclick', () => {
+      if (action.deleted) return;
       haptic.send();
       if (isMine) {
         if (typeof toggleReaction === 'function') toggleReaction(d.dataset.msgid, '👍');
-      } else {
-        // Trigger reply
-        if (!_setReply({ msgId: d.dataset.msgid, text: (text || '').slice(0, 80), disappearAt: meta.disappearAt })) return;
-        const bar = _DOM.get('msg-input-bar');
-        if (bar) {
-          const existing = bar.querySelector('.reply-preview');
-          if (existing) existing.remove();
-          const preview = document.createElement('div');
-          preview.className = 'reply-preview';
-          safeSetHTML(preview, `<span class="i-ellip">${esc((text||'').slice(0, 60))}</span><button type="button" data-action="close-reply" class="i-cur-dim" aria-label="${esc(t('close'))}">${_iconSlot('x')}</button>`);
-          bar.insertBefore(preview, bar.firstChild);
-        }
-        _DOM.get('msg-input')?.focus();
-      }
+      } else startReply({ ...action, text: (action.text || '').slice(0, 80) });
     });
 
     // v3.2: Observe images for lazy loading
@@ -9736,7 +9727,7 @@ async function initMessenger(dbName) {
   // Toggle reaction on a message (add/remove)
   window.toggleReaction = async function(msgId, emoji) {
     const stored = await dbGet('messages', msgId);
-    if (!stored) return;
+    if (!stored || stored.deleted) return;
     if (!stored.reactions) stored.reactions = {};
     if (!stored.reactions[emoji]) stored.reactions[emoji] = [];
     const idx = stored.reactions[emoji].indexOf(myId);
@@ -9818,6 +9809,7 @@ async function initMessenger(dbName) {
   }
 
   function showMsgMenu(el, msg) {
+    if (msg.deleted || !el.isConnected) return;
     document.querySelectorAll('.ctx-menu').forEach(m => m.remove());
     const menu = document.createElement('div');
     menu.className = 'ctx-menu';
@@ -9828,21 +9820,14 @@ async function initMessenger(dbName) {
       msg.text ? [t('copy'), async () => { try { await navigator.clipboard.writeText(msg.text); showToast(t('toastCopied'), 'success'); } catch { showToast(t('toastCopyFail'), 'error'); } }] : null,
       msg.isMine && !el.querySelector('.poll-card') ? [t('edit'), () => changeMessage(msg, 'edit')] : null,
       msg.isMine ? [t('delete'), () => changeMessage(msg, 'delete'), true] : null,
-      [t('forward'), () => forwardMsg(msg)],
+      [t('forward'), () => forwardMsg({ ...msg })],
       [t('pin'), () => pinMsg(msg)],
       [t('bookmark'), () => bookmarkMsg(msg)],
       [t('select'), () => enterSelectMode(el)],
       (!msg.isMine && msg.frankId) ? [t('report'), () => reportMsg(msg), true] : null,
     ].filter(Boolean);
 
-    // Keyboard support (tabIndex, role=menuitem, arrow-key roving focus, Enter/Space to
-    // activate) was never here at all — this menu was mouse-only from the start, unlike
-    // showContextMenu right next to it in this file, which already has all of this. Not
-    // something the earlier fix in this same function (moving the menu to document.body
-    // to stop it being clipped) broke — a separate, pre-existing gap, found by actually
-    // driving the menu with a keyboard instead of assuming the ARIA-shaped code worked
-    // because it looked complete. Mirrors showContextMenu's pattern exactly rather than
-    // inventing a second one.
+    // Mirror showContextMenu's keyboard navigation and activation.
     for (const item of items) {
       const btn = document.createElement('div');
       btn.textContent = item[0];
@@ -9850,7 +9835,7 @@ async function initMessenger(dbName) {
       if (item[2]) btn.classList.add('color-r');
       btn.tabIndex = 0;
       btn.setAttribute('role', 'menuitem');
-      btn.onclick = () => { cleanup(); item[1](); };
+      btn.onclick = () => { cleanup(); if (!msg.deleted && el.isConnected) item[1](); };
       btn.onkeydown = (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -9889,7 +9874,11 @@ async function initMessenger(dbName) {
     // attached to document forever — same leak class fixed in showContextMenu. Route both
     // exit paths through one cleanup so a click also detaches the Escape handler.
     const escHandler = (e) => { if (e.key === 'Escape') cleanup(); };
-    function cleanup() { menu.remove(); document.removeEventListener('keydown', escHandler); }
+    msg.closeMenu = cleanup;
+    function cleanup() {
+      if (msg.closeMenu === cleanup) delete msg.closeMenu;
+      menu.remove(); document.removeEventListener('keydown', escHandler);
+    }
     setTimeout(() => document.addEventListener('click', cleanup, { once: true }), CONFIG.DOM_SETTLE_MS);
     document.addEventListener('keydown', escHandler, { signal: _ac.signal });
   }
@@ -9917,6 +9906,7 @@ async function initMessenger(dbName) {
     if (initialEl?.dataset?.msgid) toggleSelect(initialEl);
     // Add checkboxes to all messages
     document.querySelectorAll('.msg[data-msgid]').forEach(el => {
+      if (el.querySelector('.msg-deleted')) return;
       el.classList.add('selectable');
       el.onclick = (e) => { if (_selectMode) { e.stopPropagation(); toggleSelect(el); } };
     });
@@ -9943,17 +9933,18 @@ async function initMessenger(dbName) {
       };
       fab.querySelector('#select-fwd').onclick = async () => {
         if (_selectedMsgs.size === 0) return;
-        const texts = [];
-        for (const msgId of _selectedMsgs) {
-          const el = document.querySelector(`[data-msgid="${msgId}"]`);
-          if (el) texts.push(el.textContent.replace(/\d{1,2}:\d{2}$/, '').trim());
-        }
+        const ids = [..._selectedMsgs];
         exitSelectMode();
         const contacts = await dbGetAll('contacts');
         const target = await showPrompt(t('forwardTo'), '');
         if (!target) return;
         const c = contacts.find(ct => ct.name.toLowerCase().includes(target.toLowerCase()));
-        if (c) { await openConversation(c); _DOM.get('msg-input').value = texts.join('\n'); }
+        if (!c) return;
+        const rows = await Promise.all(ids.map(id => dbGet('messages', id).catch(() => null)));
+        const texts = rows.filter(m => m?.text && !m.deleted && !globalThis.__breezeDisappearing?.expired(m)).map(m => m.text);
+        if (!texts.length || _ac.signal.aborted) return showToast(t('toastFwdFail'), 'error');
+        await openConversation(c);
+        if (activeContact?.id === c.id) _DOM.get('msg-input').value = texts.join('\n');
       };
     }
     _updateSelectCount();
@@ -9995,6 +9986,46 @@ async function initMessenger(dbName) {
     _DOM.get('msg-input').focus();
   }
 
+  // Broadcast only the ID. Each tab reads its own saved copy, including the polling leader.
+  _tabChannel?.addEventListener('message', ({ data: event }) => {
+    const change = event?.data;
+    if (event?.type !== 'message-change' || change?.account !== myId || !change.msgId || safeMsgId(change.msgId) !== change.msgId) return;
+    dbGet('messages', change.msgId).then(m => {
+      if (!_ac.signal.aborted && (m?.deleted || m?.edited)) paintMessageChange(m, false);
+    }).catch(err => _dbg(err, 'message-change'));
+  }, { signal: _ac.signal });
+  function paintMessageChange(stored, notify = true) {
+    const { msgId, contactId, text, deleted } = stored;
+    if (notify) broadcastToTabs('message-change', { account: myId, msgId });
+    if (_replyDrafts[contactId]?.msgId === msgId) {
+      if (deleted) delete _replyDrafts[contactId];
+      else delete _replyDrafts[contactId].text; // restored from the record on chat open
+      _persistReplyDrafts();
+    }
+    if (_replyTo?.msgId === msgId && _replyTo.contactId === contactId) {
+      if (deleted) _clearReply();
+      else { _replyTo.text = text.slice(0, 80); _renderReplyPreview(text); }
+    }
+    const el = document.querySelector(`.msg[data-msgid="${safeMsgId(msgId)}"]`);
+    if (!el) return;
+    const action = _messageActions.get(el);
+    if (action) {
+      action.text = text;
+      action.deleted = deleted;
+      if (deleted) action.closeMenu?.();
+    }
+    if (deleted) {
+      if (_selectedMsgs.has(msgId)) toggleSelect(el);
+      el.onclick = null; el.classList.remove('selectable');
+      safeSetHTML(el, '<span class="msg-deleted">' + t('deleted') + '</span>');
+    } else {
+      const copy = el.querySelector('.msg-copy');
+      const time = new Date(stored.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      safeSetHTML(el, renderLinks(renderMarkdown(esc(text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
+      if (copy) el.appendChild(copy);
+    }
+  }
+
   async function changeMessage(msg, type) {
     const contact = activeContact;
     if (!contact || contact.id !== msg.contactId) return;
@@ -10013,12 +10044,7 @@ async function initMessenger(dbName) {
       else { stored.deleted = true; stored.text = ''; }
       if (!await dbPut('messages', stored, undefined, _ac.signal)) return fail();
       if (stored.deleted) auditLog('message', 'Deleted message ' + msg.msgId.slice(0, 12));
-      const el = document.querySelector(`[data-msgid="${msg.msgId}"]`);
-      if (el && stored.deleted) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
-      else if (el) {
-        const time = new Date(msg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        safeSetHTML(el, renderLinks(renderMarkdown(esc(data.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
-      }
+      paintMessageChange(stored);
       if (!await sendSignal(data, contact)) fail();
     } catch(e) { _dbg(e, 'changeMessage'); fail(); }
   }
@@ -10051,6 +10077,9 @@ async function initMessenger(dbName) {
       const checked = [...overlay.querySelectorAll('input[type=checkbox]:checked')];
       const targets = checked.map(cb => contacts.find(c => c.id === cb.closest('[data-cid]').dataset.cid)).filter(Boolean);
       overlay.remove();
+      const source = await dbGet('messages', msg.msgId).catch(() => null);
+      if (!source || source.deleted || source.contactId !== msg.contactId || source.text !== msg.text ||
+          source.disappearAt <= correctedNow() || _ac.signal.aborted) return showToast(t('toastFwdFail'), 'error');
       let sent = 0;
       for (const target of targets) {
         try {
@@ -10079,7 +10108,8 @@ async function initMessenger(dbName) {
   async function pinMsg(msg) {
     try {  
       const stored = await dbGet('messages', msg.msgId);
-      if (stored) { stored.pinned = !stored.pinned; await dbPut('messages', stored); }
+      if (!stored || stored.deleted) return;
+      stored.pinned = !stored.pinned; await dbPut('messages', stored);
       const el = document.querySelector(`[data-msgid="${msg.msgId}"]`);
       if (el) if (stored?.pinned) el.classList.add('msg-pinned'); else el.classList.remove('msg-pinned');
     
@@ -10090,7 +10120,7 @@ async function initMessenger(dbName) {
   async function bookmarkMsg(msg) {
     try {  
       const stored = await dbGet('messages', msg.msgId);
-      if (stored) {
+      if (stored && !stored.deleted) {
         stored.bookmarked = !stored.bookmarked;
         await dbPut('messages', stored);
         const el = document.querySelector(`[data-msgid="${msg.msgId}"]`);
@@ -11626,15 +11656,13 @@ async function initMessenger(dbName) {
           const signal = JSON.parse(syncText);
           const smId = safeMsgId(signal.msgId || '');
           const stored = await dbGet('messages', smId);
-          if (!stored) return; // mutation for a message this device never had
+          if (!stored || stored.deleted) return;
           if (signal.type === 'edit' && typeof signal.text === 'string') {
-            stored.text = signal.text.slice(0, 65536); stored.edited = true; await dbPut('messages', stored);
-            const el = document.querySelector(`[data-msgid="${smId}"]`);
-            if (el) { const tm = new Date(signal.ts || msg.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); safeSetHTML(el, renderLinks(renderMarkdown(esc(stored.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + tm + '</span>'); }
+            stored.text = signal.text.slice(0, 65536); stored.edited = true;
+            if (await dbPut('messages', stored)) paintMessageChange(stored);
           } else if (signal.type === 'delete') {
-            stored.deleted = true; stored.text = ''; await dbPut('messages', stored);
-            const el = document.querySelector(`[data-msgid="${smId}"]`);
-            if (el) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
+            stored.deleted = true; stored.text = '';
+            if (await dbPut('messages', stored)) paintMessageChange(stored);
           } else if (signal.type === 'reaction' && typeof signal.emoji === 'string' && signal.emoji.length <= 64) {
             if (!stored.reactions) stored.reactions = {};
             if (!stored.reactions[signal.emoji] && Object.keys(stored.reactions).length < 20) stored.reactions[signal.emoji] = [];
@@ -11882,19 +11910,10 @@ async function initMessenger(dbName) {
           if ((signal.type === 'edit' || signal.type === 'delete') && target.mine) return;
           if (signal.type === 'edit' && (target.isPoll || typeof signal.text !== 'string')) return;
           if ((signal.type === 'edit' || signal.type === 'delete') && !targetMsgId.startsWith(member.id + ':')) return;
-          if (signal.type === 'edit') {
-            const stored = target;
-            // Only allow editing messages not authored by us — peers cannot remote-edit our outgoing messages.
-            // Cap edit text to 64 KB to prevent storage DoS via the P2P signal path (no server-side check).
-            if (stored && !stored.mine && typeof signal.text === 'string') { stored.text = signal.text.slice(0, 65536); stored.edited = true; await dbPut('messages', stored); }
-            const el = document.querySelector(`[data-msgid="${targetMsgId}"]`);
-            if (el) { const tm = new Date(signal.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); safeSetHTML(el, renderLinks(renderMarkdown(esc(signal.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">'+tm+'</span>'); }
-          } else if (signal.type === 'delete') {
-            const stored = target;
-            // Only allow deleting messages not authored by us — peers cannot remote-delete our outgoing messages
-            if (stored && !stored.mine) { stored.deleted = true; stored.text = ''; await dbPut('messages', stored); }
-            const el = document.querySelector(`[data-msgid="${targetMsgId}"]`);
-            if (el) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
+          if (signal.type === 'edit' || signal.type === 'delete') {
+            if (signal.type === 'edit') { target.text = signal.text.slice(0, 65536); target.edited = true; }
+            else { target.deleted = true; target.text = ''; }
+            if (await dbPut('messages', target)) paintMessageChange(target);
           } else if (signal.type === 'reaction') {
             const stored = target;
             // Reject oversized emoji strings (DoS/storage guard — legitimate emoji ≤ ~30 UTF-16 chars)
@@ -12144,13 +12163,7 @@ async function initMessenger(dbName) {
           // With a signal, dbPut waits for transaction completion, not just request success.
           if (!await dbPut('messages', target, undefined, _ac.signal)) return;
           if (ackOut) ackOut.mutated = true;
-          const el = document.querySelector(`[data-msgid="${_smId}"]`);
-          if (!el) return;
-          if (target.deleted) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
-          else {
-            const time = new Date(target.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            safeSetHTML(el, renderLinks(renderMarkdown(esc(target.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
-          }
+          paintMessageChange(target);
         } else if (signal.type === 'reaction') {
           // v3.6: Encrypted reaction from relay
           const stored = target;
@@ -14567,7 +14580,7 @@ async function initMessenger(dbName) {
       e.preventDefault(); clearInput();
       if (!activeContact) return;
       const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
-      const pinned = msgs.filter(m => m.pinned);
+      const pinned = msgs.filter(m => m.pinned && !m.deleted);
       const box = _DOM.get('msg-messages');
       if (pinned.length === 0) {
         const d = document.createElement('div');
@@ -15558,7 +15571,7 @@ async function initMessenger(dbName) {
           header.classList.add('i-pad-4');
           header.textContent = contactMap[m.contactId] || m.contactId;
           box.appendChild(header);
-          appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, senderName: m.senderName });
+          appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, contactId: m.contactId, senderName: m.senderName, disappearAt: m.disappearAt });
         }
         const total = document.createElement('div');
         total.className = 'text-xs color-g text-c';

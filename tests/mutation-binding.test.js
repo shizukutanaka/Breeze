@@ -12,8 +12,10 @@ const record = (extra = {}) => ({ msgId: 'alice:1000', contactId: 'alice', text:
 
 function world(kind, initial) {
   let saved = structuredClone(initial);
-  const bubble = { innerHTML: 'original', querySelector: () => null };
+  const bubble = { innerHTML: 'original', querySelector: () => null, classList: { remove: vi.fn() } };
   const D = {
+    _replyDrafts: {}, _replyTo: null, _messageActions: new WeakMap(), _persistReplyDrafts: vi.fn(),
+    _clearReply: vi.fn(), _renderReplyPreview: vi.fn(), broadcastToTabs: vi.fn(),
     dbGet: vi.fn(async (_store, id) => saved?.msgId === id ? structuredClone(saved) : undefined),
     dbPut: vi.fn(async (_store, value) => { saved = structuredClone(value); return true; }),
     document: { querySelector: vi.fn(() => bubble) },
@@ -25,12 +27,14 @@ function world(kind, initial) {
   };
   const receive = new AsyncFunction('D', 'signal', 'ackOut', `
     const _ac = new AbortController();
-    const { dbGet, dbPut, document, safeSetHTML, _safeAppend, _safeReplace, _dbg,
+    const { _replyDrafts, _replyTo, _messageActions, _persistReplyDrafts, _clearReply, _renderReplyPreview,
+      dbGet, dbPut, document, safeSetHTML, _safeAppend, _safeReplace, _dbg, broadcastToTabs,
       safeMsgId, t, esc, renderLinks, renderMarkdown, renderReactions } = D;
-    const contactId = 'alice', contact = { id: contactId }, member = contact;
+    const myId = 'self', _selectedMsgs = new Set(), contactId = 'alice', contact = { id: contactId }, member = contact;
     const _peerPub = 'alice-key', peerPub = _peerPub;
     const msg = { isSignal: true, payload: {}, from: 'alice', groupId: 'g_one' };
     const decryptFrom = async () => JSON.stringify(signal);
+    ${fragment('  function paintMessageChange(', '  async function changeMessage(')}
     ${sources[kind]}
   `);
   return { D, bubble, saved: () => saved, receive: (signal, ack) => receive(D, signal, ack) };
@@ -159,6 +163,25 @@ describe.each(['direct', 'group'])('%s encrypted mutation binding', kind => {
     await reloaded.receive({ type: 'delete', msgId: 'alice:1000' });
     expect(reloaded.saved()).toMatchObject({ text: '', deleted: true });
     expect(reloaded.bubble.innerHTML).toContain('deleted');
+  });
+  it('updates the active menu and quotes on edit and invalidates them on delete', async () => {
+    const w = world(kind, record({ contactId: home }));
+    const action = { text: 'original', closeMenu: vi.fn() };
+    w.D._messageActions.set(w.bubble, action);
+    w.D._replyTo = record({ contactId: home });
+    w.D._replyDrafts[home] = { ...w.D._replyTo };
+    await w.receive({ type: 'edit', msgId: 'alice:1000', text: 'edited' });
+    expect(action.text).toBe('edited');
+    expect(w.D._replyDrafts[home].text).toBeUndefined();
+    expect(w.D.broadcastToTabs).toHaveBeenCalledWith('message-change', { account: 'self', msgId: 'alice:1000' });
+    expect(w.D._replyTo.text).toBe('edited');
+    expect(w.D._renderReplyPreview).toHaveBeenCalledWith('edited');
+    await w.receive({ type: 'delete', msgId: 'alice:1000' });
+    expect(action).toMatchObject({ deleted: true, text: '' });
+    expect(action.closeMenu).toHaveBeenCalledOnce();
+    expect(w.D._clearReply).toHaveBeenCalledOnce();
+    expect(w.D._replyDrafts[home]).toBeUndefined();
+    expect(w.D._persistReplyDrafts).toHaveBeenCalledTimes(2);
   });
   it('allows reactions to our message in this conversation only', async () => {
     const w = world(kind, record({ contactId: home, mine: true, msgId: 'self:1000' }));

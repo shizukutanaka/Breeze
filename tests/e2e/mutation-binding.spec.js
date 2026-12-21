@@ -29,6 +29,68 @@ async function remove(page, text) {
   await page.locator('dialog[open] [value=ok]').click();
 }
 
+test('message actions follow edits and stop using deleted text without reloading', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const ac = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.237' } });
+  const bc = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.238' } });
+  try {
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const original = 'before correction', edited = 'after correction';
+    await send(a, original);
+    const mine = a.locator('.msg.me').first(), theirs = b.locator('.msg.them').first();
+    await expect(theirs).toContainText(original, { timeout: 15_000 });
+    const otherTab = await bc.newPage();
+    await otherTab.goto('/');
+    await otherTab.locator('#msg-contacts .contact:not(.self-card)').click();
+    const otherBubble = otherTab.locator('.msg.them').first();
+    await expect(otherBubble).toContainText(original);
+    await theirs.dblclick();
+    await expect(b.locator('.reply-preview')).toContainText(original);
+    await edit(a, original, edited);
+    await expect(theirs).toContainText(edited, { timeout: 15_000 });
+    await expect(otherBubble).toContainText(edited);
+    await expect(b.locator('.reply-preview')).toContainText(edited);
+    await b.evaluate(() => {
+      navigator.clipboard.writeText = async text => { window.copied = text; };
+    });
+    await theirs.hover();
+    await theirs.locator('.msg-copy').click();
+    expect(await b.evaluate(() => window.copied)).toBe(edited);
+    await mine.click({ button: 'right' });
+    await a.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+    const dialog = a.locator('dialog[open]');
+    await expect(dialog.locator('.modal-input')).toHaveValue(edited);
+    await dialog.locator('[value=cancel]').click();
+    await theirs.click({ button: 'right' });
+    await b.getByRole('menuitem', { name: 'Forward', exact: true }).click();
+    await b.locator('#fwd-list input[type=checkbox]').check();
+    await otherBubble.click({ button: 'right' });
+    await otherTab.getByRole('menuitem', { name: 'Select', exact: true }).click();
+    await expect(otherBubble).toHaveClass(/selected/);
+    await otherBubble.click({ button: 'right' });
+    await expect(otherTab.getByRole('menuitem', { name: 'Copy', exact: true })).toBeVisible();
+    await remove(a, edited);
+    await expect(theirs).toContainText('Message deleted', { timeout: 15_000 });
+    await expect(otherBubble).toContainText('Message deleted');
+    await expect(otherTab.getByRole('menuitem')).toHaveCount(0);
+    await expect(otherBubble).not.toHaveClass(/selected|selectable/);
+    await b.locator('#fwd-send').click();
+    await expect(b.locator('.toast-error').filter({ hasText: 'Forward failed' })).toBeVisible();
+    await expect(b.locator('.reply-preview')).toHaveCount(0);
+    for (const [page, bubble] of [[a, mine], [b, theirs]]) {
+      await expect(bubble.locator('.msg-copy')).toHaveCount(0);
+      await bubble.click({ button: 'right' });
+      await expect(page.getByRole('menuitem')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
+    await theirs.dblclick();
+    await expect(b.locator('.reply-preview')).toHaveCount(0);
+    expect((await readMessages(b)).filter(m => m.forwarded)).toHaveLength(0);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('direct edits and deletes persist with the relay unavailable', async ({ browser, baseURL }) => {
   await exerciseDirectMutations(browser, baseURL, false);
 });

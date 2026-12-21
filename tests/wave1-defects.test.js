@@ -81,9 +81,10 @@ describe('D18 — reply-preview close control is a real button', () => {
     expect(html).not.toMatch(/<span[^>]*data-action="close-reply"/);
   });
 
-  it('both preview builders emit a labelled button (delegated handler unchanged)', () => {
+  it('the shared reply preview emits a labelled button (delegated handler unchanged)', () => {
     const buttons = html.match(/<button type="button"[^>]*data-action="close-reply"[^>]*aria-label="\$\{esc\(t\('close'\)\)\}"/g) || [];
-    expect(buttons.length).toBe(2);
+    expect(buttons.length).toBe(1);
+    expect(html).toContain('_renderReplyPreview(msg.text);');
     expect(html).toContain("e.target.closest('[data-action=\"close-reply\"]')");
   });
 });
