@@ -127,12 +127,14 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts', '_outbox', 'flushOutbox',
     'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule', '_contactVerify',
     `let _pendingDraft = null;
+     const _retryStore = { guard: (id, allowed) => () => !activeBlocks.has(id) && (!allowed || allowed()) };
+     const activeBlocks = new Set();
      const clearInput = () => { _DOM.get('msg-input').value = ''; };
      const _profileUI = null, _mock = null, _updateDeliveryHint = () => {};
      const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
      ${sliceBetween('async function _sendGroupTransport(', '// Devices of a CONTACT')}
      ${sliceBetween('async function sendMessage(', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
-     return { sendMessage, retryGroupText: _sendGroupText, switchChat: c => { activeContact = c; },
+     return { sendMessage, retryGroupText: _sendGroupText, block: id => activeBlocks.add(id), switchChat: c => { activeContact = c; },
        discardDraft: () => { _pendingDraft = null; activeContact = null; },
        toggleNrn: () => { _noReplyNeeded = !_noReplyNeeded; }, nrn: () => _noReplyNeeded };`);
   const methods = fn(
@@ -289,6 +291,17 @@ describe('composer ownership while contact verification is pending', () => {
 });
 
 describe('sendMessage direct-first (sliced from index.html)', () => {
+  it('does not recreate the outbox or fan out after a block during the direct ACK wait', async () => {
+    const waiter = createDirectAckWaiter({ timeoutMs: 30 });
+    const contact = { id: 'peer', pubB64: PUB1 };
+    const peers = { [PUB1]: fakePeer(() => h.block(contact.id)) };
+    const h = buildSendMessage({ peers, waiter, activeContact: contact });
+    await h.sendMessage();
+    expect(h.calls.stats).toEqual(['directNoAck']);
+    expect(h.calls.deposits).toEqual([]);
+    expect(h.calls.fanOut).toBe(0);
+    expect(h.calls.outbox).toEqual([]);
+  });
   it('DC delivery and direct ACK do not await hanging franking registration or fan-out', async () => {
     const waiter = createDirectAckWaiter({ timeoutMs: 50 });
     const peers = { [PUB1]: fakePeer(() => waiter.resolve(PUB1, TS)) };

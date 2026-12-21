@@ -49,14 +49,15 @@ describe('mutation dispatch', () => {
     const dc = { readyState: 'open', send: vi.fn() };
     const D = {
       peers: { [contact.pubB64]: { connected: true, dc } },
+      _retryStore: { guard: () => () => !D.blocked },
       _contactVerify: { permit: vi.fn(async () => true) },
       _mutationAck: { expect: vi.fn(async () => true), cancel: vi.fn() },
-      encryptFor: vi.fn(async () => 'ciphertext'), dbGet: vi.fn(async () => null),
+      encryptFor: vi.fn(async () => 'ciphertext'), dbGet: vi.fn(async store => store === 'contacts' ? contact : null),
       relaySend: vi.fn(async () => true), _fanOut: vi.fn(), _dbg: vi.fn(),
       _groupLive: { depositEncrypted: vi.fn(async () => {}) },
     };
     const run = new AsyncFunction('D', 'contact', 'data', `
-      const { peers, _contactVerify, _mutationAck, encryptFor, dbGet, relaySend, _fanOut, _dbg, _groupLive } = D;
+      const { peers, _contactVerify, _mutationAck, encryptFor, dbGet, relaySend, _fanOut, _dbg, _groupLive, _retryStore } = D;
       const myId = 'me', myName = 'Me', myPubB64 = 'my-key', correctedNow = () => 2000;
       let _lastSendTs = 1000;
       ${fragment('  async function sendSignal(', '  let _prevConnState')}
@@ -73,6 +74,21 @@ describe('mutation dispatch', () => {
     expect(D._mutationAck.expect.mock.invocationCallOrder[0]).toBeLessThan(dc.send.mock.invocationCallOrder[0]);
     expect(D.relaySend).not.toHaveBeenCalled();
     expect(D._fanOut).toHaveBeenCalledWith(contact, JSON.stringify(data), frame.ts, { isSignal: true }, { isSignal: true }, undefined, revision);
+  });
+  it('does not send through a live peer when another tab already blocked the contact', async () => {
+    const { D, dc, send } = sender();
+    D.dbGet.mockResolvedValueOnce({ ...contact, blocked: true });
+    expect(await send()).toBe(false);
+    expect(dc.send).not.toHaveBeenCalled();
+    expect(D.relaySend).not.toHaveBeenCalled();
+    expect(D._fanOut).not.toHaveBeenCalled();
+  });
+  it('does not fall back or fan out when blocked while waiting for a receipt', async () => {
+    const { D, send } = sender();
+    D._mutationAck.expect.mockImplementation(async () => { D.blocked = true; return false; });
+    expect(await send()).toBe(false);
+    expect(D.relaySend).not.toHaveBeenCalled();
+    expect(D._fanOut).not.toHaveBeenCalled();
   });
   it.each(['timeout', 'throw'])('uses the same ciphertext and requires a relay ACK on %s', async failure => {
     const { D, dc, send } = sender();

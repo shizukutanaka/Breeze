@@ -34,12 +34,14 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
     _vault: { isBlocked: () => false }, dbName: 'test', navigator: {},
     API: ORIGIN + '/api', MS: { SEC: 1000, MIN: 60000, HOUR: 3600000 }, CONFIG: { SEAL_V2_ENABLED: true },
     CAPS_SEAL_V2: 'seal-v2', _settings: {}, myId: META.from, myPubB64: META.fromPub,
-    postAPIRaw: post, _servingRelayUrl: () => ORIGIN, isOriginRelay: e => e.url === ORIGIN,
+    postAPIRaw: (path, body, opts) => opts?.canSend && !opts.canSend() ? null :
+      post(path, body, typeof opts === 'string' ? opts : ORIGIN),
+    _servingRelayUrl: () => ORIGIN, isOriginRelay: e => e.url === ORIGIN,
     _normalizeRelayUrl: url => new URL(url).origin,
     _parsePeerCaps: data => data?.caps || [], sealMeta: seal,
     correctedNow: Date.now, dbGet: async (store, id) => structuredClone(stores[store]?.get(id)),
     dbPut: vi.fn(async (store, value, id) => stores[store].set(id, structuredClone(value))),
-    _deviceRevocation: { allowed: async () => null },
+    _deviceRevocation: { allowed: async () => null }, _contactVerify: { permit: async () => true },
     _updateOutboxBadge: vi.fn(), updateMsgStatus: vi.fn(), registerBackgroundSync: vi.fn(),
     _dbg: vi.fn(), _diagBump: vi.fn(), showToast: vi.fn(), announceToSR: vi.fn(), auditLog: vi.fn(), t: s => s,
     setTimeout: fn => { timer = fn; return 1; },
@@ -53,7 +55,7 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
     ${slice('function scheduleRetry()', '// v3.6: Outbox badge')}
     _contactRelayVerdict = async () => 'ok';
     _contactRelayPost = (entry, path, body) => postAPIRaw(path, body, entry.url);
-    return { relaySend, scheduleRetry, _retryQueue, _sealCapsCache, _buildWire, _depositCopy, _loadRetryQueue,
+    return { relaySend, scheduleRetry, _retryQueue, _retryStore, _sealCapsCache, _buildWire, _depositCopy, _loadRetryQueue,
       setOffline: value => { _isOffline = value; } };
   `)(...Object.values(deps));
   return { ...w, ...deps, state, stores, ls, key, pub, to, payload, post, seal,
@@ -76,6 +78,49 @@ function assertSealed(body) {
 }
 
 describe('deployed sealed sender retries and fallbacks', () => {
+  it.each(['blocked', 'replaced', 'unavailable'])('checks the %s contact before retry after reload', async state => {
+    const w = await world();
+    const item = { to: w.to, sealPub: w.pub, payload: w.payload, attempts: 0 };
+    w.stores.settings.set('retryQueue', [item]);
+    w.stores.contacts.set(w.to, state === 'unavailable' ? null :
+      { id: w.to, pubB64: state === 'replaced' ? 'other' : w.pub, blocked: state === 'blocked' });
+    await w._loadRetryQueue();
+    await w.retry();
+    expect(w.deposits()).toEqual([]);
+    expect(w.stores.settings.get('retryQueue')).toEqual(state === 'unavailable' ? [item] : []);
+    expect(w.updateMsgStatus).not.toHaveBeenCalled();
+  });
+
+  it('checks the original contact for a queued copy to a linked device', async () => {
+    const w = await world({ contact: false });
+    const root = { id: 'root', pubB64: 'root-public' };
+    w.stores.contacts.set(root.id, root);
+    w.setOffline(true);
+    await w.relaySend(w.to, { ...w.payload, selfSync: false }, w.pub, root);
+    expect(w.stores.settings.get('retryQueue')[0].recipientId).toBe(root.id);
+    root.blocked = true;
+    w.setOffline(false);
+    await w.retry();
+    expect(w.deposits()).toEqual([]);
+    expect(w.stores.settings.get('retryQueue')).toEqual([]);
+  });
+
+  it.each(['send', 'retry'])('cancels legacy fallback and late enqueue when blocked during a %s', async kind => {
+    const w = await world({ caps: [] });
+    const pending = Promise.withResolvers();
+    w.post.mockImplementation(async path => path.endsWith('/send') ? pending.promise :
+      new Response(JSON.stringify({ identityKey: w.pub, caps: [] })));
+    if (kind === 'retry') w.enqueue({ to: w.to, payload: w.payload, sealPub: w.pub, attempts: 0 });
+    const flight = kind === 'retry' ? w.retry() : w.relaySend(w.to, w.payload, w.pub);
+    await vi.waitFor(() => expect(w.deposits()).toHaveLength(1));
+    const canceled = w._retryStore.cancelRecipient(w.to);
+    pending.resolve(new Response('{}', { status: 503 }));
+    await Promise.all([flight, canceled]);
+    expect(w.deposits().map(([path]) => path)).toEqual(['/sealed/send']);
+    expect(w._retryQueue).toEqual([]);
+    expect(w.stores.settings.get('retryQueue')).toEqual([]);
+  });
+
   it.each(['sealed', 'legacy'])('keeps a %s deletion until a duplicate has a real receipt', async path => {
     const w = await world(path === 'legacy' ? { caps: [] } : {});
     if (path === 'legacy') w.state.sealed = 503;

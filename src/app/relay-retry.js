@@ -1,7 +1,27 @@
 // A restored relay queue can be open in multiple tabs. Serialize attempts
 // separately from short storage edits so a slow relay never blocks new saves.
-export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log }) {
+export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log, contact }) {
   let known = new Set();
+  // Invalidate work already waiting on a direct ACK or a relay response.
+  // Unblocking allows new sends, never the previous generation.
+  const generations = new Map();
+  function guard(id, allowed, mailbox = id) {
+    const generation = generations.get(id), device = generations.get(mailbox);
+    return () => active() && generations.get(id) === generation && generations.get(mailbox) === device && (!allowed || allowed());
+  }
+
+  // Linked mailboxes don't have contact records. Older edits still name
+  // their conversation, including on copies for a peer's other devices.
+  const recipient = item => item.recipientId || (!item.payload?.selfSync && !item.payload?.groupId && item.edit?.contactId) || item.to;
+  async function retryPolicy(item, verify) {
+    for (const id of new Set([item.to, recipient(item)])) {
+      const c = await contact(id);
+      if (c === null) return 'defer'; // storage unavailable; don't spend an attempt
+      if (c?.blocked || (id === item.to && item.sealPub && c?.pubB64 && c.pubB64 !== item.sealPub)) return 'discard';
+      if (c && verify && !await verify.permit(c)) return 'defer';
+    }
+    return 'send';
+  }
   const same = (a, b) => a?.payload && b?.payload && a.to === b.to &&
     a.payload.from === b.payload.from && a.payload.groupId === b.payload.groupId &&
     !!a.payload.isGroupSK === !!b.payload.isGroupSK && !!a.payload.selfSync === !!b.payload.selfSync &&
@@ -87,6 +107,31 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     });
   }
 
+  function removeLocal(discard) {
+    for (let i = queue.length - 1; i >= 0; i--) if (discard(queue[i])) queue.splice(i, 1);
+  }
+
+  async function discardCopies(discard) {
+    if (!active()) return;
+    removeLocal(discard);
+    // Another tab may have queued the failed send after this tab started.
+    if (!await save(undefined, discard)) throw new Error('retry cleanup failed');
+    if (!active()) return;
+    const failed = await readFailed();
+    if (failed === null) throw new Error('dead-letter read failed');
+    if (active() && failed?.some(discard) && !await writeFailed(failed.filter(item => !discard(item)))) {
+      throw new Error('dead-letter cleanup failed');
+    }
+  }
+
+  function cancelRecipient(id, persist = true) {
+    generations.set(id, (generations.get(id) || 0) + 1);
+    const discard = item => item?.to === id || (item && recipient(item) === id);
+    // Revoke the in-flight attempt before waiting on its send lock.
+    removeLocal(discard);
+    if (persist) return exclusive(() => discardCopies(discard));
+  }
+
   // A manual retry re-encrypts, so match the logical message, not wire bytes.
   // Read again under the send lock: an automatic deposit may have won the race.
   const manual = new Set();
@@ -101,15 +146,7 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
       if (!active() || !confirmed.size) return;
       const discard = item => item?.payload?.isGroupSK && !item.payload.selfSync &&
         item.payload.groupId === current.contactId && item.payload.from + ':' + item.payload.ts === current.msgId && confirmed.has(item.to);
-      for (let i = queue.length - 1; i >= 0; i--) if (discard(queue[i])) queue.splice(i, 1);
-      // Another tab may have queued the failed send after this tab started.
-      if (!await save(undefined, discard)) throw new Error('retry cleanup failed');
-      if (!active()) return;
-      const failed = await readFailed();
-      if (failed === null) throw new Error('dead-letter read failed');
-      if (active() && failed?.some(discard) && !await writeFailed(failed.filter(item => !discard(item)))) {
-        throw new Error('dead-letter cleanup failed');
-      }
+      await discardCopies(discard);
     }).finally(() => manual.delete(record.msgId));
   }
 
@@ -127,5 +164,6 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     });
   }
 
-  return { restore, transfer, save, attempt, retryGroupText, requeueFailed, clear() { queue.length = 0; known.clear(); } };
+  return { restore, transfer, save, attempt, guard, cancelRecipient, retryPolicy, retryGroupText, requeueFailed,
+    clear() { queue.length = 0; known.clear(); generations.clear(); } };
 }

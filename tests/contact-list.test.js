@@ -88,22 +88,33 @@ describe('contact-list extraction contract', () => {
   it('cancels a pending file before persisting a block even when the active contact is a separate object', async () => {
     const c = { id: 'f', pubB64: 'pub', name: 'Friend' }, h = harness([c]);
     h.D.activeContact = { ...c };
-    h.D.cancelFile = vi.fn(); h.D.auditLog = vi.fn(); h.D._outbox = new Map(); h.D._persistOutbox = vi.fn();
-    h.D.dbPut.mockImplementation(async () => { expect(h.D.cancelFile).toHaveBeenCalledWith(c.id); expect(h.D.activeContact.blocked).toBe(true); });
+    h.D.cancelFile = vi.fn(); h.D.auditLog = vi.fn(); h.D._outbox = new Map([['f', []], ['other', []]]);
+    const req = { result: { f: ['pending'], newer: ['other tab'] } }, put = vi.fn();
+    const tx = { objectStore: () => ({ get: () => req, put }) };
+    h.D.db = { transaction: () => tx }; h.D.signal = new AbortController().signal;
+    h.D.retryStore = { cancelRecipient: vi.fn() }; h.D.broadcast = vi.fn(); h.D.refreshOutbox = vi.fn();
+    h.D.dbPut.mockImplementation(async () => {
+      expect(h.D.cancelFile).toHaveBeenCalledWith(c.id); expect(h.D.activeContact.blocked).toBe(true);
+      req.onsuccess(); tx.oncomplete();
+    });
     await h.render(); h.D.showContextMenu.mockResolvedValue('block');
     await h.rows()[0].oncontextmenu({ preventDefault() {}, clientX: 1, clientY: 2 });
     expect(c.blocked).toBe(true);
+    expect(h.D.retryStore.cancelRecipient).toHaveBeenCalledWith('f', true);
+    expect([...h.D._outbox.keys()]).toEqual(['other']);
+    expect(h.D.refreshOutbox).toHaveBeenCalledOnce();
+    expect(put).toHaveBeenCalledWith({ newer: ['other tab'] }, 'outbox');
   });
   it('pins the reviewed contact list including draft deletion, apart from dependency qualification', () => {
     const start = source.indexOf('  async function renderContacts() {');
     const end = source.indexOf('  return { renderContacts,', start);
     const body = source.slice(start, end).replace(/\bD\./g, '');
-    expect(createHash('sha256').update(body).digest('hex')).toBe('6aecbe3d94185135ea74882b124b413121c5200db193bd6d0d61f893e1bc737c');
+    expect(createHash('sha256').update(body).digest('hex')).toBe('ab71e3d8193a95fee995e24af3261a2e540b89f3a6c0a3493506cc118dcd3dc1');
   });
 
   it('creates the factory without eagerly reading closure bindings, and wires an inert absent bridge', () => {
     expect(typeof createContactList(new Proxy({}, { get() { throw Error('eager dependency read'); } })).renderContacts).toBe('function');
-    expect(html).toContain("import { createContactList } from './src/app/contact-list.js?draft=1'; window.__breezeContactList = { createContactList };");
+    expect(html).toContain("import { createContactList } from './src/app/contact-list.js?block=1'; window.__breezeContactList = { createContactList };");
     expect(html).toContain('const _contactList = globalThis.__breezeContactList?.createContactList({');
     expect(html).toContain('async function renderContacts() { return _contactList?.renderContacts(); }');
     expect(html).toContain('set activeContact(v) { activeContact = v; }');
