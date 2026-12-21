@@ -32,12 +32,28 @@ function runDraftsBlock(localStorage, accountId) {
   const block = INDEX.slice(start, lineEnd);
   const factory = new Function('localStorage', 'getActiveAccountId', `
     ${block}
-    return { get drafts() { return _drafts; }, persist: _persistDrafts, setDrafts: (d) => { _drafts = d; } };
+    return { get drafts() { return _drafts; }, persist: _persistDrafts, setDrafts: (d) => { _drafts = d; },
+      pending: (d) => { _pendingDraft = d; } };
   `);
   return factory(localStorage, () => accountId);
 }
 
 describe('multi-account isolation: drafts', () => {
+  it('keeps a submission recoverable across a switch until saved, but prefers a newer draft', () => {
+    const ls = makeLocalStorage();
+    const a = runDraftsBlock(ls, 'A');
+    a.pending({ bob: 'submitted' });
+    a.persist();
+    expect(a.drafts).toEqual({});
+    expect(runDraftsBlock(ls, 'B').drafts).toEqual({});
+    expect(runDraftsBlock(ls, 'A').drafts).toEqual({ bob: 'submitted' });
+    a.setDrafts({ bob: 'next draft' });
+    a.persist();
+    expect(runDraftsBlock(ls, 'A').drafts).toEqual({ bob: 'next draft' });
+    a.pending(null);
+    a.persist();
+    expect(runDraftsBlock(ls, 'A').drafts).toEqual({ bob: 'next draft' });
+  });
   it('accounts read and persist only their own scoped key', () => {
     const ls = makeLocalStorage({
       'brz-drafts-A': JSON.stringify({ contact1: 'draft from A' }),

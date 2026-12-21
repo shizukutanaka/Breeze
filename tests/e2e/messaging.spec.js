@@ -64,6 +64,36 @@ test('two browsers exchange a 1:1 message over the sealed-sender relay', async (
   await bobCtx.close();
 });
 
+test('send takes only the submitted text, never the next draft typed during verification', async ({ browser }) => {
+  const contexts = [228, 229].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  }));
+  const [ac, bc] = await Promise.all(contexts);
+  try {
+    const [alice, bob] = await Promise.all([ac.newPage(), bc.newPage()]);
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob');
+    await addAndOpen(alice, bp);
+    await addAndOpen(bob, ap);
+    const input = alice.locator('#msg-input');
+    await input.fill('confirmed text');
+    // Submit and start a new draft in one task, before IndexedDB verification can return.
+    await input.evaluate(el => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      el.value = 'private draft';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(bob.locator('.msg.them')).toHaveCount(1, { timeout: 15_000 });
+    await expect(bob.locator('.msg.them')).toContainText('confirmed text');
+    await expect(input).toHaveValue('private draft');
+    await alice.locator('#b-msg-send').click();
+    await expect(bob.locator('.msg.them')).toHaveCount(2, { timeout: 15_000 });
+    for (const page of [alice, bob]) {
+      const records = await readMessages(page);
+      expect(records.sort((a, b) => a.ts - b.ts).map(m => m.text)).toEqual(['confirmed text', 'private draft']);
+    }
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('a relay HTTP success without a storage receipt survives reload and retries the same message', async ({ browser }) => {
   test.setTimeout(60_000);
   const contexts = [];

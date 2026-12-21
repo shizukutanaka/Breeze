@@ -33,11 +33,11 @@ describe('composer visibility follows the open conversation', () => {
   });
 
   it('text typed with no conversation open is adopted as the opened conversation draft', () => {
-    const saveAt = html.indexOf('    // v3.3: Save draft for current contact before switching');
+    const saveAt = html.indexOf('  let openConversation = async function(contact) {');
     expect(saveAt).toBeGreaterThan(-1);
-    const block = html.slice(saveAt, html.indexOf('const _inputAtSwitch', saveAt));
-    expect(block).toContain('if (activeContact) {');
-    expect(block).toContain('} else {');
+    const block = html.slice(saveAt, html.indexOf('activeContact = contact;', saveAt));
+    expect(block).toContain("_msgInput.value = _drafts[contact.id] || '';");
+    expect(block).toMatch(/if \(activeContact\) _saveComposerDraft\(\);\s+else \{/);
     expect(block).toContain('const stray = _DOM.get(\'msg-input\')?.value?.trim();');
     expect(block).toContain('if (stray) { _drafts[contact.id] = stray; _persistDrafts(); }');
   });

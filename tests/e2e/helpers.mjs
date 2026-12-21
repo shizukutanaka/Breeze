@@ -11,6 +11,22 @@ export async function openAddContact(page, choice = 'add') {
   await page.locator(`dialog[open] [data-choice="${choice}"]`).click();
 }
 
+// Slash commands need an open chat. Keep the sender under test inactive for unread checks.
+export async function openCommandChat(page) {
+  const link = new URL('/', page.url());
+  link.searchParams.set('name', 'Command chat');
+  link.searchParams.set('add', await page.evaluate(async () => {
+    const pair = await crypto.subtle.generateKey('X25519', true, ['deriveBits']);
+    return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey))));
+  }));
+  await openAddContact(page);
+  const input = page.locator('dialog[open] .add-form-contact .modal-input');
+  await input.fill(link.href);
+  await input.press('Enter');
+  await page.locator('#msg-contacts .contact', { hasText: 'Command chat' }).click();
+  await expect(page.locator('#msg-input')).toBeVisible();
+}
+
 export async function enableDirectConnections(page) {
   await page.locator('#b-msg-settings').click();
   await page.locator('input[data-setting="relay-only"]').uncheck();
