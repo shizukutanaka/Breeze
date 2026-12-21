@@ -1,4 +1,67 @@
-import { wireReply } from './disappearing.js?quotes=1';
+import { decodeExpiry, encodeExpiry, expired, wireReply } from './disappearing.js?quotes=1';
+
+export async function currentEdit({ edit, to }, get, now) {
+  const message = await get('messages', edit.msgId);
+  return !!message?.mine && message.contactId === to && message.editId === edit.editId &&
+    !message.deleted && !expired(message, now());
+}
+
+// The first envelope may be the peer's only session bootstrap. Retain its
+// public header, never the old ciphertext, and only for the same sending chain.
+function queuedBootstrap(item) {
+  if (item?.bootstrap) return item.bootstrap;
+  if (!item?.env?.payload) return;
+  try {
+    const { msg, ...header } = JSON.parse(item.env.payload);
+    if (header.v === 5 && header.t === 'pkm') return { header, rk: JSON.parse(msg).rk };
+  } catch { return undefined; }
+}
+
+export function carryBootstrap(bootstrap, payload) {
+  if (!bootstrap?.rk || !payload) return payload;
+  const inner = JSON.parse(payload);
+  if (inner.v !== 4 || JSON.stringify(inner.rk) !== JSON.stringify(bootstrap.rk)) return payload;
+  return JSON.stringify({ ...bootstrap.header, msg: payload });
+}
+
+function cancel(items, index) {
+  const [removed] = items.splice(index, 1);
+  const bootstrap = queuedBootstrap(removed);
+  if (!bootstrap) return {};
+  // A later message can retry before the separate deletion signal.
+  const next = items.findIndex(i => i.ts > removed.ts && !i.handoff && !i.failed);
+  if (next < 0) return { bootstrap };
+  const { wire, env, ...item } = items[next];
+  if (!env) items[next] = { ...item, bootstrap };
+  else {
+    const payload = carryBootstrap(bootstrap, env.payload);
+    if (payload === env.payload) return { bootstrap };
+    items[next] = { ...item, env: { ...env, payload } };
+  }
+  return {};
+}
+
+// Replace rather than mutate: an in-flight attempt holds the old object and
+// must fail its membership check before it can write to either transport.
+export function syncQueuedMessage(queue, message) {
+  if (!message?.mine || !message.msgId || !(message.deleted || message.edited)) return false;
+  for (const [peer, items] of queue) {
+    if (peer.slice(0, 12) !== message.contactId) continue;
+    const index = items.findIndex(item => item.meta?.msgId === message.msgId && item.ts === message.ts);
+    if (index < 0) continue;
+    const item = items[index];
+    if (message.deleted) return cancel(items, index);
+    if (item.env?.isFile || item.handoff || !message.text) return false;
+    const text = encodeExpiry(message.text, item.meta, 'text');
+    if (text === item.text) return false;
+    // Manual retries may carry a whole message record, including a second copy of the body.
+    const { text: previous, ...meta } = item.meta;
+    const { env, wire, ...pending } = item;
+    items[index] = { ...pending, text, meta, acctRoot: env?.acctRoot ?? item.acctRoot, bootstrap: queuedBootstrap(item) };
+    return {};
+  }
+  return false;
+}
 
 export function createReliableOutbox(D) {
   const flights = new Map();
@@ -20,6 +83,8 @@ export function createReliableOutbox(D) {
         }
         if (item.failed || item.nextAt > D.now()) continue;
         if (!await D.permit(peer) || !alive(peer, item)) return;
+        if (D.current && !await D.current(peer, item)) continue;
+        if (!alive(peer, item)) return;
         if (item.resetStatus) { await D.status(peer, item, 'sent'); delete item.resetStatus; }
         if (!alive(peer, item)) return;
         if (!item.handoff && (item.attempts >= cap || D.now() - item.ts > D.maxAge)) {
@@ -85,6 +150,19 @@ export function createAppOutbox(D) {
   const active = valid => !stopped && valid();
   const identity = D.identity();
   const db = D.db;
+  // A tab may miss a broadcast or reload between the message and queue commits.
+  async function current(peer, item) {
+    const msgId = item.meta?.msgId || identity.id + ':' + item.ts;
+    const m = await db.get('messages', msgId);
+    if (stopped || !D.queue.get(peer)?.includes(item) || !m?.mine || m.contactId !== peer.slice(0, 12) ||
+        m.msgId !== msgId || m.ts !== item.ts) return false;
+    if (!item.meta?.msgId) item.meta = { ...item.meta, msgId, ts: item.ts };
+    if (syncQueuedMessage(D.queue, m)) {
+      await D.persist();
+      return false;
+    }
+    return !m.deleted && !(m.edited && !m.text);
+  }
   async function status(peer, item, state) {
     if (D.status) return D.status(peer, item, state);
     const msgId = item.meta?.msgId || identity.id + ':' + item.ts;
@@ -107,10 +185,14 @@ export function createAppOutbox(D) {
       if (shown === 'failed') el.setAttribute(key, value); else el.removeAttribute(key);
     }
   }
-  const delivery = createReliableOutbox({ ...D, status,
+  const delivery = createReliableOutbox({ ...D, status, current,
     async prepare(peer, item) {
-      const payload = await D.encrypt(item.text, peer);
+      const body = item.meta?.authenticated ? decodeExpiry(item.text, item.meta, D.now())?.body : item.text;
+      if (!body) return null;
+      const payload = carryBootstrap(item.bootstrap, await D.encrypt(item.text, peer));
+      const signature = payload && await D.sign?.(body);
       return payload && { v: D.version, type: 'msg', payload, ts: item.ts, sender: identity.pub, name: identity.name,
+        ...signature, acctRoot: item.acctRoot,
         disappearAt: item.meta?.disappearAt, replyTo: wireReply(item.meta?.replyTo, D.now(), D.t), nrn: item.meta?.nrn };
     },
     async handoff(peer, item, valid) {
@@ -119,7 +201,7 @@ export function createAppOutbox(D) {
       if (p?.connected && p.dc?.readyState === 'open' && ack) {
         try {
           await D.buffer(p.dc);
-          if (!active(valid)) return false;
+          if (!active(valid) || !await current(peer, item) || !active(valid)) return false;
           const wait = ack.expect(peer, item.ts);
           try { p.dc.send(JSON.stringify(item.env)); }
           catch(e) { ack.cancel(peer, item.ts); throw e; }
@@ -140,7 +222,7 @@ export function createAppOutbox(D) {
       for (const entry of homes) {
         if (!active(valid) || !D.canRelay()) return false;
         if (!D.origin(entry) && await D.verdict(entry) === 'mismatch') continue;
-        if (!active(valid)) return false;
+        if (!active(valid) || !await current(peer, item) || !active(valid)) return false;
         try {
           const r = await D.post(entry, '/sealed/send', { to: payload.to, envelope: JSON.stringify(item.wire) });
           if (!active(valid)) return false;

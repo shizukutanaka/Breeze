@@ -120,6 +120,26 @@ export async function createIdentity(page, name, { navigate = true, alias = '' }
   return readMyPub(page);
 }
 
+export const readSetting = (page, key) => page.evaluate(key => new Promise((resolve, reject) => {
+  const req = indexedDB.open('breeze-messenger');
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+    const db = req.result, tx = db.transaction('settings', 'readonly');
+    const get = tx.objectStore('settings').get(key);
+    tx.oncomplete = () => { resolve(get.result); db.close(); };
+    tx.onerror = () => reject(tx.error);
+  };
+}), key);
+export const readOutbox = async page => await readSetting(page, 'outbox') || {};
+
+export async function editMessage(page, oldText, text) {
+  await page.locator('#msg-messages .msg.me', { hasText: oldText }).click({ button: 'right' });
+  await page.locator('.ctx-menu div', { hasText: /^Edit$|^編集$/ }).click();
+  const dialog = page.locator('dialog[aria-labelledby]');
+  await dialog.locator('.modal-input').fill(text);
+  await dialog.locator('[value="ok"]').click();
+}
+
 // Every stored message, with its body opened. Since D23 (C9) the 'messages' store holds
 // bodies sealed at rest ({ text: '', enc: { v, iv, ct } }) under the 'msgkey' keywrap slot
 // — a plaintext JWK while app-lock is off, which is how every spec runs — so reading

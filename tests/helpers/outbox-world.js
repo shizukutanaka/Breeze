@@ -12,7 +12,7 @@ export function outboxWorld({ items = [{ text: 'hello', ts: NOW, attempts: 0, me
   let now = NOW;
   const queue = new Map([[PEER, structuredClone(items)]]);
   const records = new Map(items.map(item => [item.meta?.msgId || ME + ':' + item.ts,
-    { msgId: item.meta?.msgId || ME + ':' + item.ts, text: item.text, ts: item.ts, mine: true, disappearAt: item.meta?.disappearAt }]));
+    { msgId: item.meta?.msgId || ME + ':' + item.ts, contactId: PEER.slice(0, 12), text: item.text, ts: item.ts, mine: true, disappearAt: item.meta?.disappearAt }]));
   const snapshots = [];
   const ack = createDirectAckWaiter({ timeoutMs: 10 });
   const peer = { connected: true, dc: { readyState: 'open', send: vi.fn(str => ack.resolve(PEER, JSON.parse(str).ts)) } };
