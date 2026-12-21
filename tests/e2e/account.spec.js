@@ -118,6 +118,7 @@ test('the "add account" button is keyboard-reachable and activatable', async ({ 
 // their first switch.
 test('switching away from a freshly-created account does not leak its event listeners', async ({ page }) => {
   test.setTimeout(90_000);
+  await page.addInitScript(() => { window.SpeechRecognition = class {}; });
   await page.addInitScript(() => { try { localStorage.setItem('brz-consent', String(Date.now())); } catch {} });
   await page.goto('/');
   await page.locator('#msg-name-random').fill('Leak Check');
@@ -153,6 +154,9 @@ test('switching away from a freshly-created account does not leak its event list
   const before = await countListeners('document');
   const composer = 'document.querySelector("#msg-input")';
   const beforeComposer = await countListeners(composer);
+  const voiceButtons = ['b-msg-voice', 'b-msg-stt'];
+  const clickCount = async id => (await countListeners(`document.querySelector("#${id}")`)).click;
+  for (const id of voiceButtons) expect(await clickCount(id), id).toBe(1);
 
   // Switch away from and back to each account several times.
   for (let round = 0; round < 4; round++) {
@@ -166,6 +170,7 @@ test('switching away from a freshly-created account does not leak its event list
 
   const after = await countListeners('document');
   const afterComposer = await countListeners(composer);
+  for (const id of voiceButtons) expect(await clickCount(id), id).toBe(1);
   for (const type of ['input', 'keydown', 'paste']) {
     expect(beforeComposer[type]).toBeGreaterThan(0);
     expect(afterComposer[type], `composer listener count for "${type}"`).toBe(beforeComposer[type]);

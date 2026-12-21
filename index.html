@@ -1549,7 +1549,7 @@ window.__breezeQuota = { classifyRelayRejection, createQuotaNotice };
 import { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, createHistoryReceiver, insertHistoryRecord, HISTORY_MAX_CHUNKS } from './src/app/history-sync.js';
 window.__breezeHistory = { chunkHistoryRecords, parseHistoryChunk, planHistoryImport, createHistorySender, createHistoryReceiver, insertHistoryRecord, HISTORY_MAX_CHUNKS };
 import { createDataLifecycle } from './src/app/data-lifecycle.js'; window.__breezeDataLifecycle = { createDataLifecycle };
-import { createVoiceInput } from './src/app/voice-input.js'; window.__breezeVoiceInput = { createVoiceInput };
+import { createVoiceInput } from './src/app/voice-input.js?composer=1'; window.__breezeVoiceInput = { createVoiceInput };
 import { createEmojiPicker } from './src/app/emoji-picker.js'; window.__breezeEmojiPicker = { createEmojiPicker };
 import { initInstallBanner } from './src/app/install-banner.js'; window.__breezeInstallBanner = { initInstallBanner };
 import { showContextMenu as _showContextMenuMod } from './src/app/context-menu.js'; window.__breezeContextMenu = { showContextMenu: _showContextMenuMod };
@@ -4352,7 +4352,7 @@ document.addEventListener('keydown', (e) => {
 // ======================== MESSENGER ========================
 async function initMessenger(dbName) {
   let _outboxDelivery = null;
-  let _locUI = null;
+  let _locUI = null, _voiceInput = null;
   // Still locked from before this page load (reload, reopened tab): lock before anything renders.
   try { if (localStorage.getItem('brz-locked')) showLockScreen(); } catch(e) { _dbg(e, 'lock-restore'); }
   try { await _appModulesReady; if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast(t('toastModulesFailed'), 'error', MS.MIN); } catch(e) { _dbg(e, 'app-modules-ready'); } // either bridge unset ⇒ its module block aborted: /security, calls, backup or the dialog foundation would otherwise do nothing, silently
@@ -8937,10 +8937,10 @@ async function initMessenger(dbName) {
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
     signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
-    cancelFile: id => { if (activeContact?.id === id) _files?.clear(); },
+    cancelFile: id => { if (activeContact?.id === id) { _files?.clear(); _voiceInput?.cleanup(); } },
     discardDraft(id) {
       if (_ac.signal.aborted || _vault.isBlocked()) return;
-      if (activeContact?.id === id) { _cancelDraftSave?.(); clearInput(); _clearReply(); _smartReplies?.clear(); }
+      if (activeContact?.id === id) { _voiceInput?.cleanup(); _cancelDraftSave?.(); clearInput(); _clearReply(); _smartReplies?.clear(); }
       if (_pendingDraft?.[id]) _pendingDraft = null;
       _draftStore?.discard(id);
     },
@@ -9007,7 +9007,7 @@ async function initMessenger(dbName) {
   window.addEventListener('breeze-before-update', () => {
     if (activeContact && !_vault.isBlocked()) _saveComposerDraft();
   }, { signal: _ac.signal });
-  _vault.caches.add({ clear: () => { _groupProtection?.clear(); _draftStore?.clear(); _drafts = {}; _replyDrafts = {}; _pendingDraft = null; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
+  _vault.caches.add({ clear: () => { _voiceInput?.cleanup(); _groupProtection?.clear(); _draftStore?.clear(); _drafts = {}; _replyDrafts = {}; _pendingDraft = null; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let _fileSelectionGeneration = 0;
   // Pager for the currently open conversation, registered by openConversation:
@@ -9037,6 +9037,7 @@ async function initMessenger(dbName) {
       if (stray) { _drafts[contact.id] = stray; _persistDrafts(contact.id); }
     }
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
+      _voiceInput?.cleanup();
       dismissComposerPickers();
       _locUI?.stopAll();
       _smartReplies?.clear();
@@ -10791,12 +10792,12 @@ async function initMessenger(dbName) {
   }
 
   // v3.3: Voice message recording + Speech-to-Text live in src/app/voice-input.js
-  const _voiceInput = globalThis.__breezeVoiceInput?.createVoiceInput({
+  _voiceInput = globalThis.__breezeVoiceInput?.createVoiceInput({
     DOM: _DOM, config: CONFIG, haptic, t, showToast, safeSetHTML, dbg: _dbg, autoHeight: _autoHeight,
-    encryptFor, relaySend, fanOut: _fanOut, dbPut, appendMsg, renderContacts,
-    correctedNow, genMsgId, sendFile: _sendFile,
-    activeContact: () => activeContact, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName,
+    signal: _ac.signal, sendFile: _sendFile,
+    activeContact: () => activeContact, myId: () => myId, myPubB64: () => myPubB64,
   }) || { cleanup() {} };
+  window.addEventListener('pagehide', _voiceInput.cleanup, { signal: _ac.signal });
 
   // v3.3: AI — Smart Reply (lives in src/app/smart-replies.js)
   function showSmartReplies(lastMsgText) { _smartReplies?.showSmartReplies(lastMsgText); }
@@ -14060,6 +14061,7 @@ async function initMessenger(dbName) {
   // setting (_applyTabVisibility) — the Chats tab is always there.
   const _TAB_IDS = { chats: 'tab-chats', calls: 'tab-calls', contacts: 'tab-contacts', self: 'tab-self', settings: 'tab-settings' }; let _activeTab = 'chats';
   function _setActiveTab(which) {
+    _voiceInput?.cleanup();
     _activeTab = which;
     for (const k in _TAB_IDS) { const el = _DOM.get(_TAB_IDS[k]); if (!el) continue; const on = k === which; el.classList.toggle('active', on); if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); }
   }
