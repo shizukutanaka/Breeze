@@ -12844,6 +12844,8 @@ async function initMessenger(dbName) {
         catch(e) { peerState._sigPollRelays = null; _dbg(e, 'signal-coverage'); }
         peerState._sigPoll?.refresh();
       };
+      // ICE can beat the signed SDP across polls. Bound the queue to one relay window.
+      const pendingICE = new Set();
       peerState._sigPoll = startSignalPoll(async (isStopped) => {
         let activity = false;
         try {
@@ -12909,14 +12911,20 @@ async function initMessenger(dbName) {
                 }
                 peerState._sigPoll?.setConnected(pc.signalingState === 'stable' && peerState.connected && peerState.dc?.readyState === 'open');
               } else if (s.type === 'ice') {
+                if (typeof s.data !== 'string' || s.data.length > 4096) continue;
                 activity = true;
-                try {
-                  await pc.addIceCandidate(JSON.parse(s.data));
-                } catch(e) {
-                  if (!ignoreOffer) _dbg(e, 'ICE');
-                }
+                pendingICE.add(s.data);
+                if (pendingICE.size > 50) pendingICE.delete(pendingICE.values().next().value);
               }
             } catch(e) { _dbg(e, 'signal-handle'); }
+          }
+          if (pc.remoteDescription) {
+            for (const raw of pendingICE) {
+              if (isStopped()) return false;
+              try { await pc.addIceCandidate(JSON.parse(raw)); }
+              catch(e) { if (!ignoreOffer) _dbg(e, 'ICE'); }
+            }
+            pendingICE.clear();
           }
           if (data.signalPollFailed) throw new Error('signal relay poll failed');
         } catch(e) { _dbg(e); throw e; }

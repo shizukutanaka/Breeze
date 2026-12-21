@@ -59,13 +59,16 @@ describe('deployed signed SDP authentication', () => {
   });
 });
 
-const pollSetup = slice('      peerState._sigPoll = startSignalPoll(', '\n      peerState._sigPoll.setConnected(');
+const pollSetup = slice('      const pendingICE = new Set();', '\n      peerState._sigPoll.setConnected(');
 async function connectedPoll({ polite = true, state = 'stable', makingOffer = false } = {}) {
   const h = await harness();
   const controller = { resetFast: vi.fn(), setConnected: vi.fn() };
   const pc = {
     signalingState: state,
-    setRemoteDescription: vi.fn(async description => { pc.signalingState = description.type === 'offer' ? 'have-remote-offer' : 'stable'; }),
+    setRemoteDescription: vi.fn(async description => {
+      pc.remoteDescription = description;
+      pc.signalingState = description.type === 'offer' ? 'have-remote-offer' : 'stable';
+    }),
     setLocalDescription: vi.fn(async description => {
       pc.signalingState = 'stable';
       pc.localDescription = description || { type: 'answer', sdp: 'answer' };
@@ -89,12 +92,42 @@ async function connectedPoll({ polite = true, state = 'stable', makingOffer = fa
   const poll = await create(webcrypto, pc, contact, peerState, polite, makingOffer,
     async () => ({ ok: true, json: async () => ({ messages }) }), answer, controller);
   return { ...h, pc, contact, controller, answer,
-    poll: async signals => { messages = signals; return poll(() => false); },
+    poll: async (signals, stopped = () => false) => { messages = signals; return poll(stopped); },
     offer: async (sdp = 'restart') => ({ sender: 'peer', type: 'offer', data: await h.signed({ type: 'offer', sdp }) }),
   };
 }
 
 describe('connected DM perfect negotiation (deployed poll callback)', () => {
+  const ice = n => ({ sender: 'peer', type: 'ice', data: JSON.stringify({ candidate: 'candidate:' + n, sdpMid: '0' }) });
+  it('holds early ICE across glare and duplicate polls until the answer is accepted', async () => {
+    const h = await connectedPoll({ polite: false, state: 'have-local-offer' });
+    const answer = { sender: 'peer', type: 'answer', data: await h.signed({ type: 'answer', sdp: 'answer' }) };
+    await h.poll([await h.offer(), ice(1)]);
+    await h.poll([ice(1), { ...answer, data: '{' }]);
+    expect(h.pc.addIceCandidate).not.toHaveBeenCalled();
+    await h.poll([ice(2), answer, ice(2)]);
+    expect(h.pc.addIceCandidate.mock.calls).toEqual([[JSON.parse(ice(1).data)], [JSON.parse(ice(2).data)]]);
+    await h.poll([ice(3)]);
+    expect(h.pc.addIceCandidate).toHaveBeenCalledTimes(3);
+  });
+  it('bounds pending ICE, survives a failed SDP and continues past rejected candidates', async () => {
+    const h = await connectedPoll();
+    h.pc.setRemoteDescription.mockRejectedValueOnce(new Error('invalid'));
+    await h.poll([...Array.from({ length: 51 }, (_, i) => ice(i)), await h.offer()]);
+    expect(h.pc.addIceCandidate).not.toHaveBeenCalled();
+    h.pc.addIceCandidate.mockRejectedValueOnce(new Error('wrong generation'));
+    await h.poll([await h.offer()]);
+    expect(h.pc.addIceCandidate).toHaveBeenCalledTimes(50);
+    expect(h.pc.addIceCandidate).toHaveBeenLastCalledWith(JSON.parse(ice(50).data));
+  });
+  it('stops draining ICE when the connection closes', async () => {
+    const h = await connectedPoll();
+    let stopped = false;
+    h.pc.addIceCandidate.mockImplementationOnce(() => { stopped = true; });
+    await h.poll([ice(1), ice(2), await h.offer()], () => stopped);
+    expect(h.pc.setRemoteDescription).toHaveBeenCalledOnce();
+    expect(h.pc.addIceCandidate).toHaveBeenCalledOnce();
+  });
   it('authenticates a restart offer while connected, answers, and drops duplicate and own SDP', async () => {
     const h = await connectedPoll();
     const offer = await h.offer();
