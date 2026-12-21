@@ -85,6 +85,7 @@ export function createReliableOutbox(D) {
         if (!await D.permit(peer) || !alive(peer, item)) return;
         if (D.current && !await D.current(peer, item)) continue;
         if (!alive(peer, item)) return;
+        const initial = !item.resetStatus && !item.attempts;
         if (item.resetStatus) { await D.status(peer, item, 'sent'); delete item.resetStatus; }
         if (!alive(peer, item)) return;
         if (!item.handoff && (item.attempts >= cap || D.now() - item.ts > D.maxAge)) {
@@ -104,7 +105,7 @@ export function createReliableOutbox(D) {
           if (!item.env) throw new Error('Outbox encryption failed');
           if (!await D.persist() || !alive(peer, item)) continue;
           if (expired(item)) continue;
-          item.handoff = await D.handoff(peer, item, () => alive(peer, item) && !expired(item));
+          item.handoff = await D.handoff(peer, item, () => alive(peer, item) && !expired(item), initial);
           if (!alive(peer, item)) return;
         }
         if (item.handoff) {
@@ -126,9 +127,13 @@ export function createReliableOutbox(D) {
     }
   }
 
-  function flush(peer) {
+  function flush(peer, added) {
     if (stopped) return Promise.resolve();
-    if (flights.has(peer)) return flights.get(peer);
+    const running = flights.get(peer);
+    // A new send can miss the snapshot while a previous send waits for ACK.
+    if (running) return added ? running.then(() => {
+      if (alive(peer, added) && !added.attempts) return flush(peer, added);
+    }) : running;
     const flight = Promise.resolve().then(() => run(peer)).catch(D.log).finally(() => flights.delete(peer));
     flights.set(peer, flight);
     return flight;
@@ -161,6 +166,7 @@ export function createAppOutbox(D) {
       await D.persist();
       return false;
     }
+    if (item.afterDirect) item.meta.editId = m.editId;
     return !m.deleted && !(m.edited && !m.text);
   }
   async function status(peer, item, state) {
@@ -195,10 +201,11 @@ export function createAppOutbox(D) {
         ...signature, acctRoot: item.acctRoot,
         disappearAt: item.meta?.disappearAt, replyTo: wireReply(item.meta?.replyTo, D.now(), D.t), nrn: item.meta?.nrn };
     },
-    async handoff(peer, item, valid) {
+    async handoff(peer, item, valid, initial) {
       const p = D.peer(peer);
       const ack = D.ack();
-      if (p?.connected && p.dc?.readyState === 'open' && ack) {
+      // The initial fallback must not repeat the direct write we just tried.
+      if (!(item.afterDirect && initial) && p?.connected && p.dc?.readyState === 'open' && ack) {
         try {
           await D.buffer(p.dc);
           if (!active(valid) || !await current(peer, item) || !active(valid)) return false;
@@ -218,7 +225,31 @@ export function createAppOutbox(D) {
       const payload = { ...content, to: peer.slice(0, 12), from: identity.id, fromPub: sender, fromName: name, ...D.homeMetadata() };
       if (!item.wire) item.wire = await D.buildWire(payload.to, payload, peer, item.ts);
       if (!active(valid) || !await D.persist() || !active(valid)) return false;
-      const { homes } = await D.homes(contact, payload.to);
+      const { homes, fan = 1 } = await D.homes(contact, payload.to);
+      if (item.afterDirect) {
+        // Preserve the negotiated relay fan-out and fail over only if none acknowledged.
+        const targets = homes.length ? homes : D.fallback();
+        const canSend = () => active(valid) && D.canRelay();
+        const owed = [];
+        let deposited = false;
+        for (const [i, entry] of targets.entries()) {
+          if (i >= fan && deposited) break;
+          if (!canSend() || !await current(peer, item) || !canSend()) return false;
+          const result = await D.deposit(entry, payload.to, item.wire, payload, canSend);
+          D.noteQuota(result);
+          if (result.ack) {
+            deposited = true;
+            if (i >= fan) owed.length = 0;
+          } else if (!result.withheld && i < fan) owed.push(entry);
+        }
+        // Only a partial success owes a redundant copy. Total failure stays
+        // in the editable outbox; a successful failover replaces a failed home.
+        if (deposited && owed.length && canSend()) {
+          const edit = { msgId: item.meta.msgId, editId: item.meta.editId };
+          await D.queueCopy(payload.to, payload, peer, { wire: JSON.stringify(item.wire), relays: owed, edit });
+        }
+        return deposited && 'deposited';
+      }
       for (const entry of homes) {
         if (!active(valid) || !D.canRelay()) return false;
         if (!D.origin(entry) && await D.verdict(entry) === 'mismatch') continue;
