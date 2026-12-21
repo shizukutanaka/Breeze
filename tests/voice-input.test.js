@@ -253,6 +253,46 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     expect(h.sentFiles).toEqual([]);
   });
 
+  it('canceled permission resolving after returning to the same chat cannot replace a fresh recording', async () => {
+    const recorders = [];
+    class Recorder {
+      static isTypeSupported() { return true; }
+      constructor() { recorders.push(this); }
+      start() { this.state = 'recording'; }
+      stop() { this.state = 'inactive'; }
+    }
+    const h = setup({ contact: { id: 'bob', pubB64: 'bob-pub' }, mediaRecorderImpl: Recorder });
+    let resolve;
+    const stopped = vi.fn();
+    const gum = navigator.mediaDevices.getUserMedia;
+    navigator.mediaDevices.getUserMedia = () => new Promise(r => { resolve = r; });
+    const stale = h.voiceBtn.click();
+    h.ui.cleanup();
+    navigator.mediaDevices.getUserMedia = gum;
+    await h.voiceBtn.click();
+    resolve({ getTracks: () => [{ stop: stopped }] });
+    await stale;
+    expect(stopped).toHaveBeenCalledOnce();
+    expect(recorders).toHaveLength(1);
+    expect(h.voiceBtn.getAttribute('aria-pressed')).toBe('true');
+    h.ui.cleanup();
+    expect(h.trackStopped.count).toBe(1);
+    expect(h.voiceBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(h.toasts).toEqual([]);
+  });
+
+  it('releases the microphone when recorder setup fails', async () => {
+    class Recorder {
+      static isTypeSupported() { return false; }
+      constructor() { throw new Error('unsupported'); }
+    }
+    const h = setup({ contact: { id: 'bob' }, mediaRecorderImpl: Recorder });
+    await h.voiceBtn.click();
+    expect(h.trackStopped.count).toBe(1);
+    expect(h.sentFiles).toEqual([]);
+    expect(h.toasts).toEqual([{ msg: 'toastMicDenied', type: 'error' }]);
+  });
+
   it('cleanup invalidates an already queued stop callback', async () => {
     let recorder;
     class Recorder {
@@ -318,8 +358,56 @@ describe('src/app/voice-input.js — createVoiceInput', () => {
     expect(recInstance.stopped).toBe(1);
   });
 
+  function dictation() {
+    const sessions = [];
+    class Recognition {
+      start() { sessions.push(this); }
+      abort = vi.fn();
+      stop = vi.fn();
+      result(transcript) { this.onresult({ results: [{ isFinal: true, 0: { transcript } }] }); }
+    }
+    const contact = { id: 'bob', pubB64: 'bob-pub' };
+    return { ...setup({ contact, speechRecognition: Recognition }), contact, sessions };
+  }
+
+  it.each(['chat', 'account', 'key', 'blocked', 'no-chat', 'typing'])('ignores late dictation after %s changes', async change => {
+    const h = dictation();
+    await h.sttBtn.click();
+    if (change === 'chat') h.setContact({ id: 'carol', pubB64: 'carol-pub' });
+    if (change === 'account') h.setIdentity('other-account');
+    if (change === 'key') h.contact.pubB64 = 'replacement';
+    if (change === 'blocked') h.contact.blocked = true;
+    if (change === 'no-chat') h.setContact(null);
+    if (change === 'typing') h.input.value = 'new draft';
+    h.sessions[0].result('private');
+    expect(h.sessions[0].abort).toHaveBeenCalledOnce();
+    expect(h.input.value).toBe(change === 'typing' ? 'new draft' : '');
+    expect(h.sttBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(h.autoHeightCalled()).toBe(0);
+  });
+
+  it('ignores canceled results, errors and end events after restarting in the same chat', async () => {
+    const h = dictation();
+    await h.sttBtn.click();
+    h.ui.cleanup();
+    await h.sttBtn.click();
+    const [old, current] = h.sessions;
+    old.result('stale');
+    old.onerror({ error: 'aborted' });
+    old.onend();
+    expect(h.toasts).toEqual([]);
+    expect(h.input.value).toBe('');
+    expect(h.sttBtn.getAttribute('aria-pressed')).toBe('true');
+    await h.sttBtn.click();
+    expect(current.stop).toHaveBeenCalledOnce();
+    current.result('final after stop');
+    current.onend();
+    expect(h.input.value).toBe('final after stop');
+    expect(h.sttBtn.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('wiring: index.html exposes window.__breezeVoiceInput and delegates cleanup', () => {
-    expect(html).toContain("import { createVoiceInput } from './src/app/voice-input.js'; window.__breezeVoiceInput = { createVoiceInput };");
+    expect(html).toContain("import { createVoiceInput } from './src/app/voice-input.js?composer=1'; window.__breezeVoiceInput = { createVoiceInput };");
     expect(html).toContain('globalThis.__breezeVoiceInput?.createVoiceInput(');
     expect(html).toContain('_voiceInput?.cleanup();');
   });
