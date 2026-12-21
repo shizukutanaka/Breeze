@@ -1467,7 +1467,7 @@ import { noDefaultBannerNeeded, deliveryStuck, pushUnavailable, createServerHint
 window.__breezeServerHints = { noDefaultBannerNeeded, deliveryStuck, pushUnavailable, createServerHints };
 </script>
 <script type="module">
-import { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, slashHelpLines } from './src/app/slash-picker.js';
+import { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, slashHelpLines } from './src/app/slash-picker.js?composer=1';
 window.__breezeSlashPicker = { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, slashHelpLines };
 </script>
 <script type="module">
@@ -4014,7 +4014,11 @@ function _updateTitle(unreadCount) {
 // v3.5: SECURITY — Validate URL scheme for OGP/external content
 
 // v3.5: DRY helpers for slash command output (52x→1x dedup)
-function clearInput() { _DOM.get('msg-input').value = ''; }
+function dismissComposerPickers() {
+  _DOM.get('mention-picker')?.remove();
+  _DOM.get('slash-picker')?.remove();
+}
+function clearInput() { dismissComposerPickers(); _DOM.get('msg-input').value = ''; }
 function _cmdPanelEl(cls) {
     const box = _DOM.get('msg-messages');
     const d = document.createElement('div');
@@ -9033,6 +9037,7 @@ async function initMessenger(dbName) {
       if (stray) { _drafts[contact.id] = stray; _persistDrafts(contact.id); }
     }
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
+      dismissComposerPickers();
       _locUI?.stopAll();
       _smartReplies?.clear();
       _clearReply();
@@ -10375,7 +10380,7 @@ async function initMessenger(dbName) {
 
     try {
     if (!quick) {
-      input.value = '';
+      clearInput();
       _pendingDraft = { [contact.id]: draft };
       delete _drafts[contact.id];
       if (nrn) { _noReplyNeeded = false; _updateNrnButton(); }
@@ -10813,6 +10818,7 @@ async function initMessenger(dbName) {
         ta.value = ta.value.substring(0, start) + wrap + selected + wrap + ta.value.substring(end);
         ta.selectionStart = start + wrap.length;
         ta.selectionEnd = end + wrap.length;
+        dismissComposerPickers();
         if (activeContact) _saveComposerDraft();
         return;
       }
@@ -10820,28 +10826,13 @@ async function initMessenger(dbName) {
     // v3.3: Auto-resize textarea
     const ta = e.target;
     requestAnimationFrame(() => _autoHeight(ta));
-    // v3.3: Tab to accept @mention suggestion
-    if (e.key === 'Tab' && _DOM.get('mention-picker')) {
-      e.preventDefault();
-      const first = document.querySelector('#mention-picker .mention-item');
-      if (first) first.click();
+    if (e.key === 'Tab' && !e.shiftKey) {
+      const picker = _DOM.get('mention-picker') || _DOM.get('slash-picker');
+      const first = picker?.querySelector('.mention-item');
+      if (first) { e.preventDefault(); first.click(); }
     }
-    // Tab accepts the first slash-command suggestion; Enter and Escape
-    // dismiss the popover (Enter falls through to the command dispatch).
-    if (e.key === 'Tab' && _DOM.get('slash-picker')) {
-      e.preventDefault();
-      const first = document.querySelector('#slash-picker .mention-item');
-      if (first) first.click();
-    }
-    if (e.key === 'Enter') {
-      _DOM.get('slash-picker')?.remove();
-    }
-    // v3.3: Escape to close mention picker
-    if (e.key === 'Escape') {
-      _DOM.get('mention-picker')?.remove();
-      _DOM.get('slash-picker')?.remove();
-    }
-  });
+    if (e.key === 'Enter' || e.key === 'Escape') dismissComposerPickers();
+  }, { signal: _ac.signal });
 
   // v3.3: @mention autocomplete for groups
   _DOM.get('msg-input')?.addEventListener('input', (e) => {
@@ -10854,6 +10845,7 @@ async function initMessenger(dbName) {
       return;
     }
     const query = atMatch[1].toLowerCase();
+    const groupId = activeContact.id;
     const members = activeContact.members.filter(m => m.id !== myId && (m.name || '').toLowerCase().startsWith(query));
     if (members.length === 0) { if (picker) picker.remove(); return; }
     // Show/update picker
@@ -10871,18 +10863,20 @@ async function initMessenger(dbName) {
     pk.querySelectorAll('.mention-item').forEach(item => {
       item.onmouseenter = () => { pk.querySelectorAll('.mention-item').forEach(i => i.classList.remove('i-bg-s2')); item.classList.add('i-bg-s2'); };
       item.onclick = () => {
-        const name = item.dataset.name;
-        input.value = val.replace(/@\w*$/, '@' + name + ' ');
-        if (activeContact) _saveComposerDraft();
+        if (!item.isConnected || _ac.signal.aborted) return;
         pk.remove();
+        if (activeContact?.id !== groupId || input.value !== val) return;
+        const name = item.dataset.name;
+        input.value = input.value.slice(0, atMatch.index) + '@' + name + ' ';
+        _saveComposerDraft();
         input.focus();
       };
     });
-  });
+  }, { signal: _ac.signal });
 
   // Slash-command suggestions live in src/app/slash-picker.js; the bridge is
   // optional so a failed module load degrades discovery rather than boot.
-  globalThis.__breezeSlashPicker?.createSlashPicker({ input: _DOM.get('msg-input'), DOM: _DOM, t, esc, safeSetHTML });
+  globalThis.__breezeSlashPicker?.createSlashPicker({ input: _DOM.get('msg-input'), DOM: _DOM, t, esc, safeSetHTML, signal: _ac.signal });
 
   // v3.1: Shared image-preview confirmation for paste + drag-drop (the two
   // flows built the same overlay twice; consolidated in the D19 pass, which
@@ -10934,7 +10928,7 @@ async function initMessenger(dbName) {
         return;
       }
     }
-  });
+  }, { signal: _ac.signal });
 
   // Mobile: back button
   _DOM.get('b-msg-back')?.addEventListener('click', () => {
@@ -13740,7 +13734,7 @@ async function initMessenger(dbName) {
     if ((globalThis.__brzApiReady?.() ?? !!API)) {
       _signal(_dmRoom(activeContact.id), 'typing');
     }
-  });
+  }, { signal: _ac.signal });
 
   // Show typing indicator when received
   // v3: DELIVERY STATE (ACK)
@@ -15606,7 +15600,7 @@ async function initMessenger(dbName) {
     // to send it, and every handled branch here calls preventDefault(). At the listener
     // tail, defaultPrevented=false is therefore proof no command claimed the input.
     if (!e.defaultPrevented) { e.preventDefault(); clearInput(); showToast(t('cmdUnknown', val.split(/\s+/)[0]), 'error'); }
-  });
+  }, { signal: _ac.signal });
 
   // Expose to global scope for onclick handlers in dynamic HTML
   window.createCloudBackup = createCloudBackup;

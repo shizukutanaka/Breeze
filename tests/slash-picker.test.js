@@ -76,6 +76,7 @@ function installHarness() {
     el.innerHTML = markup;
     el._items = [...markup.matchAll(/<div class="mention-item i-ctx-row" role="option" data-cmd="([^"]+)">([\s\S]*?)<\/div>/g)].map((m) => {
       const item = makeElement('div');
+      Object.defineProperty(item, 'isConnected', { get: () => slashPicker === el && el._items.includes(item) });
       item.dataset.cmd = m[1];
       item.innerHTML = m[2];
       return item;
@@ -107,14 +108,14 @@ describe('slash-picker module wiring', () => {
     const blocks = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     const block = blocks.find((b) => b.includes('window.__breezeSlashPicker'));
     expect(block).toBeTruthy();
-    expect(block).toContain("import { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, slashHelpLines } from './src/app/slash-picker.js';");
+    expect(block).toContain("import { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, slashHelpLines } from './src/app/slash-picker.js?composer=1';");
     expect(block).toContain('window.__breezeSlashPicker = { createSlashPicker, SLASH_COMMANDS, SLASH_DESCS, slashHelpLines };');
     expect(block).not.toContain('p2p-stats.js');
-    expect(sw).toContain("'/src/app/slash-picker.js'");
+    expect(sw).toContain("'/src/app/slash-picker.js?composer=1'");
   });
 
   it('index.html keeps only the bridge call and reports a missing bridge in the module-failure toast condition', () => {
-    expect(html).toContain("globalThis.__breezeSlashPicker?.createSlashPicker({ input: _DOM.get('msg-input'), DOM: _DOM, t, esc, safeSetHTML });");
+    expect(html).toContain("globalThis.__breezeSlashPicker?.createSlashPicker({ input: _DOM.get('msg-input'), DOM: _DOM, t, esc, safeSetHTML, signal: _ac.signal });");
     expect(html).not.toContain('const _SLASH_COMMANDS = [');
     expect(html).toContain('if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast');
   });
@@ -205,6 +206,30 @@ describe('slash-picker behaviour', () => {
     expect(h.input.focus).toHaveBeenCalledOnce();
   });
 
+  it('ignores a superseded option even if the prefix matches again', () => {
+    const h = installHarness();
+    createSlashPicker(h.deps);
+    h.type('/he');
+    const stale = h.picker().querySelectorAll('.mention-item')[0];
+    h.type('/h');
+    h.type('/he');
+    stale.click();
+    expect(h.input.value).toBe('/he');
+    expect(h.picker()).not.toBeNull();
+    expect(h.input.focus).not.toHaveBeenCalled();
+  });
+
+  it('dismisses a stale picker without replacing programmatically changed input', () => {
+    const h = installHarness();
+    createSlashPicker(h.deps);
+    h.type('/he');
+    h.input.value = 'new draft';
+    h.picker().querySelectorAll('.mention-item')[0].click();
+    expect(h.input.value).toBe('new draft');
+    expect(h.picker()).toBeNull();
+    expect(h.input.focus).not.toHaveBeenCalled();
+  });
+
   it('non-slash input and slash prefixes with no matches remove the picker', () => {
     const h = installHarness();
     createSlashPicker(h.deps);
@@ -291,12 +316,12 @@ describe('slash-help extraction and unknown-command fallback', () => {
     const roomAt = listener.indexOf("if (val.startsWith('/room'))");
     const roomBlockEndAt = listener.indexOf('\n    }\n\n    // Unmatched slash input', roomAt);
     const fallbackAt = listener.indexOf(fallback);
-    const closeAt = listener.lastIndexOf('\n  });');
+    const closeAt = listener.lastIndexOf('\n  }, { signal: _ac.signal });');
     expect(roomAt).toBeGreaterThan(-1);
     expect(roomBlockEndAt).toBeGreaterThan(roomAt);
     expect(fallbackAt).toBeGreaterThan(roomBlockEndAt);
     expect(closeAt).toBeGreaterThan(fallbackAt);
-    expect(listener.slice(closeAt)).toBe('\n  });');
+    expect(listener.slice(closeAt)).toBe('\n  }, { signal: _ac.signal });');
   });
 
   it('defines cmdUnknown in inline English and every locale, with ja translated', () => {

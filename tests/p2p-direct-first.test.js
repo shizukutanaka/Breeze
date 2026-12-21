@@ -127,6 +127,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     'peers', 'waitForBuffer', 'queueOutbox', 'relaySend', '_fanOut', 'renderContacts', '_outbox', 'flushOutbox',
     'CONFIG', '_directAck', '_p2pDirectStat', 'updateMsgStatus', '_poolMap', '_groupLive', '_groupAuthor', '_expiryModule', '_contactVerify',
     `let _pendingDraft = null;
+     const clearInput = () => { _DOM.get('msg-input').value = ''; };
      const _profileUI = null, _mock = null, _updateDeliveryHint = () => {};
      const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
      ${sliceBetween('async function _sendGroupTransport(', '// Devices of a CONTACT')}

@@ -28,6 +28,7 @@ function setup(kind, overrides = {}) {
     const myId = 'self', myName = 'Sender', MS = { SEC: 1000 };
     const _dmRoom = id => 'dm:self:' + id;
     const CONFIG = { TYPING_THROTTLE_MS: 3000 }, _charCounter = null;
+    const _ac = new AbortController();
     const _DOM = { get: () => ({ value: '', addEventListener: (_, fn) => { w.listener = fn; } }) };
     ${kind === 'typing' ? typing : ''}
     return {
