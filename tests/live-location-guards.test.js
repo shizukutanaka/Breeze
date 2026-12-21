@@ -1,11 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createVaultRuntime } from '../src/app/vault.js';
+import { createRelayRetryStore } from '../src/app/relay-retry.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const source = name => html.slice(html.indexOf('async function ' + name + '(')).split('\n  }')[0] + '\n  }';
 const load = (name, deps) => new Function(...Object.keys(deps), source(name) + '; return ' + name)(...Object.values(deps));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
+const _retryStore = createRelayRetryStore({ active: () => true, contact: async () => undefined });
 
 describe('deployed live location asynchronous boundaries', () => {
   it('does not create a persistence transaction when Stop interrupts at-rest encryption', async () => {
@@ -30,6 +32,7 @@ describe('deployed live location asynchronous boundaries', () => {
   function relay(overrides = {}) {
     const queue = vi.fn(), deposit = vi.fn(async () => ({ ok: true, ack: true }));
     const send = load('relaySend', {
+      _retryStore,
       API: '/api', _deviceRevocation: { allowed: async () => true }, _contactVerify: null,
       dbGet: async () => null, _settings: {}, _isOffline: false, correctedNow: () => 1,
       _resolveHomeCandidates: async () => ({ homes: [{ url: 'a' }, { url: 'b' }], fan: 2 }),
@@ -86,6 +89,7 @@ describe('deployed live location asynchronous boundaries', () => {
   it('does not fan out a position when Stop interrupts device encryption', async () => {
     const pending = deferred(), encryptFor = vi.fn(() => pending.promise), relaySend = vi.fn(); let active = true;
     const fanOut = load('_fanOut', {
+      _retryStore,
       dbGet: async () => null, myPubB64: 'pub-alice', _devicesFor: async () => ['pub-bob', 'pub-bob-device'],
       _myOtherDevices: async () => [], encryptFor, relaySend, _dbg: vi.fn(),
     });

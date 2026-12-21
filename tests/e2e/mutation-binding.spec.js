@@ -68,6 +68,62 @@ for (const first of ['edit', 'delete']) test(`outbox recovery keeps only revised
   } finally { await ac.close(); await bc.close(); }
 });
 
+for (const unblock of [false, true]) test(`blocking a contact cancels a pending edit after reload and relay recovery (unblock: ${unblock})`, async ({ browser }) => {
+  test.setTimeout(60_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ac = await context(unblock ? 218 : 216), bc = await context(unblock ? 219 : 217);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    await send(a, 'original');
+    await expect(b.locator('#msg-messages')).toContainText('original', { timeout: 15_000 });
+    let recovered = false;
+    const deposits = [];
+    await ac.route('**/api/sealed/send', route => {
+      if (!recovered) return route.fulfill({ status: 503, json: {} });
+      deposits.push(route.request().postDataJSON().envelope);
+      return route.continue();
+    });
+    await edit(a, 'original', 'private revision');
+    const pending = async () => (await readSetting(a, 'retryQueue') || []).filter(item => item.edit);
+    await expect.poll(async () => (await pending()).length).toBe(1);
+    const [queued] = await pending();
+    await send(a, 'private follow-up');
+    await expect.poll(async () => (await readOutbox(a))[bp]?.some(item => !!item.wire)).toBe(true);
+    const blocker = unblock ? await ac.newPage() : a;
+    if (unblock) await blocker.goto(a.url());
+    await blocker.locator('#msg-contacts .contact:not(.self-card)').click({ button: 'right' });
+    await blocker.locator('.ctx-menu .ctx-item', { hasText: /^Block$/ }).click();
+    await expect(blocker.locator('#msg-contacts .contact-blocked')).toBeVisible();
+    await expect.poll(pending).toEqual([]);
+    await expect.poll(async () => (await readOutbox(a))[bp] || []).toEqual([]);
+    await expect(a.locator('#outbox-badge')).not.toHaveClass(/active/);
+    if (unblock) {
+      await blocker.locator('#msg-contacts .contact-blocked').click({ button: 'right' });
+      await blocker.locator('.ctx-menu .ctx-item', { hasText: /^Unblock$/ }).click();
+      await expect(blocker.locator('#msg-contacts .contact-blocked')).toHaveCount(0);
+      await blocker.close();
+    }
+    recovered = true;
+    await a.reload();
+    await expect(a.locator('#msg-contacts .contact:not(.self-card)')).toBeVisible();
+    if (unblock) {
+      await a.locator('#msg-contacts .contact:not(.self-card)').click();
+      await send(a, 'new after unblock');
+      await expect(b.locator('#msg-messages')).toContainText('new after unblock', { timeout: 15_000 });
+    } else {
+      await expect(a.locator('#msg-contacts .contact-blocked')).toBeVisible();
+      expect(deposits).toEqual([]);
+    }
+    expect(await pending()).toEqual([]);
+    expect(deposits).not.toContain(queued.wire);
+    await expect(b.locator('#msg-messages')).toContainText('original');
+    await expect(b.locator('#msg-messages')).not.toContainText('private');
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('unconfirmed edits and deletes survive reload without replaying a superseded edit', async ({ browser }) => {
   test.setTimeout(90_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });

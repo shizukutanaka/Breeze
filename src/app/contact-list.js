@@ -2,6 +2,38 @@
 // Dependencies are live accessors: account and list state can change across awaits.
 export function createContactList(D) {
   const typingTimers = new Map();
+  // A blocking tab may have an older snapshot than the tab that sent.
+  // Remove just this recipient from the current stored outbox.
+  function dropStoredPeer(id) {
+    return new Promise((resolve, reject) => {
+      const tx = D.db.transaction('settings', 'readwrite');
+      const store = tx.objectStore('settings');
+      const request = store.get('outbox');
+      request.onsuccess = () => {
+        const outbox = request.result;
+        if (!outbox || D.signal.aborted) return;
+        for (const pub of Object.keys(outbox)) if (pub.slice(0, 12) === id) delete outbox[pub];
+        store.put(outbox, 'outbox');
+      };
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+
+  function cancelPending(id, persist) {
+    D.cancelFile?.(id);
+    D.dropPeerRelay?.(id);
+    const cleanup = D.retryStore.cancelRecipient(id, persist);
+    for (const pub of D._outbox.keys()) if (pub.slice(0, 12) === id) D._outbox.delete(pub);
+    D.refreshOutbox();
+    if (!persist) return;
+    D.broadcast('contact-blocked', { account: D.myId, id });
+    return Promise.all([cleanup, dropStoredPeer(id)]).catch(e => D._dbg(e, 'block-cleanup'));
+  }
+  function onBlock({ data: event }) {
+    if (event?.type !== 'contact-blocked' || event.data?.account !== D.myId || !event.data.id) return;
+    cancelPending(event.data.id, false);
+  }
   function showTyping(contactId) {
     clearTimeout(typingTimers.get(contactId));
     D._typingContacts[contactId] = Date.now();
@@ -283,12 +315,12 @@ export function createContactList(D) {
           renderContacts();
         } else if (action === 'block') {
           c.blocked = !c.blocked;
-          if (c.blocked) D.cancelFile?.(c.id);
+          const cleanup = c.blocked && cancelPending(c.id, true);
           if (D.activeContact?.id === c.id) D.activeContact.blocked = c.blocked;
           await D.dbPut('contacts', c);
           D.auditLog('contact', (c.blocked ? 'Blocked' : 'Unblocked') + ' ' + c.name, c.blocked ? 'warn' : 'info');
           if (c.blocked && D.peers[c.pubB64]) { D.peers[c.pubB64].transition('CLOSED'); D.peers[c.pubB64].pc?.close(); delete D.peers[c.pubB64]; }
-          if (c.blocked && c.pubB64) { D._outbox.delete(c.pubB64); D._persistOutbox(); }
+          await cleanup;
           renderContacts();
         } else if (action === 'vip') {
           c.vip = !c.vip;
@@ -375,5 +407,5 @@ export function createContactList(D) {
       try { window.breeze.setBadge(totalUnread); } catch(e) {}
     }
   }
-  return { renderContacts, messageChanged, showTyping };
+  return { renderContacts, messageChanged, showTyping, onBlock };
 }

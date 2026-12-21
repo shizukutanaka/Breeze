@@ -1515,7 +1515,7 @@ import { createBackupTools } from './src/app/backup.js';
 window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
-import { createContactList } from './src/app/contact-list.js?draft=1'; window.__breezeContactList = { createContactList };
+import { createContactList } from './src/app/contact-list.js?block=1'; window.__breezeContactList = { createContactList };
 import { createDraftStore, watchDraft } from './src/app/drafts.js?autosave=1'; window.__breezeDrafts = { createDraftStore, watchDraft };
 import { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow } from './src/app/setup-flow.js'; window.__breezeSetupFlow = { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow };
 import * as expiryModule from './src/app/disappearing.js?quotes=1'; window.__breezeDisappearing = expiryModule;
@@ -1533,7 +1533,7 @@ window.__breezeContactCard = { createContactCardTools, parseContactCard, validat
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import * as outbox from './src/app/outbox.js?mutations=4'; window.__breezeOutbox = outbox;
-import { createRelayRetryStore } from './src/app/relay-retry.js';
+import { createRelayRetryStore } from './src/app/relay-retry.js?block=1';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js';
 window.__breezeScheduledSend = { createScheduledSend };
@@ -6944,9 +6944,7 @@ async function initMessenger(dbName) {
     } catch(_e) { _dbg(_e, 'deriveKeyWith'); }
   }
 
-  // UNIFIED RELAY SEND (v3)
-  // Capable peers stay sealed across delivery failures and retries.
-  // v3.1: Message retry queue — auto-retry failed sends
+  // Persistent relay retry queue
   const _retryQueue = [];
   let _retryTimer = null;
 
@@ -6956,7 +6954,7 @@ async function initMessenger(dbName) {
   const _retryStore = window.__breezeRelayRetry.createRelayRetryStore({
     queue: _retryQueue, active: () => !_ac.signal.aborted && !_vault.isBlocked(), log: _dbg,
     read: () => dbGet('settings', 'retryQueue'), write: items => dbPut('settings', items, 'retryQueue', _ac.signal),
-    readFailed: _readFailed, writeFailed: _writeFailed,
+    readFailed: _readFailed, writeFailed: _writeFailed, contact: id => dbGet('contacts', id),
     lock: (name, work) => navigator.locks ? navigator.locks.request('breeze-retry:' + dbName + ':' + name, { signal: _ac.signal }, work) : work(),
   });
   const _saveRetryQueue = _retryStore.save;
@@ -7274,12 +7272,13 @@ async function initMessenger(dbName) {
   async function _fanOut(snapContact, plaintext, ts, peerExtra, selfExtra, canSend, mutation) {
     try {
       if (!snapContact?.pubB64 || !plaintext) return;
+      const current = _retryStore.guard(snapContact.id, canSend);
       const acct = await dbGet('identity', 'account').catch(() => null);
       const acctRoot = (acct?.root && acct.root !== myPubB64) ? acct.root : undefined;
       const [peerDevs, myDevs] = await Promise.all([_devicesFor(snapContact), _myOtherDevices()]);
       const send = async (devPub, extra, hint) => {
         const enc = await encryptFor(plaintext, devPub);
-        if (!enc || canSend && !canSend()) return;
+        if (!enc || !current()) return;
         await relaySend(devPub.slice(0, 12), { to: devPub.slice(0, 12), from: myId,
           fromPub: myPubB64, fromName: myName, payload: enc, ts, ...extra }, devPub, hint, false, canSend, mutation);
       };
@@ -7615,18 +7614,20 @@ async function initMessenger(dbName) {
   }
 
   async function relaySend(to, payload, sealPub, contactHint, requireAck = false, canSend, mutation) {
-    // The edit revision is local retry state, not part of the relay envelope.
-    const edit = mutation?.editId ? mutation : undefined;
-    const enqueue = extra => _queueRelaySend(to, payload, sealPub, edit ? { ...extra, edit } : extra);
-    if (canSend && !canSend()) return false;
+    // Bind linked-device retries to the contact locally, never on the wire.
+    const recipient = contactHint?.id || to, current = _retryStore.guard(recipient, canSend, to);
+    const retry = recipient === to ? {} : { recipientId: recipient };
+    if (mutation?.editId) retry.edit = mutation;
+    const enqueue = extra => current() && _queueRelaySend(to, payload, sealPub, { ...extra, ...retry });
+    if (!current()) return false;
     if (globalThis.__breezeDisappearing?.expired(payload, correctedNow())) return;
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
     if (sealPub && await _deviceRevocation.allowed(sealPub) === false) return;
-    if (typeof _contactVerify !== 'undefined' && _contactVerify) { const c = await dbGet('contacts', to); if (c && !await _contactVerify.permit(c)) return; }
+    if (await _retryStore.retryPolicy({ to, sealPub, payload, ...retry }, _contactVerify) !== 'send') return false;
     // Stage 6 step 2: a multi-relay account asserts its home list in
     // the envelope (sealed for v2 peers); default-only stays identical.
     if (payload && !payload.groupId && !payload.isGroupSK && Array.isArray(_settings.relays) && _settings.relays.length) payload = { ...payload, fromRelays: _myHomeWire() };
-    if (canSend && (!canSend() || _isOffline)) return false;
+    if (!current() || (canSend && _isOffline)) return false;
     if (_isOffline) { await enqueue(); registerBackgroundSync(); return; }
     const msgTs = payload.ts;
     // Confirmed group sends publish one aggregate status, never one success per mailbox.
@@ -7643,17 +7644,18 @@ async function initMessenger(dbName) {
     let wire;
     try { wire = await _buildWire(to, payload, sealPub, msgTs); }
     catch(e) { _dbg(e, 'seal-wire'); if (!canSend) await enqueue(); return; }
+    if (!current()) return false;
     if (canSend) {
       let sent = false;
       for (const entry of fanTargets.length ? fanTargets : [{ url: _servingRelayUrl() }]) {
-        if (!canSend()) return false;
-        const result = await _depositCopy(entry, to, wire, payload, canSend);
+        if (!current()) return false;
+        const result = await _depositCopy(entry, to, wire, payload, current);
         if (result.ack && msgTs) deposited();
         sent = sent || result.ok && !result.withheld && (!requireAck || !!result.ack);
       }
       if (!sent) for (const entry of homeCandidates.slice(fanTargets.length)) {
-        if (!canSend()) return false;
-        const result = await _depositCopy(entry, to, wire, payload, canSend);
+        if (!current()) return false;
+        const result = await _depositCopy(entry, to, wire, payload, current);
         if (result.ack && msgTs) deposited();
         if (result.ok && !result.withheld && (!requireAck || !!result.ack)) { sent = true; break; }
       }
@@ -7664,7 +7666,7 @@ async function initMessenger(dbName) {
       let anyDeposited = false;
       const owed = [];
       for (const entry of fanTargets) {
-        const r = await _depositCopy(entry, to, wire, payload);
+        const r = await _depositCopy(entry, to, wire, payload, current);
         _noteQuota(r);
         if (r.ok) { if (r.ack) anyAck = true; if (!r.withheld) anyDeposited = true; }
         else owed.push(entry);
@@ -7680,7 +7682,7 @@ async function initMessenger(dbName) {
       // that never happened. The reroute is surfaced, never silent.
       if (!anyDeposited) {
         for (const entry of homeCandidates.slice(fanTargets.length)) {
-          const r = await _depositCopy(entry, to, wire, payload);
+          const r = await _depositCopy(entry, to, wire, payload, current);
           _noteQuota(r);
           if (r.ok && !r.withheld) {
             if (r.ack) anyAck = true;
@@ -7692,12 +7694,7 @@ async function initMessenger(dbName) {
           if (!r.ok) owed.push(entry);
         }
       }
-      // One ACK from any relay marks the DEPOSIT (the step-5 poll rule):
-      // a relay ack proves the relay holds the envelope, not that the
-      // recipient's device received it — 'delivered' is reserved for
-      // the peer's own post-persistence ack (D4 honesty fix). A relay
-      // that owes a copy gets it from the retry queue with the SAME
-      // wire bytes, so the copies stay identical.
+      // A relay ACK proves deposit, not delivery. Retry owed copies with identical bytes.
       if (anyAck && msgTs) deposited();
       if (owed.length) {
         await enqueue({ wire: JSON.stringify(wire), relays: owed });
@@ -7713,7 +7710,8 @@ async function initMessenger(dbName) {
     // Sealed Sender (preferred — and with v2, actually sealed: see sealMeta above).
     // Every relay receives the identical capability-gated wire bytes.
     try {
-      const resp = await postAPIRaw('/sealed/send', { to, envelope: JSON.stringify(wire) });
+      const resp = await postAPIRaw('/sealed/send', { to, envelope: JSON.stringify(wire) }, { canSend: current });
+      if (!current()) return false;
       if (resp.ok) return confirmOrigin(resp);
       if (resp.status === 429) {
         const d = await resp.json().catch(() => ({}));
@@ -7732,7 +7730,7 @@ async function initMessenger(dbName) {
 
     if (wire.sv === 2) {
       for (const entry of homeCandidates.slice(fanTargets.length)) {
-        const r = await _depositCopy(entry, to, wire, payload);
+        const r = await _depositCopy(entry, to, wire, payload, current);
         _noteQuota(r);
         if (r.ok && !r.withheld) { if (r.ack && msgTs) deposited(); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
       }
@@ -7741,7 +7739,8 @@ async function initMessenger(dbName) {
     // Standard relay fallback (DEPRECATED path — servers announce it via the
     // Deprecation response header and can disable it with PLAIN_PATH_DISABLED)
     try {
-      const resp = await postAPIRaw('/msg/send', payload);
+      const resp = await postAPIRaw('/msg/send', payload, { canSend: current });
+      if (!current()) return false;
       if (resp.headers.get('Deprecation') && !window._plainDepLogged) {
         window._plainDepLogged = 1;
         _dbg(null, 'relay: server marks the plain path deprecated (sealed-only migration in progress)');
@@ -7772,15 +7771,9 @@ async function initMessenger(dbName) {
       throw new Error('relay-' + resp.status);
     } catch(e) {
       _dbg(e, 'relay-fail');
-      // H4 failover: the legacy path above speaks only to the primary,
-      // but the contact may have further known homes (the caps gate
-      // selects the origin alone for a legacy peer even when the
-      // record holds three). A dead primary must not strand the send
-      // in the retry queue while a known home is standing — walk the
-      // remaining candidates with the same wire bytes first. Only a
-      // total failure queues, exactly as before.
+      // Try the legacy peer's other known homes before queueing the same wire.
       for (const entry of homeCandidates.slice(fanTargets.length)) {
-        const r = await _depositCopy(entry, to, wire, payload);
+        const r = await _depositCopy(entry, to, wire, payload, current);
         _noteQuota(r);
         if (r.ok && !r.withheld) {
           if (r.ack && msgTs) deposited();
@@ -7810,7 +7803,10 @@ async function initMessenger(dbName) {
     if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
     if (item.notBefore > Date.now()) return false;
     if (item.sealPub && await _deviceRevocation.allowed(item.sealPub) === false) return true;
-    if (typeof _contactVerify !== 'undefined' && _contactVerify) { const c = await dbGet('contacts', item.to); if (c && !await _contactVerify.permit(c)) return false; }
+    const policy = await _retryStore.retryPolicy(item, _contactVerify);
+    if (policy !== 'send') return policy === 'discard';
+    const current = () => !!_retryTimer && _retryQueue[0] === item && !_ac.signal.aborted && !_vault.isBlocked();
+    if (!current()) return false;
     if (item.attempts >= 3) {
       try {
         const dlq = await _readFailed();
@@ -7832,10 +7828,10 @@ async function initMessenger(dbName) {
     const still = [];
     let anyAck = false;
     for (const entry of targets) {
-      if (!_retryTimer || _retryQueue[0] !== item || _ac.signal.aborted) return false;
+      if (!current()) return false;
       if (item.edit && !await window.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
       if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
-      const r = await _depositCopy(entry, item.to, wire, item.payload);
+      const r = await _depositCopy(entry, item.to, wire, item.payload, current);
       _noteQuota(r);
       if (r.ack) anyAck = true;
       else if (!r.withheld) still.push(entry);
@@ -8583,7 +8579,7 @@ async function initMessenger(dbName) {
         buildWire: _buildWire, homes: _resolveHomeCandidates, origin: isOriginRelay, verdict: _contactRelayVerdict,
         deposit: _depositCopy, noteQuota: _noteQuota, queueCopy: _queueRelaySend,
         fallback: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? homeRelays().slice(0, 1) : [{ url: _servingRelayUrl() }],
-        post: (entry, path, body) => isOriginRelay(entry) ? postAPIRaw(path, body) : _contactRelayPost(entry, path, body),
+        post: (entry, path, body) => _contactRelayPost(entry, path, body, undefined, _retryStore.guard(body.to)),
         quota: body => { const rej = _classifyRejection(body); if (rej?.kind === 'quota') _quotaNotice?.note(rej); },
         contact: () => activeContact, dom: id => _DOM.get(id), t, log: e => _dbg(e, 'outbox-flush'),
         stale: pub => { showToast(t('toastOutboxExpired', 1), 'error'); auditLog('msg', `Outbox: message to ${pub.slice(0, 8)} expired undelivered (>7 days)`); },
@@ -8936,6 +8932,7 @@ async function initMessenger(dbName) {
   }
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
+    retryStore: _retryStore, broadcast: broadcastToTabs, refreshOutbox: _updateOutboxBadge,
     signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
     cancelFile: id => { if (activeContact?.id === id) { _locUI?.stopAll({ blocked: true }); _files?.clear(); _voiceInput?.cleanup(); } },
     discardDraft(id) {
@@ -8962,10 +8959,11 @@ async function initMessenger(dbName) {
     get setContactNickname() { return setContactNickname; }, get showContactInfo() { return showContactInfo; }, get showConfirm() { return showConfirm; }, get API() { return API; },
     get myId() { return myId; }, get signMessage() { return signMessage; }, get postAPIRaw() { return postAPIRaw; }, get dbGetByIndex() { return dbGetByIndex; },
     get db() { return db; }, get dbDel() { return dbDel; }, get auditLog() { return auditLog; }, dropPeerRelay: target => _meshRelay?.dropTarget(target),
-    get showSafetyNumber() { return showSafetyNumber; }, get _setContactHomeFlow() { return _setContactHomeFlow; }, get _outbox() { return _outbox; }, get _persistOutbox() { return _persistOutbox; },
+    get showSafetyNumber() { return showSafetyNumber; }, get _setContactHomeFlow() { return _setContactHomeFlow; }, get _outbox() { return _outbox; },
     get renderLabelFilter() { return renderLabelFilter; }, get _showAddContactPanel() { return _showAddContactPanel; }, get shareInvite() { return shareInvite; }, get _emptyState() { return _emptyState; },
     get _updateTitle() { return _updateTitle; }, get updateFaviconBadge() { return updateFaviconBadge; },
   });
+  if (_contactList) _tabChannel?.addEventListener('message', _contactList.onBlock, { signal: _ac.signal });
   async function renderContacts() { return _contactList?.renderContacts(); }
 
   function updateFaviconBadge(count) {
@@ -10149,7 +10147,9 @@ async function initMessenger(dbName) {
   const _mutationAck = globalThis.__breezeDirectAck?.createDirectAckWaiter({ timeoutMs: 2 * MS.SEC });
   async function sendSignal(data, contact = activeContact, bootstrap, editId) {
     if (!contact || contact.blocked || !['edit', 'delete', 'reaction'].includes(data.type)) return false;
-    if (!await _contactVerify.permit(contact)) return false;
+    const current = _retryStore.guard(contact.id);
+    const stored = contact.isGroup ? contact : await dbGet('contacts', contact.id).catch(() => null);
+    if (!stored || stored.blocked || stored.pubB64 !== contact.pubB64 || !await _contactVerify.permit(stored) || !current()) return false;
     const signalPayload = JSON.stringify(data);
     const reaction = data.type === 'reaction';
     const mutation = reaction ? undefined : data.type === 'delete' ? { type: 'delete' }
@@ -10177,7 +10177,7 @@ async function initMessenger(dbName) {
     if (reaction && peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(signalPayload);
     let payload = await encryptFor(signalPayload, pub);
     if (bootstrap) payload = globalThis.__breezeOutbox.carryBootstrap(bootstrap, payload);
-    if (!payload) return false;
+    if (!payload || !current()) return false;
     let confirmed = false;
     // An edit and its original share a message ID. Only a receipt for this operation counts.
     if (!reaction && _mutationAck && crypto.randomUUID && peer?.connected && peer.dc?.readyState === 'open') {
@@ -10189,11 +10189,12 @@ async function initMessenger(dbName) {
     }
     if (!confirmed) {
       const acct = await dbGet('identity', 'account').catch(() => null);
+      if (!current()) return false;
       const acctRoot = (acct?.root && acct.root !== myPubB64) ? acct.root : undefined;
       confirmed = await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64,
         fromName: myName, payload, ts, isSignal: true, acctRoot }, pub, undefined, true, undefined, mutation);
     }
-    _fanOut(contact, signalPayload, ts, { isSignal: true }, { isSignal: true }, undefined, mutation);
+    if (current()) _fanOut(contact, signalPayload, ts, { isSignal: true }, { isSignal: true }, undefined, mutation);
     return confirmed;
   }
 
@@ -10348,7 +10349,7 @@ async function initMessenger(dbName) {
   }
   async function sendMessage(quick) {
     if (!activeContact || _ac.signal.aborted || _vault.isBlocked()) return;
-    const canceled = () => quick?.canSend && !quick.canSend();
+    const current = _retryStore.guard(activeContact.id, quick?.canSend), canceled = () => !current();
     if (canceled()) return;
     if (_isSending) { if (quick) showToast(t('toastSendFail'), 'error'); return; }
     const contact = { ...activeContact }, startedTs = correctedNow();
@@ -10442,7 +10443,7 @@ async function initMessenger(dbName) {
     // and writing it back verbatim erases fields the receive path persisted after the snapshot
     // was taken (e.g. the TOFU-pinned sigPub — which the device-registry verification needs).
     const _storedC = await dbGet('contacts', contact.id).catch(() => null);
-    if (canceled() || (quick?.canSend && (!_storedC || _storedC.blocked || _storedC.kicked || _storedC.pubB64 !== contact.pubB64))) return;
+    if (canceled() || _storedC?.blocked || (quick?.canSend && (!_storedC || _storedC.kicked || _storedC.pubB64 !== contact.pubB64))) return;
     if (_storedC) {
       if (!(_storedC.lastMsgAt > ts)) {
         _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = ts; _storedC.lastDisappearAt = meta.disappearAt; _storedC.lastMsgRef = contact.lastMsgRef;
@@ -10538,9 +10539,8 @@ async function initMessenger(dbName) {
         await flushOutbox(contact.pubB64, { added: queued });
       }
 
-      // Multi-device fan-out (see _fanOut). Fire-and-forget: it must never fail the send.
-      // sfPub/sfName let a sibling device CREATE a conversation it has never seen, so messages
-      // sent before the contact ever replies are not dropped on a freshly linked device.
+      if (canceled()) return;
+      // sfPub/sfName let a freshly linked device create the conversation.
       _fanOut(contact, wireText, ts,
         { sig: envelope.sig, sigPub: envelope.sigPub }, { sfFor: contact.id, sfPub: contact.pubB64, sfName: contact.name }, quick?.canSend);
       _profileUI?.sendTo(contact).catch(e => _dbg(e, 'profile-first')); // my profile follows the first chat message (never opens the session — see profile.js); a no-op once delivered

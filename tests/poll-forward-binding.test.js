@@ -146,6 +146,7 @@ describe('relay confirmation policy', () => {
       API: '/api', correctedNow: () => 1000, _deviceRevocation: { allowed: async () => true },
       window: { __breezeOutbox: outbox },
       _settings: {}, _isOffline: false, _dbg: vi.fn(), _queueRelaySend: vi.fn(),
+      _contactVerify: null, _retryStore: { guard: () => () => true, retryPolicy: async () => 'send' },
       dbGet: async () => null, _resolveHomeCandidates: async () => ({ homes: [home, 'backup'], fan: 1 }),
       _buildWire: async () => ({ sv: 2 }), isOriginRelay: entry => entry === 'origin',
       _depositCopy: async () => ({ ok: true, ack, withheld: false }), _noteQuota: vi.fn(),

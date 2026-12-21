@@ -30,6 +30,31 @@ function fixture(entries) {
   return { data, tab };
 }
 
+describe('blocking a recipient', () => {
+  it('drops pending and failed copies across tabs, preserving other recipients and self-sync', async () => {
+    const linked = { ...copy('device'), recipientId: 'bob' };
+    const own = { ...copy('mine', { selfSync: true }), edit: { contactId: 'bob' } };
+    const others = [copy('cara'), own];
+    const { data, tab } = fixture([copy('bob'), linked, ...others]);
+    const a = tab(), b = tab();
+    data.pending.push({ ...copy('older-device', { groupId: undefined, isGroupSK: false }), edit: { contactId: 'bob' } });
+    data.failed = structuredClone(data.pending);
+    const current = a.guard('bob'), other = a.guard('cara');
+    await a.cancelRecipient('bob');
+    expect(current()).toBe(false);
+    expect(other()).toBe(true);
+    expect(a.guard('bob')()).toBe(true);
+    expect(a.queue).toEqual(others);
+    expect(data.failed).toEqual(others);
+    expect(data.pending).toEqual(others);
+    const deposit = vi.fn();
+    await b.attempt(b.queue[0], deposit);
+    await b.attempt(b.queue[0], deposit);
+    expect(deposit).not.toHaveBeenCalled();
+    expect(b.queue).toEqual(others);
+  });
+});
+
 describe('group text: manual retry vs queued relay copies', () => {
   it('clears only confirmed targets for that group and logical message, including dead letters', async () => {
     const others = [copy('cara'), copy('bob', { ts: 12 }), copy('bob', { from: 'someone' }),
