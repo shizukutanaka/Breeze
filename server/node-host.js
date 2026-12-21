@@ -156,7 +156,8 @@ async function toFetchRequest(req, { trustProxy, forUpgrade = false }) {
     }
     const chunks = [];
     let total = 0;
-    for await (const chunk of req) {
+    // Exiting the default iterator early can destroy the socket before the 413.
+    for await (const chunk of req.iterator({ destroyOnReturn: false })) {
       total += chunk.length;
       if (total > maxBodyBytes) {
         const err = new Error('Request too large');
@@ -174,6 +175,35 @@ async function toFetchRequest(req, { trustProxy, forUpgrade = false }) {
     headers,
     ...(body ? { body } : {}),
   });
+}
+
+function rejectLargeBody(req, res, max) {
+  const body = JSON.stringify({ error: 'Request too large', code: 'BODY_TOO_LARGE', max });
+  res.writeHead(413, {
+    'Content-Type': 'application/json',
+    'Content-Length': Buffer.byteLength(body),
+    'Connection': 'close',
+  });
+  // Send the complete response immediately, but don't close on unread upload
+  // bytes: a TCP reset can hide the 413. Discard in-flight data without buffering.
+  if (req.readableEnded || req.destroyed) return res.end(body);
+  res.write(body);
+  // Allow a backup plus one ordinary request's worth of overrun, for at most 1s.
+  let remaining = MAX_BACKUP_BODY_BYTES + MAX_BODY_BYTES;
+  const timer = setTimeout(finish, 1000).unref();
+  function finish() {
+    clearTimeout(timer);
+    req.off('data', discard);
+    if (!res.destroyed && !res.writableEnded) res.end();
+  }
+  function discard(chunk) {
+    remaining -= chunk.length;
+    if (remaining <= 0) finish();
+  }
+  req.once('end', finish);
+  res.once('close', finish);
+  req.on('data', discard);
+  req.resume();
 }
 
 async function writeFetchResponse(res, response) {
@@ -205,15 +235,8 @@ export function createRelayServer({ env, trustProxy = false } = {}) {
       const response = await worker.fetch(request, env);
       await writeFetchResponse(res, response);
     })().catch((e) => {
-      if (e?.code === 'BODY_TOO_LARGE') {
-        if (!res.headersSent) {
-          res.writeHead(413, {
-            'Content-Type': 'application/json',
-            'Connection': 'close',
-          });
-        }
-        res.end(JSON.stringify({ error: 'Request too large', code: 'BODY_TOO_LARGE', max: e.maxBytes ?? MAX_BODY_BYTES }));
-        req.resume();
+      if (e?.code === 'BODY_TOO_LARGE' && !res.headersSent) {
+        rejectLargeBody(req, res, e.maxBytes ?? MAX_BODY_BYTES);
         return;
       }
       console.error('[relay] request failed:', e?.message ?? e);
