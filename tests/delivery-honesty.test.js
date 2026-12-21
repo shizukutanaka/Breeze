@@ -167,14 +167,13 @@ describe('client — updateMsgStatus semantics (D4)', () => {
 
 // ── (1b) Wiring pins: which call sites may say 'delivered' ───────
 describe('client — status call-site wiring (D4)', () => {
-  it("relaySend marks relay acks 'deposited' at all seven ack sites, including cancellable live deposits", () => {
-    // Three sites until H4 (2026-11-16); the fourth is the legacy
-    // path's failover deposit — a stand-in relay's ack, so the SAME
-    // rule applies: 'deposited', never 'delivered' (asserted above).
+  it("relaySend marks all relay acks 'deposited', including cancellable live deposits", () => {
     const src = sliceBetween('async function relaySend', 'function scheduleRetry');
     expect(src).not.toContain("updateMsgStatus(msgTs, 'delivered')");
     expect(src).toContain("if (!(requireAck && payload.isGroupSK)) updateMsgStatus(msgTs, 'deposited'");
-    expect(src.match(/&& msgTs\) deposited\(\)/g)).toHaveLength(7);
+    // Sealed and plain origin deposits share one receipt check.
+    expect(src.match(/return confirmOrigin\(resp\)/g)).toHaveLength(2);
+    expect(src.match(/&& msgTs\) deposited\(\)/g)).toHaveLength(6);
   });
 
   it("scheduleRetry's fan-out retry also marks 'deposited'", () => {

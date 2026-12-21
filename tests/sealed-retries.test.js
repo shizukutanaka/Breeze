@@ -19,13 +19,13 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
   const payload = { to, ts: 1755000000000, ...META,
     payload: JSON.stringify({ t: 'pkm', ik: [11, 22, 33, 44], ct: 'ratchet ciphertext' }) };
   const state = { caps, status: 200, sealed: 200, plain: 200 };
-  const stores = { contacts: new Map(contact ? [[to, { id: to, pubB64: pub }]] : []), settings: new Map() };
+  const stores = { contacts: new Map(contact ? [[to, { id: to, pubB64: pub }]] : []), settings: new Map(), messages: new Map() };
   const ls = new Map();
   const post = vi.fn(async (path, body, relay = ORIGIN) => {
     if (path === '/prekey/status') return new Response(JSON.stringify({ identityKey: pub, caps: state.caps }), { status: state.status });
     const status = path === '/sealed/send' ? state.sealed : state.plain;
     if (status === 'throw') throw new Error('Offline');
-    return new Response(JSON.stringify({ ack: state.ack ?? true }), { status });
+    return new Response(JSON.stringify(state.receipt ?? { ack: state.ack ?? true }), { status });
   });
   const seal = vi.fn((...args) => sealMeta(subtle, ...args));
   let timer;
@@ -37,7 +37,7 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
     postAPIRaw: post, _servingRelayUrl: () => ORIGIN, isOriginRelay: e => e.url === ORIGIN,
     _normalizeRelayUrl: url => new URL(url).origin,
     _parsePeerCaps: data => data?.caps || [], sealMeta: seal,
-    dbGet: async (store, id) => structuredClone(stores[store]?.get(id)),
+    correctedNow: Date.now, dbGet: async (store, id) => structuredClone(stores[store]?.get(id)),
     dbPut: vi.fn(async (store, value, id) => stores[store].set(id, structuredClone(value))),
     _deviceRevocation: { allowed: async () => null },
     _updateOutboxBadge: vi.fn(), updateMsgStatus: vi.fn(), registerBackgroundSync: vi.fn(),
@@ -76,6 +76,45 @@ function assertSealed(body) {
 }
 
 describe('deployed sealed sender retries and fallbacks', () => {
+  it.each(['sealed', 'legacy'])('keeps a %s deletion until a duplicate has a real receipt', async path => {
+    const w = await world(path === 'legacy' ? { caps: [] } : {});
+    if (path === 'legacy') w.state.sealed = 503;
+    const signal = { ...w.payload, isSignal: true };
+    w.state.receipt = { ok: true, dedup: true };
+    expect(await w.relaySend(w.to, signal, w.pub, undefined, true, undefined, { type: 'delete' })).toBe(false);
+    const [saved] = w.stores.settings.get('retryQueue');
+    expect(saved).toMatchObject({ to: w.to, attempts: 0, payload: signal, wire: w.deposits()[0][1].envelope });
+    expect(saved.edit).toBeUndefined();
+    w.state.receipt = { ack: false };
+    await w.retry();
+    expect(w.stores.settings.get('retryQueue')).toEqual([{ ...saved, attempts: 1, relays: [{ url: ORIGIN, pin: '' }] }]);
+    expect(w.updateMsgStatus).not.toHaveBeenCalled();
+    w.state.receipt = { ok: true, dedup: true, ack: Date.now() };
+    await w.retry();
+    expect(w.stores.settings.get('retryQueue')).toEqual([]);
+    expect(w.deposits().filter(([p]) => p === '/sealed/send').map(([, body]) => body.envelope))
+      .toEqual([saved.wire, saved.wire, saved.wire]);
+    if (path === 'legacy') expect(w.deposits().filter(([p]) => p === '/msg/send')).toHaveLength(3);
+  });
+
+  it.each(['current', 'superseded', 'expired', 'deleted'])('checks a %s edit against its conversation before retrying a device copy', async state => {
+    const w = await world();
+    const edit = { contactId: 'g_team', msgId: 'origin:1000', editId: 'revision' };
+    const signal = { ...w.payload, groupId: edit.contactId, isSignal: true };
+    w.state.receipt = { dedup: true };
+    expect(await w.relaySend(w.to, signal, w.pub, undefined, true, undefined, edit)).toBe(false);
+    const [saved] = w.stores.settings.get('retryQueue');
+    expect(saved.edit).toEqual(edit);
+    expect(saved.wire).not.toContain(edit.editId);
+    w.stores.messages.set(edit.msgId, { ...edit, mine: true, deleted: state === 'deleted',
+      editId: state === 'superseded' ? 'new' : edit.editId, disappearAt: state === 'expired' ? Date.now() : undefined });
+    w.state.receipt = { ack: true };
+    await w.retry();
+    expect(w.stores.settings.get('retryQueue')).toEqual([]);
+    expect(w.deposits()).toHaveLength(state === 'current' ? 2 : 1);
+    expect(w.deposits().at(-1)[1].envelope).toBe(saved.wire);
+  });
+
   it('never treats a malformed receipt as a successful origin or alternate-home deposit', async () => {
     const w = await world();
     w.state.ack = 'false';

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { currentEdit } from '../src/app/outbox.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const fragment = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
@@ -43,6 +44,7 @@ function world(kind, initial) {
 describe('mutation dispatch', () => {
   const contact = { id: 'alice', pubB64: 'alice-key' };
   const data = { type: 'edit', msgId: 'me:1000', text: 'private', ts: 1000 };
+  const revision = { msgId: data.msgId, editId: 'revision', contactId: contact.id };
   function sender() {
     const dc = { readyState: 'open', send: vi.fn() };
     const D = {
@@ -58,9 +60,9 @@ describe('mutation dispatch', () => {
       const myId = 'me', myName = 'Me', myPubB64 = 'my-key', correctedNow = () => 2000;
       let _lastSendTs = 1000;
       ${fragment('  async function sendSignal(', '  let _prevConnState')}
-      return sendSignal(data, contact);
+      return sendSignal(data, contact, undefined, 'revision');
     `);
-    return { D, dc, send: (target = contact) => run(D, target, data) };
+    return { D, dc, send: (target = contact, signal = data) => run(D, target, signal) };
   }
   it('registers a peer-specific receipt before sending and still syncs linked devices', async () => {
     const { D, dc, send } = sender();
@@ -70,7 +72,7 @@ describe('mutation dispatch', () => {
     expect(D._mutationAck.expect).toHaveBeenCalledWith(contact.pubB64, frame.id);
     expect(D._mutationAck.expect.mock.invocationCallOrder[0]).toBeLessThan(dc.send.mock.invocationCallOrder[0]);
     expect(D.relaySend).not.toHaveBeenCalled();
-    expect(D._fanOut).toHaveBeenCalledWith(contact, JSON.stringify(data), frame.ts, { isSignal: true }, { isSignal: true });
+    expect(D._fanOut).toHaveBeenCalledWith(contact, JSON.stringify(data), frame.ts, { isSignal: true }, { isSignal: true }, undefined, revision);
   });
   it.each(['timeout', 'throw'])('uses the same ciphertext and requires a relay ACK on %s', async failure => {
     const { D, dc, send } = sender();
@@ -82,7 +84,14 @@ describe('mutation dispatch', () => {
     if (failure === 'throw') expect(D._mutationAck.cancel).toHaveBeenCalledWith(contact.pubB64, frame.id);
     expect(D.encryptFor).toHaveBeenCalledTimes(1);
     expect(D.relaySend).toHaveBeenCalledWith(contact.id,
-      expect.objectContaining({ payload: frame.payload, ts: frame.ts, isSignal: true }), contact.pubB64, undefined, true, undefined, undefined);
+      expect.objectContaining({ payload: frame.payload, ts: frame.ts, isSignal: true }), contact.pubB64, undefined, true, undefined, revision);
+  });
+  it('does not bind a delete to the edit it supersedes', async () => {
+    const { D, send } = sender();
+    D._mutationAck.expect.mockResolvedValue(false);
+    await send(contact, { type: 'delete', msgId: data.msgId });
+    expect(D.relaySend.mock.calls[0][6]).toEqual({ type: 'delete' });
+    expect(D._fanOut.mock.calls[0][6]).toEqual({ type: 'delete' });
   });
   it('never sends raw edits on verification or encryption failure', async () => {
     const { D, dc, send } = sender();
@@ -102,11 +111,30 @@ describe('mutation dispatch', () => {
     expect(dc.send).not.toHaveBeenCalled();
     expect(D.relaySend).toHaveBeenCalledTimes(2);
     expect(D._groupLive.depositEncrypted).toHaveBeenCalledTimes(2);
-    for (const [, envelope] of D.relaySend.mock.calls) expect(envelope).toMatchObject({ groupId: group.id, isSignal: true });
+    const groupRevision = { ...revision, contactId: group.id };
+    for (const args of D.relaySend.mock.calls) {
+      expect(args[1]).toMatchObject({ groupId: group.id, isSignal: true });
+      expect(args[6]).toEqual(groupRevision);
+    }
+    for (const args of D._groupLive.depositEncrypted.mock.calls) expect(args[3]).toEqual(groupRevision);
   });
 });
 
 describe('direct mutation receipts', () => {
+  it('invalidates pending local copies when a linked device edits the same message', async () => {
+    const stored = record({ mine: true, editId: 'pending' });
+    const item = { to: 'device', edit: { contactId: stored.contactId, msgId: stored.msgId, editId: stored.editId } };
+    const get = async () => stored;
+    const receive = new AsyncFunction('dbGet', 'dbPut', 'syncText', `
+      const msg = { isSignal: true }, safeMsgId = id => id, genMsgId = () => 'synced', paintMessageChange = () => {};
+      ${fragment('        if (msg.isSignal) {\n          // A mutation', '        let target = await dbGet(\'contacts\', String(msg.sfFor)')}
+    `);
+    expect(await currentEdit(item, get, Date.now)).toBe(true);
+    await receive(get, async () => true, JSON.stringify({ type: 'edit', msgId: stored.msgId, text: 'synced text' }));
+    expect(stored.text).toBe('synced text');
+    expect(await currentEdit(item, get, Date.now)).toBe(false);
+  });
+
   it.each(['edit', 'delete'])('acks %s only after a successful, authorized write', async type => {
     const signal = { type, text: 'new', msgId: 'alice:1000' };
     for (const extra of [{ mine: true }, { contactId: 'foreign' }, { deleted: true }]) {

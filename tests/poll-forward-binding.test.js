@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import * as outbox from '../src/app/outbox.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const slice = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
@@ -143,6 +144,7 @@ describe('relay confirmation policy', () => {
     const home = mode === 'fanout' ? 'remote' : 'origin';
     const D = {
       API: '/api', correctedNow: () => 1000, _deviceRevocation: { allowed: async () => true },
+      window: { __breezeOutbox: outbox },
       _settings: {}, _isOffline: false, _dbg: vi.fn(), _queueRelaySend: vi.fn(),
       dbGet: async () => null, _resolveHomeCandidates: async () => ({ homes: [home, 'backup'], fan: 1 }),
       _buildWire: async () => ({ sv: 2 }), isOriginRelay: entry => entry === 'origin',

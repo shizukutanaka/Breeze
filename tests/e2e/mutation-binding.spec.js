@@ -68,6 +68,53 @@ for (const first of ['edit', 'delete']) test(`outbox recovery keeps only revised
   } finally { await ac.close(); await bc.close(); }
 });
 
+test('unconfirmed edits and deletes survive reload without replaying a superseded edit', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ac = await context(228), bc = await context(229);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    for (const text of ['old address', 'private note']) {
+      await send(a, text);
+      await expect(b.locator('#msg-messages')).toContainText(text, { timeout: 15_000 });
+    }
+    const originals = await readMessages(b);
+    const refused = new Set(), accepted = [];
+    let recovered = false;
+    await a.route('**/api/sealed/send', route => {
+      const wire = route.request().postDataJSON().envelope;
+      if (recovered) { accepted.push(wire); return route.continue(); }
+      refused.add(wire);
+      return route.fulfill({ json: { ok: true, dedup: true } });
+    });
+    await edit(a, 'private note', 'withdrawn update');
+    await expect.poll(() => refused.size).toBe(1);
+    const [obsolete] = refused;
+    await remove(a, 'withdrawn update');
+    await expect.poll(() => refused.size).toBe(2);
+    await edit(a, 'old address', 'correct address');
+    await expect.poll(() => refused.size).toBe(3);
+    const pending = async () => (await readSetting(a, 'retryQueue') || []).map(item => item.wire);
+    const expected = [...refused].filter(wire => wire !== obsolete).sort();
+    await expect.poll(async () => (await pending()).filter(w => w !== obsolete).sort()).toEqual(expected);
+    await a.reload();
+    await a.locator('#msg-contacts .contact:not(.self-card)').click();
+    recovered = true;
+    await expect(b.locator('#msg-messages')).toContainText('Message deleted', { timeout: 35_000 });
+    await expect(b.locator('#msg-messages')).toContainText('correct address', { timeout: 35_000 });
+    await expect.poll(pending).toEqual([]);
+    expect(accepted.sort()).toEqual(expected);
+    const rows = await readMessages(b);
+    expect(rows.filter(m => m.deleted && m.text === '').map(m => m.msgId))
+      .toEqual([originals.find(m => m.text === 'private note').msgId]);
+    expect(rows.filter(m => m.text === 'correct address').map(m => m.msgId))
+      .toEqual([originals.find(m => m.text === 'old address').msgId]);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('sent replies follow edits and do not retain a deleted quote, even after reload', async ({ browser }) => {
   test.setTimeout(100_000);
   const ac = await browser.newContext({ extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.242' } });

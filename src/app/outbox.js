@@ -13,7 +13,8 @@ export async function hasDepositAck(response) {
 
 export async function currentEdit({ edit, to }, get, now) {
   const message = await get('messages', edit.msgId);
-  return !!message?.mine && message.contactId === to && message.editId === edit.editId &&
+  // Linked devices and group members have different mailbox and conversation IDs.
+  return !!message?.mine && message.contactId === (edit.contactId ?? to) && message.editId === edit.editId &&
     !message.deleted && !expired(message, now());
 }
 

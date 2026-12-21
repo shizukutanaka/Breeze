@@ -153,7 +153,7 @@ export function createGroupLive(D) {
   // ratchet, so each device gets its own ciphertext, exactly like the
   // root deposit it mirrors. fields may carry ts (signals) — it wins
   // over the default clock.
-  async function depositEncrypted(member, plaintext, fields) {
+  async function depositEncrypted(member, plaintext, fields, mutation) {
     if (!member?.pubB64) return;
     const pubs = await devicesOf(member);
     await D.poolMap(pubs, 8, async (devPub) => {
@@ -161,7 +161,7 @@ export function createGroupLive(D) {
         const encrypted = await D.encryptFor(plaintext, devPub);
         if (!encrypted) return;
         const devId = devPub.slice(0, 12);
-        await D.relaySend(devId, { to: devId, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: encrypted, ts: Date.now(), ...fields, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}) }, devPub);
+        await D.relaySend(devId, { to: devId, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: encrypted, ts: Date.now(), ...fields, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}) }, devPub, undefined, false, undefined, mutation);
       } catch(e) { D.dbg(e, 'live-deposit-enc'); }
     });
   }
