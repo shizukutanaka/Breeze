@@ -23,7 +23,8 @@ function world(kind, initial) {
     t: key => key, esc: text => text, renderLinks: text => text, renderMarkdown: text => text,
     renderReactions: () => 'reaction',
   };
-  const receive = new AsyncFunction('D', 'signal', `
+  const receive = new AsyncFunction('D', 'signal', 'ackOut', `
+    const _ac = new AbortController();
     const { dbGet, dbPut, document, safeSetHTML, _safeAppend, _safeReplace, _dbg,
       safeMsgId, t, esc, renderLinks, renderMarkdown, renderReactions } = D;
     const contactId = 'alice', contact = { id: contactId }, member = contact;
@@ -32,8 +33,93 @@ function world(kind, initial) {
     const decryptFrom = async () => JSON.stringify(signal);
     ${sources[kind]}
   `);
-  return { D, bubble, saved: () => saved, receive: signal => receive(D, signal) };
+  return { D, bubble, saved: () => saved, receive: (signal, ack) => receive(D, signal, ack) };
 }
+
+describe('mutation dispatch', () => {
+  const contact = { id: 'alice', pubB64: 'alice-key' };
+  const data = { type: 'edit', msgId: 'me:1000', text: 'private', ts: 1000 };
+  function sender() {
+    const dc = { readyState: 'open', send: vi.fn() };
+    const D = {
+      peers: { [contact.pubB64]: { connected: true, dc } },
+      _contactVerify: { permit: vi.fn(async () => true) },
+      _mutationAck: { expect: vi.fn(async () => true), cancel: vi.fn() },
+      encryptFor: vi.fn(async () => 'ciphertext'), dbGet: vi.fn(async () => null),
+      relaySend: vi.fn(async () => true), _fanOut: vi.fn(), _dbg: vi.fn(),
+      _groupLive: { depositEncrypted: vi.fn(async () => {}) },
+    };
+    const run = new AsyncFunction('D', 'contact', 'data', `
+      const { peers, _contactVerify, _mutationAck, encryptFor, dbGet, relaySend, _fanOut, _dbg, _groupLive } = D;
+      const myId = 'me', myName = 'Me', myPubB64 = 'my-key', correctedNow = () => 2000;
+      let _lastSendTs = 1000;
+      ${fragment('  async function sendSignal(', '  let _prevConnState')}
+      return sendSignal(data, contact);
+    `);
+    return { D, dc, send: (target = contact) => run(D, target, data) };
+  }
+  it('registers a peer-specific receipt before sending and still syncs linked devices', async () => {
+    const { D, dc, send } = sender();
+    expect(await send()).toBe(true);
+    const frame = JSON.parse(dc.send.mock.calls[0][0]);
+    expect(frame).toEqual({ type: 'mutation', payload: 'ciphertext', ts: 2000, id: expect.any(String) });
+    expect(D._mutationAck.expect).toHaveBeenCalledWith(contact.pubB64, frame.id);
+    expect(D._mutationAck.expect.mock.invocationCallOrder[0]).toBeLessThan(dc.send.mock.invocationCallOrder[0]);
+    expect(D.relaySend).not.toHaveBeenCalled();
+    expect(D._fanOut).toHaveBeenCalledWith(contact, JSON.stringify(data), frame.ts, { isSignal: true }, { isSignal: true });
+  });
+  it.each(['timeout', 'throw'])('uses the same ciphertext and requires a relay ACK on %s', async failure => {
+    const { D, dc, send } = sender();
+    if (failure === 'throw') dc.send.mockImplementation(() => { throw Error('closed'); });
+    D._mutationAck.expect.mockResolvedValue(false);
+    D.relaySend.mockResolvedValue(false);
+    expect(await send()).toBe(false);
+    const frame = JSON.parse(dc.send.mock.calls[0][0]);
+    if (failure === 'throw') expect(D._mutationAck.cancel).toHaveBeenCalledWith(contact.pubB64, frame.id);
+    expect(D.encryptFor).toHaveBeenCalledTimes(1);
+    expect(D.relaySend).toHaveBeenCalledWith(contact.id,
+      expect.objectContaining({ payload: frame.payload, ts: frame.ts, isSignal: true }), contact.pubB64, undefined, true);
+  });
+  it('never sends raw edits on verification or encryption failure', async () => {
+    const { D, dc, send } = sender();
+    D._contactVerify.permit.mockResolvedValueOnce(false);
+    expect(await send()).toBe(false);
+    expect(D.encryptFor).not.toHaveBeenCalled();
+    D.encryptFor.mockResolvedValue(null);
+    expect(await send()).toBe(false);
+    expect(dc.send).not.toHaveBeenCalled();
+    expect(D.relaySend).not.toHaveBeenCalled();
+  });
+  it('keeps group signals scoped to their group and reports partial rejection', async () => {
+    const { D, dc, send } = sender();
+    const group = { id: 'g_one', isGroup: true, members: [contact, { id: 'bob', pubB64: 'bob-key' }] };
+    D.relaySend.mockResolvedValueOnce(false);
+    expect(await send(group)).toBe(false);
+    expect(dc.send).not.toHaveBeenCalled();
+    expect(D.relaySend).toHaveBeenCalledTimes(2);
+    expect(D._groupLive.depositEncrypted).toHaveBeenCalledTimes(2);
+    for (const [, envelope] of D.relaySend.mock.calls) expect(envelope).toMatchObject({ groupId: group.id, isSignal: true });
+  });
+});
+
+describe('direct mutation receipts', () => {
+  it.each(['edit', 'delete'])('acks %s only after a successful, authorized write', async type => {
+    const signal = { type, text: 'new', msgId: 'alice:1000' };
+    for (const extra of [{ mine: true }, { contactId: 'foreign' }, { deleted: true }]) {
+      const ack = {};
+      await world('direct', record(extra)).receive(signal, ack);
+      expect(ack).toEqual({});
+    }
+    const w = world('direct', record()), ack = {};
+    w.D.dbPut.mockResolvedValueOnce(false);
+    await w.receive(signal, ack);
+    expect(ack).toEqual({});
+    expect(w.D.safeSetHTML).not.toHaveBeenCalled();
+    await w.receive(signal, ack);
+    expect(ack).toEqual({ mutated: true });
+    expect(w.D.dbPut.mock.calls[1][3]).toBeInstanceOf(AbortSignal);
+  });
+});
 
 describe.each(['direct', 'group'])('%s encrypted mutation binding', kind => {
   const home = kind === 'direct' ? 'alice' : 'g_one';

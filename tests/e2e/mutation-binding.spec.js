@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, openAddContact, readMessages } from './helpers.mjs';
+import { createIdentity, enableDirectConnections, openAddContact, readMessages } from './helpers.mjs';
 
 async function addAndOpen(page, pub) {
   await openAddContact(page);
@@ -21,6 +21,66 @@ async function edit(page, oldText, text) {
   const dialog = page.locator('dialog[aria-labelledby]');
   await dialog.locator('.modal-input').fill(text);
   await dialog.locator('[value="ok"]').click();
+}
+
+async function remove(page, text) {
+  await page.locator('.msg.me', { hasText: text }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+  await page.locator('dialog[open] [value=ok]').click();
+}
+
+test('direct edits and deletes persist with the relay unavailable', async ({ browser, baseURL }) => {
+  await exerciseDirectMutations(browser, baseURL, false);
+});
+
+test('edits and deletes fall back to the relay when the peer ignores mutation frames', async ({ browser, baseURL }) => {
+  await exerciseDirectMutations(browser, baseURL, true);
+});
+
+async function exerciseDirectMutations(browser, baseURL, legacy) {
+  test.setTimeout(90_000);
+  const contexts = [];
+  try {
+    for (const ip of legacy ? ['203.0.113.235', '203.0.113.236'] : ['203.0.113.233', '203.0.113.234']) {
+      const context = await browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': ip } });
+      contexts.push(context);
+      await context.grantPermissions(['local-network-access'], { origin: baseURL });
+    }
+    const a = await contexts[0].newPage(), b = await contexts[1].newPage();
+    const ap = await createIdentity(a, 'Direct Alice'), bp = await createIdentity(b, 'Direct Bob');
+    await enableDirectConnections(a); await enableDirectConnections(b);
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    for (const page of [a, b]) await expect(page.locator('#msg-conv-status')).toContainText('Direct', { timeout: 30_000 });
+    await send(a, 'direct original');
+    await expect(b.locator('#msg-messages')).toContainText('direct original');
+    const { msgId } = (await readMessages(b)).find(m => m.text === 'direct original');
+    if (!legacy) await a.route('**/api/**', route => route.abort('failed'));
+    await a.evaluate(drop => {
+      const send = RTCDataChannel.prototype.send;
+      window.mutations = [];
+      RTCDataChannel.prototype.send = function(data) {
+        const frame = typeof data === 'string' && data.startsWith('{') && JSON.parse(data);
+        if (frame?.type === 'mutation') {
+          window.mutations.push(frame);
+          if (drop) return;
+        }
+        return send.call(this, data);
+      };
+    }, legacy);
+    const timeout = legacy ? 20_000 : 5_000;
+    await edit(a, 'direct original', 'direct replacement');
+    await expect(b.locator('#msg-messages')).toContainText('direct replacement', { timeout });
+    await remove(a, 'direct replacement');
+    await expect(b.locator('#msg-messages')).toContainText('Message deleted', { timeout });
+    const frames = await a.evaluate(() => window.mutations);
+    expect(frames).toHaveLength(2);
+    expect(frames[0].id).not.toBe(frames[1].id);
+    expect(JSON.stringify(frames)).not.toContain('direct replacement');
+    await b.reload();
+    await b.locator('#msg-contacts .contact:not(.self-card)').click();
+    await expect(b.locator('#msg-messages')).toContainText('Message deleted');
+    expect((await readMessages(b)).find(m => m.msgId === msgId)).toMatchObject({ deleted: true, text: '' });
+  } finally { await Promise.all(contexts.map(c => c.close())); }
 }
 
 test('an authenticated contact cannot edit our bubble or another conversation through the relay', async ({ browser }) => {
@@ -77,5 +137,9 @@ test('an authenticated contact cannot edit our bubble or another conversation th
     await expect(b.locator('#msg-messages')).toContainText(previous);
     await expect(b.locator('#msg-messages .msg.me')).toContainText('Bob original');
     expect((await readMessages(b)).find(m => m.msgId === foreignId).text).toBe('Foreign original');
+    await a.route('**/api/sealed/send', route => route.fulfill({ json: { ack: false } }));
+    await remove(a, previous);
+    await expect(a.locator('.toast-error', { hasText: 'Delete: Send failed' })).toBeVisible();
+    await expect(b.locator('#msg-messages')).toContainText(previous);
   } finally { await ac.close(); await bc.close(); }
 });

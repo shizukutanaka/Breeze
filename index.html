@@ -9753,8 +9753,8 @@ async function initMessenger(dbName) {
       else _safeAppend(el, renderReactions(stored.reactions, msgId));
     }
     // Notify peer(s) via sendSignal (handles 1:1 + group fan-out)
-    if (activeContact) {
-      sendSignal({ type: 'reaction', msgId, emoji, add: idx < 0, userId: myId });
+    if (activeContact?.id === stored.contactId) {
+      sendSignal({ type: 'reaction', msgId, emoji, add: idx < 0, userId: myId }).catch(e => _dbg(e, 'reaction'));
     }
   };
 
@@ -9826,8 +9826,8 @@ async function initMessenger(dbName) {
       [t('react'), () => { menu.remove(); showReactPicker(el, msg.msgId); }],
       [t('reply'), () => startReply(msg)],
       msg.text ? [t('copy'), async () => { try { await navigator.clipboard.writeText(msg.text); showToast(t('toastCopied'), 'success'); } catch { showToast(t('toastCopyFail'), 'error'); } }] : null,
-      msg.isMine && !el.querySelector('.poll-card') ? [t('edit'), () => startEdit(msg)] : null,
-      msg.isMine ? [t('delete'), () => deleteMsg(msg), true] : null,
+      msg.isMine && !el.querySelector('.poll-card') ? [t('edit'), () => changeMessage(msg, 'edit')] : null,
+      msg.isMine ? [t('delete'), () => changeMessage(msg, 'delete'), true] : null,
       [t('forward'), () => forwardMsg(msg)],
       [t('pin'), () => pinMsg(msg)],
       [t('bookmark'), () => bookmarkMsg(msg)],
@@ -9995,43 +9995,32 @@ async function initMessenger(dbName) {
     _DOM.get('msg-input').focus();
   }
 
-  // --- Edit ---
-  async function startEdit(msg) {
-    try {  
-      const newText = await showPrompt(t('editMsgPrompt'), msg.text);
-      if (!newText || newText === msg.text) return;
-      const editText = newText.slice(0, CONFIG.MAX_MSG_LENGTH);
-      // Update IDB
+  async function changeMessage(msg, type) {
+    const contact = activeContact;
+    if (!contact || contact.id !== msg.contactId) return;
+    const fail = () => showToast(t(type) + ': ' + t('toastSendFailed'), 'error');
+    try {
+      const data = { type, msgId: msg.msgId };
+      if (type === 'edit') {
+        const text = await showPrompt(t('editMsgPrompt'), msg.text);
+        if (!text || text === msg.text) return;
+        data.text = text.slice(0, CONFIG.MAX_MSG_LENGTH);
+        data.ts = msg.ts;
+      } else if (!await showConfirm(t('confirmDeleteMsg'), { danger: true, okText: t('delete') })) return;
       const stored = await dbGet('messages', msg.msgId);
-      if (stored) {
-        stored.text = editText;
-        stored.edited = true;
-        await dbPut('messages', stored);
-      }
-      // Update UI
+      if (!stored?.mine || stored.deleted || stored.contactId !== contact.id) return;
+      if (type === 'edit') { stored.text = data.text; stored.edited = true; }
+      else { stored.deleted = true; stored.text = ''; }
+      if (!await dbPut('messages', stored, undefined, _ac.signal)) return fail();
+      if (stored.deleted) auditLog('message', 'Deleted message ' + msg.msgId.slice(0, 12));
       const el = document.querySelector(`[data-msgid="${msg.msgId}"]`);
-      if (el) {
+      if (el && stored.deleted) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
+      else if (el) {
         const time = new Date(msg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        safeSetHTML(el, renderLinks(renderMarkdown(esc(editText))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
+        safeSetHTML(el, renderLinks(renderMarkdown(esc(data.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
       }
-      // Notify peer
-      sendSignal({ type: 'edit', msgId: msg.msgId, text: editText, ts: msg.ts });
-    
-    } catch(_e) { _dbg(_e, 'startEdit'); }
-  }
-
-  // --- Delete ---
-  async function deleteMsg(msg) {
-    try {  
-      if (!await showConfirm(t('confirmDeleteMsg'), { danger: true, okText: t('delete') })) return;
-      const stored = await dbGet('messages', msg.msgId);
-      if (stored) { stored.deleted = true; stored.text = ''; await dbPut('messages', stored); }
-      auditLog('message', 'Deleted message ' + msg.msgId.slice(0, 12));
-      const el = document.querySelector(`[data-msgid="${msg.msgId}"]`);
-      if (el) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
-      sendSignal({ type: 'delete', msgId: msg.msgId });
-    
-    } catch(_e) { _dbg(_e, 'deleteMsg'); }
+      if (!await sendSignal(data, contact)) fail();
+    } catch(e) { _dbg(e, 'changeMessage'); fail(); }
   }
 
   // --- Forward ---
@@ -10111,70 +10100,52 @@ async function initMessenger(dbName) {
     } catch(_e) { _dbg(_e, 'bookmarkMsg'); }
   }
 
-  // v3.6: Translate message inline (DeepL → LibreTranslate → MyMemory)
-  // Signal helper for edit/delete/reaction sync (1:1 + group)
-  async function sendSignal(data) {
-    if (!activeContact) return;
-    if (!await _contactVerify.permit(activeContact)) return;
-    // v3.6: Group signal fan-out — send encrypted signal to each member
-    if (activeContact.isGroup && activeContact.members?.length > 0) {
-      const signalPayload = JSON.stringify(data);
-      (async () => {
-        for (const member of activeContact.members) {
-          if (member.id === myId) continue;
-          try {
-            // P2P direct if available
-            const peer = peers[member.pubB64];
-            if (peer?.connected && peer.dc?.readyState === 'open') {
-              peer.dc.send(signalPayload);
-            }
-            // Encrypted relay for offline members — ALL persistent signals
-            const persistTypes = ['edit', 'delete', 'reaction'];
-            if (persistTypes.includes(data.type)) {
-              const encrypted = await encryptFor(signalPayload, member.pubB64);
-              if (encrypted) await relaySend(member.id, { to: member.id, from: myId, fromPub: myPubB64, fromName: myName,
-                payload: encrypted, ts: data.ts || Date.now(), isSignal: true, groupId: activeContact.id }, member.pubB64);
-              await _groupLive?.depositEncrypted(member, signalPayload, { ts: data.ts || Date.now(), isSignal: true, groupId: activeContact.id }).catch(e => _dbg(e, 'group-signal-dev'));
-            }
-          } catch(e) { _dbg(e, 'group-signal'); }
-        }
-      })();
-      return;
-    }
-    // 1:1 signal
-    const peer = peers[activeContact.pubB64];
-    if (peer?.connected && peer.dc?.readyState === 'open') {
-      peer.dc.send(JSON.stringify(data));
-    }
-    // v3.6 SECURITY: ALL persistent signals encrypted before relay
-    // Ephemeral (typing, read-receipt) = P2P only, no relay needed
-    const persistentTypes = ['edit', 'delete', 'reaction'];
-    if (persistentTypes.includes(data.type)) {
-      (async () => {
+  const _mutationAck = globalThis.__breezeDirectAck?.createDirectAckWaiter({ timeoutMs: 2 * MS.SEC });
+  async function sendSignal(data, contact = activeContact) {
+    if (!contact || contact.blocked || !['edit', 'delete', 'reaction'].includes(data.type)) return false;
+    if (!await _contactVerify.permit(contact)) return false;
+    const signalPayload = JSON.stringify(data);
+    const reaction = data.type === 'reaction';
+    // Keep the original timestamp inside the edit, not on the new delivery envelope.
+    const ts = Math.max(correctedNow(), _lastSendTs + 1);
+    _lastSendTs = ts;
+    if (contact.isGroup) {
+      const fields = { ts, isSignal: true, groupId: contact.id };
+      let confirmed = true;
+      for (const member of contact.members || []) {
+        if (member.id === myId) continue;
         try {
-          const snapContact = activeContact; if (!snapContact) return;
-          const sigTs = data.ts || Date.now();
-          const signalPayload = JSON.stringify(data);
-          const encrypted = await encryptFor(signalPayload, snapContact.pubB64);
-          if (!encrypted) { _dbg(null, 'encrypt-signal: failed'); return; }
-          const acct = await dbGet('identity', 'account').catch(() => null);
-          const acctRoot = (acct?.root && acct.root !== myPubB64) ? acct.root : undefined;
-          await relaySend(snapContact.id, { to: snapContact.id, from: myId, fromPub: myPubB64, fromName: myName,
-            payload: encrypted, ts: sigTs, isSignal: true, acctRoot }, snapContact.pubB64);
-          // Mutations must follow the messages they mutate: a sibling device may rewrite a
-          // `mine` message because a registry-verified sibling IS me. Signals carry the target
-          // msgId, so the self-sync copy needs no conversation pointer.
-          _fanOut(snapContact, signalPayload, sigTs, { isSignal: true }, { isSignal: true });
-        } catch(e) { _dbg(e, 'encrypt-signal'); }
-      })();
+          const peer = peers[member.pubB64];
+          if (reaction && peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(signalPayload);
+          const encrypted = await encryptFor(signalPayload, member.pubB64);
+          if (!encrypted || !await relaySend(member.id, { to: member.id, from: myId, fromPub: myPubB64,
+            fromName: myName, payload: encrypted, ...fields }, member.pubB64, undefined, true)) confirmed = false;
+          await _groupLive?.depositEncrypted(member, signalPayload, fields).catch(e => _dbg(e, 'group-signal-dev'));
+        } catch(e) { _dbg(e, 'group-signal'); confirmed = false; }
+      }
+      return confirmed;
     }
-    // ICE signaling (pre-connection, unencrypted by necessity — only SDP/candidates)
-    if ((globalThis.__brzApiReady?.() ?? !!API) && !persistentTypes.includes(data.type) && data.type !== 'typing' && data.type !== 'read-receipt') {
-      const sigRoomIce = 'dm:' + [myId, activeContact.id].sort().join(':');
-      _signalAuth(sigRoomIce).then(auth => (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? globalThis.__breezeNoDefaultPrimaryPost?.('/signal', { room: sigRoomIce, sender: myId, ...data, ...auth }) : fetchT(API + '/signal', { method: 'POST', headers: _H,
-        body: JSON.stringify({ room: sigRoomIce, sender: myId, ...data, ...auth })
-      }))).catch(e => _dbg(e));
+    const pub = contact.pubB64, peer = peers[pub];
+    if (reaction && peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(signalPayload);
+    const payload = await encryptFor(signalPayload, pub);
+    if (!payload) return false;
+    let confirmed = false;
+    // An edit and its original share a message ID. Only a receipt for this operation counts.
+    if (!reaction && _mutationAck && crypto.randomUUID && peer?.connected && peer.dc?.readyState === 'open') {
+      const id = crypto.randomUUID();
+      const receipt = _mutationAck.expect(pub, id);
+      try { peer.dc.send(JSON.stringify({ type: 'mutation', id, payload, ts })); }
+      catch(e) { _mutationAck.cancel(pub, id); _dbg(e, 'mutation-send'); }
+      confirmed = await receipt;
     }
+    if (!confirmed) {
+      const acct = await dbGet('identity', 'account').catch(() => null);
+      const acctRoot = (acct?.root && acct.root !== myPubB64) ? acct.root : undefined;
+      confirmed = await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64,
+        fromName: myName, payload, ts, isSignal: true, acctRoot }, pub, undefined, true);
+    }
+    _fanOut(contact, signalPayload, ts, { isSignal: true }, { isSignal: true });
+    return confirmed;
   }
 
   let _prevConnState = ''; // v3.6: Track for SR announcements
@@ -12163,21 +12134,23 @@ async function initMessenger(dbName) {
         if (!_smId || _smId !== signal.msgId) return;
         const target = await dbGet('messages', _smId);
         if (!target || target.contactId !== contactId || target.deleted) return;
-        if ((signal.type === 'edit' || signal.type === 'delete') && target.mine) return;
-        if (signal.type === 'edit' && typeof signal.text !== 'string') return;
-        if (signal.type === 'edit') {
-          const stored = target;
-          // Only allow editing messages not authored by us — contact cannot remote-edit our outgoing messages.
-          // Cap edit text to 64 KB to prevent storage DoS via the P2P signal path (no server-side check).
-          if (stored && !stored.mine && typeof signal.text === 'string') { stored.text = signal.text.slice(0, 65536); stored.edited = true; await dbPut('messages', stored); }
+        if (signal.type === 'edit' || signal.type === 'delete') {
+          if (target.mine) return;
+          if (signal.type === 'edit') {
+            if (typeof signal.text !== 'string') return;
+            target.text = signal.text.slice(0, 65536);
+            target.edited = true;
+          } else { target.deleted = true; target.text = ''; }
+          // With a signal, dbPut waits for transaction completion, not just request success.
+          if (!await dbPut('messages', target, undefined, _ac.signal)) return;
+          if (ackOut) ackOut.mutated = true;
           const el = document.querySelector(`[data-msgid="${_smId}"]`);
-          if (el) { const tm = new Date(signal.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); safeSetHTML(el, renderLinks(renderMarkdown(esc(signal.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">'+tm+'</span>'); }
-        } else if (signal.type === 'delete') {
-          const stored = target;
-          // Only allow deleting messages not authored by us — contact cannot remote-delete our outgoing messages
-          if (stored && !stored.mine) { stored.deleted = true; stored.text = ''; await dbPut('messages', stored); }
-          const el = document.querySelector(`[data-msgid="${_smId}"]`);
-          if (el) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
+          if (!el) return;
+          if (target.deleted) safeSetHTML(el, '<span class="i-dim-it">' + t('deleted') + '</span>');
+          else {
+            const time = new Date(target.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            safeSetHTML(el, renderLinks(renderMarkdown(esc(target.text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
+          }
         } else if (signal.type === 'reaction') {
           // v3.6: Encrypted reaction from relay
           const stored = target;
@@ -12601,6 +12574,18 @@ async function initMessenger(dbName) {
           if (msg.type === 'read') { showReadReceipt(contact.id, msg.ts, msg.upTo); return; }
           // v3 ACK
           if (msg.type === 'ack') { updateDeliveryState(msg.i, msg.st, contact.id); _directAck?.resolve(contact.pubB64, msg.i); return; }
+          if (msg.type === 'mutation_ack') {
+            if (typeof msg.id === 'string') _mutationAck?.resolve(contact.pubB64, msg.id);
+            return;
+          }
+          if (msg.type === 'mutation') {
+            if (!msg.payload || typeof msg.id !== 'string' || msg.id.length !== 36) return;
+            const ackOut = {};
+            await handleIncoming({ from: contact.id, fromPub: contact.pubB64, fromName: contact.name,
+              payload: msg.payload, ts: msg.ts, isSignal: true }, ackOut);
+            if (ackOut.mutated) ch.send(JSON.stringify({ type: 'mutation_ack', id: msg.id }));
+            return;
+          }
           // v3.1: Emoji reaction
           if (msg.type === 'reaction') {
             // Sanitize peer-supplied msgId before querySelector (CSS selector injection guard).

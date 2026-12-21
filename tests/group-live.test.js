@@ -209,7 +209,8 @@ describe('wave 10 wiring', () => {
   });
 
   it('signals and kick notices fan out to devices too', () => {
-    expect(html).toContain("_groupLive?.depositEncrypted(member, signalPayload, { ts: data.ts || Date.now(), isSignal: true, groupId: activeContact.id })");
+    expect(html).toContain('const fields = { ts, isSignal: true, groupId: contact.id }');
+    expect(html).toContain('_groupLive?.depositEncrypted(member, signalPayload, fields)');
     expect(html).toContain("_groupLive?.depositEncrypted(m, JSON.stringify({ type: 'group_kick', groupId, kickedId, epoch }), { isGroupKick: true })");
   });
 
