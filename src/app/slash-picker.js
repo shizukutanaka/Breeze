@@ -65,7 +65,7 @@ export function slashHelpLines(t) {
   ];
 }
 
-export function createSlashPicker({ input, DOM, t, esc, safeSetHTML }) {
+export function createSlashPicker({ input, DOM, t, esc, safeSetHTML, signal }) {
   input?.addEventListener('input', (e) => {
     const input = e.target;
     const m = input.value.match(/^\/(\w*)$/);
@@ -91,11 +91,13 @@ export function createSlashPicker({ input, DOM, t, esc, safeSetHTML }) {
     pk.querySelectorAll('.mention-item').forEach(item => {
       item.onmouseenter = () => { pk.querySelectorAll('.mention-item').forEach(i => i.classList.remove('i-bg-s2')); item.classList.add('i-bg-s2'); };
       item.onclick = () => {
-        input.value = item.dataset.cmd + ' ';
+        if (!item.isConnected || signal?.aborted) return;
         pk.remove();
+        if (input.value !== m[0]) return;
+        input.value = item.dataset.cmd + ' ';
         input.focus();
       };
     });
-  });
+  }, { signal });
   return { commands: SLASH_COMMANDS };
 }

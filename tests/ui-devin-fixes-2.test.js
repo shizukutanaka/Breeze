@@ -251,8 +251,9 @@ describe('(f) chat header search/menu and slash suggestions', () => {
   });
 
   it('Tab accepts and Enter/Escape dismiss the slash popover', () => {
-    expect(html).toContain("if (e.key === 'Tab' && _DOM.get('slash-picker')) {");
-    expect(html).toContain("if (e.key === 'Enter') {\n      _DOM.get('slash-picker')?.remove();");
+    expect(html).toContain("if (e.key === 'Tab' && !e.shiftKey) {");
+    expect(html).toContain("const picker = _DOM.get('mention-picker') || _DOM.get('slash-picker');");
+    expect(html).toContain("if (e.key === 'Enter' || e.key === 'Escape') dismissComposerPickers();");
   });
 });
 

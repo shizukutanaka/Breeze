@@ -127,8 +127,8 @@ test('switching away from a freshly-created account does not leak its event list
   // DOMDebugger.getEventListeners is the only reliable way to count real, attached DOM
   // listeners — there is no portable JS-level API for it.
   const client = await page.context().newCDPSession(page);
-  const countDocListeners = async () => {
-    const { result } = await client.send('Runtime.evaluate', { expression: 'document', returnByValue: false });
+  const countListeners = async (expression) => {
+    const { result } = await client.send('Runtime.evaluate', { expression, returnByValue: false });
     const { listeners } = await client.send('DOMDebugger.getEventListeners', { objectId: result.objectId });
     const byType = {};
     for (const l of listeners) byType[l.type] = (byType[l.type] || 0) + 1;
@@ -150,7 +150,9 @@ test('switching away from a freshly-created account does not leak its event list
     await expect(page.locator('#msg-main')).toBeVisible();
   }
 
-  const before = await countDocListeners();
+  const before = await countListeners('document');
+  const composer = 'document.querySelector("#msg-input")';
+  const beforeComposer = await countListeners(composer);
 
   // Switch away from and back to each account several times.
   for (let round = 0; round < 4; round++) {
@@ -162,7 +164,12 @@ test('switching away from a freshly-created account does not leak its event list
     }
   }
 
-  const after = await countDocListeners();
+  const after = await countListeners('document');
+  const afterComposer = await countListeners(composer);
+  for (const type of ['input', 'keydown', 'paste']) {
+    expect(beforeComposer[type]).toBeGreaterThan(0);
+    expect(afterComposer[type], `composer listener count for "${type}"`).toBe(beforeComposer[type]);
+  }
   // A small amount of noise is fine; the bug produced UNBOUNDED growth (roughly one
   // extra full batch of listeners per switch), not a couple of stray entries.
   for (const type of Object.keys(after)) {

@@ -55,15 +55,84 @@ test('an active reply survives a reload without switching chats; cancel and send
   } finally { for (const c of contexts) await c.close(); }
 });
 
+async function addContact(page, name) {
+  const pub = await page.evaluate(async () => {
+    const keys = await crypto.subtle.generateKey('X25519', true, ['deriveBits']);
+    return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey))));
+  });
+  await add(page, pub, name);
+}
+
+test('a group mention cannot move private text into a different chat via Tab or a stale click', async ({ page }) => {
+  await createIdentity(page, 'Alice');
+  await addContact(page, 'Bob');
+  await openAddContact(page, 'group');
+  const form = page.locator('dialog[open] .add-form-group');
+  await form.locator('.modal-input').fill('Team');
+  await form.locator('button.btn-g').click();
+  await page.locator('dialog[aria-labelledby] .modal-input').fill('1');
+  await page.locator('dialog[aria-labelledby] [value="ok"]').click();
+  await expect(page.locator('#msg-conv-name')).toContainText('Team');
+  await addContact(page, 'Carol');
+  const input = page.locator('#msg-input'), option = page.locator('#mention-picker .mention-item');
+  await row(page, 'Carol').click();
+  await input.fill('Only for Carol');
+  await row(page, 'Team').click();
+  await input.fill('Team secret @B');
+  await expect(option).toHaveText('Bob');
+  const stale = await option.elementHandle();
+  await row(page, 'Carol').click();
+  await input.press('Tab');
+  await expect(input).toHaveValue('Only for Carol');
+  await expect(option).toHaveCount(0);
+  await stale.evaluate(el => el.click());
+  await expect(input).toHaveValue('Only for Carol');
+  await row(page, 'Team').click();
+  await expect(input).toHaveValue('Team secret @B');
+  await input.fill('Team secret @Bo');
+  await input.press('Tab');
+  await expect(input).toHaveValue('Team secret @Bob ');
+  await page.reload();
+  await row(page, 'Carol').click();
+  await expect(input).toHaveValue('Only for Carol');
+  await row(page, 'Team').click();
+  await expect(input).toHaveValue('Team secret @Bob ');
+  await input.fill('New post @B');
+  await expect(option).toBeVisible();
+  await page.locator('#b-msg-send').click();
+  await expect(option).toHaveCount(0);
+  await input.press('Tab');
+  await expect(input).toHaveValue('');
+});
+
+test('command suggestions cannot replace another conversation draft', async ({ page }) => {
+  await createIdentity(page, 'Alice');
+  for (const name of ['Bob', 'Carol']) await addContact(page, name);
+  const input = page.locator('#msg-input'), option = page.locator('#slash-picker [data-cmd="/help"]');
+  await row(page, 'Carol').click();
+  await input.fill('Only for Carol');
+  await row(page, 'Bob').click();
+  await input.fill('/he');
+  await expect(option).toBeVisible();
+  const stale = await option.elementHandle();
+  await row(page, 'Carol').click();
+  await input.press('Tab');
+  await expect(input).toHaveValue('Only for Carol');
+  await expect(option).toHaveCount(0);
+  await stale.evaluate(el => el.click());
+  await expect(input).toHaveValue('Only for Carol');
+  await input.fill('/he');
+  await input.press('Escape');
+  await expect(option).toHaveCount(0);
+  await expect(input).toHaveValue('/he');
+  await input.fill('/hel');
+  await input.press('Tab');
+  await expect(input).toHaveValue('/help ');
+});
+
 test('deleting the open chat never hands its draft to the next contact', async ({ page }) => {
   await createIdentity(page, 'Alice');
-  for (const name of ['Bob', 'Carol']) {
-    const pub = await page.evaluate(async () => {
-      const keys = await crypto.subtle.generateKey('X25519', true, ['deriveBits']);
-      return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey))));
-    });
-    await add(page, pub, name);
-  }
+  for (const name of ['Bob', 'Carol']) await addContact(page, name);
   const input = page.locator('#msg-input');
   await row(page, 'Bob').click();
   await input.fill('Only for Bob');
