@@ -1,0 +1,109 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createRelayRetryStore } from '../src/app/relay-retry.js';
+
+const record = { msgId: 'alice:11', contactId: 'trip', failed: true, groupPending: ['bob', 'cara'] };
+const copy = (to, changes = {}) => ({
+  to, payload: { isGroupSK: true, groupId: 'trip', from: 'alice', ts: 11, payload: 'old', ...changes },
+  attempts: 0,
+});
+
+function fixture(entries) {
+  const data = { pending: entries, failed: [] };
+  const locks = new Map();
+  function lock(name, run) {
+    const next = (locks.get(name) || Promise.resolve()).then(run);
+    locks.set(name, next.catch(() => {}));
+    return next;
+  }
+  function tab(withLocks = true, active = () => true) {
+    const queue = [];
+    const retry = createRelayRetryStore({
+      queue, active, log: vi.fn(), lock: withLocks ? lock : (_, run) => run(),
+      read: async () => structuredClone(data.pending),
+      write: async rows => { data.pending = structuredClone(rows); return true; },
+      readFailed: async () => structuredClone(data.failed),
+      writeFailed: async rows => { data.failed = structuredClone(rows); return true; },
+    });
+    retry.restore(structuredClone(data.pending));
+    return { queue, ...retry };
+  }
+  return { data, tab };
+}
+
+describe('group text: manual retry vs queued relay copies', () => {
+  it('clears only confirmed targets for that group and logical message, including dead letters', async () => {
+    const others = [copy('cara'), copy('bob', { ts: 12 }), copy('bob', { from: 'someone' }),
+      copy('bob', { groupId: 'work' }), copy('bob', { selfSync: true }), copy('bob', { isGroupSK: false })];
+    const { data, tab } = fixture([copy('bob'), ...others]);
+    data.failed = [copy('bob', { payload: 'earlier' }), copy('cara')];
+    const a = tab();
+    await a.retryGroupText(record, async () => record, async () => ['bob']);
+    expect(a.queue).toEqual(others);
+    expect(data.pending).toEqual(others);
+    expect(data.failed).toEqual([copy('cara')]);
+  });
+
+  it.each([true, false])('manual confirmation cancels an overlapping automatic attempt (Web Locks: %s)', async withLocks => {
+    const { data, tab } = fixture([]);
+    const manual = tab(withLocks);
+    data.pending = [copy('bob')];
+    const auto = withLocks ? tab() : manual;
+    if (!withLocks) auto.restore(structuredClone(data.pending));
+    const started = Promise.withResolvers(), ack = Promise.withResolvers();
+    const send = vi.fn(() => { started.resolve(); return ack.promise; });
+    const deposit = vi.fn(async () => true);
+    const first = manual.retryGroupText(record, async () => record, send);
+    await started.promise;
+    const second = auto.attempt(auto.queue[0], deposit);
+    ack.resolve(['bob']);
+    await Promise.all([first, second]);
+    expect(send).toHaveBeenCalledOnce();
+    expect(deposit).not.toHaveBeenCalled();
+    expect(auto.queue).toEqual([]);
+    expect(data.pending).toEqual([]);
+  });
+
+  it('re-reads pending members after an automatic attempt in another tab', async () => {
+    const { tab } = fixture([copy('bob'), copy('cara')]);
+    const a = tab(), b = tab();
+    const started = Promise.withResolvers(), ack = Promise.withResolvers();
+    let current = record;
+    const automatic = a.attempt(a.queue[0], async () => {
+      started.resolve();
+      await ack.promise;
+      current = { ...record, groupPending: ['cara'] };
+      return true;
+    });
+    await started.promise;
+    const send = vi.fn(async message => message.groupPending);
+    const manual = b.retryGroupText(record, async () => current, send);
+    ack.resolve();
+    await Promise.all([automatic, manual]);
+    expect(send).toHaveBeenCalledWith(current);
+    const stale = vi.fn();
+    await b.retryGroupText(record, async () => ({ ...record, failed: false }), stale);
+    expect(stale).not.toHaveBeenCalled();
+  });
+
+  it('does not discard queued copies when the account changes during a send', async () => {
+    const { data, tab } = fixture([copy('bob')]);
+    let active = true;
+    const a = tab(true, () => active);
+    await a.retryGroupText(record, async () => record, async () => { active = false; return ['bob']; });
+    expect(data.pending).toEqual([copy('bob')]);
+    expect(a.queue).toEqual(data.pending);
+  });
+
+  it('coalesces rapid clicks and leaves the queue intact if the manual attempt fails', async () => {
+    const { data, tab } = fixture([copy('bob')]);
+    const a = tab();
+    const send = vi.fn(async () => undefined);
+    const click = () => a.retryGroupText(record, async () => record, send);
+    await Promise.all([click(), click()]);
+    expect(send).toHaveBeenCalledOnce();
+    expect(a.queue).toEqual([copy('bob')]);
+    expect(data.pending).toEqual(a.queue);
+    await a.attempt(a.queue[0], async () => true);
+    expect(data.pending).toEqual([]);
+  });
+});

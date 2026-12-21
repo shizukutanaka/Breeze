@@ -1,8 +1,10 @@
 // A restored relay queue can be open in multiple tabs. Serialize attempts
 // separately from short storage edits so a slow relay never blocks new saves.
-export function createRelayRetryStore({ queue, read, write, lock, active, log }) {
+export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log }) {
   let known = new Set();
   const same = (a, b) => a?.payload && b?.payload && a.to === b.to &&
+    a.payload.from === b.payload.from && a.payload.groupId === b.payload.groupId &&
+    !!a.payload.isGroupSK === !!b.payload.isGroupSK && !!a.payload.selfSync === !!b.payload.selfSync &&
     a.payload.ts === b.payload.ts && a.payload.payload === b.payload.payload;
 
   function restore(items, persisted = true) {
@@ -15,17 +17,17 @@ export function createRelayRetryStore({ queue, read, write, lock, active, log })
   }
 
   // Commit only our changes; another tab may have added or finished work.
-  async function commit(changed) {
+  async function commit(changed, discard) {
     try {
       return await lock('store', async () => {
         if (!active()) return false;
         const current = new Set(queue);
         const removed = [...known].filter(item => !current.has(item) || item === changed);
         const added = queue.filter(item => !known.has(item) || item === changed);
-        if (!removed.length && !added.length) return true;
+        if (!removed.length && !added.length && !discard) return true;
         const saved = await read();
         if (saved !== undefined && !Array.isArray(saved)) return false;
-        const next = (saved || []).filter(item => !removed.some(r => same(item, r)));
+        const next = (saved || []).filter(item => !discard?.(item) && !removed.some(r => same(item, r)));
         for (const item of added) if (!next.some(other => same(item, other))) next.push(item);
         if (!active() || !await write(next) || !active()) return false;
         known = current;
@@ -36,9 +38,16 @@ export function createRelayRetryStore({ queue, read, write, lock, active, log })
 
   // Even without Web Locks, writes from this tab must finish in order.
   let tail = Promise.resolve();
-  function save(changed) {
-    tail = tail.then(() => commit(changed));
+  function save(changed, discard) {
+    tail = tail.then(() => commit(changed, discard));
     return tail;
+  }
+
+  let sending = Promise.resolve();
+  function exclusive(work) {
+    const next = sending.then(() => lock('send', work));
+    sending = next.catch(e => log(e, 'retry-lock'));
+    return next;
   }
 
   // If persistence failed, the source still owns these entries. Don't send
@@ -54,7 +63,7 @@ export function createRelayRetryStore({ queue, read, write, lock, active, log })
   }
 
   async function attempt(item, deposit) {
-    return lock('send', async () => {
+    return exclusive(async () => {
       if (!active() || queue[0] !== item) return;
       let done = false, refreshed = false;
       try {
@@ -78,9 +87,35 @@ export function createRelayRetryStore({ queue, read, write, lock, active, log })
     });
   }
 
+  // A manual retry re-encrypts, so match the logical message, not wire bytes.
+  // Read again under the send lock: an automatic deposit may have won the race.
+  const manual = new Set();
+  function retryGroupText(record, load, send) {
+    if (manual.has(record.msgId)) return;
+    manual.add(record.msgId);
+    return exclusive(async () => {
+      if (!active()) return;
+      const current = await load(record.msgId);
+      if (!active() || !current?.failed || current.msgId !== record.msgId || current.contactId !== record.contactId) return;
+      const confirmed = new Set(await send(current));
+      if (!active() || !confirmed.size) return;
+      const discard = item => item?.payload?.isGroupSK && !item.payload.selfSync &&
+        item.payload.groupId === current.contactId && item.payload.from + ':' + item.payload.ts === current.msgId && confirmed.has(item.to);
+      for (let i = queue.length - 1; i >= 0; i--) if (discard(queue[i])) queue.splice(i, 1);
+      // Another tab may have queued the failed send after this tab started.
+      if (!await save(undefined, discard)) throw new Error('retry cleanup failed');
+      if (!active()) return;
+      const failed = await readFailed();
+      if (failed === null) throw new Error('dead-letter read failed');
+      if (active() && failed?.some(discard) && !await writeFailed(failed.filter(item => !discard(item)))) {
+        throw new Error('dead-letter cleanup failed');
+      }
+    }).finally(() => manual.delete(record.msgId));
+  }
+
   // Serialize /retry with attempts that may be adding to the dead-letter list.
   function requeueFailed(load, store) {
-    return lock('send', async () => {
+    return exclusive(async () => {
       const failed = await load();
       if (!active() || failed === null) throw new Error('dead-letter read failed');
       if (!failed?.length) return 0;
@@ -92,5 +127,5 @@ export function createRelayRetryStore({ queue, read, write, lock, active, log })
     });
   }
 
-  return { restore, transfer, save, attempt, requeueFailed, clear() { queue.length = 0; known.clear(); } };
+  return { restore, transfer, save, attempt, retryGroupText, requeueFailed, clear() { queue.length = 0; known.clear(); } };
 }
