@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, enableDirectConnections, openAddContact, readMessages } from './helpers.mjs';
+import { createIdentity, editMessage as edit, enableDirectConnections, openAddContact, readMessages, readOutbox, readSetting } from './helpers.mjs';
 
 async function addAndOpen(page, pub) {
   await openAddContact(page);
@@ -15,19 +15,58 @@ async function send(page, text) {
   await page.locator('#b-msg-send').click();
 }
 
-async function edit(page, oldText, text) {
-  await page.locator('#msg-messages .msg.me', { hasText: oldText }).click({ button: 'right' });
-  await page.locator('.ctx-menu div', { hasText: /^Edit$|^編集$/ }).click();
-  const dialog = page.locator('dialog[aria-labelledby]');
-  await dialog.locator('.modal-input').fill(text);
-  await dialog.locator('[value="ok"]').click();
-}
-
 async function remove(page, text) {
   await page.locator('.msg.me', { hasText: text }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
   await page.locator('dialog[open] [value=ok]').click();
 }
+
+for (const first of ['edit', 'delete']) test(`outbox recovery keeps only revised text after reload (first message: ${first})`, async ({ browser }) => {
+  test.setTimeout(90_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ac = await context(first === 'edit' ? 244 : 246), bc = await context(first === 'edit' ? 245 : 247);
+  try {
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    await a.route('**/api/sealed/send', route => route.fulfill({ status: 503, json: {} }));
+    const originals = first === 'edit' ? ['old address', 'cancel this'] : ['cancel this', 'old address'];
+    for (const text of originals) {
+      await send(a, text);
+      await expect.poll(async () => !!(await readOutbox(a))[bp]?.find(item => item.text === text)?.wire).toBe(true);
+      await expect(a.locator('#b-msg-send')).toBeEnabled();
+    }
+    const pending = (await readOutbox(a))[bp];
+    expect(pending.map(item => item.text)).toEqual(originals);
+    const rejected = new Set(pending.map(item => JSON.stringify(item.wire)));
+    await edit(a, 'cancel this', 'also cancelled');
+    const retries = async () => await readSetting(a, 'retryQueue') || [];
+    await expect.poll(async () => (await retries()).some(item => item.edit)).toBe(true);
+    rejected.add((await retries()).find(item => item.edit).wire);
+    await remove(a, 'also cancelled');
+    await expect(a.locator('#msg-messages')).toContainText('Message deleted');
+    await edit(a, 'old address', 'new address');
+    await expect(a.locator('#msg-messages')).toContainText('new address');
+    await expect(a.locator('.msg.me', { hasText: 'new address' }).locator('.msg-status')).toBeVisible();
+    await expect.poll(async () => (await readOutbox(a))[bp]?.map(item => item.text)).toEqual(['new address']);
+    await a.reload();
+    await a.locator('#msg-contacts .contact:not(.self-card)').click();
+    const resent = [];
+    await a.route('**/api/sealed/send', route => {
+      if (rejected.has(route.request().postDataJSON().envelope)) resent.push('stale envelope');
+      return route.continue();
+    });
+    await expect(b.locator('#msg-messages')).toContainText('new address', { timeout: 35_000 });
+    await expect.poll(async () => (await retries()).length, { timeout: 30_000 }).toBe(0);
+    await expect.poll(async () => (await readOutbox(a))[bp] || []).toEqual([]);
+    expect(resent).toEqual([]);
+    const rows = await readMessages(b);
+    expect(rows.map(m => m.text)).not.toContain('cancel this');
+    expect(rows.map(m => m.text)).not.toContain('old address');
+    expect(rows.filter(m => m.text === 'new address')).toHaveLength(1);
+    expect(rows.find(m => m.text === 'new address').msgId).toBe(pending.find(item => item.text === 'old address').meta.msgId);
+  } finally { await ac.close(); await bc.close(); }
+});
 
 test('sent replies follow edits and do not retain a deleted quote, even after reload', async ({ browser }) => {
   test.setTimeout(100_000);

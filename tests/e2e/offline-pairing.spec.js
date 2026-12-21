@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, enableDirectConnections, readMessages } from './helpers.mjs';
+import { createIdentity, editMessage, enableDirectConnections, readMessages, readOutbox } from './helpers.mjs';
 import jsQR from 'jsqr';
 
 const readContact = (page, peer) => page.evaluate(peer => new Promise((resolve, reject) => {
@@ -13,16 +13,6 @@ const readContact = (page, peer) => page.evaluate(peer => new Promise((resolve, 
   };
 }), peer);
 const direct = page => page.evaluate(() => JSON.parse(localStorage.getItem('brz-p2p-direct') || '{}').directAck || 0);
-const readOutbox = page => page.evaluate(() => new Promise((resolve, reject) => {
-  const req = indexedDB.open('breeze-messenger');
-  req.onerror = () => reject(req.error);
-  req.onsuccess = () => {
-    const db = req.result, tx = db.transaction('settings', 'readonly');
-    const get = tx.objectStore('settings').get('outbox');
-    tx.oncomplete = () => { resolve(get.result || {}); db.close(); };
-    tx.onerror = () => reject(tx.error);
-  };
-}));
 async function send(from, to, text) {
   const before = await direct(from);
   await from.locator('#msg-input').fill(text); await from.locator('#b-msg-send').click();
@@ -128,12 +118,17 @@ for (const blockedStun of [false, true]) test(`fresh contacts pair, confirm and 
       expect(queued.meta.disappearAt - queued.ts).toBe(30000);
       expect(queued.env.ts).toBe(queued.ts);
       await expect(b.locator('#msg-messages')).not.toContainText(text);
+      const revision = 'Edited before direct recovery';
+      await editMessage(a, text, revision);
+      await expect.poll(async () => (await readOutbox(a))[bp]?.[0]?.text).toContain(revision);
       await a.evaluate(() => { window.__holdOutbox = false; });
-      await expect(b.locator('#msg-messages')).toContainText(text, { timeout: 20000 });
+      await expect(b.locator('#msg-messages')).toContainText(revision, { timeout: 20000 });
+      await expect(b.locator('#msg-messages')).not.toContainText(text);
       await expect.poll(() => direct(a), { timeout: 10000 }).toBe(before + 1);
       await expect.poll(async () => (await readOutbox(a))[bp]?.length || 0).toBe(0);
       const received = (await readMessages(b)).filter(m => m.msgId === queued.meta.msgId);
       expect(received).toHaveLength(1);
+      expect(received[0].text).toBe(revision);
       expect(received[0].disappearAt).toBe(queued.meta.disappearAt);
       const stored = (await readMessages(a)).find(m => m.msgId === queued.meta.msgId);
       expect(stored.ack).toBe(true);

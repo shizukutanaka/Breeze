@@ -82,7 +82,7 @@ describe('mutation dispatch', () => {
     if (failure === 'throw') expect(D._mutationAck.cancel).toHaveBeenCalledWith(contact.pubB64, frame.id);
     expect(D.encryptFor).toHaveBeenCalledTimes(1);
     expect(D.relaySend).toHaveBeenCalledWith(contact.id,
-      expect.objectContaining({ payload: frame.payload, ts: frame.ts, isSignal: true }), contact.pubB64, undefined, true);
+      expect.objectContaining({ payload: frame.payload, ts: frame.ts, isSignal: true }), contact.pubB64, undefined, true, undefined, undefined);
   });
   it('never sends raw edits on verification or encryption failure', async () => {
     const { D, dc, send } = sender();

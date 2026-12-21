@@ -1531,8 +1531,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import { createAppOutbox } from './src/app/outbox.js';
-window.__breezeOutbox = { createAppOutbox };
+import * as outbox from './src/app/outbox.js?mutations=1'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js';
@@ -7614,7 +7613,9 @@ async function initMessenger(dbName) {
     }
   }
 
-  async function relaySend(to, payload, sealPub, contactHint, requireAck = false, canSend) {
+  async function relaySend(to, payload, sealPub, contactHint, requireAck = false, canSend, edit) {
+    // The edit revision is local retry state, not part of the relay envelope.
+    const enqueue = extra => _queueRelaySend(to, payload, sealPub, edit ? { ...extra, edit } : extra);
     if (canSend && !canSend()) return false;
     if (globalThis.__breezeDisappearing?.expired(payload, correctedNow())) return;
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
@@ -7624,7 +7625,7 @@ async function initMessenger(dbName) {
     // the envelope (sealed for v2 peers); default-only stays identical.
     if (payload && !payload.groupId && !payload.isGroupSK && Array.isArray(_settings.relays) && _settings.relays.length) payload = { ...payload, fromRelays: _myHomeWire() };
     if (canSend && (!canSend() || _isOffline)) return false;
-    if (_isOffline) { await _queueRelaySend(to, payload, sealPub); registerBackgroundSync(); return; }
+    if (_isOffline) { await enqueue(); registerBackgroundSync(); return; }
     const msgTs = payload.ts;
     // Confirmed group sends publish one aggregate status, never one success per mailbox.
     const deposited = () => { if (!(requireAck && payload.isGroupSK)) updateMsgStatus(msgTs, 'deposited', payload.groupId || to, payload.msgId || payload.from + ':' + msgTs); };
@@ -7639,7 +7640,7 @@ async function initMessenger(dbName) {
     } catch(e) { _dbg(e, 'relay-targets'); fanTargets = []; homeCandidates = []; }
     let wire;
     try { wire = await _buildWire(to, payload, sealPub, msgTs); }
-    catch(e) { _dbg(e, 'seal-wire'); if (!canSend) await _queueRelaySend(to, payload, sealPub); return; }
+    catch(e) { _dbg(e, 'seal-wire'); if (!canSend) await enqueue(); return; }
     if (canSend) {
       let sent = false;
       for (const entry of fanTargets.length ? fanTargets : [{ url: _servingRelayUrl() }]) {
@@ -7697,7 +7698,7 @@ async function initMessenger(dbName) {
       // wire bytes, so the copies stay identical.
       if (anyAck && msgTs) deposited();
       if (owed.length) {
-        await _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire), relays: owed });
+        await enqueue({ wire: JSON.stringify(wire), relays: owed });
       }
       return requireAck ? anyAck : anyDeposited;
     }
@@ -7719,7 +7720,7 @@ async function initMessenger(dbName) {
           // exhausted quota. Queue the message as owed instead and
           // tell the user once why delivery is waiting.
           _quotaNotice?.note(rej);
-          await _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) });
+          await enqueue({ wire: JSON.stringify(wire) });
           return;
         }
       }
@@ -7731,7 +7732,7 @@ async function initMessenger(dbName) {
         _noteQuota(r);
         if (r.ok && !r.withheld) { if (r.ack && msgTs) deposited(); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
       }
-      await _queueRelaySend(to, payload, sealPub, { wire: JSON.stringify(wire) }); return;
+      await enqueue({ wire: JSON.stringify(wire) }); return;
     }
     // Standard relay fallback (DEPRECATED path — servers announce it via the
     // Deprecation response header and can disable it with PLAIN_PATH_DISABLED)
@@ -7760,12 +7761,12 @@ async function initMessenger(dbName) {
           // promise a retry in seconds for a window that resets in
           // hours. Queue as owed and surface the quota notice instead.
           _quotaNotice?.note(rej);
-          await _queueRelaySend(to, payload, sealPub);
+          await enqueue();
           return;
         }
         const retryAfter = (parseInt(resp.headers.get('Retry-After') || '5') || 5) * MS.SEC;
         showToast(t('toastRateLimit') + ' ' + Math.ceil(retryAfter/MS.SEC) + 's', 'info');
-        await _queueRelaySend(to, payload, sealPub, { notBefore: Date.now() + retryAfter });
+        await enqueue({ notBefore: Date.now() + retryAfter });
         return;
       }
       throw new Error('relay-' + resp.status);
@@ -7787,7 +7788,7 @@ async function initMessenger(dbName) {
           return requireAck ? !!r.ack : true;
         }
       }
-      await _queueRelaySend(to, payload, sealPub);
+      await enqueue();
     }
   }
 
@@ -7805,6 +7806,7 @@ async function initMessenger(dbName) {
     }, 5000 * Math.pow(2, Math.min(_retryQueue[0]?.attempts || 0, 3)));
   }
   async function _retryDeposit(item) {
+    if (item.edit && !await globalThis.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
     if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
     if (item.notBefore > Date.now()) return false;
     if (item.sealPub && await _deviceRevocation.allowed(item.sealPub) === false) return true;
@@ -7831,6 +7833,7 @@ async function initMessenger(dbName) {
     let anyAck = false;
     for (const entry of targets) {
       if (!_retryTimer || _retryQueue[0] !== item || _ac.signal.aborted) return false;
+      if (item.edit && !await globalThis.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
       if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
       const r = await _depositCopy(entry, item.to, wire, item.payload);
       _noteQuota(r);
@@ -8578,6 +8581,7 @@ async function initMessenger(dbName) {
       _outboxDelivery = globalThis.__breezeOutbox.createAppOutbox({
         queue: _outbox, persist: () => _persistOutbox(accountDb), now: correctedNow, retryMs: 5 * MS.SEC, maxAge: 7 * MS.DAY,
         expired: (meta, now) => _expiryModule.expired(meta, now), encrypt: encryptFor, version: CONFIG.PROTOCOL_VERSION,
+        sign: async text => { const sig = await signMessage(text); return sig && { sig, sigPub: _signingPubB64 }; },
         identity: () => ({ id: myId, pub: myPubB64, name: myName }), db: { get: dbGet, put: dbPut },
         status: (pub, item, state) => updateMsgStatus(item.ts, state, pub.slice(0, 12), item.meta?.msgId || myId + ':' + item.ts),
         peer: pub => peers[pub], ack: () => _directAck, buffer: waitForBuffer, stat: _p2pDirectStat,
@@ -9994,6 +9998,8 @@ async function initMessenger(dbName) {
   }, { signal: _ac.signal });
   function paintMessageChange(stored, notify = true) {
     const { msgId, contactId, text, deleted } = stored;
+    const queued = stored.mine && globalThis.__breezeOutbox?.syncQueuedMessage(_outbox, stored);
+    if (queued) { _persistOutbox(db); _updateOutboxBadge(); }
     _contactList?.messageChanged?.(stored, notify);
     _expiry?.updateQuotes?.(stored);
     if (notify) broadcastToTabs('message-change', { account: myId, msgId });
@@ -10007,7 +10013,7 @@ async function initMessenger(dbName) {
       else { _replyTo.text = text.slice(0, 80); _renderReplyPreview(text); }
     }
     const el = document.querySelector(`.msg[data-msgid="${safeMsgId(msgId)}"]`);
-    if (!el) return;
+    if (!el) return queued;
     const action = _messageActions.get(el);
     if (action) {
       action.text = text;
@@ -10019,12 +10025,14 @@ async function initMessenger(dbName) {
       el.onclick = null; el.classList.remove('selectable');
       safeSetHTML(el, '<span class="msg-deleted">' + t('deleted') + '</span>');
     } else {
-      const copy = el.querySelector('.msg-copy'), quote = el.querySelector('.msg-quote');
+      const copy = el.querySelector('.msg-copy'), quote = el.querySelector('.msg-quote'), status = el.querySelector('.msg-status');
       const time = new Date(stored.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       safeSetHTML(el, renderLinks(renderMarkdown(esc(text))) + ' <span class="i-edited">' + t('edited') + '</span><span class="ts">' + time + '</span>');
       if (quote) el.prepend(quote);
+      if (status) el.querySelector('.ts').before(status);
       if (copy) el.appendChild(copy);
     }
+    return queued;
   }
 
   async function changeMessage(msg, type) {
@@ -10041,12 +10049,12 @@ async function initMessenger(dbName) {
       } else if (!await showConfirm(t('confirmDeleteMsg'), { danger: true, okText: t('delete') })) return;
       const stored = await dbGet('messages', msg.msgId);
       if (!stored?.mine || stored.deleted || stored.contactId !== contact.id) return;
-      if (type === 'edit') { stored.text = data.text; stored.edited = true; }
+      if (type === 'edit') { stored.text = data.text; stored.edited = true; stored.editId = genMsgId(); }
       else { stored.deleted = true; stored.text = ''; }
       if (!await dbPut('messages', stored, undefined, _ac.signal)) return fail();
       if (stored.deleted) auditLog('message', 'Deleted message ' + msg.msgId.slice(0, 12));
-      paintMessageChange(stored);
-      if (!await sendSignal(data, contact)) fail();
+      const queued = paintMessageChange(stored);
+      if (!await sendSignal(data, contact, queued?.bootstrap, stored.editId)) fail();
     } catch(e) { _dbg(e, 'changeMessage'); fail(); }
   }
 
@@ -10132,7 +10140,7 @@ async function initMessenger(dbName) {
   }
 
   const _mutationAck = globalThis.__breezeDirectAck?.createDirectAckWaiter({ timeoutMs: 2 * MS.SEC });
-  async function sendSignal(data, contact = activeContact) {
+  async function sendSignal(data, contact = activeContact, bootstrap, editId) {
     if (!contact || contact.blocked || !['edit', 'delete', 'reaction'].includes(data.type)) return false;
     if (!await _contactVerify.permit(contact)) return false;
     const signalPayload = JSON.stringify(data);
@@ -10158,7 +10166,8 @@ async function initMessenger(dbName) {
     }
     const pub = contact.pubB64, peer = peers[pub];
     if (reaction && peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(signalPayload);
-    const payload = await encryptFor(signalPayload, pub);
+    let payload = await encryptFor(signalPayload, pub);
+    if (bootstrap) payload = globalThis.__breezeOutbox.carryBootstrap(bootstrap, payload);
     if (!payload) return false;
     let confirmed = false;
     // An edit and its original share a message ID. Only a receipt for this operation counts.
@@ -10172,8 +10181,9 @@ async function initMessenger(dbName) {
     if (!confirmed) {
       const acct = await dbGet('identity', 'account').catch(() => null);
       const acctRoot = (acct?.root && acct.root !== myPubB64) ? acct.root : undefined;
+      const edit = data.type === 'edit' && editId ? { msgId: data.msgId, editId } : undefined;
       confirmed = await relaySend(contact.id, { to: contact.id, from: myId, fromPub: myPubB64,
-        fromName: myName, payload, ts, isSignal: true, acctRoot }, pub, undefined, true);
+        fromName: myName, payload, ts, isSignal: true, acctRoot }, pub, undefined, true, undefined, edit);
     }
     _fanOut(contact, signalPayload, ts, { isSignal: true }, { isSignal: true });
     return confirmed;
@@ -10483,17 +10493,8 @@ async function initMessenger(dbName) {
           // the direct ack now carries that side effect instead.
           if (directAcked) updateMsgStatus(ts, 'delivered', contact.id, msgId);
         }
-        // REMOVED (Socratic concurrency lens): a "forced session rekey after 500 msgs / 1 h"
-        // block used to sit here. It called dhRatchetStep(contact.pubB64) — a base64
-        // STRING — where the signature is (sess, peerPubRaw), so it threw on every single
-        // invocation, was swallowed by its own catch, and then wrote `auditLog('crypto',
-        // 'Session rekeyed')`: a security audit entry asserting something that never once
-        // happened. A false audit trail is worse than a missing feature, so the block is gone
-        // and SPEC.md now states the honest status. Forward secrecy is unaffected — the KDF
-        // chain re-keys every message and a real DH step runs whenever the peer's ratchet key
-        // changes (dhRatchetStep in decryptFrom). A UNILATERAL sender-side step is not a safe
-        // drop-in: it also re-derives recvChainKey/recvCounter, which the peer would not
-        // mirror, breaking in-flight messages. Deliberately not "fixed" in place.
+        // DH steps follow the peer's ratchet key in decryptFrom. A unilateral
+        // rekey here would invalidate messages already in flight.
       } else {
         // v3.5 SPEC: Queue to outbox for later delivery when peer reconnects
         if (contact.pubB64) {

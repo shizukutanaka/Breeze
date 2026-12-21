@@ -1,8 +1,105 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { createAppOutbox } from '../src/app/outbox.js';
+import { carryBootstrap, createAppOutbox, currentEdit, syncQueuedMessage } from '../src/app/outbox.js';
 import { encodeExpiry } from '../src/app/disappearing.js';
 import { outboxWorld, NOW, PEER, ME } from './helpers/outbox-world.js';
+
+describe('queued edits and deletions', () => {
+  it('replaces both prepared transports, preserves the deadline and signs only the revised body', async () => {
+    const sign = vi.fn(async text => ({ sig: 'signed:' + text, sigPub: 'public' }));
+    const w = outboxWorld({ sign });
+    const meta = w.item.meta;
+    Object.assign(meta, { text: 'hello', authenticated: true, ts: NOW, disappearAt: NOW + 30000, nrn: true, replyTo: { msgId: 'peer:1' } });
+    w.item.env = { payload: 'old cipher', acctRoot: 'root', sig: 'old signature' };
+    w.item.wire = { payload: 'old sealed data' };
+    const record = Object.assign(w.records.get(meta.msgId), { edited: true, text: 'revised' });
+    syncQueuedMessage(w.queue, record);
+    const [replacement] = w.queue.get(PEER);
+    expect(replacement).not.toBe(w.item);
+    expect(JSON.stringify(replacement)).not.toMatch(/hello|old/);
+    expect(replacement.text).toBe(encodeExpiry('revised', meta, 'text'));
+    await w.flush();
+    expect(w.D.encrypt).toHaveBeenCalledWith(replacement.text, PEER);
+    expect(JSON.parse(w.peer.dc.send.mock.calls[0][0])).toMatchObject({
+      ts: NOW, disappearAt: meta.disappearAt, nrn: true, acctRoot: 'root', sig: 'signed:revised', replyTo: { msgId: 'peer:1' },
+    });
+  });
+
+  it('only deletes an exact outgoing match, even while preparation is in flight', async () => {
+    const w = outboxWorld();
+    const deleted = { ...w.records.get(w.item.meta.msgId), deleted: true, text: '' };
+    for (const other of [{ mine: false }, { contactId: 'other' }, { msgId: 'other' }, { ts: NOW + 1 }]) {
+      expect(syncQueuedMessage(w.queue, { ...deleted, ...other })).toBe(false);
+    }
+    w.D.encrypt.mockImplementation(async () => {
+      syncQueuedMessage(w.queue, deleted);
+      return 'stale';
+    });
+    await w.flush();
+    expect(w.queue.get(PEER)).toEqual([]);
+    expect(w.peer.dc.send).not.toHaveBeenCalled();
+  });
+
+  it.each(['direct', 'relay'])('catches a missed deletion broadcast during %s handoff', async route => {
+    const w = outboxWorld({ canRelay: () => true });
+    const remove = () => { w.records.get(w.item.meta.msgId).deleted = true; };
+    if (route === 'direct') w.D.buffer.mockImplementation(async () => remove());
+    else {
+      w.peer.connected = false;
+      w.D.homes.mockImplementation(async () => { remove(); return { homes: [{}] }; });
+    }
+    await w.flush();
+    expect(w.peer.dc.send).not.toHaveBeenCalled();
+    expect(w.D.post).not.toHaveBeenCalled();
+    expect(w.snapshots.at(-1)[0][1]).toEqual([]);
+  });
+
+  it.each([true, false])('repairs a stale snapshot after reload (legacy: %s) and retries only the revision', async legacy => {
+    const w = outboxWorld();
+    w.item.env = { payload: 'old' };
+    Object.assign(w.records.get(w.item.meta.msgId), { edited: true, text: 'revised' });
+    if (legacy) delete w.item.meta;
+    await w.flush();
+    expect(w.snapshots.at(-1)[0][1][0].text).toBe('revised');
+    await w.flush();
+    expect(w.D.encrypt.mock.calls).toEqual([['revised', PEER]]);
+    expect(w.peer.dc.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('never converts file or confirmed entries to text sends', () => {
+    const w = outboxWorld();
+    const edited = { ...w.records.get(w.item.meta.msgId), edited: true, text: 'revision' };
+    w.item.env = { isFile: true };
+    expect(syncQueuedMessage(w.queue, edited)).toBe(false);
+    w.item.env = {};
+    w.item.handoff = 'deposited';
+    expect(syncQueuedMessage(w.queue, edited)).toBe(false);
+    expect(w.queue.get(PEER)[0]).toBe(w.item);
+  });
+
+  it('carries only a cancelled first message’s public header and only on the original chain', () => {
+    const w = outboxWorld();
+    const header = { v: 5, t: 'pkm', ik: [1], ek: [2], opkId: 3, pqct: [4] };
+    w.item.env = { payload: JSON.stringify({ ...header, msg: JSON.stringify({ v: 4, rk: [5], d: 'cancelled' }) }) };
+    const { bootstrap } = syncQueuedMessage(w.queue, { ...w.records.get(w.item.meta.msgId), deleted: true });
+    expect(bootstrap).toEqual({ header, rk: [5] });
+    const msg = JSON.stringify({ v: 4, rk: [5], d: 'revision' });
+    expect(JSON.parse(carryBootstrap(bootstrap, msg))).toEqual({ ...header, msg });
+    const rotated = JSON.stringify({ v: 4, rk: [6] });
+    expect(carryBootstrap(bootstrap, rotated)).toBe(rotated);
+  });
+
+  it('rejects superseded, deleted, expired and misdirected edit signals in the relay retry queue', async () => {
+    const w = outboxWorld();
+    const edit = { msgId: w.item.meta.msgId, editId: 'revision' };
+    const item = { to: PEER.slice(0, 12), edit };
+    const record = { ...w.records.get(edit.msgId), ...edit };
+    expect(await currentEdit(item, async () => record, w.now)).toBe(true);
+    for (const change of [{ editId: 'later' }, { deleted: true }, { disappearAt: NOW }, { contactId: 'other' }, { mine: false }]) {
+      expect(await currentEdit(item, async () => ({ ...record, ...change }), w.now)).toBe(false);
+    }
+  });
+});
 
 describe('reliable outbox', () => {
   it('never copies a legacy quote excerpt into a newly prepared envelope', async () => {
@@ -241,13 +338,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import { createAppOutbox } from './src/app/outbox.js'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?mutations=1'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js'");
+    expect(sw).toContain("'/src/app/outbox.js?mutations=1'");
   });
 });
