@@ -4,8 +4,14 @@
 // which verify extracted function fragments in Node but never load index.html as an
 // actual document in an actual browser.
 import { defineConfig, devices } from '@playwright/test';
+import { networkInterfaces } from 'node:os';
 
 const PORT = process.env.E2E_PORT || 8787;
+// On VMs without multicast DNS, both browser peers still run on this machine.
+// Opt in with PW_MDNS_INTERFACE=en0 (macOS); keep real ICE and masked candidates.
+const mdnsInterface = process.env.PW_MDNS_INTERFACE;
+const mdnsAddress = mdnsInterface && networkInterfaces()[mdnsInterface]?.find(a => a.family === 'IPv4' && !a.internal)?.address;
+if (mdnsInterface && !mdnsAddress) throw new Error('PW_MDNS_INTERFACE needs a local non-loopback IPv4 interface');
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -52,9 +58,11 @@ export default defineConfig({
         // (PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 is set so npm install doesn't refetch it).
         // PW_CHROMIUM overrides the binary (or 'chrome' to use the system-installed
         // Chrome channel) for boxes without that path, e.g. PW_CHROMIUM=chrome.
-        ...(process.env.PW_CHROMIUM === 'chrome'
-          ? { channel: 'chrome' }
-          : { launchOptions: { executablePath: process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium' } }),
+        ...(process.env.PW_CHROMIUM === 'chrome' ? { channel: 'chrome' } : {}),
+        launchOptions: {
+          ...(process.env.PW_CHROMIUM === 'chrome' ? {} : { executablePath: process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium' }),
+          ...(mdnsAddress ? { args: ['--host-resolver-rules=MAP *.local ' + mdnsAddress] } : {}),
+        },
       },
     },
   ],

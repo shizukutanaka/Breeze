@@ -39,6 +39,11 @@ test(`Node relay ${wakeEnabled ? 'pauses established polls' : 'retains 15s fallb
       const page = await context.newPage();
       await page.addInitScript(() => {
         window.__sdpGlare = { collisions: 0, errors: [] };
+        const add = RTCPeerConnection.prototype.addIceCandidate;
+        RTCPeerConnection.prototype.addIceCandidate = function(candidate) {
+          if (!this.remoteDescription) window.__sdpGlare.errors.push('ICE before remote SDP');
+          return add.call(this, candidate);
+        };
         const apply = RTCPeerConnection.prototype.setRemoteDescription;
         RTCPeerConnection.prototype.setRemoteDescription = async function(description) {
           if (description.type === 'offer' && this.signalingState === 'have-local-offer') window.__sdpGlare.collisions++;
