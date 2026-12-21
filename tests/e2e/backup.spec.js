@@ -11,28 +11,67 @@
 // (the remote-wipe handler, the IDB-connection-lost handler) for the exact same
 // toast-then-reload sequence.
 import { test, expect } from '@playwright/test';
-import { submitSetup, readMessages } from './helpers.mjs';
+import { submitSetup, readMessages, readMyPub, seedConsent } from './helpers.mjs';
 import fs from 'fs';
 
-test('restoring a backup shows its confirmation toast for a real interval before reloading, not a fraction of a second', async ({ page }, testInfo) => {
-  test.setTimeout(60_000);
-  await page.addInitScript(() => { try { localStorage.setItem('brz-consent', String(Date.now())); } catch {} });
+async function saveFromSettings(page, testInfo) {
+  await seedConsent(page);
   await page.goto('/');
   await page.locator('#msg-name-random').fill('Restore Timing');
   await submitSetup(page);
   await expect(page.locator('#msg-main')).toBeVisible();
 
-  await page.locator('#msg-input').fill('/backup');
-  await page.locator('#msg-input').press('Enter');
-  await expect(page.locator('[data-action="backup-file"]')).toBeVisible();
+  await page.locator('#b-msg-settings').click();
+  const settings = page.locator('#settings-view');
+  await expect(settings.locator('[data-action="restore-file"]')).toBeVisible();
+  const saveFile = settings.locator('[data-action="backup-file"]');
+  await expect(saveFile).toBeVisible();
+  if (testInfo) {
+    await saveFile.evaluate(button => button.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: testInfo.outputPath('file-backup-settings.png') });
+    await settings.locator('[data-help-for="action:backup-file"]').click();
+    const help = page.locator('dialog[open]');
+    await expect(help).toContainText('without chat history');
+    await help.locator('[value="cancel"]').click();
+  }
 
   const downloadPromise = page.waitForEvent('download');
-  await page.locator('[data-action="backup-file"]').click();
+  await saveFile.click();
   const backupPrompt = page.locator('dialog[aria-labelledby]');
   await backupPrompt.locator('.modal-input').fill('testpass123');
   await backupPrompt.locator('[value="ok"]').click();
   const download = await downloadPromise;
-  const backupPath = await download.path();
+  await page.locator('#b-settings-back').click();
+  await expect(settings).toBeHidden();
+  return download.path();
+}
+
+test('before opening any chat, a Settings backup restores the same account on a fresh device', async ({ page, browser }, testInfo) => {
+  const backupPath = await saveFromSettings(page, testInfo);
+  const pub = await readMyPub(page);
+  expect(pub).toBeTruthy();
+  const device = await browser.newContext({ permissions: ['notifications'] });
+  try {
+    const fresh = await device.newPage();
+    await seedConsent(fresh);
+    await fresh.goto('/');
+    await fresh.locator('#b-msg-setup-restore-toggle').click();
+    const picker = fresh.waitForEvent('filechooser');
+    await fresh.locator('#b-msg-setup-restore').click();
+    await (await picker).setFiles(backupPath);
+    const prompt = fresh.locator('dialog[aria-labelledby]');
+    await prompt.locator('.modal-input').fill('testpass123');
+    await prompt.locator('[value="ok"]').click();
+    await expect(fresh.locator('#msg-main')).toBeVisible({ timeout: 10_000 });
+    expect(await readMyPub(fresh)).toBe(pub);
+  } finally {
+    await device.close();
+  }
+});
+
+test('restoring a backup shows its confirmation toast for a real interval before reloading, not a fraction of a second', async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  const backupPath = await saveFromSettings(page);
   const originalBase64 = fs.readFileSync(backupPath).toString('base64');
   const backupBase64 = await page.evaluate(async b64 => {
     const data = JSON.parse(await decrypt('testpass123', JSON.parse(atob(b64))));
@@ -56,7 +95,7 @@ test('restoring a backup shows its confirmation toast for a real interval before
     return btoa(JSON.stringify(await encrypt('testpass123', JSON.stringify(data))));
   }, originalBase64);
 
-  // Drag-drop restore: the exact backup file just downloaded, dropped onto the sidebar.
+  // Drop the modified backup onto the sidebar to exercise insert-only restore.
   await page.evaluate(async (b64) => {
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const file = new File([bytes], 'breeze-backup-test.json', { type: 'application/json' });

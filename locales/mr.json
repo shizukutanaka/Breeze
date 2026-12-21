@@ -217,6 +217,7 @@
   "use1to1": "1:1 चॅटमध्ये वापरा",
   "backupBtn": "बॅकअप तयार करा",
   "helpSetBackup": "बॅकअप स्टोरेज उपलब्ध असताना तुमच्या रिलेवर कूटबद्ध बॅकअप तयार करते. रिले फक्त सिफरटेक्स्ट संचयित करते, परंतु सांकेतिक वाक्यांश विसरणे म्हणजे बॅकअप पुनर्संचयित करणे शक्य नाही.",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "बॅकअप पुनर्संचयित करा",
   "helpSetRestore": "तुमच्या होम रिलेवर या खात्याचा कूटबद्ध केलेला बॅकअप शोधतो आणि तुम्ही आवश्यक सांकेतिक वाक्यांश प्रविष्ट केल्यानंतर ते पुनर्संचयित करते. पुनर्संचयित केल्याने या डिव्हाइसवरील डेटा पुनर्स्थित होतो, म्हणून तो काळजीपूर्वक वापरा.",
   "autoBackupLabel": "स्वयंचलित बॅकअप",

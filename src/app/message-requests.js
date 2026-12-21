@@ -12,10 +12,15 @@ export function requestTransaction(db, change) {
     let result, failure;
     get.onsuccess = () => {
       try {
-        const state = get.result || empty();
-        if (state.v !== 1 || !Array.isArray(state.entries) || !Array.isArray(state.blocked)) throw new Error('request format');
+        const state = get.result === undefined ? empty() : get.result;
+        if (state?.v !== 1 || !Array.isArray(state.entries) || !Array.isArray(state.blocked)) throw new Error('request format');
         result = change(state, tx.objectStore('contacts'));
-        store.put(state, KEY);
+        // A list refresh also runs before setup. Even one empty settings
+        // record prevents first-run recovery into an otherwise empty account.
+        const placeholder = !state.entries.length && !state.blocked.length &&
+          Object.keys(state).every(k => k === 'v' || k === 'entries' || k === 'blocked');
+        if (!placeholder) store.put(state, KEY);
+        else if (get.result !== undefined) store.delete(KEY);
       } catch(e) { failure = e; tx.abort(); }
     };
     tx.oncomplete = () => resolve(result);

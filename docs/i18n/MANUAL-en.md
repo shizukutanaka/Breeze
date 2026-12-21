@@ -178,7 +178,7 @@ From the "Safety check-in" button in the sidebar, you can send your current stat
 Your Breeze identity is only the key inside your device. There is no list of accounts on the server, and the people who made this do not have your key either.
 **If you lose your device, you lose your identity too.** For an important identity, always make a backup.
 
-Backup and recovery are done from the "Backup and recovery" section of the settings (the buttons are "Create Backup," "Restore Backup," and "Restore from file"). The first time you add a contact, a card urging you to make a backup appears just once.
+You can use "Backup & restore" in Settings before opening any chat. The first time you add a contact, a card urging you to make a backup appears just once.
 
 ### Automatic backup
 
@@ -192,19 +192,18 @@ The "Automatic backup" setting is on from the start. When your data changes, an 
 
 ### How to make a backup (manual)
 
-1. From "Backup and recovery" in the settings, choose "Create Backup."
-2. Set a passphrase for the backup (6 characters or more).
-3. Choose where to save it.
-   - **Save to a file**: Keep the backup file in your own hands (recommended).
-   - **Save to a relay server**: Can be used only when the operator of that relay has enabled it. It cannot be used on the default relay. There is a retention period, so retrieve it before the deadline.
+1. Choose a destination under "Backup & restore" in Settings.
+   - **Save to file**: Saves account keys and contacts without chat history. If the vault is on, this saves an encrypted snapshot of the whole vault instead.
+   - **Create Backup**: Saves a backup including chat history on a relay that supports backup storage. The default relay does not. Retrieve it before the retention period ends.
+2. If prompted, set a passphrase of at least 6 characters. Keep it for recovery.
 
 The contents of the backup are encrypted. The server at the save destination only ever handles ciphertext.
 
 ### How to recover
 
-On a new device, restore using the backup file (or the backup on the relay server) and the passphrase you set.
+Before creating an account on a new device, choose "Restore an existing account" and then "Restore from a backup file" on the first screen. Select the file and enter the passphrase.
 
-If you have just brought your identity back with a recovery phrase, and a backup of that identity is on the relay server, it is found automatically and you are asked with "Backup found." If you restore it, the data on that device is replaced by the contents of the backup.
+If you already use the same account, "Restore from file" in Settings adds missing records only. After recovery with a recovery phrase, Breeze also offers to restore a relay backup if one is found. Neither path overwrites existing contacts or messages.
 
 ### Moving to a new device
 

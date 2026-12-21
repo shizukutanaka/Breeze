@@ -217,6 +217,7 @@
   "use1to1": "১:১ আড্ডাত ব্যৱহাৰ কৰক",
   "backupBtn": "বেকআপ সৃষ্টি কৰক",
   "helpSetBackup": "আপোনাৰ ৰিলেত এটা ইনক্ৰিপ্ট কৰা বেকআপ সৃষ্টি কৰে যেতিয়া বেকআপ সংৰক্ষণ উপলব্ধ হয় । ৰিলেই কেৱল চাইফাৰটেক্সট সংৰক্ষণ কৰে, কিন্তু পাছফ্ৰেজ পাহৰি যোৱাৰ অৰ্থ হ'ল বেকআপ পুনৰুদ্ধাৰ কৰিব নোৱাৰি।",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "বেকআপ পুনৰুদ্ধাৰ কৰক",
   "helpSetRestore": "এই একাউণ্টৰ ইনক্ৰিপ্ট কৰা বেকআপ আপোনাৰ ঘৰ ৰিলেসমূহত বিচাৰি পায় আৰু আপুনি প্ৰয়োজনীয় পাছফ্ৰেজ সুমুৱাই দিয়াৰ পিছত ইয়াক পুনৰুদ্ধাৰ কৰে। পুনৰুদ্ধাৰ কৰিলে এই ডিভাইচত তথ্য সলনি হয়, গতিকে ইয়াক সাৱধানে ব্যৱহাৰ কৰক।",
   "autoBackupLabel": "স্বয়ংক্ৰিয় বেকআপ",

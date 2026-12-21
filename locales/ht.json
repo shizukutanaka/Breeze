@@ -1114,6 +1114,7 @@
   "helpSetSaveDisplayName": "Sove non ki parèt la nan chan an epi pataje pwofil ou mete ajou a ak kontak ki gen aplikasyon ki sipòte pwofil. Non an ede moun rekonèt ou; li pa yon idantifyan inik.",
   "helpSetKtBlock": "Bloke yon nouvo sesyon ankripte si istwa transparans kle a parèt chanje oswa chèn sove li a pa matche ankò. Sa pi an sekirite pase jis avètisman, men li ka anpeche ou voye mesaj jiskaske chanjman kle a verifye oswa anviwònman an dezaktive.",
   "helpSetBackup": "Kreye yon sovgad ankripte sou relè ou lè depo sovgad disponib. Relè a estoke sèlman tèks chifre, men bliye fraz pas la vle di sovgad la pa ka retabli.",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "helpSetRestore": "Li jwenn sovgad ankripte kont sa a sou relè lakay ou epi li retabli li apre ou antre fraz pas ki nesesè a. Restore ranplase done sou aparèy sa a, kidonk sèvi avè l avèk prekosyon.",
   "helpSetAutoBackup": "Otomatikman sove yon sovgad ankripte apre done ou chanje. Li kouri sèlman apre ou antre fraz modpas sovgad sou aparèy sa a, epi sèlman si relè ou a ofri depo sovgad.",
   "helpSetAutobackupArm": "Pèmèt ou antre modpas sovgad la yon sèl fwa pou sovgad otomatik ka kouri pandan sesyon sa a. Fraz pas la kenbe sèlman nan memwa, kidonk ou ka bezwen antre li ankò apre ou fin rechaje aplikasyon an.",

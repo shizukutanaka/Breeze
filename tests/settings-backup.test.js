@@ -4,7 +4,7 @@ import { settingsPanelHtml } from '../src/app/settings-panel.js';
 
 // One-tap restore (owner request): backup/restore used to live only in the
 // /backup slash-command panel — undiscoverable for anyone who does not type
-// commands. The Settings panel now carries the same three actions; the
+// commands. The Settings panel now carries both relay and file actions; the
 // document-level data-action delegation routes them to the same handlers,
 // and restore goes through restoreBackupSmart (passphrase prompt, then
 // restore + reload — nothing else to tap).
@@ -19,9 +19,10 @@ describe('settings panel backup section', () => {
   it('has a backup section heading', () => {
     expect(panel).toContain('<h2>settingsBackup</h2>');
   });
-  it('offers cloud backup, one-tap restore and file restore', () => {
+  it('offers cloud and file backup and restore without a chat', () => {
     expect(panel).toContain('data-action="backup"');
     expect(panel).toContain('data-action="restore"');
+    expect(panel).toContain('data-action="backup-file"');
     expect(panel).toContain('data-action="restore-file"');
   });
   it('the restore action routes to restoreBackupSmart', () => {

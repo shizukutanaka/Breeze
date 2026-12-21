@@ -217,6 +217,7 @@
   "use1to1": "1: 1 ଚାଟ୍ ରେ ବ୍ୟବହାର କରନ୍ତୁ |",
   "backupBtn": "ବ୍ୟାକଅପ୍ ସୃଷ୍ଟି କରନ୍ତୁ |",
   "helpSetBackup": "ବ୍ୟାକଅପ୍ ଷ୍ଟୋରେଜ୍ ଉପଲବ୍ଧ ହେଲେ ଆପଣଙ୍କ ରିଲେରେ ଏକ ଏନକ୍ରିପ୍ଟ୍ ବ୍ୟାକଅପ୍ ସୃଷ୍ଟି କରେ | ରିଲେ କେବଳ ସାଇଫର୍ ଟେକ୍ସଟ୍ ଗଚ୍ଛିତ କରେ, କିନ୍ତୁ ପାସଫ୍ରେଜ୍ ଭୁଲିଯିବା ଅର୍ଥ ବ୍ୟାକଅପ୍ ପୁନରୁଦ୍ଧାର ହୋଇପାରିବ ନାହିଁ |",
+  "helpSetBackupFile": "Saves your account keys and contacts in an encrypted file, without chat history. If the vault is on, saves an encrypted snapshot of the vault instead. Keep your passphrase for recovery.",
   "restoreBtn": "ବ୍ୟାକଅପ୍ ପୁନରୁଦ୍ଧାର କରନ୍ତୁ |",
   "helpSetRestore": "ଏହି ଆକାଉଣ୍ଟର ଏନକ୍ରିପ୍ଟ ହୋଇଥିବା ବ୍ୟାକଅପ୍ ଆପଣଙ୍କ ଘର ରିଲେରେ ଖୋଜିଥାଏ ଏବଂ ଆପଣ ଆବଶ୍ୟକ ପାସଫ୍ରେଜ୍ ପ୍ରବେଶ କରିବା ପରେ ଏହାକୁ ପୁନ ores ସ୍ଥାପନ କରନ୍ତି | ପୁନରୁଦ୍ଧାର ଏହି ଡିଭାଇସରେ ତଥ୍ୟକୁ ବଦଳାଇଥାଏ, ତେଣୁ ଏହାକୁ ଯତ୍ନର ସହିତ ବ୍ୟବହାର କରନ୍ତୁ |",
   "autoBackupLabel": "ସ୍ୱୟଂଚାଳିତ ବ୍ୟାକଅପ୍ |",
