@@ -450,7 +450,7 @@
 
 ---
 
-## 5. `src/app/` 全モジュール対応表（70 件）
+## 5. `src/app/` 全モジュール対応表（71 件）
 
 役割は各ファイル先頭のコメントと `index.html` の import 文からの実測。橋渡し名は `index.html` での代入文より。
 
@@ -476,6 +476,7 @@
 | `direct-ack.js` | direct-delivery ack 待機（P2P 直接配信の確認） | `__breezeDirectAck` |
 | `disappearing.js` | 消えるメッセージ（expiry-v1 認証付きコンテンツ、vault 連携削除） | `__breezeDisappearing` |
 | `drafts.js` | 会話別の下書きと返信先を入力休止時・ページを離れる時に自動保存（スラッシュコマンドを除く）。連絡先の削除時に破棄。旧形式からの移行にも対応 | `__breezeDrafts` |
+| `duty-roster.js` | 非常時「聞き当番」の純粋決定核（10分窓・電池ランク・決定的当番）。現時点では未接続でワイヤなし | なし（未接続の決定核） |
 | `emoji-picker.js` | 絵文字ピッカー（カテゴリ、最近使用、検索） | `__breezeEmojiPicker` |
 | `file-transfer.js` | ファイル送受信（タイムドバイナリマニフェスト） | `__breezeFiles` |
 | `group-author.js` | グループ署名トランスクリプト（BreezeGroupAuthor/v1、Ed25519） | `__breezeGroupAuthor` |
