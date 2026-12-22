@@ -226,9 +226,9 @@
 | 自動バックアップ | 設定 `auto-backup`（デフォルト ON）＋ `autobackup-arm` | settings-panel.js | パスフレーズが arm されている時のみ |
 | 端末移行 | 設定 → migrate-device／`/migrate` | | |
 | リカバリーフレーズ | セットアップ `#b-msg-setup-phrase` | `src/crypto/seed.js`（`__breezeSeed`） | BIP39、`src/crypto/wordlist.js` |
-| 復旧の封筒（核のみ、UI未接続） | この段では到達方法なし | `src/crypto/recovery-share.js` | seed entropy の k-of-n Shamir 断片。reference-only、画面・ワイヤ変更なし |
-| 復旧の封筒の断片テキスト（reference-only、UI未接続） | この段では到達方法なし | `src/crypto/recovery-share-text.js` | 72バイト断片 ⇔ Crockford Base32（mod 37 検証文字、8文字組）。画面・ワイヤ変更なし |
-| 復旧の封筒のアプリ層接続（reference-only、UI未接続） | この段では到達方法なし | `src/app/recovery-envelope.js` | 提示されたフレーズ+パスフレーズが現在の identity 公開鍵を再導出することを確認してから k-of-n 断片テキストを発行し、断片テキストからフレーズを復元する。画面・ワイヤ変更なし |
+| 復旧の封筒（核） | 設定「復旧の封筒」から画面経由 | `src/crypto/recovery-share.js` | seed entropy の k-of-n Shamir 断片。画面・ワイヤ変更なし（接続部品の import 経由で実行） |
+| 復旧の封筒の断片テキスト | 設定「復旧の封筒」から画面経由 | `src/crypto/recovery-share-text.js` | 72バイト断片 ⇔ Crockford Base32（mod 37 検証文字、8文字組）。転記チェックと復旧コミットメントは区別される |
+| 復旧の封筒 | 設定「復旧の封筒」→「封筒を発行」／「断片から復元」 | `data-action="recovery-envelope-issue"` / `"recovery-envelope-restore"`、`src/app/recovery-envelope-ui.js` → `src/app/recovery-envelope.js` | 提示されたフレーズ+パスフレーズが現在の identity 公開鍵を再導出することを確認してから k-of-n 断片テキストを発行し、断片テキストからフレーズを復元する。発行は phrase 方式の identity のみ。保存・送信・自動コピーなし。index.html からは dynamic import |
 | キーラップ/ボルト | `/keywrap` `/vault` | `src/app/vault.js`（`__breezeVault`）、`vault-history.js`、`vault-browser.js` | アプリロック。アイドルロック設定 `vault-idle-lock`（`src/app/idle-lock.js`） |
 | 履歴移転（端末間） | `/history` | `src/app/history-sync.js`（`__breezeHistory`） | 暗号化チャンク |
 | 履歴エクスポート/インポート | `/export [json\|csv\|html\|all]` `/import` | `src/app/history-tools.js`（`__breezeHistoryTools`）、`src/app/import-parsers.js` | LINE/WhatsApp 等のパーサ |
@@ -453,7 +453,7 @@
 
 ---
 
-## 5. `src/app/` 全モジュール対応表（71 件）
+## 5. `src/app/` 全モジュール対応表（79 件）
 
 役割は各ファイル先頭のコメントと `index.html` の import 文からの実測。橋渡し名は `index.html` での代入文より。
 
@@ -516,6 +516,8 @@
 | `push-review.js` | push 管理の署名検証（BreezePushManage/v1 等） | なし（device-alerts から import） |
 | `qr.js` | QR 生成（ISO 18004 byte-mode、ECC M） | `__breezeQR` |
 | `quota.js` | リレー拒否の分類とクォータ通知 | `__breezeQuota` |
+| `recovery-envelope.js` | 復旧の封筒のアプリ層接続（seed/Shamir/断片テキストの合成） | なし（recovery-envelope-ui から dynamic import） |
+| `recovery-envelope-ui.js` | 設定画面の復旧の封筒フロー（発行・復元・明示的失敗表示） | なし（index.html から dynamic import） |
 | `rendezvous.js` | ランデブー（手動 P2P 接続、sdp コード交換） | `__breezeRendezvous` |
 | `safety-number.js` | 安全番号（legacy 96-bit + iterated v2 の negotiation） | contact-verify 経由（`negotiatedSafetyNumber` は `__breezeContactVerify`） |
 | `server-hints.js` | サーバー状況ヒント（初回成功のための誘導バナー） | `__breezeServerHints` |
@@ -528,6 +530,9 @@
 | `smart-replies.js` | ローカル AI ヘルパー（スマートリプライ/抽出要約） | `__breezeSmartReplies` |
 | `sound.js` | 通知音 + ハプティクス（Web Audio チャイム） | `__breezeSound` |
 | `stickers.js` | スタンプ（内蔵パック + カスタムパック） | `__breezeStickers` / `__breezeStickersUI` |
+| `transcript-eml.js` | 会話ファイルの MIME/.eml 符号化（ファイルのみ、レンダリングなし） | なし（transcript-exchange から import） |
+| `transcript-exchange.js` | 会話ファイルの export/import 変換と検証 | なし（transcript-ui から import） |
+| `transcript-ui.js` | 会話ファイル（.eml）の書き出し・閲覧 UI | `__breezeHistoryTools` 経由 |
 | `turn.js` | TURN 資格取得（`/api/turn`） | `__breezeTurn` |
 | `vault-browser.js` | ブラウザストレージ（local/session）の暗号化ボルト | `__breezeBrowser`（globalThis） |
 | `vault-history.js` | 履歴（IndexedDB）のボルト保管 | `vault.js` 経由（個別の橋渡しなし） |
