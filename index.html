@@ -5677,7 +5677,7 @@ async function initMessenger(dbName) {
   let _settings = { ..._defaultSettings }, _powerModeTimerMode = _settings.powerMode; _readPowerMode = () => _settings.powerMode;
 
   function _syncPowerModeTimers() { if (_settings.powerMode === _powerModeTimerMode) return; _powerModeTimerMode = _settings.powerMode;
-    if (_pollTimer) schedulePoll(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime && _isLeaderTab) _dutyRuntime.runOnce().catch(e => _dbg(e, 'duty-power')); }
+    if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); }
 
   async function loadSettings() {
     try {

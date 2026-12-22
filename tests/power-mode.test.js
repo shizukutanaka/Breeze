@@ -98,18 +98,18 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
   const powerHooks = {
     activeTimers,
     schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
-    refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), dutyRunOnce: vi.fn(() => Promise.resolve()),
+    refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(),
   };
   const source = block + `
     _powerState.level = 0.95;
     function initMessenger() {
       ${powerDefaultsBlock}
       ${powerSettingsDeclLine}
-      let _pollTimer = powerHooks.activeTimers ? 1 : null, _presenceTimer = powerHooks.activeTimers ? 1 : null,
-        _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null, _isLeaderTab = true;
+      let _pollTimer = powerHooks.activeTimers ? 1 : null, _focusTimer = powerHooks.activeTimers ? 1 : null, _presenceTimer = powerHooks.activeTimers ? 1 : null,
+        _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null;
       const schedulePoll = () => powerHooks.schedulePoll(), startPresence = () => powerHooks.startPresence(),
         startPresencePolling = () => powerHooks.startPresencePolling(), refreshSignalPolls = () => powerHooks.refreshSignalPolls(),
-        scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _dutyRuntime = { runOnce: () => powerHooks.dutyRunOnce() };
+        scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _updateFocusBanner = () => powerHooks.updateFocus();
       ${powerSyncBlock}
       ${powerLoadSettingsBlock}
       ${powerSaveSettingsBlock}
@@ -118,7 +118,6 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
         saveSettings,
         settings: () => _settings,
         storedMode: () => _settings.powerMode,
-        setLeader: value => { _isLeaderTab = value; },
       };
     }
     return {
@@ -199,7 +198,7 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.startPresencePolling).not.toHaveBeenCalled();
     expect(hooks.refreshSignalPolls).not.toHaveBeenCalled();
     expect(hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
-    expect(hooks.dutyRunOnce).not.toHaveBeenCalled();
+    expect(hooks.updateFocus).not.toHaveBeenCalled();
 
     await account.loadSettings();
     expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
@@ -207,7 +206,7 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.startPresencePolling).toHaveBeenCalledTimes(1);
     expect(hooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
     expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
-    expect(hooks.dutyRunOnce).toHaveBeenCalledTimes(1);
+    expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
   });
 
   it('does not start absent timer chains when settings load before the live-session timers', async () => {
@@ -219,16 +218,7 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.startPresencePolling).not.toHaveBeenCalled();
     expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
-    expect(runtime.powerHooks.dutyRunOnce).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not run duty evaluation from a follower tab', async () => {
-    const runtime = productionPowerScopeHarness({ powerMode: 'emergency' }, { activeTimers: false });
-    const account = runtime.initMessenger();
-    account.setLeader(false);
-    await account.loadSettings();
-    expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
-    expect(runtime.powerHooks.dutyRunOnce).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
   });
 
   it('resynchronizes timer entries in the same saveSettings invocation, before its first await', async () => {
@@ -243,7 +233,7 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.startPresencePolling).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
-    expect(runtime.powerHooks.dutyRunOnce).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.updateFocus).toHaveBeenCalledTimes(1);
     await pending;
   });
 
@@ -261,7 +251,7 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.startPresencePolling).not.toHaveBeenCalled();
     expect(runtime.powerHooks.refreshSignalPolls).not.toHaveBeenCalled();
     expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
-    expect(runtime.powerHooks.dutyRunOnce).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
     expect(runtime.floorMs()).toBe(600000);
   });
 
@@ -936,8 +926,10 @@ describe('power mode — group member poll', () => {
 const focusBannerBlock = slice('  function _updateFocusBanner() {', '\n\n  // ═══ Quiet messenger');
 
 function focusBannerHarness(floor) {
+  const floorFn = typeof floor === 'function' ? floor : () => floor;
   const state = { active: true };
   const timers = [];
+  const cleared = [];
   const bar = {
     classList: { add: vi.fn(), remove: vi.fn() },
     textContent: '',
@@ -956,13 +948,13 @@ function focusBannerHarness(floor) {
     (key) => key,
     { MIN: 60000 },
     (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
-    () => {},
+    (id) => { cleared.push(id); },
     async () => {},
     () => {},
-    () => floor,
+    floorFn,
   );
   update();
-  return { state, timers, bar, update };
+  return { state, timers, cleared, bar, update };
 }
 
 describe('power mode — focus banner countdown floor', () => {
@@ -991,6 +983,24 @@ describe('power mode — focus banner countdown floor', () => {
     h.timers[0].fn();
     expect(h.timers).toHaveLength(2);
     expect(h.timers[1].ms).toBe(600000);
+  });
+
+  it('re-invoking the existing banner update entry re-arms the pending countdown in both floor directions', () => {
+    const floor = { ms: 600000 };
+    const h = focusBannerHarness(() => floor.ms);
+    expect(h.timers[0].ms).toBe(600000);
+
+    floor.ms = 0;
+    h.update();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timers).toHaveLength(2);
+    expect(h.timers[1].ms).toBe(60000);
+
+    floor.ms = 600000;
+    h.update();
+    expect(h.cleared).toEqual([1, 2]);
+    expect(h.timers).toHaveLength(3);
+    expect(h.timers[2].ms).toBe(600000);
   });
 
   it('schedules no timer and deactivates the banner when focus is inactive', () => {
