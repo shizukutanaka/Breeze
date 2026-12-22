@@ -88,6 +88,10 @@ export function settingsPanelHtml(v) {
       + `<div class="settings-row settings-status-row">${ico('clock')}<span class="settings-row-label settings-status" data-autobackup-status>…</span></div>`
       + action('autobackup-arm', 'lock', t('autoBackupArmBtn'), ' hidden')
       + action('migrate-device', 'arrow-up', t('migrateDeviceBtn')))
+    + section(t('recoveryEnvelopeSection'),
+      `<div class="settings-note">${esc(t('recoveryEnvelopeSettingsDesc'))}</div>`
+      + action('recovery-envelope-issue', 'archive', t('recoveryEnvelopeIssueAction'))
+      + action('recovery-envelope-restore', 'arrow-down', t('recoveryEnvelopeRestoreEntry')))
     + section(t('settingsRelays'), roomRow + relayRows
       + action('add-relay', 'plus', t('relayAddBtn'))
       + action('share-relay', 'users', t('relayShareBtn'))

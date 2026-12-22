@@ -54,16 +54,16 @@ in-process against mock KV/DO stores (`tests/helpers/`).
 | `franking.js` | Message franking for abuse reports (commitment deployed; full report verification reference-only) | partial |
 | `fingerprint.js` | Iterated safety numbers | reference-only (enhancement; the deployed number is already 96-bit — see CLAUDE.md) |
 | `seed.js` / `wordlist.js` | Account seed & BIP39 recovery phrase | deployed (ESM) |
-| `recovery-share.js` | Shamir secret sharing of the seed entropy for trusted-holder recovery (recovery envelope) | reference-only (core; not yet wired to UI) |
-| `recovery-share-text.js` | Crockford Base32 text presentation of one recovery fragment with a modulo-37 transcription check | reference-only (not yet wired to UI) |
+| `recovery-share.js` | Shamir secret sharing of the seed entropy for trusted-holder recovery (recovery envelope) | deployed as ESM through the dynamically imported settings-screen connector; no network or storage path |
+| `recovery-share-text.js` | Crockford Base32 text presentation of one recovery fragment with a modulo-37 transcription check | deployed as ESM through the dynamically imported settings-screen connector |
 | `group.js` | Group state helpers | see spec §5 |
 | `bytes.js` | Shared byte/encoding + constant-time compare helpers | deployed |
 
 Application-layer connector note: `src/app/recovery-envelope.js` composes
 `seed.js`, `recovery-share.js`, and `recovery-share-text.js` for issuance and
-restoration of recovery-envelope text fragments. It is reference-only and not
-yet wired to the UI; it has no network, storage, or automatic fragment-transfer
-path.
+restoration of recovery-envelope text fragments. The settings screen in
+`src/app/recovery-envelope-ui.js` dynamically imports it after a user action;
+it has no network, storage, or automatic fragment-transfer path.
 
 Inline↔reference parity is enforced by
 `tests/mirror-drift.test.js`: the shipped single-file client and
