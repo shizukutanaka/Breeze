@@ -3308,7 +3308,7 @@ const _adaptiveConfig = {
 // Without a Battery API (iOS Safari) auto resolves to normal and the manual
 // setting still applies. Battery state is read locally and never leaves the
 // device (a charge level is also a fingerprinting signal).
-const _powerState = { level: null, charging: false };
+const _powerState = { level: null, charging: false }; let _readPowerMode = null; // narrow accessor installed by initMessenger; the settings object itself stays per-account
 function _powerModeFromBattery() {
   if (_powerState.level === null) return 'normal';
   let mode = _powerState.level > 0.5 ? 'normal' : _powerState.level > 0.2 ? 'saver' : 'emergency';
@@ -3316,7 +3316,7 @@ function _powerModeFromBattery() {
   else if (_powerState.charging && mode === 'saver') mode = 'normal';
   return mode;
 }
-function _effectivePowerMode() { const m = (typeof _settings !== 'undefined' && _settings) ? _settings.powerMode : 'auto'; return (m === 'normal' || m === 'saver' || m === 'emergency') ? m : _powerModeFromBattery(); }
+function _effectivePowerMode() { const m = _readPowerMode?.(); return (m === 'normal' || m === 'saver' || m === 'emergency') ? m : _powerModeFromBattery(); }
 function _powerPollFloorMs() { const m = _effectivePowerMode(); return m === 'emergency' ? 10 * MS.MIN : m === 'saver' ? MS.MIN : 0; }
 function _powerWindowDelayMs(intervalMs, nowMs) { if (!(intervalMs > 0)) return intervalMs; const r = nowMs % intervalMs; return r === 0 ? intervalMs : intervalMs - r; }
 function _powerPresenceOff() { return _effectivePowerMode() !== 'normal'; }
@@ -5674,7 +5674,7 @@ async function initMessenger(dbName) {
     peerRelayEnabled: true,  // mesh stage 1: consent to hold encrypted envelopes for offline peers (memory-only by default). Off accepts nothing new and delivers nothing, but never deletes what is already held.
     peerRelayPersist: false, // mesh stage 1: opt-in persistence of held ciphertext envelopes in IndexedDB across restarts.
   };
-  let _settings = { ..._defaultSettings };
+  let _settings = { ..._defaultSettings }; _readPowerMode = () => _settings.powerMode;
 
   async function loadSettings() {
     try {
