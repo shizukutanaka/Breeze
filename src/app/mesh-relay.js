@@ -200,9 +200,9 @@ export function createMeshRelay(D = {}) {
     return held;
   }
 
-  function dropTarget(targetId) {
+  function dropTarget(targetId, persist = true) {
     const existed = queues.delete(targetId);
-    if (existed) schedulePersist();
+    if (existed && persist) schedulePersist();
     return existed;
   }
 

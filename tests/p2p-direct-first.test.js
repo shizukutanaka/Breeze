@@ -154,7 +154,7 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
       }
       return true;
     },
-    async store => store === 'contacts' ? structuredClone(storedContact) : null, () => false, false,
+    async store => store === 'contacts' ? structuredClone(typeof storedContact === 'function' ? storedContact() : storedContact) : null, () => false, false,
     keyDeposits, offline,
     async (gid, pub, force) => { calls.skDist.push({ pub, force }); if (keyAck) keyDeposits.add(gid + ':' + pub); },
     encryptGroup,
@@ -291,6 +291,35 @@ describe('composer ownership while contact verification is pending', () => {
 });
 
 describe('sendMessage direct-first (sliced from index.html)', () => {
+  it('does not send from a stale open chat when its contact is gone', async () => {
+    const contact = { id: 'peer', pubB64: PUB1 };
+    let sent = false;
+    const peers = { [PUB1]: fakePeer(() => { sent = true; }) };
+    const h = buildSendMessage({ peers, activeContact: contact, storedContact: () => undefined });
+    await h.sendMessage();
+    expect(sent).toBe(false);
+    expect(h.input.value).toBe('');
+    expect(h.calls.saved).toEqual([]);
+    expect(h.calls.deposits).toEqual([]);
+    expect(h.calls.outbox).toEqual([]);
+    expect(h.calls.fanOut).toBe(0);
+  });
+  it('preserves the unsaved draft when the contact read fails rather than confirming deletion', async () => {
+    const h = buildSendMessage({ activeContact: { id: 'peer', pubB64: PUB1 }, storedContact: null });
+    await h.sendMessage();
+    expect(h.input.value).toBe('hello world');
+    expect(h.calls.saved).toEqual([]);
+    expect(h.calls.deposits).toEqual([]);
+  });
+  it('cancels the group fallback and linked copies if the group is deleted while waiting for ACK', async () => {
+    const group = { id: 'trip', isGroup: true, members: [{ id: 'bob', pubB64: PUB1 }] };
+    const peers = { [PUB1]: fakePeer(() => h.block(group.id)) };
+    const h = buildSendMessage({ peers, waiter: createDirectAckWaiter({ timeoutMs: 30 }), activeContact: group });
+    await h.sendMessage();
+    expect(h.calls.stats).toEqual(['directNoAck']);
+    expect(h.calls.deposits).toEqual([]);
+    expect(h.calls.copies).toEqual([]);
+  });
   it('does not recreate the outbox or fan out after a block during the direct ACK wait', async () => {
     const waiter = createDirectAckWaiter({ timeoutMs: 30 });
     const contact = { id: 'peer', pubB64: PUB1 };

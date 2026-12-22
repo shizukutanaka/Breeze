@@ -124,9 +124,10 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     }
   }
 
-  function cancelRecipient(id, persist = true) {
+  function cancelRecipient(id, persist = true, deleted = false) {
     generations.set(id, (generations.get(id) || 0) + 1);
-    const discard = item => item?.to === id || (item && recipient(item) === id);
+    const discard = item => item?.to === id || item?.payload?.groupId === id || (item && recipient(item) === id) ||
+      (deleted && item?.payload?.selfSync && (item.payload.sfFor || item.edit?.contactId) === id);
     // Revoke the in-flight attempt before waiting on its send lock.
     removeLocal(discard);
     if (persist) return exclusive(() => discardCopies(discard));

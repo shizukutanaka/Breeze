@@ -62,6 +62,7 @@ function harness({ devices = {}, ownDevices = [], secondary = false, epoch = 7 }
   const deposits = [];
   const state = { epoch, unconfirmed: new Set() };
   const D = {
+    guard: (id, allowed) => () => (!state.deleted || state.deleted !== id) && (!allowed || allowed()),
     devicesFor: async (m) => devices[m.id] || [m.pubB64],
     myOtherDevices: async () => ownDevices,
     myPubB64: () => (secondary ? DEV_B1 : B.pubB64),
@@ -84,6 +85,14 @@ function harness({ devices = {}, ownDevices = [], secondary = false, epoch = 7 }
 }
 
 describe('depositCopies — the identical ciphertext lands in device mailboxes', () => {
+  it('stops late device copies when the group is deleted during device discovery', async () => {
+    const { live, deposits, state } = harness({ devices: { [A.id]: [A.pubB64, DEV_A1] }, ownDevices: [DEV_B1] });
+    const copies = live.depositCopies([A], 'CT', { ts: 42, groupId: 'g1' });
+    const edit = live.depositEncrypted(A, 'SIG', { ts: 43, groupId: 'g1' });
+    state.deleted = 'g1';
+    await Promise.all([copies, edit]);
+    expect(deposits).toEqual([]);
+  });
   it('deposits per member device with the group envelope; own copies are selfSync', async () => {
     const { live, deposits } = harness({ devices: { [A.id]: [A.pubB64, DEV_A1], [B.id]: [B.pubB64, DEV_B1] } });
     await live.depositCopies([A, B], 'CT', { ts: 42, groupId: 'g1', groupName: 'G' });
@@ -196,9 +205,9 @@ describe('depositEncrypted — per-device ciphertexts for signals and kick notic
 
 describe('wave 10 wiring', () => {
   it('index.html imports the module and builds the factory once', () => {
-    expect(html).toContain("from './src/app/group-live.js?mutations=1'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };");
+    expect(html).toContain("from './src/app/group-live.js?cancel=2'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };");
     expect(html).toContain('globalThis.__breezeGroupLive?.createGroupLive({');
-    expect(sw).toContain("'/src/app/group-live.js?mutations=1'");
+    expect(sw).toContain("'/src/app/group-live.js?cancel=2'");
   });
 
   it('the shared group transport deposits device copies and distributes keys to devices', () => {

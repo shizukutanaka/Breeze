@@ -31,6 +31,24 @@ function fixture(entries) {
 }
 
 describe('blocking a recipient', () => {
+  it('removes only the deleted chat from pending self-sync copies', async () => {
+    const own = id => copy('mine', { selfSync: true, sfFor: id, payload: 'copy-' + id, groupId: undefined, isGroupSK: false });
+    const { data, tab } = fixture([own('bob'), own('cara')]);
+    const a = tab();
+    await a.cancelRecipient('bob', true, true);
+    expect(a.queue).toEqual([own('cara')]);
+    expect(data.pending).toEqual([own('cara')]);
+  });
+  it('removes a deleted group across member mailboxes, not other sends to those members', async () => {
+    const keep = [copy('bob', { groupId: 'other' }), copy('cara', { groupId: undefined, isGroupSK: false })];
+    const { data, tab } = fixture([copy('bob'), copy('cara'), ...keep]);
+    data.failed = structuredClone(data.pending);
+    const a = tab();
+    await a.cancelRecipient('trip');
+    expect(a.queue).toEqual(keep);
+    expect(data.pending).toEqual(keep);
+    expect(data.failed).toEqual(keep);
+  });
   it('drops pending and failed copies across tabs, preserving other recipients and self-sync', async () => {
     const linked = { ...copy('device'), recipientId: 'bob' };
     const own = { ...copy('mine', { selfSync: true }), edit: { contactId: 'bob' } };

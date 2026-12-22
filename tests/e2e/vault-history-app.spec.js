@@ -98,6 +98,33 @@ function noPlaintext(snapshot, seeded, extra = []) {
   expect(snapshot.session.map(([key]) => key)).toEqual(['brz-vault-browser-v1']);
 }
 
+test('deleting a vaulted contact removes its encrypted history and schedule across unlock', async ({ page }) => {
+  const seeded = await seed(page);
+  await enable(page);
+  await unlock(page);
+  const chat = page.locator('#msg-contacts .contact:not(.self-card)');
+  await chat.click();
+  const stores = async () => (await raw(page)).databases['breeze-messenger'].stores;
+  const before = await stores();
+  expect(before.messages.length).toBeGreaterThan(0);
+  await command(page, '/schedule 1h vault-private-scheduled');
+  await expect.poll(async () => (await stores()).identity.length).toBe(before.identity.length + 1);
+  await chat.click({ button: 'right' });
+  await page.locator('.ctx-menu .ctx-item', { hasText: /^Delete$/ }).click();
+  await page.locator('dialog[aria-labelledby] [value="ok"]').click();
+  await expect(chat).toHaveCount(0);
+  const after = await stores();
+  expect(after.messages).toEqual([]);
+  expect(after.contacts).toEqual([]);
+  expect(after.identity.length).toBeLessThanOrEqual(before.identity.length);
+  await page.reload();
+  await page.locator('#vault-gate input').fill(PASS);
+  await page.locator('#vault-gate button').click();
+  await expect(page.locator('#msg-main')).toBeVisible();
+  await expect(chat).toHaveCount(0);
+  noPlaintext(await raw(page), seeded);
+});
+
 test('an idle composer autosaves inside the vault and survives locking without a chat switch', async ({ page }) => {
   const seeded = await seed(page);
   await enable(page);

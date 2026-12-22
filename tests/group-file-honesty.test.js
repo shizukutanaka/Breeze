@@ -11,6 +11,7 @@ function harness({ relays = [false], direct = false, encrypt = async () => 'ciph
   const _skDist = new Set();
   const distributeSenderKey = vi.fn(async (gid, pub) => _skDist.add(gid + ':' + pub));
   const deps = { myId: 'alice', myPubB64: 'alice-pub', myName: 'Alice', _expiryModule: null, _groupLive: null,
+    _retryStore: { guard: (_, allowed) => allowed || (() => true) },
     _isSecondaryDevice: false, peers: direct ? { pub0: { connected: true, dc: { readyState: 'open', send: vi.fn() } } } : {},
     distributeSenderKey, _skDist, _isOffline: false, encryptGroupMsg: encrypt, _groupAuthor: { sign: async () => ({}) },
     _dbg: vi.fn(), _poolMap: async (xs, n, fn) => Promise.all(xs.map(fn)), relaySend,

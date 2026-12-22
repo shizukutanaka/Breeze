@@ -2,12 +2,18 @@
 // Dependencies are live accessors: account and list state can change across awaits.
 export function createContactList(D) {
   const typingTimers = new Map();
-  // A blocking tab may have an older snapshot than the tab that sent.
-  // Remove just this recipient from the current stored outbox.
+  // The tab cancelling delivery may have an older snapshot than the tab that sent.
+  // Remove just this recipient from the current stored outbox and mesh snapshot.
   function dropStoredPeer(id) {
     return new Promise((resolve, reject) => {
       const tx = D.db.transaction('settings', 'readwrite');
       const store = tx.objectStore('settings');
+      const mesh = store.get('mesh-relay:v1');
+      mesh.onsuccess = () => {
+        if (!mesh.result?.targets?.[id] || D.signal.aborted) return;
+        delete mesh.result.targets[id];
+        store.put(mesh.result, 'mesh-relay:v1');
+      };
       const request = store.get('outbox');
       request.onsuccess = () => {
         const outbox = request.result;
@@ -20,19 +26,56 @@ export function createContactList(D) {
     });
   }
 
-  function cancelPending(id, persist) {
+  function closeDeleted(id) {
+    D.discardDraft?.(id);
+    for (const pub of Object.keys(D.peers)) {
+      if (pub.slice(0, 12) !== id) continue;
+      D.peers[pub].transition('CLOSED');
+      D.peers[pub].pc?.close();
+      delete D.peers[pub];
+    }
+    if (D.activeContact?.id !== id) return;
+    D.activeContact = null;
+    D._DOM.get('msg-messages').replaceChildren();
+    D._DOM.get('msg-conv-name').textContent = D.t('uiSelectContact');
+    D._DOM.get('msg-input-bar').classList.add('hidden');
+  }
+
+  function cancelPending(id, persist, deleted = false) {
     D.cancelFile?.(id);
     D.dropPeerRelay?.(id);
-    const cleanup = D.retryStore.cancelRecipient(id, persist);
+    const cleanup = D.retryStore.cancelRecipient(id, persist, deleted);
+    const schedules = D.cancelScheduled(id, persist);
     for (const pub of D._outbox.keys()) if (pub.slice(0, 12) === id) D._outbox.delete(pub);
     D.refreshOutbox();
+    if (deleted) closeDeleted(id);
     if (!persist) return;
-    D.broadcast('contact-blocked', { account: D.myId, id });
-    return Promise.all([cleanup, dropStoredPeer(id)]).catch(e => D._dbg(e, 'block-cleanup'));
+    D.broadcast(deleted ? 'contact-deleting' : 'contact-blocked', { account: D.myId, id });
+    return Promise.all([cleanup, schedules, dropStoredPeer(id)]).then(() => true, e => {
+      D._dbg(e, 'contact-cleanup');
+      if (!D.signal.aborted) D.showToast(D.t('errUnknown'), 'error');
+      return false;
+    });
   }
-  function onBlock({ data: event }) {
-    if (event?.type !== 'contact-blocked' || event.data?.account !== D.myId || !event.data.id) return;
-    cancelPending(event.data.id, false);
+  function onContactChange({ data: event }) {
+    if (!event?.data?.id || event.data.account !== D.myId || D.signal.aborted) return;
+    if (event.type === 'contact-blocked' || event.type === 'contact-deleting') cancelPending(event.data.id, false, event.type === 'contact-deleting');
+    if (event.type === 'contact-deleted') D.refresh();
+  }
+
+  function deleteConversation(id) {
+    return new Promise((resolve, reject) => {
+      const tx = D.db.transaction(['contacts', 'messages', 'identity'], 'readwrite');
+      const messages = tx.objectStore('messages');
+      const keys = messages.index('contact').getAllKeys(id);
+      keys.onsuccess = () => {
+        for (const key of keys.result) messages.delete(key);
+      };
+      tx.objectStore('identity').delete('sess:' + id);
+      tx.objectStore('contacts').delete(id);
+      tx.oncomplete = () => resolve(keys.result.length);
+      tx.onabort = () => reject(tx.error);
+    });
   }
   function showTyping(contactId) {
     clearTimeout(typingTimers.get(contactId));
@@ -273,6 +316,8 @@ export function createContactList(D) {
           D.showContactInfo(c);
         } else if (action === 'delete') {
           if (!await D.showConfirm(D.t('confirmDeleteContact', c.name), { danger: true, okText: D.t('delete') })) return;
+          if (D.signal.aborted) return;
+          if (!await cancelPending(c.id, true, true) || D.signal.aborted) return;
           // Server-backed groups must leave/delete server-side too, or member id/pub/name stay readable in KV for the full 30-day TTL to anyone holding the invite token.
           if (c.isGroup && c.joinToken && (globalThis.__brzApiReady?.() ?? !!D.API)) {
             try {
@@ -286,24 +331,14 @@ export function createContactList(D) {
               D.showToast(D.t(gResp.ok ? (isCreator ? 'toastGroupDeleted' : 'toastGroupLeft') : (isCreator ? 'toastGroupDeleteFail' : 'toastGroupLeaveFail')), gResp.ok ? 'info' : 'error');
             } catch(e) { D._dbg(e, 'group-leave-delete'); D.showToast(D.t(c.createdBy === D.myId ? 'toastGroupDeleteFail' : 'toastGroupLeaveFail'), 'error'); }
           }
-          const msgs = await D.dbGetByIndex('messages', 'contact', c.id);
-          const tx = D.db.transaction('messages', 'readwrite');
-          for (const m of msgs) tx.objectStore('messages').delete(m.msgId);
-          const tx2 = D.db.transaction('contacts', 'readwrite');
-          tx2.objectStore('contacts').delete(c.id);
-          D.discardDraft?.(c.id);
-          // Clean up the ratchet session key material stored in the identity store — the
-          // session is no longer needed and leaving it orphaned wastes IDB space.
-          D.dbDel('identity', 'sess:' + c.id).catch(() => {});
-          D.auditLog('contact', 'Deleted contact: ' + c.name + ' (' + msgs.length + ' messages removed)', 'warn');
-          if (D.activeContact?.id === c.id) {
-            D.activeContact = null;
-            D.safeSetHTML(D._DOM.get('msg-messages'), '<div class="cmd-center">' + D.esc(D.t('contactDeleted')) + '</div>');
-            D._DOM.get('msg-conv-name').textContent = D.t('uiSelectContact');
-            D._DOM.get('msg-input-bar').classList.add('hidden');
-          }
-          if (D.peers[c.pubB64]) { D.peers[c.pubB64].transition('CLOSED'); D.peers[c.pubB64].pc?.close(); delete D.peers[c.pubB64]; }
-          if (typeof D.dropPeerRelay === 'function') D.dropPeerRelay(c.id); // Remove orphaned relay queue entries for deleted contact
+          if (D.signal.aborted) return;
+          let count;
+          try { count = await deleteConversation(c.id); }
+          catch(e) { D._dbg(e, 'contact-delete'); D.showToast(D.t('errUnknown'), 'error'); return; }
+          if (D.signal.aborted) return;
+          D.broadcast('contact-deleted', { account: D.myId, id: c.id });
+          D.showToast(D.t('contactDeleted'), 'info');
+          D.auditLog('contact', 'Deleted contact: ' + c.name + ' (' + count + ' messages removed)', 'warn');
           renderContacts();
         } else if (action === 'safety') {
           D.showSafetyNumber(c);
@@ -407,5 +442,5 @@ export function createContactList(D) {
       try { window.breeze.setBadge(totalUnread); } catch(e) {}
     }
   }
-  return { renderContacts, messageChanged, showTyping, onBlock };
+  return { renderContacts, messageChanged, showTyping, onContactChange };
 }
