@@ -26,10 +26,13 @@
 // machine-readable code reach the caller unchanged. Connector-owned input
 // failures use RecoveryEnvelopeError.
 //
-// DEPLOYMENT STATUS: application-layer reference module, intentionally not
-// imported by index.html yet. The future screen supplies the current identity
-// public key and the owner-presented phrase/passphrase; no network, storage,
-// timer, or automatic fragment transfer exists here.
+// DEPLOYMENT STATUS: deployed application-layer connector, reached lazily at
+// runtime. The settings-screen click delegation in index.html dynamic-imports
+// src/app/recovery-envelope-ui.js; that UI module statically imports this
+// connector, so the crypto modules above join the same lazy module graph. The
+// screen supplies the current identity public key and the owner-presented
+// phrase/passphrase; no network, storage, timer, or automatic fragment
+// transfer exists here.
 // ============================================================================
 
 import { ctEqual } from '../crypto/bytes.js';
