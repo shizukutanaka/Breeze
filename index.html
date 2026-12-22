@@ -5694,17 +5694,17 @@ async function initMessenger(dbName) {
   }
   async function saveSettings() {
     try {
-      if (!db.objectStoreNames.contains('settings')) return;
-      await dbPut('settings', _settings, 'app');
+      if (!db.objectStoreNames.contains('settings')) return false;
+      if (!await dbPut('settings', _settings, 'app')) return false;
       if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); }
       // Sync to localStorage for backward compat
       localStorage.setItem('brz-notif-sound', _settings.sound ? '1' : '0');
       localStorage.setItem('brz-hide-rr', _settings.hideReadReceipts ? '1' : '0');
       localStorage.setItem('brz-hide-typing', _settings.hideTyping ? '1' : '0');
       localStorage.setItem('brz-autolock', _settings.autoLock ? '1' : '0');
-      if (_settings.wallpaper) localStorage.setItem('brz-wallpaper', _settings.wallpaper);
-      else localStorage.removeItem('brz-wallpaper');
-    } catch(e) { _dbg(e, 'save-settings'); }
+      if (_settings.wallpaper) localStorage.setItem('brz-wallpaper', _settings.wallpaper); else localStorage.removeItem('brz-wallpaper');
+      return true;
+    } catch(e) { _dbg(e, 'save-settings'); return false; }
   }
 
   // Focus banner: the mode must be visible while it holds, or a user who forgot they enabled

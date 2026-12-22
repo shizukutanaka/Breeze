@@ -196,15 +196,25 @@ export function createDutySettings(deps = {}) {
     }
   }
 
+  // deps.saveSettings must resolve true only when the settings write path
+  // reports success. An explicit false or throw is a persistence failure: the
+  // optimistic in-memory toggle is rolled back and the caller renders the
+  // section as unavailable rather than leaving a success-looking checkbox.
   async function setGroupEnabled(id, enabled) {
     if (!validId(id)) return false;
     if (typeof deps.saveSettings !== 'function') throw new Error('duty settings requires saveSettings');
     const settings = await readSettings();
-    const next = normalizeDutyGroups(settings.dutyGroups).filter(groupId => groupId !== id);
+    const before = normalizeDutyGroups(settings.dutyGroups);
+    const next = before.filter(groupId => groupId !== id);
     if (enabled === true) next.push(id);
     next.sort();
     settings.dutyGroups = next;
-    await deps.saveSettings();
+    try {
+      if (await deps.saveSettings() !== true) throw new Error('duty settings save failed');
+    } catch (error) {
+      settings.dutyGroups = before;
+      throw error;
+    }
     return true;
   }
 

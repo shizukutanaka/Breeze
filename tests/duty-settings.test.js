@@ -65,7 +65,7 @@ function controller(settings, overrides = {}) {
   const deps = {
     contacts: async () => [GROUP, { id: 'dm', isGroup: false, members: [] }],
     settings: () => settings,
-    saveSettings: async () => { stored.current = JSON.parse(JSON.stringify(settings)); },
+    saveSettings: async () => { stored.current = JSON.parse(JSON.stringify(settings)); return true; },
     duty: {
       selfRank: () => 0,
       advertisements: () => ADS,
@@ -90,6 +90,14 @@ describe('listening-duty settings persistence', () => {
     expect(normalizeDutyGroups(['g2', 'g1', 'g2', '', null, 3])).toEqual(['g1', 'g2']);
     expect(normalizeDutyGroups('g1')).toEqual([]);
     expect(normalizeDutyGroups(null)).toEqual([]);
+  });
+
+  it('the production settings save path reports persistence failure explicitly', () => {
+    const body = index.match(/async function saveSettings\(\) \{[\s\S]*?\n  \}/)?.[0];
+    expect(body, 'saveSettings body extraction').toBeTruthy();
+    expect(body).toContain("if (!await dbPut('settings', _settings, 'app')) return false;");
+    expect(body).toContain('return true;');
+    expect(body).toContain("catch(e) { _dbg(e, 'save-settings'); return false; }");
   });
 
   it('enable persists, survives a reload-equivalent merge, and disable removes it', async () => {
@@ -172,6 +180,19 @@ describe('listening-duty display', () => {
     expect(settings.dutyGroups).toEqual([GROUP.id]);
     expect(stored.current.dutyGroups).toEqual([GROUP.id]);
     expect(host.html).toContain('data-duty-group="group-1" checked');
+  });
+
+  it('makes a persistence failure visible and rolls back the in-memory toggle', async () => {
+    const settings = { dutyGroups: [] };
+    const { deps } = controller(settings, { saveSettings: async () => false });
+    const listeners = {};
+    const host = { addEventListener: (type, fn) => { listeners[type] = fn; } };
+    await mountDutySettings(host, deps);
+    listeners.change({ target: { dataset: { dutyGroup: GROUP.id }, checked: true } });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(settings.dutyGroups).toEqual([]);
+    expect(host.html).toContain('data-duty-error');
+    expect(host.html).not.toContain('data-duty-group="group-1" checked');
   });
 
   it('makes a contacts-read failure visibly unavailable rather than an empty successful list', async () => {

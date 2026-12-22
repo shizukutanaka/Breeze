@@ -456,7 +456,7 @@
 
 | 項目 | 識別子 | 備考 |
 |---|---|---|
-| グループごとの有効化トグル | `data-duty-group`（グループごとに動的生成。`data-setting` ではない） | 値は `_settings.dutyGroups`（グループ id の配列、既定 `[]`）に端末ローカル保存。`src/app/duty-settings.js` を dynamic import し、読み込み/配線失敗は `data-duty-error` で明示する。sw.js の precache には入れない |
+| グループごとの有効化トグル | `data-duty-group`（グループごとに動的生成。`data-setting` ではない） | 値は `_settings.dutyGroups`（グループ id の配列、既定 `[]`）に端末ローカル保存。`src/app/duty-settings.js` を dynamic import し、読み込み/配線/保存失敗は `data-duty-error` で明示し、保存失敗時は in-memory toggle を巻き戻す。sw.js の precache には入れない |
 | 現在当番の表示 | 各有効行の `.settings-row-sub`（読み取り専用） | `duty-presence` の広告名簿入力をグループの保存済み参加者へ絞り、`buildDutyRoster` + `decideDuty` にそのまま渡す。広告の無い参加者は rank null（不明）、名前の無い当番は「名前のない参加者」と表示し、名前を捏造しない |
 
 ---
