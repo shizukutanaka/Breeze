@@ -55,6 +55,7 @@ in-process against mock KV/DO stores (`tests/helpers/`).
 | `fingerprint.js` | Iterated safety numbers | reference-only (enhancement; the deployed number is already 96-bit — see CLAUDE.md) |
 | `seed.js` / `wordlist.js` | Account seed & BIP39 recovery phrase | deployed (ESM) |
 | `recovery-share.js` | Shamir secret sharing of the seed entropy for trusted-holder recovery (recovery envelope) | reference-only (core; not yet wired to UI) |
+| `recovery-share-text.js` | Crockford Base32 text presentation of one recovery fragment with a modulo-37 transcription check | reference-only (not yet wired to UI) |
 | `group.js` | Group state helpers | see spec §5 |
 | `bytes.js` | Shared byte/encoding + constant-time compare helpers | deployed |
 
