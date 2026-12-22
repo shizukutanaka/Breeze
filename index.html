@@ -3335,14 +3335,10 @@ function _refreshSafetyBar() {
     if (bar) bar.classList.toggle('safety-emergency', _effectivePowerMode() === 'emergency');
   } catch { /* bar not in DOM yet */ }
 }
-if (typeof navigator !== 'undefined' && navigator.getBattery) {
-  navigator.getBattery().then(b => {
-    const upd = () => { _powerState.level = b.level; _powerState.charging = b.charging; _refreshSafetyBar(); };
-    upd();
-    b.addEventListener('levelchange', upd);
-    b.addEventListener('chargingchange', upd);
-  }).catch(e => _dbg(e, 'battery'));
-}
+if (typeof navigator !== 'undefined' && navigator.getBattery) navigator.getBattery().then(b => {
+  const upd = () => { _powerState.level = b.level; _powerState.charging = b.charging; _refreshSafetyBar(); }; upd();
+  b.addEventListener('levelchange', upd); b.addEventListener('chargingchange', upd);
+}).catch(e => _dbg(e, 'battery'));
 
 function _updateNetInfo() {
   const conn = navigator.connection || navigator.mozConnection;
@@ -4358,6 +4354,7 @@ async function initMessenger(dbName) {
   // Still locked from before this page load (reload, reopened tab): lock before anything renders.
   try { if (localStorage.getItem('brz-locked')) showLockScreen(); } catch(e) { _dbg(e, 'lock-restore'); }
   try { await _appModulesReady; if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast(t('toastModulesFailed'), 'error', MS.MIN); } catch(e) { _dbg(e, 'app-modules-ready'); } // either bridge unset ⇒ its module block aborted: /security, calls, backup or the dialog foundation would otherwise do nothing, silently
+  const _dutyPresence = await import('./src/app/duty-presence.js').then(m => m.createDutyPresence({ battery: () => _powerState.level === null ? { available: false } : { available: true, charging: _powerState.charging, percent: _powerState.level * 100 } })).catch(e => { _dbg(e, 'duty-presence'); return null; }); window.__breezeDuty = _dutyPresence;
   // The vault bridge is set by a deferred module script: on a slow or failed module
   // load it can still be missing here even though the vault itself is fine. Wait
   // briefly for it, and if it never arrives report the accurate modules error —
@@ -12957,13 +12954,15 @@ async function initMessenger(dbName) {
         // let anyone who learned our id heartbeat AS us — pinning us
         // "online" and overwriting the caps peers negotiate against. The
         // challenge digest binds the stored fields in the worker's order
-        // [pub, name, caps, inst] over the worker-sanitized values (name
-        // via the sanStr twin); the caps slot is null because this beat
+        // [pub, name, caps, inst, (duty), (privatePresence)] over the
+        // worker-sanitized values (name via the sanStr twin); the caps slot is null because this beat
         // carries no caps. Verified-when-present on the relay;
         // PRESENCE_SIGN_REQUIRE_AUTH makes it mandatory. authFields
         // returns {} while signing is unavailable, and the beat self-heals
         // on the next 30s cycle.
-        const beatAuth = await authFields(async ts => `breeze-presence:${myId}:${ts}:${await digestHex16(JSON.stringify([myPubB64 || '', sanStr(myName, 64), null, inst.v, true]))}`);
+        const baseBeat = { id: myId, pub: myPubB64, name: myName, inst: inst.v, privatePresence: true };
+        const prep = globalThis.__breezeDuty?.prepareBeat(baseBeat, { pub: myPubB64 || '', name: sanStr(myName, 64), caps: null, inst: inst.v }) || { body: baseBeat, authFields: [myPubB64 || '', sanStr(myName, 64), null, inst.v, true] };
+        const beatAuth = await authFields(async ts => `breeze-presence:${myId}:${ts}:${await digestHex16(JSON.stringify(prep.authFields))}`);
         if (!beatAuth.sig) return;
         // Stage-2 step 5: the beat lands on every home relay — presence is
         // per-relay state, and a contact homed elsewhere can only see us
@@ -12971,7 +12970,7 @@ async function initMessenger(dbName) {
         // is per relay as well; the warning stays once per window.
         let conflict = false;
         for (const relay of homeRelays()) {
-          const resp = await postAPIRelay(relay, '/presence', { id: myId, pub: myPubB64, name: myName, inst: inst.v, instSig, privatePresence: true, devTs: _ownRegistryTs || undefined, ...beatAuth });
+          const resp = await postAPIRelay(relay, '/presence', { ...prep.body, instSig, devTs: _ownRegistryTs || undefined, ...beatAuth });
           const data = resp?.ok ? await resp.json().catch(() => null) : null;
           if (data?.conflict) conflict = true;
         }
@@ -13398,7 +13397,7 @@ async function initMessenger(dbName) {
       try {
         const r = await postAPIRaw('/presence', { ids, check: true });
         if (r?.ok) {
-          const d = await r.json();
+          const d = await r.json(); globalThis.__breezeDuty?.captureBatch(d);
           for (const id of ids) {
             const wasOffline = !_presenceCache[id];
             _presenceCache[id] = d.online?.[id] || false;
@@ -13420,6 +13419,7 @@ async function initMessenger(dbName) {
       const liveIds = new Set(contacts.map(c => c.id));
       for (const id in _presenceCache) { if (!liveIds.has(id)) delete _presenceCache[id]; }
       for (const id in _lastSeenCache) { if (!liveIds.has(id)) delete _lastSeenCache[id]; }
+      globalThis.__breezeDuty?.prune(liveIds);
       // v3: Auto-reconnect disconnected peers that are now online
       for (const c of contacts) {
         if (!c.isGroup && _presenceCache[c.id] && !peers[c.pubB64]?.connected) {

@@ -190,7 +190,8 @@ describe('deployed receive and notification boundaries', () => {
   });
   it('keeps application typing/receipt paths behind existing contacts and signs private presence', () => {
     expect(html).toContain('privatePresence: true');
-    expect(html).toContain("JSON.stringify([myPubB64 || '', sanStr(myName, 64), null, inst.v, true])");
+    expect(html).toContain("authFields: [myPubB64 || '', sanStr(myName, 64), null, inst.v, true]");
+    expect(html).toContain('JSON.stringify(prep.authFields)');
     expect(html).toMatch(/if \(!activeContact[^\n]*\) return/);
   });
   it('ignores legacy quick-reply and mark-read actions for unknown or blocked contacts', async () => {
