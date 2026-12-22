@@ -4348,7 +4348,7 @@ async function initMessenger(dbName) {
   // Still locked from before this page load (reload, reopened tab): lock before anything renders.
   try { if (localStorage.getItem('brz-locked')) showLockScreen(); } catch(e) { _dbg(e, 'lock-restore'); }
   try { await _appModulesReady; if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast(t('toastModulesFailed'), 'error', MS.MIN); } catch(e) { _dbg(e, 'app-modules-ready'); } // either bridge unset ⇒ its module block aborted: /security, calls, backup or the dialog foundation would otherwise do nothing, silently
-  const _dutyPresence = await import('./src/app/duty-presence.js').then(m => m.createDutyPresence({ battery: () => _powerState.level === null ? { available: false } : { available: true, charging: _powerState.charging, percent: _powerState.level * 100 } })).catch(e => { _dbg(e, 'duty-presence'); return null; }); window.__breezeDuty = _dutyPresence; const _dutyMailboxWire = await import('./src/app/duty-mailbox-wire.js').then(m => m.createDutyMailboxWire({ encryptFor, relaySend, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, duty: () => _dutyPresence, dbg: _dbg })).catch(e => { _dbg(e, 'duty-mailbox-wire'); return null; }); window.__breezeDutyMailboxWire = _dutyMailboxWire;
+  let _dutyListening = false; const _dutyPresence = await import('./src/app/duty-presence.js').then(m => m.createDutyPresence({ battery: () => _powerState.level === null ? { available: false } : { available: true, charging: _powerState.charging, percent: _powerState.level * 100 } })).catch(e => { _dbg(e, 'duty-presence'); return null; }); window.__breezeDuty = _dutyPresence; const _dutyMailboxWire = await import('./src/app/duty-mailbox-wire.js').then(m => m.createDutyMailboxWire({ encryptFor, relaySend, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, duty: () => _dutyPresence, dbg: _dbg })).catch(e => { _dbg(e, 'duty-mailbox-wire'); return null; }); window.__breezeDutyMailboxWire = _dutyMailboxWire; const _dutyRuntime = await import('./src/app/duty-runtime.js').then(m => m.createDutyRuntime({ duty: () => _dutyPresence, wire: () => _dutyMailboxWire, settings: () => _settings, contacts: () => dbGetAll('contacts'), selfId: () => myId, powerMode: () => _effectivePowerMode(), notifyListening: active => { _dutyListening = active; if (!_ac.signal.aborted && _isLeaderTab && (globalThis.__brzApiReady?.() ?? !!API)) { schedulePoll(); if (active) pollOnce().catch(e => _dbg(e, 'duty-listen')); } }, dbg: _dbg })).catch(e => { _dbg(e, 'duty-runtime'); return null; }); window.__breezeDutyRuntime = _dutyRuntime;
   // The vault bridge is set by a deferred module script: on a slow or failed module
   // load it can still be missing here even though the vault itself is fine. Wait
   // briefly for it, and if it never arrives report the accurate modules error —
@@ -5373,7 +5373,7 @@ async function initMessenger(dbName) {
       navigator.locks.request('breeze-leader', () => {
         _isLeaderTab = true;
         _dbg(null, 'Promoted to leader — starting poll loop');
-        try { startPolling(); } catch (e) { _dbg(e, 'promote-poll'); }
+        try { startPolling(); _dutyRuntime?.start(); } catch (e) { _dbg(e, 'promote-poll'); }
         return new Promise(() => {});
       }).catch(e => _dbg(e, 'leader-retry'));
     }
@@ -8105,7 +8105,7 @@ async function initMessenger(dbName) {
       activeContact = null;
       _DOM.get('msg-messages')?.replaceChildren();
       _DOM.get('msg-conv-name').textContent = t('selectContact');
-      _ac.abort(); // Remove all event listeners registered with signal
+      _ac.abort(); _dutyRuntime?.stop(); // Remove all event listeners registered with signal
       const sendBtn = _DOM.get('b-msg-send');
       if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.remove('op-half', 'pulse'); }
       _intervals.forEach(i => clearInterval(i));
@@ -8215,7 +8215,7 @@ async function initMessenger(dbName) {
     }
     await renderContacts();
     // v3.3: Enterprise features
-    await loadSettings(); _applyTabOrder();
+    await loadSettings(); _applyTabOrder(); if (_isLeaderTab) _dutyRuntime?.start();
     try { await _meshRelay?.load(); } catch(e) { _dbg(e, 'mesh-relay-load'); }
     await checkRelayPin(); // stage-2 step 4: TOFU-pin / re-verify the serving relay's identity key for this account
     _updateFocusBanner(); // focus mode survives a reload — show it, or silence looks like "no messages"
@@ -11446,13 +11446,13 @@ async function initMessenger(dbName) {
     // safety net: a missed wake-up is at most POLL_SLOW_MS stale,
     // and polling stays the recovery path for anything the socket
     // lost (hibernation gaps, dropped connections).
-    const baseInterval = (document.hidden || _anyMailWsOpen()) ? CONFIG.POLL_SLOW_MS : CONFIG.POLL_FAST_MS;
-    const interval = Math.max(baseInterval, _adaptiveConfig.pollInterval, _powerPollFloorMs());
+    const baseInterval = (_anyMailWsOpen() || (!_dutyListening && document.hidden)) ? CONFIG.POLL_SLOW_MS : CONFIG.POLL_FAST_MS;
+    const interval = Math.max(baseInterval, _adaptiveConfig.pollInterval, _dutyListening ? 0 : _powerPollFloorMs());
     _pollTimer = setTimeout(async () => {
       await pollOnce();
       maybeStartMailboxWs();
       schedulePoll();
-    }, _powerPollFloorMs() > 0 ? _powerWindowDelayMs(interval, Date.now()) : interval);
+    }, !_dutyListening && _powerPollFloorMs() > 0 ? _powerWindowDelayMs(interval, Date.now()) : interval);
   }
   async function startPolling() {
     try {  
