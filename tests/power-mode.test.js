@@ -14,7 +14,7 @@ function slice(start, end) {
 }
 const block = slice('const _powerState', '\nfunction _updateNetInfo()');
 const create = new Function('MS', '_settings', 'navigator', '_dbg',
-  block + '\nreturn { _powerState, _powerModeFromBattery, _effectivePowerMode, _powerPollFloorMs, _powerWindowDelayMs, _powerPresenceOff };');
+  block + '\n_readPowerMode = () => _settings.powerMode;\nreturn { _powerState, _powerModeFromBattery, _effectivePowerMode, _powerPollFloorMs, _powerWindowDelayMs, _powerPresenceOff };');
 
 function harness(powerMode = 'auto') {
   return create({ MIN: 60000 }, { powerMode }, {}, () => {});
@@ -79,6 +79,110 @@ describe('power mode — manual setting wins over the battery', () => {
     const p = harness('bogus');
     p._powerState.level = 0.1;
     expect(p._effectivePowerMode()).toBe('emergency');
+  });
+});
+
+// Reachability regression (2026-12-23): the power helpers are top-level, while
+// the settings object is per-account inside initMessenger. The harnesses above
+// inject `_settings` as a parameter and therefore cannot measure that production
+// wiring. This harness keeps the same nesting: the real power block stays outside
+// a model initMessenger, while the real settings declaration/load/save functions
+// stay inside it. Only the narrow live settings accessor may cross that boundary.
+const powerDefaultsBlock = slice('  const _defaultSettings = {', '\n  };\n  let _settings') + '\n  };';
+const powerSettingsDeclLine = html.split('\n').find(l => l.includes('let _settings = { ..._defaultSettings }'));
+const powerLoadSettingsBlock = slice('  async function loadSettings() {', '\n  async function saveSettings()');
+const powerSaveSettingsBlock = slice('  async function saveSettings() {', '\n\n  // Focus banner');
+
+function productionPowerScopeHarness(storedSettings) {
+  const source = block + `
+    _powerState.level = 0.95;
+    function initMessenger() {
+      ${powerDefaultsBlock}
+      ${powerSettingsDeclLine}
+      ${powerLoadSettingsBlock}
+      ${powerSaveSettingsBlock}
+      return {
+        loadSettings,
+        saveSettings,
+        settings: () => _settings,
+        storedMode: () => _settings.powerMode,
+      };
+    }
+    return {
+      initMessenger,
+      effectiveMode: () => _effectivePowerMode(),
+      floorMs: () => _powerPollFloorMs(),
+      presenceOff: () => _powerPresenceOff(),
+    };`;
+  return new Function(
+    'MS', 'navigator', '_dbg', 'db', 'dbGet', 'dbPut', 'localStorage', 'document',
+    source,
+  )(
+    { MIN: 60000 },
+    {},
+    () => {},
+    { objectStoreNames: { contains: () => true } },
+    async () => storedSettings,
+    async () => true,
+    { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    { body: { classList: { contains: () => false } } },
+  );
+}
+
+describe('power mode — production settings reachability', () => {
+  it('keeps the power helpers outside initMessenger and the settings object inside it', () => {
+    const effectiveAt = html.indexOf('function _effectivePowerMode()');
+    const initAt = html.indexOf('async function initMessenger(dbName)');
+    const settingsAt = html.indexOf(powerSettingsDeclLine, initAt);
+    expect(effectiveAt).toBeGreaterThanOrEqual(0);
+    expect(initAt).toBeGreaterThan(effectiveAt);
+    expect(settingsAt).toBeGreaterThan(initAt);
+    expect(html.slice(0, initAt)).not.toContain('let _settings =');
+    expect(html.slice(initAt, settingsAt)).not.toMatch(/^}/m);
+    expect(powerSettingsDeclLine).toMatch(/^ {2}let _settings /);
+  });
+
+  it('loads a persisted manual mode into the top-level power decision despite a full battery', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'emergency' });
+    const account = runtime.initMessenger();
+    expect(account.storedMode()).toBe('auto');
+    expect(runtime.effectiveMode()).toBe('normal');
+
+    await account.loadSettings();
+    expect(account.storedMode()).toBe('emergency');
+    expect(runtime.effectiveMode()).toBe('emergency');
+    expect(runtime.floorMs()).toBe(600000);
+    expect(runtime.presenceOff()).toBe(true);
+  });
+
+  it('applies a manual settings-panel write through the real saveSettings path', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'auto' });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+
+    account.settings().powerMode = 'saver';
+    await account.saveSettings();
+    expect(runtime.effectiveMode()).toBe('saver');
+    expect(runtime.floorMs()).toBe(60000);
+    expect(runtime.presenceOff()).toBe(true);
+
+    account.settings().powerMode = 'normal';
+    await account.saveSettings();
+    expect(runtime.effectiveMode()).toBe('normal');
+    expect(runtime.floorMs()).toBe(0);
+    expect(runtime.presenceOff()).toBe(false);
+  });
+
+  it('does not leak the previous account manual mode into a replacement account before load', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'emergency' });
+    const first = runtime.initMessenger();
+    await first.loadSettings();
+    expect(runtime.effectiveMode()).toBe('emergency');
+
+    const replacement = runtime.initMessenger();
+    expect(replacement.storedMode()).toBe('auto');
+    expect(runtime.effectiveMode()).toBe('normal');
+    expect(runtime.floorMs()).toBe(0);
   });
 });
 
