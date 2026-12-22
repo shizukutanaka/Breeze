@@ -101,6 +101,8 @@ export function createDutyRuntime(deps = {}) {
   let started = false;
   let listening = false;
   let generation = 0;
+  let runActive = false;
+  let wakeQueued = false;
 
   function clock() {
     try {
@@ -299,6 +301,27 @@ export function createDutyRuntime(deps = {}) {
     }
   }
 
+  // Boundary wakes are independent of the send pass's duration. The next
+  // boundary is armed before the pass begins; if the previous pass is still
+  // finishing inside its own send timeout, exactly one catch-up pass is queued
+  // rather than skipping the retry window or overlapping two fan-outs.
+  function executeRun() {
+    if (runActive) { wakeQueued = true; return; }
+    const runGeneration = generation;
+    runActive = true;
+    runOnce()
+      .catch(error => dbg(error, 'duty-runtime-runaway'))
+      .finally(() => {
+        runActive = false;
+        if (!started || runGeneration !== generation) { wakeQueued = false; return; }
+        if (wakeQueued) {
+          wakeQueued = false;
+          executeRun();
+        }
+        try { arm(); } catch (error) { dbg(error, 'duty-runtime-arm'); }
+      });
+  }
+
   function arm() {
     if (!started || wakeTimer !== null) return;
     const atMs = clock();
@@ -309,11 +332,8 @@ export function createDutyRuntime(deps = {}) {
     try {
       wakeTimer = schedule(() => {
         wakeTimer = null;
-        runOnce()
-          .catch(error => dbg(error, 'duty-runtime-runaway'))
-          .finally(() => {
-            try { arm(); } catch (error) { dbg(error, 'duty-runtime-arm'); }
-          });
+        try { arm(); } catch (error) { dbg(error, 'duty-runtime-arm'); }
+        executeRun();
       }, delayMs);
     } catch (error) {
       wakeTimer = null;
@@ -332,6 +352,7 @@ export function createDutyRuntime(deps = {}) {
     const wasStarted = started;
     started = false;
     generation++;
+    wakeQueued = false;
     clearWake();
     // A stopped runtime must leave no timeout chain behind. Cancelling alone
     // would strand the Promise.race waiter, so each pending timeout is then

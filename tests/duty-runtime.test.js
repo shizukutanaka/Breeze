@@ -115,6 +115,26 @@ describe('duty runtime window timer', () => {
     expect(sendTimeouts.length).toBeGreaterThan(0);
   });
 
+  it('automatically retries a timed-out recipient at the next boundary without overlapping fan-outs', async () => {
+    let resolveSecond;
+    const send = vi.fn(() => new Promise(resolve => { resolveSecond = resolve; }));
+    const h = makeHarness({
+      at: BASE,
+      send,
+      contacts: [group('g1', [member(SELF), member('alice000001')])],
+      settings: { dutyGroups: ['g1'] },
+    });
+    h.runtime.start();
+    await vi.advanceTimersByTimeAsync(DUTY_WINDOW_MS - 1000);
+    expect(send).toHaveBeenCalledTimes(1);
+    const firstBoundaryRetry = vi.advanceTimersByTimeAsync(DUTY_WINDOW_MS);
+    await firstBoundaryRetry;
+    expect(send).toHaveBeenCalledTimes(2);
+    resolveSecond(true);
+    h.runtime.stop();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('leaves no wake or send timeout behind after stop', async () => {
     const h = makeHarness();
     h.runtime.start();
