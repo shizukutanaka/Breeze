@@ -4354,7 +4354,7 @@ async function initMessenger(dbName) {
   // Still locked from before this page load (reload, reopened tab): lock before anything renders.
   try { if (localStorage.getItem('brz-locked')) showLockScreen(); } catch(e) { _dbg(e, 'lock-restore'); }
   try { await _appModulesReady; if (!globalThis.__breezeOfflinePairing || !globalThis.__breezeDialogs || !globalThis.__breezeLandingLinks || !globalThis.__breezeSlashPicker) showToast(t('toastModulesFailed'), 'error', MS.MIN); } catch(e) { _dbg(e, 'app-modules-ready'); } // either bridge unset ⇒ its module block aborted: /security, calls, backup or the dialog foundation would otherwise do nothing, silently
-  const _dutyPresence = await import('./src/app/duty-presence.js').then(m => m.createDutyPresence({ battery: () => _powerState.level === null ? { available: false } : { available: true, charging: _powerState.charging, percent: _powerState.level * 100 } })).catch(e => { _dbg(e, 'duty-presence'); return null; }); window.__breezeDuty = _dutyPresence;
+  const _dutyPresence = await import('./src/app/duty-presence.js').then(m => m.createDutyPresence({ battery: () => _powerState.level === null ? { available: false } : { available: true, charging: _powerState.charging, percent: _powerState.level * 100 } })).catch(e => { _dbg(e, 'duty-presence'); return null; }); window.__breezeDuty = _dutyPresence; const _dutyMailboxWire = await import('./src/app/duty-mailbox-wire.js').then(m => m.createDutyMailboxWire({ encryptFor, relaySend, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, duty: () => _dutyPresence, dbg: _dbg })).catch(e => { _dbg(e, 'duty-mailbox-wire'); return null; }); window.__breezeDutyMailboxWire = _dutyMailboxWire;
   // The vault bridge is set by a deferred module script: on a slow or failed module
   // load it can still be missing here even though the vault itself is fine. Wait
   // briefly for it, and if it never arrives report the accurate modules error —
@@ -11805,10 +11805,10 @@ async function initMessenger(dbName) {
           c.profilePv = prof.pv; c.profileName = prof.name;
           if (!c.nameLocked) c.name = prof.name;
           c.avatarImg = prof.img || ''; c.avatarEmoji = prof.emoji || '';
-          await dbPut('contacts', c);
-          _renderContactsThrottled();
+          await dbPut('contacts', c); _renderContactsThrottled();
           if (activeContact?.id === c.id) _setConvName(c);
         }
+        globalThis.__breezeDutyMailboxWire?.receive(decrypted, c);
       } catch(e) { _dbg(e, 'profile'); }
       return;
     }

@@ -103,6 +103,20 @@ export function createDutyPresence(deps = {}) {
     return captured;
   }
 
+  // Mailbox intake differs from presence-query intake in one deliberate way:
+  // a malformed control payload is simply not retained, but it does not erase
+  // a previously usable advertisement. A query response is a complete current
+  // snapshot (so captureCheck drops on absence/malformation); one mailbox
+  // control payload is only a single datagram, and the roster-side freshness
+  // rules own replay/duplicate tolerance.
+  function captureMailbox(id, value) {
+    if (!validId(id)) return false;
+    const advertisement = decodeDutyAdvertisement(value);
+    if (!advertisement) return false;
+    advertisements.set(id, advertisement);
+    return true;
+  }
+
   function list() {
     return [...advertisements.keys()].sort().map(id => ({
       id,
@@ -128,6 +142,7 @@ export function createDutyPresence(deps = {}) {
     prepareBeat,
     captureCheck,
     captureBatch,
+    captureMailbox,
     advertisements: list,
     roster,
     prune,
