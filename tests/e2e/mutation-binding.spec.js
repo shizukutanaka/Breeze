@@ -21,6 +21,46 @@ async function remove(page, text) {
   await page.locator('dialog[open] [value=ok]').click();
 }
 
+test('expiry of the first queued message does not strand the next one after reload', async ({ browser }, testInfo) => {
+  test.setTimeout(120_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ip = 207 + 2 * testInfo.repeatEachIndex;
+  const ac = await context(ip), bc = await context(ip + 1);
+  try {
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    let online = false;
+    const deposits = [];
+    await a.route('**/api/sealed/send', route => {
+      if (!online) return route.fulfill({ status: 503, json: {} });
+      deposits.push(JSON.parse(route.request().postDataJSON().envelope).ts);
+      return route.continue();
+    });
+    const queue = async () => (await readOutbox(a))[bp] || [];
+    for (const [i, body] of ['short lived', 'still current'].entries()) {
+      await a.locator('#b-msg-timer').click();
+      await expect(a.locator('#b-msg-timer')).toHaveText(i ? '5min' : '30s');
+      await send(a, body);
+      await expect.poll(async () => !!(await queue())[i]?.wire).toBe(true);
+      await expect(a.locator('#b-msg-send')).toBeEnabled();
+    }
+    const [first, next] = await queue();
+    expect(JSON.parse(first.env.payload).t).toBe('pkm');
+    // Use wall time: on reload the relay clock corrects simulated jumps,
+    // putting a retry scheduled during the jump back into the future.
+    await expect.poll(async () => (await queue()).map(item => item.ts), { timeout: 45000 }).toEqual([next.ts]);
+    await a.reload();
+    online = true;
+    await a.locator('#msg-contacts .contact:not(.self-card)').click();
+    await expect.poll(async () => (await queue()).length, { timeout: 45000 }).toBe(0);
+    // Profile updates share this endpoint but have independent timestamps.
+    expect(deposits.filter(ts => ts === first.ts || ts === next.ts)).toEqual([next.ts]);
+    await expect(b.locator('#msg-messages')).toContainText('still current', { timeout: 15000 });
+    expect(await readMessages(b)).toMatchObject([{ text: 'still current', msgId: next.meta.msgId, disappearAt: next.meta.disappearAt }]);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 for (const first of ['edit', 'delete']) test(`outbox recovery keeps only revised text after reload (first message: ${first})`, async ({ browser }) => {
   test.setTimeout(90_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });

@@ -1,4 +1,5 @@
 import { expired, withoutQuoteText } from './disappearing.js?quotes=1';
+import { pruneExpired } from './outbox.js?expiry=5';
 
 const MARKER = 'vault:manifest';
 const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
@@ -82,7 +83,9 @@ export async function filterHistoryExpiry(db, snapshot, codec, now = Date.now())
       if (name === 'messages' && value.replyTo?.text !== undefined) { value = withoutQuoteText(value); changed = true; }
       if (name === 'contacts' && stalePreview(value)) { value = { ...value, lastMsg: '', lastMsgSender: '' }; changed = true; }
       if (name === 'settings' && record.key === 'retryQueue' && Array.isArray(value)) { value = value.filter(r => !expired(r.payload, now)); changed ||= value.length !== record.value.length; }
-      if (name === 'settings' && record.key === 'outbox' && value && typeof value === 'object') { value = Object.fromEntries(Object.entries(value).map(([k, q]) => [k, Array.isArray(q) ? q.filter(r => !expired(r.meta, now)) : q])); changed ||= JSON.stringify(value) !== JSON.stringify(record.value); }
+      if (name === 'settings' && record.key === 'outbox' && value && typeof value === 'object') {
+        for (const items of Object.values(value)) if (Array.isArray(items) && pruneExpired(items, now)) changed = true;
+      }
       const opaque = crypto.randomUUID();
       rows.push([opaque, await codec.seal(db.name, name, opaque, { key: record.key, value })]);
     }

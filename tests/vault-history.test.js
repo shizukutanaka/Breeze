@@ -32,6 +32,20 @@ describe('history format and authenticated inventory', () => {
     expect([...opened.stores.values()].every(rows => rows.size === 0)).toBe(true);
   });
 
+  it('keeps only the public first-send header with the live queued message during restore', async () => {
+    const input = records();
+    const header = { v: 5, t: 'pkm', ik: [1], ek: [2] };
+    const msg = JSON.stringify({ v: 4, rk: [3], d: 'live' });
+    input.settings.push(['outbox', { peer: [
+      { ts: 1, meta: { disappearAt: 20 }, text: 'expired', env: { payload: JSON.stringify({ ...header, msg: JSON.stringify({ v: 4, rk: [3], d: 'expired' }) }) } },
+      { ts: 2, meta: { disappearAt: 30 }, text: 'live', env: { payload: msg }, wire: { sealed: 'stale' } },
+    ] }]);
+    const db = database(input), snapshot = await stageHistory(db, codec);
+    const opened = await inspectHistory(db, await filterHistoryExpiry(db, snapshot, codec, 20), codec);
+    const { peer } = [...opened.stores.get('settings').values()].find(r => r.key === 'outbox').value;
+    expect(peer).toEqual([{ ts: 2, meta: { disappearAt: 30 }, text: 'live', env: { payload: JSON.stringify({ ...header, msg }) } }]);
+  });
+
   it('authenticates before filtering expired files, excerpts and queued sends, then rebuilds inventories', async () => {
     const input = records();
     Object.assign(input.messages[0][1], { disappearAt: 2000 });

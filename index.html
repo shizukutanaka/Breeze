@@ -1532,7 +1532,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?mutations=4'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?expiry=5'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=2';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
@@ -4129,8 +4129,7 @@ function _persistOutbox(d = _currentAccountDb) {
       if (v.length > 0) obj[k] = v.slice(-50);
     }
     if (!d || !d.objectStoreNames.contains('settings')) return Promise.resolve(false);
-    // Each call writes a complete snapshot; readwrite transactions on one connection run
-    // in request order, so an earlier persist still in flight can't clobber a later one.
+    // Same-connection readwrite transactions commit these snapshots in request order.
     const tx = d.transaction('settings', 'readwrite', { durability: 'relaxed' });
     tx.objectStore('settings').put(obj, 'outbox');
     return new Promise(r => {
@@ -8565,7 +8564,6 @@ async function initMessenger(dbName) {
       }).catch(e => _dbg(e, 'p2p-stats'));
     } catch(e) { _dbg(e, 'p2p-stats'); }
   }
-  // v3.6: Flush queued outbox on reconnect (needs closure-local peers/encryptFor/myPubB64/myName).
   async function flushOutbox(peerId, { retryItem, added } = {}) {
     if (!_outboxDelivery) {
       const accountDb = _currentAccountDb;
@@ -8582,7 +8580,7 @@ async function initMessenger(dbName) {
         buildWire: _buildWire, homes: _resolveHomeCandidates, origin: isOriginRelay, verdict: _contactRelayVerdict,
         deposit: _depositCopy, noteQuota: _noteQuota, queueCopy: _queueRelaySend,
         fallback: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? homeRelays().slice(0, 1) : [{ url: _servingRelayUrl() }],
-        post: (entry, path, body) => _contactRelayPost(entry, path, body, undefined, _retryStore.guard(body.to)),
+        post: (entry, path, body, canSend) => _contactRelayPost(entry, path, body, undefined, _retryStore.guard(body.to, canSend)),
         quota: body => { const rej = _classifyRejection(body); if (rej?.kind === 'quota') _quotaNotice?.note(rej); },
         contact: () => activeContact, dom: id => _DOM.get(id), t, log: e => _dbg(e, 'outbox-flush'),
         stale: pub => { showToast(t('toastOutboxExpired', 1), 'error'); auditLog('msg', `Outbox: message to ${pub.slice(0, 8)} expired undelivered (>7 days)`); },
@@ -10300,7 +10298,12 @@ async function initMessenger(dbName) {
     caps: async pub => (await _peerRelayInfo(pub.slice(0, 12))).caps,
     changed: id => broadcastToTabs('expiry-setting', { contactId: id }),
     clearReply: id => { if (_replyTo?.msgId === id || window._breezeReplyTo?.msgId === id) { _replyTo = null; window._breezeReplyTo = null; document.querySelector('.reply-preview')?.remove(); } for (const _cid in _replyDrafts) if (_replyDrafts[_cid]?.msgId === id) { delete _replyDrafts[_cid]; _persistReplyDrafts(_cid); } },
-    pruneTransfers: () => { _files?.prune(); for (let i = _retryQueue.length - 1; i >= 0; i--) if (_expiryModule.expired(_retryQueue[i].payload, correctedNow())) _retryQueue.splice(i, 1); for (const [pub, q] of _outbox) _outbox.set(pub, q.filter(r => !_expiryModule.expired(r.meta, correctedNow()))); _saveRetryQueue(); _persistOutbox(); },
+    pruneTransfers: () => {
+      _files?.prune(); const now = correctedNow();
+      for (let i = _retryQueue.length - 1; i >= 0; i--) if (_expiryModule.expired(_retryQueue[i].payload, now)) _retryQueue.splice(i, 1);
+      globalThis.__breezeOutbox.prunePending(_outbox.values(), now, _persistOutbox).catch(e => _dbg(e, 'outbox-expiry'));
+      _saveRetryQueue(); _updateOutboxBadge();
+    },
     checkMs: CONFIG.DISAPPEAR_CHECK_MS, floor: () => _powerPollFloorMs(), schedule: setTimeout, cancel: clearTimeout,
   });
   function _sendGroupFile(c, f, ts, retry) {

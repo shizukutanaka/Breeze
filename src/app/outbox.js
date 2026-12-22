@@ -31,16 +31,18 @@ function queuedBootstrap(item) {
 
 export function carryBootstrap(bootstrap, payload) {
   if (!bootstrap?.rk || !payload) return payload;
-  const inner = JSON.parse(payload);
-  if (inner.v !== 4 || JSON.stringify(inner.rk) !== JSON.stringify(bootstrap.rk)) return payload;
+  let inner;
+  try { inner = JSON.parse(payload); } catch { return payload; }
+  if (inner?.v !== 4 || JSON.stringify(inner.rk) !== JSON.stringify(bootstrap.rk)) return payload;
   return JSON.stringify({ ...bootstrap.header, msg: payload });
 }
 
 function cancel(items, index) {
   const [removed] = items.splice(index, 1);
+  if (removed.handoff) return {};
   const bootstrap = queuedBootstrap(removed);
   if (!bootstrap) return {};
-  // A later message can retry before the separate deletion signal.
+  // A queued message can retry before any later control signal.
   const next = items.findIndex(i => i.ts > removed.ts && !i.handoff && !i.failed);
   if (next < 0) return { bootstrap };
   const { wire, env, ...item } = items[next];
@@ -51,6 +53,33 @@ function cancel(items, index) {
     items[next] = { ...item, env: { ...env, payload } };
   }
   return {};
+}
+
+// Remove later expirations first so the first envelope's public header
+// goes directly to a surviving message, never another expired one.
+export function pruneExpired(items, now) {
+  const before = items.length;
+  for (let i = before - 1; i >= 0; i--) {
+    if (expired(items[i].meta, now)) cancel(items, i);
+  }
+  return items.length !== before;
+}
+
+// Retry a failed cleanup even if it emptied the queue. Never put the
+// expired plaintext back or rewrite an unchanged snapshot from an idle tab.
+const unsaved = new WeakMap();
+export async function prunePending(queues, now, persist) {
+  const changed = [];
+  for (const items of queues) {
+    if (pruneExpired(items, now) || unsaved.has(items)) changed.push(items);
+  }
+  if (!changed.length) return true;
+  // A sweep and a flush can overlap. Only clear this write's generation.
+  const generation = Symbol();
+  for (const items of changed) unsaved.set(items, generation);
+  if (!await persist()) return false;
+  for (const items of changed) if (unsaved.get(items) === generation) unsaved.delete(items);
+  return true;
 }
 
 // Replace rather than mutate: an in-flight attempt holds the old object and
@@ -84,14 +113,15 @@ export function createReliableOutbox(D) {
   const backoff = attempts => D.retryMs * 2 ** Math.min(Math.max(attempts - 1, 0), 3);
 
   async function run(peer) {
+    const pending = D.queue.get(peer);
+    if (stopped || !pending) return;
+    if (!await prunePending([pending], D.now(), D.persist)) return;
     for (const item of [...(D.queue.get(peer) || [])]) {
       if (!alive(peer, item)) return;
       try {
-        const queue = D.queue.get(peer);
         if (expired(item)) {
-          queue.splice(queue.indexOf(item), 1);
-          if (!await D.persist()) queue.push(item);
-          continue;
+          await prunePending([D.queue.get(peer)], D.now(), D.persist);
+          return;
         }
         if (item.failed || item.nextAt > D.now()) continue;
         if (!await D.permit(peer) || !alive(peer, item)) return;
@@ -116,8 +146,7 @@ export function createReliableOutbox(D) {
           if (!alive(peer, item)) return;
           if (!item.env) throw new Error('Outbox encryption failed');
           if (!await D.persist() || !alive(peer, item)) continue;
-          if (expired(item)) continue;
-          item.handoff = await D.handoff(peer, item, () => alive(peer, item) && !expired(item), initial);
+          if (!expired(item)) item.handoff = await D.handoff(peer, item, () => alive(peer, item) && !expired(item), initial);
           if (!alive(peer, item)) return;
         }
         if (item.handoff) {
@@ -131,6 +160,10 @@ export function createReliableOutbox(D) {
         }
       } catch(e) { D.log(e); }
       if (!alive(peer, item)) return;
+      if (expired(item)) {
+        await prunePending([D.queue.get(peer)], D.now(), D.persist);
+        return;
+      }
       if (!item.handoff && item.attempts >= cap) {
         try { await D.status(peer, item, 'failed'); item.failed = true; } catch(e) { D.log(e); }
       }
@@ -238,10 +271,10 @@ export function createAppOutbox(D) {
       if (!item.wire) item.wire = await D.buildWire(payload.to, payload, peer, item.ts);
       if (!active(valid) || !await D.persist() || !active(valid)) return false;
       const { homes, fan = 1 } = await D.homes(contact, payload.to);
+      const canSend = () => active(valid) && D.canRelay();
       if (item.afterDirect) {
         // Preserve the negotiated relay fan-out and fail over only if none acknowledged.
         const targets = homes.length ? homes : D.fallback();
-        const canSend = () => active(valid) && D.canRelay();
         const owed = [];
         let deposited = false;
         for (const [i, entry] of targets.entries()) {
@@ -267,7 +300,7 @@ export function createAppOutbox(D) {
         if (!D.origin(entry) && await D.verdict(entry) === 'mismatch') continue;
         if (!active(valid) || !await current(peer, item) || !active(valid)) return false;
         try {
-          const r = await D.post(entry, '/sealed/send', { to: payload.to, envelope: JSON.stringify(item.wire) });
+          const r = await D.post(entry, '/sealed/send', { to: payload.to, envelope: JSON.stringify(item.wire) }, canSend);
           if (!active(valid)) return false;
           if (await hasDepositAck(r)) return 'deposited';
           if (r?.status === 429) D.quota(await r.json().catch(() => ({})));
