@@ -1338,5 +1338,14 @@
   "relayShareBtn": "La wadaag server-kan",
   "relayShareTitle": "La wadaag server-kaaga",
   "relayShareNote": "Sii xadhigga isku xirka (ama koodhka QR) qof aad caawinayso. Marka uu ku daro server-kiisa ahaan, wuu kula soo xiriiri karaa isaga. Waxa ku jira oo keliya cinwaanka server-ka iyo furihiisa dadweynaha — ma laha eray sir ah iyo baas biil toona.",
-  "helpSetShareRelay": "Waxay muujisaa xadhigga isku xirka server-kan iyo koodhka QR si aad u siiso qof aad caawinayso; wuxuu ku daraa server-kiisa ahaan qalabkiisa. Xadhiggu wuxuu sidaa oo keliya cinwaanka iyo furaha dadweynaha, mana lagu dhex geliyo xiriiriyeyaasha martiqaadka."
+  "helpSetShareRelay": "Waxay muujisaa xadhigga isku xirka server-kan iyo koodhka QR si aad u siiso qof aad caawinayso; wuxuu ku daraa server-kiisa ahaan qalabkiisa. Xadhiggu wuxuu sidaa oo keliya cinwaanka iyo furaha dadweynaha, mana lagu dhex geliyo xiriiriyeyaasha martiqaadka.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

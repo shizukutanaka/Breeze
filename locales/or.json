@@ -1338,5 +1338,14 @@
   "relayShareBtn": "ଏହି ସର୍ଭର ସେୟାର କରନ୍ତୁ",
   "relayShareTitle": "ଆପଣଙ୍କ ସର୍ଭର ସେୟାର କରନ୍ତୁ",
   "relayShareNote": "ଆପଣ ସାହାଯ୍ୟ କରୁଥିବା କାହାକୁ ଏହି ସଂଯୋଗ ଷ୍ଟ୍ରିଙ୍ଗ (କିମ୍ବା QR କୋଡ) ଦିଅନ୍ତୁ। ଯେତେବେଳେ ସେମାନେ ଏହାକୁ ସେମାନଙ୍କ ସର୍ଭର ଭାବେ ଯୋଡିବେ, ସେମାନେ ଏହା ମାଧ୍ୟମରେ ଆପଣଙ୍କ ପାଖକୁ ପହଞ୍ଚିପାରିବେ। ଏଥିରେ କେବଳ ସର୍ଭରର ଠିକଣା ଏବଂ ଏହାର ସାର୍ବଜନୀନ କୀ ଅଛି — କୌଣସି ପାସୱାର୍ଡ କିମ୍ବା ବିଲିଂ ପାସ ନାହିଁ।",
-  "helpSetShareRelay": "ଆପଣ ସାହାଯ୍ୟ କରୁଥିବା କାହାକୁ ଦେବା ପାଇଁ ଏହି ସର୍ଭରର ସଂଯୋଗ ଷ୍ଟ୍ରିଙ୍ଗ ଏବଂ QR କୋଡ ଦେଖାଏ; ସେମାନେ ଏହାକୁ ସେମାନଙ୍କ ଡିଭାଇସରେ ସେମାନଙ୍କ ସର୍ଭର ଭାବେ ଯୋଡନ୍ତି। ଷ୍ଟ୍ରିଙ୍ଗରେ କେବଳ ଠିକଣା ଏବଂ ସାର୍ବଜନୀନ କୀ ଥାଏ, ଏବଂ ଏହାକୁ କେବେ ବି ନିମନ୍ତ୍ରଣ ଲିଙ୍କ ଭିତରେ ରଖାଯାଏ ନାହିଁ।"
+  "helpSetShareRelay": "ଆପଣ ସାହାଯ୍ୟ କରୁଥିବା କାହାକୁ ଦେବା ପାଇଁ ଏହି ସର୍ଭରର ସଂଯୋଗ ଷ୍ଟ୍ରିଙ୍ଗ ଏବଂ QR କୋଡ ଦେଖାଏ; ସେମାନେ ଏହାକୁ ସେମାନଙ୍କ ଡିଭାଇସରେ ସେମାନଙ୍କ ସର୍ଭର ଭାବେ ଯୋଡନ୍ତି। ଷ୍ଟ୍ରିଙ୍ଗରେ କେବଳ ଠିକଣା ଏବଂ ସାର୍ବଜନୀନ କୀ ଥାଏ, ଏବଂ ଏହାକୁ କେବେ ବି ନିମନ୍ତ୍ରଣ ଲିଙ୍କ ଭିତରେ ରଖାଯାଏ ନାହିଁ।",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

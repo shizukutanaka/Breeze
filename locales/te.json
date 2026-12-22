@@ -1338,5 +1338,14 @@
   "relayShareBtn": "ఈ సర్వర్‌ను భాగస్వామ్యం చేయండి",
   "relayShareTitle": "మీ సర్వర్‌ను భాగస్వామ్యం చేయండి",
   "relayShareNote": "ఈ కనెక్షన్ స్ట్రింగ్‌ను (లేదా QR కోడ్‌ను) మీరు సహాయం చేస్తున్న వారికి ఇవ్వండి. వారు దానిని తమ సర్వర్‌గా జోడించినప్పుడు, దాని ద్వారా మిమ్మల్ని సంప్రదించగలరు. అందులో సర్వర్ చిరునామా మరియు దాని పబ్లిక్ కీ మాత్రమే ఉంటాయి — పాస్‌వర్డ్ లేదు, బిల్లింగ్ పాస్ లేదు.",
-  "helpSetShareRelay": "మీరు సహాయం చేస్తున్న వారికి ఇవ్వడానికి ఈ సర్వర్ యొక్క కనెక్షన్ స్ట్రింగ్ మరియు QR కోడ్‌ను చూపిస్తుంది; వారు దానిని తమ పరికరంలో తమ సర్వర్‌గా జోడిస్తారు. స్ట్రింగ్‌లో చిరునామా మరియు పబ్లిక్ కీ మాత్రమే ఉంటాయి, మరియు దానిని ఎప్పుడూ ఆహ్వాన లింక్‌ల లోపల ఉంచరు."
+  "helpSetShareRelay": "మీరు సహాయం చేస్తున్న వారికి ఇవ్వడానికి ఈ సర్వర్ యొక్క కనెక్షన్ స్ట్రింగ్ మరియు QR కోడ్‌ను చూపిస్తుంది; వారు దానిని తమ పరికరంలో తమ సర్వర్‌గా జోడిస్తారు. స్ట్రింగ్‌లో చిరునామా మరియు పబ్లిక్ కీ మాత్రమే ఉంటాయి, మరియు దానిని ఎప్పుడూ ఆహ్వాన లింక్‌ల లోపల ఉంచరు.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Comparteix aquest servidor",
   "relayShareTitle": "Comparteix el teu servidor",
   "relayShareNote": "Dona aquesta cadena de connexió (o el codi QR) a algú a qui estàs ajudant. Quan l'afegeixi com a servidor seu, podrà arribar a tu a través d'ell. Conté només l'adreça del servidor i la seva clau pública: ni contrasenya ni passi de facturació.",
-  "helpSetShareRelay": "Mostra la cadena de connexió d'aquest servidor i el codi QR perquè els puguis lliurar a algú a qui ajudes; l'afegeix com a servidor seu al seu dispositiu. La cadena conté només l'adreça i la clau pública, i mai no es posa dins dels enllaços d'invitació."
+  "helpSetShareRelay": "Mostra la cadena de connexió d'aquest servidor i el codi QR perquè els puguis lliurar a algú a qui ajudes; l'afegeix com a servidor seu al seu dispositiu. La cadena conté només l'adreça i la clau pública, i mai no es posa dins dels enllaços d'invitació.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

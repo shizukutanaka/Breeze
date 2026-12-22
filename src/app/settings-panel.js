@@ -101,6 +101,7 @@ export function settingsPanelHtml(v) {
       + check('mesh-relay-enabled', 'users', t('meshRelayEnabled'), v.meshRelay !== false)
       + check('mesh-relay-persist', 'archive', t('meshRelayPersist'), v.meshRelayPersist === true)
       + `<div class="settings-row settings-status-row">${ico('archive')}<span class="settings-row-label settings-status" data-mesh-relay-held>${esc(t('meshRelayHeldNow', v.meshRelayHeld ?? 0))}</span></div>`)
+    + section(t('dutySection'), `<div data-duty-settings><div class="settings-note">${esc(t('dutyLoading'))}</div></div>`)
     + section(t('tabBarSection'), `<div class="settings-note">${esc(t('tabChatsAlways'))}</div>`
       + check('tab-vis-calls', 'phone', t('tabShowCalls'), v.tabCalls)
       + check('tab-vis-contacts', 'users', t('tabShowContacts'), v.tabContacts)

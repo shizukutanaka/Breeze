@@ -1338,5 +1338,14 @@
   "relayShareBtn": "ئەم سێرڤەرە هاوبەش بکە",
   "relayShareTitle": "سێرڤەرەکەت هاوبەش بکە",
   "relayShareNote": "ئەم زنجیرەی پەیوەندییە (یان کۆدی QR) بدە بە کەسێک کە یارمەتی دەدەیت. کاتێک وەک سێرڤەری خۆی زیادی دەکات، دەتوانێت لەوێوە پێت بگات. تەنها ناونیشانی سێرڤەر و کلیلی گشتییەکەی تێدایە — نە وشەی نهێنی و نە پاسی پارەدان.",
-  "helpSetShareRelay": "زنجیرەی پەیوەندی ئەم سێرڤەرە و کۆدی QR پیشان دەدات بۆ ئەوەی بیدەیتە کەسێک کە یارمەتی دەدەیت؛ ئەو وەک سێرڤەری خۆی لەسەر ئامێرەکەی زیادی دەکات. زنجیرەکە تەنها ناونیشان و کلیلی گشتی هەڵدەگرێت، و هەرگیز ناخرێتە ناو بەستەرەکانی بانگهێشتەوە."
+  "helpSetShareRelay": "زنجیرەی پەیوەندی ئەم سێرڤەرە و کۆدی QR پیشان دەدات بۆ ئەوەی بیدەیتە کەسێک کە یارمەتی دەدەیت؛ ئەو وەک سێرڤەری خۆی لەسەر ئامێرەکەی زیادی دەکات. زنجیرەکە تەنها ناونیشان و کلیلی گشتی هەڵدەگرێت، و هەرگیز ناخرێتە ناو بەستەرەکانی بانگهێشتەوە.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

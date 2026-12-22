@@ -1331,5 +1331,14 @@
   "relayShareBtn": "Dum server iki",
   "relayShareTitle": "Dum server panjenengan",
   "relayShareNote": "Wenehna string sambungan iki (utawa kode QR) marang wong sing lagi panjenengan tulungi. Nalika ditambahake minangka servere, dheweke bisa ngubungi panjenengan lumantar iku. Isine mung alamat server lan kunci publike — ora ana sandhi lan ora ana pas tagihan.",
-  "helpSetShareRelay": "Nuduhake string sambungan server iki lan kode QR supaya bisa diwenehake marang wong sing lagi panjenengan tulungi; dheweke nambahake minangka servere dhewe ing piranti. String kasebut mung ngemot alamat lan kunci publik, lan ora nate dilebokake ing njero tautan undangan."
+  "helpSetShareRelay": "Nuduhake string sambungan server iki lan kode QR supaya bisa diwenehake marang wong sing lagi panjenengan tulungi; dheweke nambahake minangka servere dhewe ing piranti. String kasebut mung ngemot alamat lan kunci publik, lan ora nate dilebokake ing njero tautan undangan.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

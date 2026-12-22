@@ -1352,5 +1352,14 @@
   "relayShareBtn": "Sdílet tento server",
   "relayShareTitle": "Sdílejte svůj server",
   "relayShareNote": "Dejte tento připojovací řetězec (nebo QR kód) někomu, komu pomáháte. Když si ho přidá jako svůj server, bude se k vám přes něj moci dostat. Obsahuje pouze adresu serveru a jeho veřejný klíč — žádné heslo ani fakturační propustku.",
-  "helpSetShareRelay": "Zobrazí připojovací řetězec tohoto serveru a QR kód, abyste je mohli předat někomu, komu pomáháte; přidá si ho jako svůj server na svém zařízení. Řetězec nese pouze adresu a veřejný klíč a nikdy se nevkládá do zvacích odkazů."
+  "helpSetShareRelay": "Zobrazí připojovací řetězec tohoto serveru a QR kód, abyste je mohli předat někomu, komu pomáháte; přidá si ho jako svůj server na svém zařízení. Řetězec nese pouze adresu a veřejný klíč a nikdy se nevkládá do zvacích odkazů.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

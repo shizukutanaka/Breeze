@@ -1331,5 +1331,14 @@
   "relayShareBtn": "Bagikan server ini",
   "relayShareTitle": "Bagikan server Anda",
   "relayShareNote": "Berikan string koneksi ini (atau kode QR) kepada seseorang yang Anda bantu. Saat mereka menambahkannya sebagai server mereka, mereka dapat menghubungi Anda melaluinya. Isinya hanya alamat server dan kunci publiknya — tanpa kata sandi dan tanpa pas penagihan.",
-  "helpSetShareRelay": "Menampilkan string koneksi server ini dan kode QR agar Anda dapat memberikannya kepada seseorang yang Anda bantu; mereka menambahkannya sebagai server mereka sendiri di perangkat mereka. String tersebut hanya berisi alamat dan kunci publik, dan tidak pernah dimasukkan ke dalam tautan undangan."
+  "helpSetShareRelay": "Menampilkan string koneksi server ini dan kode QR agar Anda dapat memberikannya kepada seseorang yang Anda bantu; mereka menambahkannya sebagai server mereka sendiri di perangkat mereka. String tersebut hanya berisi alamat dan kunci publik, dan tidak pernah dimasukkan ke dalam tautan undangan.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

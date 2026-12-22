@@ -271,7 +271,7 @@
 | オフライン表示 | 自動 | `#offline-bar` | |
 | 配信停滞ヒント | 自動バナー | `server-hints.js` の `deliveryStuck` | |
 | 通知の自己診断 | 自動バナー（入力欄の上、delivery-hint と同じ作りの動的要素） | `server-hints.js` の `pushUnavailable`／`updatePushHint` | 通知許可済みなのに全リレーで push 未設定（`/api/health` の `features.push` が false）のときだけ表示。未取得（null）は「無効」と断定しない。部屋参加のみの構成では参加直後に一度だけトーストで知らせる |
-| 聞き当番ランク交換（段3a送信方針まで、UI未接続） | この段では到達方法なし | `src/app/duty-presence.js`（`__breezeDuty`: beat 用広告の組立、署名入力、照会応答/メールボックス広告の保持、名簿入力の公開）、`src/app/duty-wire.js`（広告 `{r,w,t}` の符号化/復号/鮮度/名簿組立）、`src/app/duty-mailbox.js`（E2EE メールボックス制御ペイロード用の純粋 codec）、`src/app/duty-mailbox-wire.js`（`__breezeDutyMailboxWire`: 広告1件の direct-ratchet 送信 primitive と制御レーン受信取り込み）、`src/app/duty-policy.js`（純粋な送信要否決定）、`src/app/duty-session.js`（方針出力から送信 primitive を呼ぶ薄い層）、`src/app/duty-roster.js`（決定核）、`src/app/duty-schedule.js`（純粋な窓計画核） | 残量そのものではなく順位だけを扱う。送信は emergency モードかつ有効グループ参加者だけ。設定保持・タイマー/起床配線と画面は次段 |
+| 聞き当番（段3b: 設定保持と現在当番表示まで。送信/起床は未接続） | 設定「聞き当番」 | `src/app/duty-presence.js`（`__breezeDuty`: beat 用広告の組立、署名入力、照会応答/メールボックス広告の保持、名簿入力の公開）、`src/app/duty-wire.js`（広告 `{r,w,t}` の符号化/復号/鮮度/名簿組立）、`src/app/duty-mailbox.js`（E2EE メールボックス制御ペイロード用の純粋 codec）、`src/app/duty-mailbox-wire.js`（`__breezeDutyMailboxWire`: 広告1件の direct-ratchet 送信 primitive と制御レーン受信取り込み）、`src/app/duty-policy.js`（純粋な送信要否決定）、`src/app/duty-session.js`（方針出力から送信 primitive を呼ぶ薄い層）、`src/app/duty-roster.js`（決定核）、`src/app/duty-schedule.js`（純粋な窓計画核）、`src/app/duty-settings.js`（設定パネル節。`_settings.dutyGroups` の端末ローカル保持、グループごとの有効化トグル、現在当番の読み取り専用表示） | 残量そのものではなく順位だけを扱う。送信は emergency モードかつ有効グループ参加者だけ。送信呼び出しの自動実行とタイマー/起床配線は次段 |
 
 ### 2.12 課金ゲートウェイ（オペレータ課金）
 
@@ -452,9 +452,16 @@
 | `font-size` | `fontSizeLabel` | select: standard/large/xlarge（`fontSizeStandard` 等）。保存は localStorage `brz-font-size`（`_settings` ではない）。実体は index.html の `html[data-font-scale]` による `--fs-*` 6変数の上書きで、レイアウト寸法には触れない。適用は `settings-view.js` の `applyFontScale`／`storedFontScale`、起動時にも bridge 経由で即適用 |
 | `img-compress` | `imgCompressLabel` | select: auto/lossless/off（`compressAuto` 等）。保存は localStorage `brz-img-compress`（`_settings` ではない）。未保存時の既定は `auto`（D2: 既定 off＋変更手段が `/compress` コマンドのみで、低速回線で原寸写真が詰まる実害への対処）。送信ごとに index.html の `_imgCompressMode()` が読み直すため、設定変更は再読み込みなしで効く。`/compress` コマンドも同じキーを書く。読み取りは `settings-view.js` の `storedImgCompress`／`IMG_COMPRESS_MODES` |
 
+### 4.13 聞き当番（`dutySection`、パネル上はサーバー節の後）
+
+| 項目 | 識別子 | 備考 |
+|---|---|---|
+| グループごとの有効化トグル | `data-duty-group`（グループごとに動的生成。`data-setting` ではない） | 値は `_settings.dutyGroups`（グループ id の配列、既定 `[]`）に端末ローカル保存。`src/app/duty-settings.js` を dynamic import し、読み込み/配線/保存失敗は `data-duty-error` で明示し、保存失敗時は in-memory toggle を巻き戻す。sw.js の precache には入れない |
+| 現在当番の表示 | 各有効行の `.settings-row-sub`（読み取り専用） | `duty-presence` の広告名簿入力をグループの保存済み参加者へ絞り、`buildDutyRoster` + `decideDuty` にそのまま渡す。広告の無い参加者は rank null（不明）、名前の無い当番は「名前のない参加者」と表示し、名前を捏造しない |
+
 ---
 
-## 5. `src/app/` 全モジュール対応表（86 件）
+## 5. `src/app/` 全モジュール対応表（87 件）
 
 役割は各ファイル先頭のコメントと `index.html` の import 文からの実測。橋渡し名は `index.html` での代入文より。
 
@@ -484,9 +491,10 @@
 | `duty-mailbox.js` | 非常時「聞き当番」広告を E2EE メールボックス制御ペイロードへ載せる純粋 codec（`{type:'duty_advertisement',v:1,duty:{r,w,t}}` の encode/decode のみ）。送信・受信・保存・タイマー・ネットワークは持たない | なし（duty-mailbox-wire から import） |
 | `duty-mailbox-wire.js` | 非常時「聞き当番」広告1件を direct ratchet ciphertext として `isProfile` 制御レーンに送る primitive と、復号済み制御ペイロードを duty-presence adapter へ取り込む受信部品。送信時期・変化検知・タイマー・画面は持たず、dynamic import で読む | `__breezeDutyMailboxWire` |
 | `duty-policy.js` | 非常時「聞き当番」段3aの純粋送信方針（emergency モード限定、有効グループ参加者の dedupe、未送信/順位変化/窓変化の送信要否）。入力は plain object。送信・保存・タイマー・ネットワーク・DOM は持たず、index.html からは未接続 | なし（純粋方針核） |
-| `duty-roster.js` | 非常時「聞き当番」の純粋決定核（10分窓・電池ランク・決定的当番）。`batteryRank` は duty-presence から使われ、`decideDuty` の実行側は次段 | なし（純粋決定核） |
+| `duty-roster.js` | 非常時「聞き当番」の純粋決定核（10分窓・電池ランク・決定的当番）。`batteryRank` は duty-presence、`decideDuty` は duty-settings の読み取り専用表示から使われ、送信/起床の実行側は次段 | なし（純粋決定核） |
 | `duty-schedule.js` | 非常時「聞き当番」の純粋窓計画核（`planDutyWindow` / `nextDutyWindow`：窓終了・次回確認時刻と、名簿不変前提の次回当番窓）。タイマー・保存・ネットワーク・時計取得を持たず、実行配線は次段 | なし（純粋計画核） |
 | `duty-session.js` | 非常時「聞き当番」段3aの薄い送信呼び出し層。方針出力の send:true ごとに段2b mailbox-wire primitive を呼び、失敗を相手ごとに握る。タイマー・変化検知・保存・設定読込は持たず、index.html からは未接続 | なし（段3a呼び出し層） |
+| `duty-settings.js` | 非常時「聞き当番」段3bの設定パネル節。`_settings.dutyGroups` の端末ローカル保持、グループ一覧トグル、現在当番の読み取り専用表示を行い、決定は `buildDutyRoster` + `decideDuty` に委譲する。タイマー・送信・ネットワークは持たない | なし（index.html から dynamic import） |
 | `duty-wire.js` | 非常時「聞き当番」ランク広告 `{r,w,t}` の純粋な符号化/復号・鮮度判定・名簿組立。duty-presence から使われる | なし（duty-presence から import） |
 | `emoji-picker.js` | 絵文字ピッカー（カテゴリ、最近使用、検索） | `__breezeEmojiPicker` |
 | `file-transfer.js` | ファイル送受信（タイムドバイナリマニフェスト） | `__breezeFiles` |

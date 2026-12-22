@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Ipaambit kini nga server",
   "relayShareTitle": "Ipaambit ang imong server",
   "relayShareNote": "Ihatag kini nga hugpong sa koneksyon (o ang QR code) sa usa ka tawo nga imong gitabangan. Kung idugang nila kini isip ilang server, makaabot sila kanimo pinaagi niini. Naglangkob lamang kini sa adres sa server ug sa publikong yawe niini — walay password ug walay billing pass.",
-  "helpSetShareRelay": "Nagpakita sa hugpong sa koneksyon niini nga server ug QR code aron imong mahatag sa usa ka tawo nga imong gitabangan; idugang nila kini isip ilang kaugalingong server sa ilang device. Ang hugpong nagdala lamang sa adres ug publikong yawe, ug dili gayod kini ibutang sulod sa mga link sa imbitasyon."
+  "helpSetShareRelay": "Nagpakita sa hugpong sa koneksyon niini nga server ug QR code aron imong mahatag sa usa ka tawo nga imong gitabangan; idugang nila kini isip ilang kaugalingong server sa ilang device. Ang hugpong nagdala lamang sa adres ug publikong yawe, ug dili gayod kini ibutang sulod sa mga link sa imbitasyon.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

@@ -1338,5 +1338,14 @@
   "relayShareBtn": "ਇਸ ਸਰਵਰ ਨੂੰ ਸਾਂਝਾ ਕਰੋ",
   "relayShareTitle": "ਆਪਣਾ ਸਰਵਰ ਸਾਂਝਾ ਕਰੋ",
   "relayShareNote": "ਇਹ ਕਨੈਕਸ਼ਨ ਸਤਰ (ਜਾਂ QR ਕੋਡ) ਕਿਸੇ ਅਜਿਹੇ ਵਿਅਕਤੀ ਨੂੰ ਦਿਓ ਜਿਸ ਦੀ ਤੁਸੀਂ ਮਦਦ ਕਰ ਰਹੇ ਹੋ। ਜਦੋਂ ਉਹ ਇਸ ਨੂੰ ਆਪਣੇ ਸਰਵਰ ਵਜੋਂ ਜੋੜੇਗਾ, ਤਾਂ ਉਹ ਇਸ ਰਾਹੀਂ ਤੁਹਾਡੇ ਤੱਕ ਪਹੁੰਚ ਸਕੇਗਾ। ਇਸ ਵਿੱਚ ਸਿਰਫ਼ ਸਰਵਰ ਦਾ ਪਤਾ ਅਤੇ ਇਸ ਦੀ ਜਨਤਕ ਕੁੰਜੀ ਹੈ — ਕੋਈ ਪਾਸਵਰਡ ਨਹੀਂ ਅਤੇ ਕੋਈ ਬਿਲਿੰਗ ਪਾਸ ਨਹੀਂ।",
-  "helpSetShareRelay": "ਇਸ ਸਰਵਰ ਦੀ ਕਨੈਕਸ਼ਨ ਸਤਰ ਅਤੇ QR ਕੋਡ ਦਿਖਾਉਂਦਾ ਹੈ ਤਾਂ ਜੋ ਤੁਸੀਂ ਉਹ ਕਿਸੇ ਅਜਿਹੇ ਵਿਅਕਤੀ ਨੂੰ ਦੇ ਸਕੋ ਜਿਸ ਦੀ ਤੁਸੀਂ ਮਦਦ ਕਰ ਰਹੇ ਹੋ; ਉਹ ਇਸ ਨੂੰ ਆਪਣੇ ਡਿਵਾਈਸ ਤੇ ਆਪਣੇ ਸਰਵਰ ਵਜੋਂ ਜੋੜਦਾ ਹੈ। ਸਤਰ ਵਿੱਚ ਸਿਰਫ਼ ਪਤਾ ਅਤੇ ਜਨਤਕ ਕੁੰਜੀ ਹੁੰਦੀ ਹੈ, ਅਤੇ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਸੱਦਾ ਲਿੰਕਾਂ ਦੇ ਅੰਦਰ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ।"
+  "helpSetShareRelay": "ਇਸ ਸਰਵਰ ਦੀ ਕਨੈਕਸ਼ਨ ਸਤਰ ਅਤੇ QR ਕੋਡ ਦਿਖਾਉਂਦਾ ਹੈ ਤਾਂ ਜੋ ਤੁਸੀਂ ਉਹ ਕਿਸੇ ਅਜਿਹੇ ਵਿਅਕਤੀ ਨੂੰ ਦੇ ਸਕੋ ਜਿਸ ਦੀ ਤੁਸੀਂ ਮਦਦ ਕਰ ਰਹੇ ਹੋ; ਉਹ ਇਸ ਨੂੰ ਆਪਣੇ ਡਿਵਾਈਸ ਤੇ ਆਪਣੇ ਸਰਵਰ ਵਜੋਂ ਜੋੜਦਾ ਹੈ। ਸਤਰ ਵਿੱਚ ਸਿਰਫ਼ ਪਤਾ ਅਤੇ ਜਨਤਕ ਕੁੰਜੀ ਹੁੰਦੀ ਹੈ, ਅਤੇ ਇਸ ਨੂੰ ਕਦੇ ਵੀ ਸੱਦਾ ਲਿੰਕਾਂ ਦੇ ਅੰਦਰ ਨਹੀਂ ਰੱਖਿਆ ਜਾਂਦਾ।",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

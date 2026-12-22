@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Kaʻana like i kēia kikowaena",
   "relayShareTitle": "Kaʻana like i kāu kikowaena",
   "relayShareNote": "Hāʻawi i kēia kaula hoʻohui (a i ʻole ke code QR) i kekahi āu e kōkua nei. Ke hoʻohui lākou iā ia ma ke ʻano he kikowaena na lākou, hiki iā lākou ke kipa iā ʻoe ma o ia. Aia wale nō ka helu wahi o ke kikowaena a me kona kī lehulehu — ʻaʻohe ʻōlelo huna a ʻaʻohe pass bila.",
-  "helpSetShareRelay": "Hōʻike i ke kaula hoʻohui o kēia kikowaena a me ke code QR i hiki iā ʻoe ke hāʻawi iā lāua i kekahi āu e kōkua nei; hoʻohui lākou iā ia ma ke ʻano he kikowaena na lākou ma kā lākou hāmeʻa. Aia wale nō ka helu wahi a me ke kī lehulehu i loko o ke kaula, a ʻaʻole loa e hoʻokomo ʻia i loko o nā loulou kono."
+  "helpSetShareRelay": "Hōʻike i ke kaula hoʻohui o kēia kikowaena a me ke code QR i hiki iā ʻoe ke hāʻawi iā lāua i kekahi āu e kōkua nei; hoʻohui lākou iā ia ma ke ʻano he kikowaena na lākou ma kā lākou hāmeʻa. Aia wale nō ka helu wahi a me ke kī lehulehu i loko o ke kaula, a ʻaʻole loa e hoʻokomo ʻia i loko o nā loulou kono.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

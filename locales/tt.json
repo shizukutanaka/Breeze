@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Бу серверны уртаклашыгыз",
   "relayShareTitle": "Серверыгызны уртаклашыгыз",
   "relayShareNote": "Бу тоташу юлын (яки QR кодны) ярдәм иткән кешегезгә бирегез. Ул аны үз серверы итеп өстәгәч, аның аша сезгә мөрәҗәгать итә алачак. Анда сервер адресы һәм аның ачык ачкычы гына бар — пароль дә, түләү пропускы да юк.",
-  "helpSetShareRelay": "Ярдәм иткән кешегезгә бирү өчен бу серверның тоташу юлын һәм QR кодын күрсәтә; ул аны үз җайланмасында үз серверы итеп өсти. Юлда адрес һәм ачык ачкыч кына була, һәм ул беркайчан да чакыру сылтамалары эченә куелмый."
+  "helpSetShareRelay": "Ярдәм иткән кешегезгә бирү өчен бу серверның тоташу юлын һәм QR кодын күрсәтә; ул аны үз җайланмасында үз серверы итеп өсти. Юлда адрес һәм ачык ачкыч кына була, һәм ул беркайчан да чакыру сылтамалары эченә куелмый.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

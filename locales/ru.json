@@ -1352,5 +1352,14 @@
   "relayShareBtn": "Поделиться этим сервером",
   "relayShareTitle": "Поделитесь своим сервером",
   "relayShareNote": "Дайте эту строку подключения (или QR-код) человеку, которому вы помогаете. Когда он добавит её как свой сервер, он сможет связываться с вами через него. Она содержит только адрес сервера и его открытый ключ — без пароля и пропуска оплаты.",
-  "helpSetShareRelay": "Показывает строку подключения этого сервера и QR-код, чтобы вы могли передать их человеку, которому помогаете; он добавляет его как свой сервер на своём устройстве. Строка содержит только адрес и открытый ключ и никогда не помещается в ссылки-приглашения."
+  "helpSetShareRelay": "Показывает строку подключения этого сервера и QR-код, чтобы вы могли передать их человеку, которому помогаете; он добавляет его как свой сервер на своём устройстве. Строка содержит только адрес и открытый ключ и никогда не помещается в ссылки-приглашения.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

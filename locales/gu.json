@@ -1338,5 +1338,14 @@
   "relayShareBtn": "આ સર્વર શેર કરો",
   "relayShareTitle": "તમારું સર્વર શેર કરો",
   "relayShareNote": "તમે જેને મદદ કરી રહ્યા છો તેને આ કનેક્શન સ્ટ્રિંગ (અથવા QR કોડ) આપો. જ્યારે તેઓ તેને તેમના સર્વર તરીકે ઉમેરશે, ત્યારે તેઓ તેના મારફતે તમારા સુધી પહોંચી શકશે. તેમાં ફક્ત સર્વરનું સરનામું અને તેની જાહેર ચાવી છે — કોઈ પાસવર્ડ કે બિલિંગ પાસ નથી.",
-  "helpSetShareRelay": "તમે જેને મદદ કરી રહ્યા છો તેને આપવા માટે આ સર્વરની કનેક્શન સ્ટ્રિંગ અને QR કોડ બતાવે છે; તેઓ તેને તેમના ઉપકરણ પર તેમના પોતાના સર્વર તરીકે ઉમેરે છે. સ્ટ્રિંગમાં ફક્ત સરનામું અને જાહેર ચાવી હોય છે, અને તેને ક્યારેય આમંત્રણ લિંક્સમાં મૂકવામાં આવતી નથી."
+  "helpSetShareRelay": "તમે જેને મદદ કરી રહ્યા છો તેને આપવા માટે આ સર્વરની કનેક્શન સ્ટ્રિંગ અને QR કોડ બતાવે છે; તેઓ તેને તેમના ઉપકરણ પર તેમના પોતાના સર્વર તરીકે ઉમેરે છે. સ્ટ્રિંગમાં ફક્ત સરનામું અને જાહેર ચાવી હોય છે, અને તેને ક્યારેય આમંત્રણ લિંક્સમાં મૂકવામાં આવતી નથી.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

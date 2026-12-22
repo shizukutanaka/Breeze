@@ -1338,5 +1338,14 @@
   "relayShareBtn": "यो सर्भर साझा गर्नुहोस्",
   "relayShareTitle": "आफ्नो सर्भर साझा गर्नुहोस्",
   "relayShareNote": "यो जडान स्ट्रिङ (वा QR कोड) तपाईंले मद्दत गरिरहनुभएको व्यक्तिलाई दिनुहोस्। जब उनीहरूले यसलाई आफ्नो सर्भरको रूपमा थप्छन्, उनीहरू यस मार्फत तपाईंसम्म पुग्न सक्छन्। यसमा सर्भरको ठेगाना र यसको सार्वजनिक कुञ्जी मात्र छ — पासवर्ड छैन र बिलिङ पास छैन।",
-  "helpSetShareRelay": "तपाईंले मद्दत गरिरहनुभएको व्यक्तिलाई दिनको लागि यो सर्भरको जडान स्ट्रिङ र QR कोड देखाउँछ; उनीहरूले यसलाई आफ्नो उपकरणमा आफ्नो सर्भरको रूपमा थप्छन्। स्ट्रिङमा ठेगाना र सार्वजनिक कुञ्जी मात्र हुन्छ, र यसलाई कहिल्यै निमन्त्रणा लिङ्कहरू भित्र राखिँदैन।"
+  "helpSetShareRelay": "तपाईंले मद्दत गरिरहनुभएको व्यक्तिलाई दिनको लागि यो सर्भरको जडान स्ट्रिङ र QR कोड देखाउँछ; उनीहरूले यसलाई आफ्नो उपकरणमा आफ्नो सर्भरको रूपमा थप्छन्। स्ट्रिङमा ठेगाना र सार्वजनिक कुञ्जी मात्र हुन्छ, र यसलाई कहिल्यै निमन्त्रणा लिङ्कहरू भित्र राखिँदैन।",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

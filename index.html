@@ -2477,7 +2477,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     toastRecoveryKitFailed: 'Could not open the recovery kit — the phrase or passphrase does not match it.',
     toastRecoveryInvalidKit: 'That file is not a recovery kit.',
     toastRecoveryUnavailable: 'Recovery phrases are not available right now — reload and try again.',
-    recoveryEnvelopeSection: 'Recovery envelope', recoveryEnvelopeSettingsDesc: 'Split the recovery secret behind this account recovery phrase into written fragments. Issuing them requires re-entering the recovery phrase and passphrase; nothing is stored or sent.', recoveryEnvelopeIssueAction: 'Issue an envelope', recoveryEnvelopeRestoreEntry: 'Restore from fragments', recoveryEnvelopeTitle: 'Recovery envelope', recoveryEnvelopeIssueTitle: 'Issue a recovery envelope', recoveryEnvelopeOwnerDesc: 'Enter the current recovery phrase and passphrase exactly. They are checked by re-deriving the public key and are not stored.', recoveryEnvelopeKLabel: 'Fragments required (k)', recoveryEnvelopeNLabel: 'Total fragments (n)', recoveryEnvelopeCreate: 'Create fragments', recoveryEnvelopeWorking: 'Checking…', recoveryEnvelopeResultTitle: 'Write down the fragments', recoveryEnvelopeResultDesc: 'Write each fragment down separately. Any {0} of {1} can reproduce the phrase. If you use a recovery passphrase, it is not inside the fragments and is still needed. Keep the fragments separate; nothing has been saved or sent.', recoveryEnvelopeFragmentLabel: 'Fragment {0} of {1}', recoveryEnvelopeRestoreTitle: 'Restore from fragments', recoveryEnvelopeRestoreDesc: 'Enter one fragment per line. Fragment transcription checks only catch copying mistakes; the recovery commitment in the fragments is what authorizes reconstruction.', recoveryEnvelopeInputLabel: 'Fragment texts', recoveryEnvelopeRestoreAction: 'Reproduce phrase', recoveryEnvelopeRestoredTitle: 'Recovery phrase reproduced', recoveryEnvelopeRestoredDesc: 'This is the recovery phrase reconstructed from the fragments. Verify it before use; no account on this device was changed.', recoveryEnvelopeNoIdentity: 'This device has no account that can issue a recovery envelope.', recoveryEnvelopeLegacy: 'This account uses an older random key or another recovery mode, so a recovery envelope cannot be issued for it. No envelope was created.', recoveryEnvelopeMismatch: 'That phrase and passphrase do not reproduce the public key of this account. No envelope was created.', recoveryEnvelopeBadParams: 'Choose whole numbers from 2 to 255, with required fragments no greater than total fragments.', recoveryEnvelopeNeedMore: 'Not enough fragments were provided to reconstruct the recovery phrase. Enter at least the required number shown when the envelope was created.', recoveryEnvelopeBadFragment: 'One or more fragments are malformed, disagree with each other, or fail their recovery commitment. Nothing was reconstructed.', recoveryEnvelopeFailed: 'The recovery envelope operation failed. Nothing was changed.', recoveryEnvelopeUnavailable: 'The recovery envelope screen could not be loaded — reload and try again.',
+    recoveryEnvelopeSection: 'Recovery envelope', recoveryEnvelopeSettingsDesc: 'Split the recovery secret behind this account recovery phrase into written fragments. Issuing them requires re-entering the recovery phrase and passphrase; nothing is stored or sent.', recoveryEnvelopeIssueAction: 'Issue an envelope', recoveryEnvelopeRestoreEntry: 'Restore from fragments', recoveryEnvelopeTitle: 'Recovery envelope', recoveryEnvelopeIssueTitle: 'Issue a recovery envelope', recoveryEnvelopeOwnerDesc: 'Enter the current recovery phrase and passphrase exactly. They are checked by re-deriving the public key and are not stored.', recoveryEnvelopeKLabel: 'Fragments required (k)', recoveryEnvelopeNLabel: 'Total fragments (n)', recoveryEnvelopeCreate: 'Create fragments', recoveryEnvelopeWorking: 'Checking…', recoveryEnvelopeResultTitle: 'Write down the fragments', recoveryEnvelopeResultDesc: 'Write each fragment down separately. Any {0} of {1} can reproduce the phrase. If you use a recovery passphrase, it is not inside the fragments and is still needed. Keep the fragments separate; nothing has been saved or sent.', recoveryEnvelopeFragmentLabel: 'Fragment {0} of {1}', recoveryEnvelopeRestoreTitle: 'Restore from fragments', recoveryEnvelopeRestoreDesc: 'Enter one fragment per line. Fragment transcription checks only catch copying mistakes; the recovery commitment in the fragments is what authorizes reconstruction.', recoveryEnvelopeInputLabel: 'Fragment texts', recoveryEnvelopeRestoreAction: 'Reproduce phrase', recoveryEnvelopeRestoredTitle: 'Recovery phrase reproduced', recoveryEnvelopeRestoredDesc: 'This is the recovery phrase reconstructed from the fragments. Verify it before use; no account on this device was changed.', recoveryEnvelopeNoIdentity: 'This device has no account that can issue a recovery envelope.', recoveryEnvelopeLegacy: 'This account uses an older random key or another recovery mode, so a recovery envelope cannot be issued for it. No envelope was created.', recoveryEnvelopeMismatch: 'That phrase and passphrase do not reproduce the public key of this account. No envelope was created.', recoveryEnvelopeBadParams: 'Choose whole numbers from 2 to 255, with required fragments no greater than total fragments.', recoveryEnvelopeNeedMore: 'Not enough fragments were provided to reconstruct the recovery phrase. Enter at least the required number shown when the envelope was created.', recoveryEnvelopeBadFragment: 'One or more fragments are malformed, disagree with each other, or fail their recovery commitment. Nothing was reconstructed.', recoveryEnvelopeFailed: 'The recovery envelope operation failed. Nothing was changed.', recoveryEnvelopeUnavailable: 'The recovery envelope screen could not be loaded — reload and try again.', dutySection: 'Listening duty', dutySettingsDesc: 'Choose which group conversations use listening duty. This choice is not sent to other participants.', dutyLoading: 'Loading listening-duty settings…', dutyUnavailable: 'Listening-duty settings could not be loaded — reload and try again.', dutyNoGroups: 'No group conversations yet.', dutyCurrent: 'Current duty: {0}', dutyUnknown: 'unknown', dutyYou: 'you', dutyMemberUnknown: 'unnamed participant',
     toastRecoveryKitCreated: 'Recovery kit downloaded. It opens only with your recovery phrase and passphrase — keep them together.',
     toastRecoveryHasIdentity: 'This device already has an identity — phrase restore is only for a fresh start.',
     toastRecoveryMismatch: 'That phrase and passphrase do not belong to this Breeze ID — nothing was restored.',
@@ -2817,7 +2817,7 @@ mrTitle: "Requests", mrIntro: "Messages from people outside your contacts stay h
     mockSeedG1: 'Welcome to the sample group.',
     mockSeedG2: 'This helps show what group conversations look like.',
   },
-  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする', checkinTitle: '安否確認', checkinSafe: '無事です', checkinHelp: '助けが必要です', checkinSheetText: '全連絡先へ今の状態を一斉送信します。位置情報は付きません。', checkinAck: '確認した', checkinAckSafe: 'よかった、無事で何よりです ✅', checkinAckHelp: '気づきました。こちらにいます — 何が必要ですか？', checkinFallbackSafe: '✅ 無事です（安否確認）', checkinFallbackHelp: '🆘 助けが必要です（安否確認）', checkinSent: '{0} 件の連絡先へ送信しました', checkinCooldown: '間隔が短すぎます。次の送信は {0} 分後からできます', checkinNoContacts: '先に連絡先を追加してください', checkinSendFailed: '送信できませんでした' },
+  ja: { notifPrivacyLabel: "通知の内容", notifPrivacyGeneric: "内容を非表示（既定）", notifPrivacyName: "名前のみ", notifPrivacyPreview: "名前とプレビュー", notifPrivacyHelp: "通常の通知には名前やメッセージを表示しません。このブラウザーで表示を許可できます。保管庫のロック中とメッセージリクエストは常に内容を非表示にし、バックグラウンドのプッシュ通知も同様です。この選択は機密性のない平文の設定として保存されます。", notifGeneric: "新しいメッセージ", expiryOutgoing: "この端末の今後の送信だけに適用", expiryOff: "オフ", expiryDuration30: "30秒", expiryDuration300: "5分", expiryDuration3600: "1時間", expiryDuration86400: "24時間", expiryLegacy: "旧バージョンまたは対応不明の受信者・リンク端末があります。相手側での期限切れ削除は保証されません。", expiryFailed: "このチャットの送信タイマーを保存できませんでした。", expiryFileUnavailable: "現在のタイマーと接続では送信できません。小さいファイルにするか、対応する相手と接続してください。", expiryTransferring: "転送中：{0}", notifAskTitle: '通知をオンにしますか？', notifAskDesc: '新しいメッセージや着信が届いたとき、別のアプリを見ていてもお知らせできます。そのために会話の内容がこの端末の外へ出ることはありません。設定でいつでもオフにできます。', notifAskAllow: 'オンにする', dutySection: '聞き当番', dutySettingsDesc: '聞き当番を使うグループ会話を選びます。この選択は他の参加者には送信されません。', dutyLoading: '聞き当番の設定を読み込んでいます…', dutyUnavailable: '聞き当番の設定を読み込めませんでした。再読み込みしてもう一度試してください。', dutyNoGroups: 'グループ会話がまだありません。', dutyCurrent: 'いまの当番: {0}', dutyUnknown: '不明', dutyYou: 'あなた', dutyMemberUnknown: '名前のない参加者', checkinTitle: '安否確認', checkinSafe: '無事です', checkinHelp: '助けが必要です', checkinSheetText: '全連絡先へ今の状態を一斉送信します。位置情報は付きません。', checkinAck: '確認した', checkinAckSafe: 'よかった、無事で何よりです ✅', checkinAckHelp: '気づきました。こちらにいます — 何が必要ですか？', checkinFallbackSafe: '✅ 無事です（安否確認）', checkinFallbackHelp: '🆘 助けが必要です（安否確認）', checkinSent: '{0} 件の連絡先へ送信しました', checkinCooldown: '間隔が短すぎます。次の送信は {0} 分後からできます', checkinNoContacts: '先に連絡先を追加してください', checkinSendFailed: '送信できませんでした' },
   // Other ja strings and future locales live in locales/<lang>.json, fetched at boot and merged here; these three ship inline because the ask can precede that fetch. English remains the reference/fallback; locale files are validated by tools/i18n-check.mjs.
 };
 // Locales with a full translation file in locales/. Everything else falls back to English.
@@ -3316,14 +3316,8 @@ function _powerModeFromBattery() {
   else if (_powerState.charging && mode === 'saver') mode = 'normal';
   return mode;
 }
-function _effectivePowerMode() {
-  const m = (typeof _settings !== 'undefined' && _settings) ? _settings.powerMode : 'auto';
-  return (m === 'normal' || m === 'saver' || m === 'emergency') ? m : _powerModeFromBattery();
-}
-function _powerPollFloorMs() {
-  const m = _effectivePowerMode();
-  return m === 'emergency' ? 10 * MS.MIN : m === 'saver' ? MS.MIN : 0;
-}
+function _effectivePowerMode() { const m = (typeof _settings !== 'undefined' && _settings) ? _settings.powerMode : 'auto'; return (m === 'normal' || m === 'saver' || m === 'emergency') ? m : _powerModeFromBattery(); }
+function _powerPollFloorMs() { const m = _effectivePowerMode(); return m === 'emergency' ? 10 * MS.MIN : m === 'saver' ? MS.MIN : 0; }
 function _powerWindowDelayMs(intervalMs, nowMs) { if (!(intervalMs > 0)) return intervalMs; const r = nowMs % intervalMs; return r === 0 ? intervalMs : intervalMs - r; }
 function _powerPresenceOff() { return _effectivePowerMode() !== 'normal'; }
 // Safety check-in: in the emergency tier the sidebar safety bar turns
@@ -5671,6 +5665,7 @@ async function initMessenger(dbName) {
     fanout: 2,               // stage-2 step 6: how many of a contact's home relays receive a copy of each message (1–3; 2 = one redundant copy)
     ktBlockOnTamper: false,  // D05: opt-in — refuse to start a session when the KT chain verdict is tampered or the pinned chain head vanished (default: warn only)
     powerMode: 'auto',       // power saving: auto (by battery) | normal | saver | emergency. Throttles LISTENING only — sending is never delayed. See _effectivePowerMode.
+    dutyGroups: [],          // listening duty: device-local enabled group ids. The list has no wire representation; rank advertisements decide participation.
     safetyCheckinLast: null, // safety check-in: last broadcast { kind, ts } — persists the anti-spam cooldown across reloads. Local-only; never sent anywhere.
     backupNudgeShown: false, // one-time card after the first contact is added, pointing at Settings → Backup. Once shown (or dismissed) it never comes back.
     autoBackup: true,        // automatic cloud backup after data changes (src/app/backup.js). On by default; runs only when a backup passphrase is armed for the session and the relay stores backups.
@@ -5699,17 +5694,17 @@ async function initMessenger(dbName) {
   }
   async function saveSettings() {
     try {
-      if (!db.objectStoreNames.contains('settings')) return;
-      await dbPut('settings', _settings, 'app');
+      if (!db.objectStoreNames.contains('settings')) return false;
+      if (!await dbPut('settings', _settings, 'app')) return false;
       if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); }
       // Sync to localStorage for backward compat
       localStorage.setItem('brz-notif-sound', _settings.sound ? '1' : '0');
       localStorage.setItem('brz-hide-rr', _settings.hideReadReceipts ? '1' : '0');
       localStorage.setItem('brz-hide-typing', _settings.hideTyping ? '1' : '0');
       localStorage.setItem('brz-autolock', _settings.autoLock ? '1' : '0');
-      if (_settings.wallpaper) localStorage.setItem('brz-wallpaper', _settings.wallpaper);
-      else localStorage.removeItem('brz-wallpaper');
-    } catch(e) { _dbg(e, 'save-settings'); }
+      if (_settings.wallpaper) localStorage.setItem('brz-wallpaper', _settings.wallpaper); else localStorage.removeItem('brz-wallpaper');
+      return true;
+    } catch(e) { _dbg(e, 'save-settings'); return false; }
   }
 
   // Focus banner: the mode must be visible while it holds, or a user who forgot they enabled
@@ -14296,7 +14291,12 @@ async function initMessenger(dbName) {
     meshRelayPolicyChanged: () => _meshRelay?.policyChanged(),
     meshRelayHeld: () => _meshRelay?.total() ?? 0,
   }) || null;
-  function _renderSettingsPanel(d) { _settingsView?.renderPanel(d); }
+  async function _mountDutySettings(d) {
+    const h = d?.querySelector?.('[data-duty-settings]'); if (!h || h.dataset.dutyMounted) return; h.dataset.dutyMounted = '1';
+    try { await (await import('./src/app/duty-settings.js')).mountDutySettings(h, { contacts: () => dbGetAll('contacts'), settings: () => _settings, saveSettings, duty: globalThis.__breezeDuty, selfId: () => myId, t, esc, safeSetHTML, dbg: _dbg }); }
+    catch (e) { _dbg(e, 'duty-settings'); safeSetHTML(h, '<div class="settings-note" data-duty-error>' + esc(t('dutyUnavailable')) + '</div>'); }
+  }
+  function _renderSettingsPanel(d) { _settingsView?.renderPanel(d); _mountDutySettings(d); }
   function openSettingsView() { _settingsView?.open(); }
   function closeSettingsView() { _settingsView?.close(); }
   _DOM.get('b-msg-settings')?.addEventListener('click', () => openSettingsView());

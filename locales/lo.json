@@ -1331,5 +1331,14 @@
   "relayShareBtn": "ແບ່ງປັນເຊີບເວີນີ້",
   "relayShareTitle": "ແບ່ງປັນເຊີບເວີຂອງທ່ານ",
   "relayShareNote": "ມອບສະຕຣິງເຊື່ອມຕໍ່ນີ້ (ຫຼື ລະຫັດ QR) ໃຫ້ຄົນທີ່ທ່ານກຳລັງຊ່ວຍ. ເມື່ອເຂົາເພີ່ມມັນເປັນເຊີບເວີຂອງເຂົາ, ເຂົາຈະຕິດຕໍ່ຫາທ່ານຜ່ານມັນໄດ້. ມັນມີພຽງທີ່ຢູ່ຂອງເຊີບເວີ ແລະ ກະແຈສາທາລະນະຂອງມັນເທົ່ານັ້ນ — ບໍ່ມີລະຫັດຜ່ານ ແລະ ບໍ່ມີບັດຜ່ານການຮຽກເກັບເງິນ.",
-  "helpSetShareRelay": "ສະແດງສະຕຣິງເຊື່ອມຕໍ່ຂອງເຊີບເວີນີ້ ແລະ ລະຫັດ QR ເພື່ອໃຫ້ທ່ານມອບໃຫ້ຄົນທີ່ທ່ານກຳລັງຊ່ວຍ; ເຂົາເພີ່ມມັນເປັນເຊີບເວີຂອງເຂົາໃນອຸປະກອນຂອງເຂົາ. ສະຕຣິງມີພຽງທີ່ຢູ່ ແລະ ກະແຈສາທາລະນະເທົ່ານັ້ນ ແລະ ບໍ່ເຄີຍຖືກໃສ່ໃນລິ້ງເຊີນເລີຍ."
+  "helpSetShareRelay": "ສະແດງສະຕຣິງເຊື່ອມຕໍ່ຂອງເຊີບເວີນີ້ ແລະ ລະຫັດ QR ເພື່ອໃຫ້ທ່ານມອບໃຫ້ຄົນທີ່ທ່ານກຳລັງຊ່ວຍ; ເຂົາເພີ່ມມັນເປັນເຊີບເວີຂອງເຂົາໃນອຸປະກອນຂອງເຂົາ. ສະຕຣິງມີພຽງທີ່ຢູ່ ແລະ ກະແຈສາທາລະນະເທົ່ານັ້ນ ແລະ ບໍ່ເຄີຍຖືກໃສ່ໃນລິ້ງເຊີນເລີຍ.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

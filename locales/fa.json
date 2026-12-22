@@ -1338,5 +1338,14 @@
   "relayShareBtn": "این سرور را به اشتراک بگذارید",
   "relayShareTitle": "سرور خود را به اشتراک بگذارید",
   "relayShareNote": "این رشته اتصال (یا کد QR) را به کسی که به او کمک می‌کنید بدهید. وقتی آن را به‌عنوان سرور خود اضافه کند، می‌تواند از طریق آن با شما در تماس باشد. فقط نشانی سرور و کلید عمومی آن را دارد — نه گذرواژه و نه گذرنامه صورتحساب.",
-  "helpSetShareRelay": "رشته اتصال این سرور و کد QR آن را نشان می‌دهد تا به کسی که کمک می‌کنید بدهید؛ او آن را در دستگاه خود به‌عنوان سرور خود اضافه می‌کند. رشته فقط نشانی و کلید عمومی را دارد و هرگز داخل پیوندهای دعوت قرار نمی‌گیرد."
+  "helpSetShareRelay": "رشته اتصال این سرور و کد QR آن را نشان می‌دهد تا به کسی که کمک می‌کنید بدهید؛ او آن را در دستگاه خود به‌عنوان سرور خود اضافه می‌کند. رشته فقط نشانی و کلید عمومی را دارد و هرگز داخل پیوندهای دعوت قرار نمی‌گیرد.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

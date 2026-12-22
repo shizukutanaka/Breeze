@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Szerver megosztása",
   "relayShareTitle": "Ossza meg a szerverét",
   "relayShareNote": "Adja át ezt a kapcsolati karakterláncot (vagy a QR-kódot) valakinek, akinek segít. Amikor hozzáadja a saját szervereként, azon keresztül elérheti Önt. Csak a szerver címét és nyilvános kulcsát tartalmazza — sem jelszót, sem számlázási belépőt.",
-  "helpSetShareRelay": "Megjeleníti ennek a szervernek a kapcsolati karakterláncát és QR-kódját, hogy átadhassa valakinek, akinek segít; ő hozzáadja saját szervereként az eszközén. A karakterlánc csak a címet és a nyilvános kulcsot tartalmazza, és soha nem kerül meghívólinkekbe."
+  "helpSetShareRelay": "Megjeleníti ennek a szervernek a kapcsolati karakterláncát és QR-kódját, hogy átadhassa valakinek, akinek segít; ő hozzáadja saját szervereként az eszközén. A karakterlánc csak a címet és a nyilvános kulcsot tartalmazza, és soha nem kerül meghívólinkekbe.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

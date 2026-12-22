@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Dësen Server deelen",
   "relayShareTitle": "Deelt Äre Server",
   "relayShareNote": "Gitt dësen Verbindungsstring (oder den QR-Code) un eng Persoun, där Dir hëlleft. Wann se en als hire Server bäifüügt, kann se Iech doduerch erreechen. E enthält nëmmen d'Serveradress a säin ëffentleche Schlëssel — kee Passwuert a kee Facturatiounspass.",
-  "helpSetShareRelay": "Weist den Verbindungsstring vun dësem Server an den QR-Code, fir datt Dir se un eng Persoun, där Dir hëlleft, iwwerginn kënnt; se füügt en als hire eegene Server op hirem Apparat bäi. De String enthält nëmmen d'Adress an den ëffentleche Schlëssel a gëtt ni an Invitatiounslinken gesat."
+  "helpSetShareRelay": "Weist den Verbindungsstring vun dësem Server an den QR-Code, fir datt Dir se un eng Persoun, där Dir hëlleft, iwwerginn kënnt; se füügt en als hire eegene Server op hirem Apparat bäi. De String enthält nëmmen d'Adress an den ëffentleche Schlëssel a gëtt ni an Invitatiounslinken gesat.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

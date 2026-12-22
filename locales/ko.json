@@ -1331,5 +1331,14 @@
   "relayShareBtn": "이 서버 공유하기",
   "relayShareTitle": "내 서버 공유하기",
   "relayShareNote": "돕고 있는 사람에게 이 연결 문자열(또는 QR 코드)을 건네세요. 상대가 자신의 서버로 추가하면 이 서버를 통해 연락할 수 있습니다. 서버 주소와 공개 키만 들어 있으며, 비밀번호나 결제 패스는 없습니다.",
-  "helpSetShareRelay": "돕고 있는 사람에게 건넬 수 있도록 이 서버의 연결 문자열과 QR 코드를 표시합니다. 상대는 자신의 기기에 자신의 서버로 추가합니다. 문자열에는 주소와 공개 키만 들어 있으며, 초대 링크 안에 넣는 일은 없습니다."
+  "helpSetShareRelay": "돕고 있는 사람에게 건넬 수 있도록 이 서버의 연결 문자열과 QR 코드를 표시합니다. 상대는 자신의 기기에 자신의 서버로 추가합니다. 문자열에는 주소와 공개 키만 들어 있으며, 초대 링크 안에 넣는 일은 없습니다.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

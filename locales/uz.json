@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Ushbu serverni ulashing",
   "relayShareTitle": "Serveringizni ulashing",
   "relayShareNote": "Ushbu ulanish qatorini (yoki QR kodni) yordam berayotgan odamingizga bering. U uni oʻz serveri sifatida qoʻshganda, u orqali siz bilan bogʻlana oladi. Unda faqat server manzili va uning ochiq kaliti bor — parol ham, toʻlov passi ham yoʻq.",
-  "helpSetShareRelay": "Yordam berayotgan odamingizga berishingiz uchun ushbu serverning ulanish qatori va QR kodini koʻrsatadi; u uni oʻz qurilmasida oʻz serveri sifatida qoʻshadi. Qatorda faqat manzil va ochiq kalit boʻladi va u hech qachon taklif havolalari ichiga qoʻyilmaydi."
+  "helpSetShareRelay": "Yordam berayotgan odamingizga berishingiz uchun ushbu serverning ulanish qatori va QR kodini koʻrsatadi; u uni oʻz qurilmasida oʻz serveri sifatida qoʻshadi. Qatorda faqat manzil va ochiq kalit boʻladi va u hech qachon taklif havolalari ichiga qoʻyilmaydi.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

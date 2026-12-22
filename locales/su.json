@@ -1331,5 +1331,14 @@
   "relayShareBtn": "Bagikeun server ieu",
   "relayShareTitle": "Bagikeun server anjeun",
   "relayShareNote": "Pasihkeun string sambungan ieu (atawa kode QR) ka batur anu keur anjeun tulungan. Nalika ditambahkeun minangka serverna, manehna bisa ngahubungi anjeun ngaliwatan eta. Eusina ngan alamat server jeung konci publikna — euweuh sandi jeung euweuh pas tagihan.",
-  "helpSetShareRelay": "Nembongkeun string sambungan server ieu jeung kode QR sangkan bisa dipasihkeun ka batur anu keur anjeun tulungan; manehna nambahkeun minangka serverna sorangan dina alatna. String eta ngan mawa alamat jeung konci publik, jeung tara diasupkeun kana tumbu ondangan."
+  "helpSetShareRelay": "Nembongkeun string sambungan server ieu jeung kode QR sangkan bisa dipasihkeun ka batur anu keur anjeun tulungan; manehna nambahkeun minangka serverna sorangan dina alatna. String eta ngan mawa alamat jeung konci publik, jeung tara diasupkeun kana tumbu ondangan.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

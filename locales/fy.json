@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Diel dizze server",
   "relayShareTitle": "Diel dyn server",
   "relayShareNote": "Jou dizze ferbiningsstring (of de QR-koade) oan ien dy'tsto helpst. As se it as har server tafoegje, kinne se dy der troch berikke. It befettet allinnich it serveradres en de iepenbiere kaai — gjin wachtwurd en gjin faktuerpas.",
-  "helpSetShareRelay": "Lit de ferbiningsstring fan dizze server en de QR-koade sjen, sadatsto se jaan kinst oan ien dy'tsto helpst; se foegje it as har eigen server op har apparaat ta. De string befettet allinnich it adres en de iepenbiere kaai en wurdt nea yn útnoegingslinks pleatst."
+  "helpSetShareRelay": "Lit de ferbiningsstring fan dizze server en de QR-koade sjen, sadatsto se jaan kinst oan ien dy'tsto helpst; se foegje it as har eigen server op har apparaat ta. De string befettet allinnich it adres en de iepenbiere kaai en wurdt nea yn útnoegingslinks pleatst.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

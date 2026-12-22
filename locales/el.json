@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Κοινή χρήση αυτού του διακομιστή",
   "relayShareTitle": "Κοινοποιήστε τον διακομιστή σας",
   "relayShareNote": "Δώστε αυτή τη συμβολοσειρά σύνδεσης (ή τον κωδικό QR) σε κάποιον που βοηθάτε. Όταν την προσθέσει ως δικό του διακομιστή, θα μπορεί να επικοινωνεί μαζί σας μέσω αυτού. Περιέχει μόνο τη διεύθυνση του διακομιστή και το δημόσιο κλειδί του — χωρίς κωδικό πρόσβασης και χωρίς πάσο χρέωσης.",
-  "helpSetShareRelay": "Εμφανίζει τη συμβολοσειρά σύνδεσης αυτού του διακομιστή και τον κωδικό QR για να τα παραδώσετε σε κάποιον που βοηθάτε· τα προσθέτει ως δικό του διακομιστή στη συσκευή του. Η συμβολοσειρά περιέχει μόνο τη διεύθυνση και το δημόσιο κλειδί και δεν τοποθετείται ποτέ μέσα σε συνδέσμους πρόσκλησης."
+  "helpSetShareRelay": "Εμφανίζει τη συμβολοσειρά σύνδεσης αυτού του διακομιστή και τον κωδικό QR για να τα παραδώσετε σε κάποιον που βοηθάτε· τα προσθέτει ως δικό του διακομιστή στη συσκευή του. Η συμβολοσειρά περιέχει μόνο τη διεύθυνση και το δημόσιο κλειδί και δεν τοποθετείται ποτέ μέσα σε συνδέσμους πρόσκλησης.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

@@ -1366,5 +1366,14 @@
   "relayShareBtn": "Rhannu'r gweinydd hwn",
   "relayShareTitle": "Rhannwch eich gweinydd",
   "relayShareNote": "Rhowch y llinyn cysylltu hwn (neu'r cod QR) i rywun rydych yn ei helpu. Pan fyddant yn ei ychwanegu fel eu gweinydd, gallant gyrraedd chi drwyddo. Mae'n cynnwys cyfeiriad y gweinydd a'i allwedd gyhoeddus yn unig — dim cyfrinair a dim tocyn bilio.",
-  "helpSetShareRelay": "Yn dangos llinyn cysylltu'r gweinydd hwn a'r cod QR fel y gallwch eu trosglwyddo i rywun rydych yn ei helpu; maent yn ei ychwanegu fel eu gweinydd eu hunain ar eu dyfais. Dim ond y cyfeiriad a'r allwedd gyhoeddus sydd yn y llinyn, ac ni chaiff ei roi y tu mewn i ddolenni gwahoddiad byth."
+  "helpSetShareRelay": "Yn dangos llinyn cysylltu'r gweinydd hwn a'r cod QR fel y gallwch eu trosglwyddo i rywun rydych yn ei helpu; maent yn ei ychwanegu fel eu gweinydd eu hunain ar eu dyfais. Dim ond y cyfeiriad a'r allwedd gyhoeddus sydd yn y llinyn, ac ni chaiff ei roi y tu mewn i ddolenni gwahoddiad byth.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

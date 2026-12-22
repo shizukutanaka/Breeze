@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Jaga seda serverit",
   "relayShareTitle": "Jagage oma serverit",
   "relayShareNote": "Andke see ühendusstring (või QR-kood) inimesele, keda aitate. Kui ta lisab selle oma serverina, saab ta teiega selle kaudu ühendust. See sisaldab ainult serveri aadressi ja selle avalikku võtit — ei parooli ega arvelduspääsu.",
-  "helpSetShareRelay": "Kuvab selle serveri ühendusstringi ja QR-koodi, et saaksite need anda inimesele, keda aitate; ta lisab selle oma seadmes oma serverina. String sisaldab ainult aadressi ja avalikku võtit ning seda ei panda kunagi kutsete linkide sisse."
+  "helpSetShareRelay": "Kuvab selle serveri ühendusstringi ja QR-koodi, et saaksite need anda inimesele, keda aitate; ta lisab selle oma seadmes oma serverina. String sisaldab ainult aadressi ja avalikku võtit ning seda ei panda kunagi kutsete linkide sisse.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

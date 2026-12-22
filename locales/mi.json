@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Tiri i tēnei tūmau",
   "relayShareTitle": "Tiri i tō tūmau",
   "relayShareNote": "Hoatu tēnei aho hono (te waehere QR rānei) ki tētahi e āwhina ana koe. Ina tāpiri rātou i a ia hei tūmau mā rātou, ka taea e rātou te toro atu ki a koe mā reira. Kei roto anake te wāhitau o te tūmau me tōna kī tūmatanui — kāore he kupuhipa, kāore he pāhi nama.",
-  "helpSetShareRelay": "Ka whakaatu i te aho hono o tēnei tūmau me te waehere QR kia hoatu e koe ki tētahi e āwhina ana koe; ka tāpiri rātou i a ia hei tūmau mā rātou i runga i tō rātou pūrere. Kei roto anake i te aho te wāhitau me te kī tūmatanui, ā, kāore rawa e whakaurua ki roto i ngā hononga pōhiri."
+  "helpSetShareRelay": "Ka whakaatu i te aho hono o tēnei tūmau me te waehere QR kia hoatu e koe ki tētahi e āwhina ana koe; ka tāpiri rātou i a ia hei tūmau mā rātou i runga i tō rātou pūrere. Kei roto anake i te aho te wāhitau me te kī tūmatanui, ā, kāore rawa e whakaurua ki roto i ngā hononga pōhiri.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

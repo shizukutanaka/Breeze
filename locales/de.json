@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Diesen Server teilen",
   "relayShareTitle": "Teilen Sie Ihren Server",
   "relayShareNote": "Geben Sie diese Verbindungszeichenfolge (oder den QR-Code) an eine Person, der Sie helfen. Wenn sie sie als ihren Server hinzufügt, kann sie Sie darüber erreichen. Sie enthält nur die Serveradresse und seinen öffentlichen Schlüssel — kein Passwort und keinen Abrechnungspass.",
-  "helpSetShareRelay": "Zeigt die Verbindungszeichenfolge dieses Servers und den QR-Code, damit Sie sie an eine Person weitergeben können, der Sie helfen; sie fügt ihn auf ihrem Gerät als eigenen Server hinzu. Die Zeichenfolge enthält nur Adresse und öffentlichen Schlüssel und wird niemals in Einladungslinks eingefügt."
+  "helpSetShareRelay": "Zeigt die Verbindungszeichenfolge dieses Servers und den QR-Code, damit Sie sie an eine Person weitergeben können, der Sie helfen; sie fügt ihn auf ihrem Gerät als eigenen Server hinzu. Die Zeichenfolge enthält nur Adresse und öffentlichen Schlüssel und wird niemals in Einladungslinks eingefügt.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

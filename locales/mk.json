@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Сподели го овој сервер",
   "relayShareTitle": "Споделете го вашиот сервер",
   "relayShareNote": "Дајте ја оваа низа за поврзување (или QR-кодот) на некој кому му помагате. Кога ќе ја додаде како свој сервер, ќе може да ве контактира преку него. Содржи само адреса на серверот и неговиот јавен клуч — без лозинка и без пропусница за наплата.",
-  "helpSetShareRelay": "Ја прикажува низата за поврзување на овој сервер и QR-кодот за да ги предадете на некој кому му помагате; тој го додава како свој сервер на својот уред. Низата содржи само адреса и јавен клуч и никогаш не се става во врски за покани."
+  "helpSetShareRelay": "Ја прикажува низата за поврзување на овој сервер и QR-кодот за да ги предадете на некој кому му помагате; тој го додава како свој сервер на својот уред. Низата содржи само адреса и јавен клуч и никогаш не се става во врски за покани.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }
