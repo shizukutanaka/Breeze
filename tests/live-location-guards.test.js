@@ -75,6 +75,7 @@ describe('deployed live location asynchronous boundaries', () => {
     const pending = deferred(), direct = vi.fn(), relaySend = vi.fn(); let active = true;
     const encrypt = vi.fn(() => pending.promise);
     const transport = load('_sendGroupTransport', {
+      _retryStore,
       _expiryModule: null, myId: 'alice', distributeSenderKey: async () => {},
       _groupLive: null, encryptGroupMsg: encrypt,
       _groupAuthor: { sign: async () => ({}) }, _dbg: vi.fn(), correctedNow: () => 1,

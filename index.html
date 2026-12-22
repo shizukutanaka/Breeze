@@ -1509,13 +1509,13 @@ import { CAPS_SAFETY as _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayloa
 window.__breezeSafety = { CAPS_SAFETY: _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload };
 import * as groupPolls from './src/app/group-polls.js'; window.__breezeGroupPolls = groupPolls;
 import { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX } from './src/app/group-file.js'; window.__breezeGroupFile = { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX };
-import { planLiveTargets, createGroupLive } from './src/app/group-live.js?mutations=1'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
+import { planLiveTargets, createGroupLive } from './src/app/group-live.js?cancel=2'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
 import { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields } from './src/app/group-author.js'; window.__breezeGroupAuthor = { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields };
 import { createBackupTools } from './src/app/backup.js';
 window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
-import { createContactList } from './src/app/contact-list.js?block=1'; window.__breezeContactList = { createContactList };
+import { createContactList } from './src/app/contact-list.js?cancel=2'; window.__breezeContactList = { createContactList };
 import { createDraftStore, watchDraft } from './src/app/drafts.js?autosave=1'; window.__breezeDrafts = { createDraftStore, watchDraft };
 import { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow } from './src/app/setup-flow.js'; window.__breezeSetupFlow = { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow };
 import * as expiryModule from './src/app/disappearing.js?quotes=1'; window.__breezeDisappearing = expiryModule;
@@ -1533,13 +1533,13 @@ window.__breezeContactCard = { createContactCardTools, parseContactCard, validat
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import * as outbox from './src/app/outbox.js?mutations=4'; window.__breezeOutbox = outbox;
-import { createRelayRetryStore } from './src/app/relay-retry.js?block=1';
+import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=2';
 window.__breezeRelayRetry = { createRelayRetryStore };
-import { createScheduledSend } from './src/app/scheduled-send.js';
+import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
 window.__breezeScheduledSend = { createScheduledSend };
 import { createP2pStats, classifyCandidateType, extractPairSample } from './src/app/p2p-stats.js';
 window.__breezeP2pStats = { createP2pStats, classifyCandidateType, extractPairSample };
-import { createMeshRelay, sanitizeRelayFlags } from './src/app/mesh-relay.js';
+import { createMeshRelay, sanitizeRelayFlags } from './src/app/mesh-relay.js?cancel=2';
 window.__breezeMeshRelay = { createMeshRelay, sanitizeRelayFlags };
 import { createRendezvous, attachManualPeer } from './src/app/rendezvous.js';
 window.__breezeRendezvous = { createRendezvous, attachManualPeer };
@@ -7060,7 +7060,8 @@ async function initMessenger(dbName) {
   // Shared group transport (stage 5 step 6): distribute the sender key, encrypt, try direct delivery with acks, then pool the owed relay deposits.
   // Cached poll/file modules still pass options in slot ten and expect a boolean.
   async function _sendGroupTransport(contact, wireText, ts, msgId, onEncrypted, expiry = {}, canSend, requireAck = false, _unused, { kind, redistribute = false, report = false } = {}) {
-    if (canSend && !canSend()) return false;
+    const current = _retryStore.guard(contact.id, canSend);
+    if (!current()) return false;
     if (_expiryModule?.expired(expiry, correctedNow())) return false;
     const targets = expiry.groupPending && new Set(expiry.groupPending);
     const members = (contact.members || []).filter(m => m.id !== myId && (!targets || targets.has(m.id)));
@@ -7076,7 +7077,7 @@ async function initMessenger(dbName) {
     let authorFields; try { authorFields = await _groupAuthor.sign(contact.id, groupCiphertext); } catch(e) { _dbg(e, 'group-sign'); return false; }
     if (kind && !authorFields?.authorSig) return false;
     if (onEncrypted) await onEncrypted(groupCiphertext, authorFields);
-    if (canSend && !canSend()) return false;
+    if (!current()) return false;
     const waits = new Map();
     const pending = new Set(members.map(m => m.id));
     const replyTo = expiry.replyTo && _expiryModule?.wireReply(expiry.replyTo, correctedNow(), t);
@@ -7102,8 +7103,9 @@ async function initMessenger(dbName) {
       else if (!requireAck || _isOffline || _skDist.has(contact.id + ':' + m.pubB64.slice(0, 12))) owed.push(m);
     }
     await _poolMap(owed, 8, async (m) => {
-      try { if (canSend && !canSend()) return; if (await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, replyTo, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, requireAck, canSend)) pending.delete(m.id); } catch(e) { _dbg(e); }
+      try { if (!current()) return; if (await relaySend(m.id, { to: m.id, from: myId, fromPub: myPubB64, fromName: myName, payload: groupCiphertext, ts, groupId: contact.id, groupName: contact.name, isGroupSK: true, replyTo, disappearAt: expiry.disappearAt, ...authorFields, ...(_isSecondaryDevice && _myAcctRoot ? { acctRoot: _myAcctRoot } : {}) }, m.pubB64, undefined, requireAck, canSend)) pending.delete(m.id); } catch(e) { _dbg(e); }
     });
+    if (!current()) return false;
     await _groupLive?.depositCopies(members, groupCiphertext, { ts, groupId: contact.id, groupName: contact.name, replyTo, disappearAt: expiry.disappearAt, ...authorFields }, canSend);
     if (!requireAck) return true;
     if (!report) return !pending.size;
@@ -7615,7 +7617,8 @@ async function initMessenger(dbName) {
 
   async function relaySend(to, payload, sealPub, contactHint, requireAck = false, canSend, mutation) {
     // Bind linked-device retries to the contact locally, never on the wire.
-    const recipient = contactHint?.id || to, current = _retryStore.guard(recipient, canSend, to);
+    const recipient = contactHint?.id || to, conversation = payload?.groupId || (payload?.selfSync && (payload.sfFor || mutation?.contactId));
+    const current = _retryStore.guard(recipient, conversation ? _retryStore.guard(conversation, canSend) : canSend, to);
     const retry = recipient === to ? {} : { recipientId: recipient };
     if (mutation?.editId) retry.edit = mutation;
     const enqueue = extra => current() && _queueRelaySend(to, payload, sealPub, { ...extra, ...retry });
@@ -8933,6 +8936,7 @@ async function initMessenger(dbName) {
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
     retryStore: _retryStore, broadcast: broadcastToTabs, refreshOutbox: _updateOutboxBadge,
+    cancelScheduled: (id, persist) => _scheduledMessages().cancelRecipient(id, persist),
     signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
     cancelFile: id => { if (activeContact?.id === id) { _locUI?.stopAll({ blocked: true }); _files?.clear(); _voiceInput?.cleanup(); } },
     discardDraft(id) {
@@ -8957,13 +8961,13 @@ async function initMessenger(dbName) {
     get IS_TOUCH() { return IS_TOUCH; }, get haptic() { return haptic; }, get dbPut() { return dbPut; }, get showToast() { return showToast; },
     get _dbg() { return _dbg; }, get CONFIG() { return CONFIG; }, get showContextMenu() { return showContextMenu; }, get showPrompt() { return showPrompt; },
     get setContactNickname() { return setContactNickname; }, get showContactInfo() { return showContactInfo; }, get showConfirm() { return showConfirm; }, get API() { return API; },
-    get myId() { return myId; }, get signMessage() { return signMessage; }, get postAPIRaw() { return postAPIRaw; }, get dbGetByIndex() { return dbGetByIndex; },
-    get db() { return db; }, get dbDel() { return dbDel; }, get auditLog() { return auditLog; }, dropPeerRelay: target => _meshRelay?.dropTarget(target),
+    get myId() { return myId; }, get signMessage() { return signMessage; }, get postAPIRaw() { return postAPIRaw; },
+    get db() { return db; }, get auditLog() { return auditLog; }, dropPeerRelay: target => _meshRelay?.dropTarget(target, false),
     get showSafetyNumber() { return showSafetyNumber; }, get _setContactHomeFlow() { return _setContactHomeFlow; }, get _outbox() { return _outbox; },
     get renderLabelFilter() { return renderLabelFilter; }, get _showAddContactPanel() { return _showAddContactPanel; }, get shareInvite() { return shareInvite; }, get _emptyState() { return _emptyState; },
     get _updateTitle() { return _updateTitle; }, get updateFaviconBadge() { return updateFaviconBadge; },
   });
-  if (_contactList) _tabChannel?.addEventListener('message', _contactList.onBlock, { signal: _ac.signal });
+  if (_contactList) _tabChannel?.addEventListener('message', _contactList.onContactChange, { signal: _ac.signal });
   async function renderContacts() { return _contactList?.renderContacts(); }
 
   function updateFaviconBadge(count) {
@@ -10328,8 +10332,8 @@ async function initMessenger(dbName) {
       identity: () => ({ id: myId, pub: myPubB64, name: myName, sigPub: _signingPubB64, secondary: _isSecondaryDevice }),
       signal: _ac.signal, MS, version: CONFIG.PROTOCOL_VERSION, now: Date.now,
       timestamp: () => { _lastSendTs = Math.max(correctedNow(), _lastSendTs + 1); return _lastSendTs; },
-      get: dbGet, put: dbPut, del: dbDel,
-      lock: fn => navigator.locks ? navigator.locks.request('breeze-scheduled:' + dbName, fn) : Promise.reject(new Error('scheduled lock unavailable')),
+      get: dbGet, put: dbPut, del: dbDel, get db() { return db; },
+      lock: (fn, cleanup) => navigator.locks ? navigator.locks.request('breeze-scheduled:' + dbName, fn) : cleanup ? fn() : Promise.reject(new Error('scheduled lock unavailable')),
       claim: () => { if (_isSending) return false; _isSending = true; return true; }, release: () => { _isSending = false; },
       permit: async c => !c.blocked && (!c.offlinePairing || c.offlinePairing.state === 'paired') && (!c.isGroup || !c.announceOnly || isGroupAdmin(c)) && await _contactVerify.permit(c),
       prepare: (c, text, ts) => _expiry.prepare(c, text, ts), expired: meta => _expiryModule.expired(meta, correctedNow()),
@@ -10360,8 +10364,7 @@ async function initMessenger(dbName) {
       showToast(t('toastAnnounceOnlySend'), 'error');
       return;
     }
-    // Claim this submission before verification yields to another input or chat switch.
-    // One-tap actions own their text, never the composer's draft or reply state.
+    // Claim before verification yields. One-tap actions never consume the composer's draft.
     const input = quick ? null : _DOM.get('msg-input');
     const draft = quick ? quick.text : input.value, text = draft.trim();
     if (!text) return;
@@ -10392,15 +10395,12 @@ async function initMessenger(dbName) {
     const permitted = await _contactVerify.permit(contact);
     if (canceled() || _ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
     if (!permitted) { restoreDraft(); showToast(t('cvBlocked'), 'error'); return; }
-    // Monotonic send timestamp: two sends in the same millisecond would otherwise share a
-    // wire ts AND (below) a msgId. The +1ms bump mirrors the Worker's inbox guarantee.
+    // Monotonic send timestamp keeps the wire timestamp and msgId unique.
     let ts = startedTs;
     if (ts <= _lastSendTs) ts = _lastSendTs + 1;
     _lastSendTs = ts;
-    // Match the receiver's message ID so edits, deletes and reactions reach the same record.
     const msgId = myId + ':' + ts;
 
-    // Build metadata
     const meta = { msgId };
     if (reply && !_ac.signal.aborted && reply.contactId === contact.id && reply.contactPub === contact.pubB64 && reply.accountPub === myPubB64 && !(reply.disappearAt <= correctedNow())) {
       meta.replyTo = { msgId: reply.msgId, disappearAt: reply.disappearAt };
@@ -10421,10 +10421,11 @@ async function initMessenger(dbName) {
 
     meta._animate = true;
     const msgRecord = { msgId, contactId: contact.id, text, mine: true, ts, ...meta };
-    // An interrupted send must still be retryable after a reload. Only the live bubble is pending.
+    const target = await dbGet('contacts', contact.id);
+    if (target === null && !canceled()) throw new Error('contact read failed');
+    if (canceled() || !target || target.blocked || target.kicked || target.pubB64 !== contact.pubB64) return;
     if (contact.isGroup) { msgRecord.failed = true; msgRecord.groupPending = (contact.members || []).filter(m => m.id !== myId).map(m => m.id); }
-    // Retry once after quota cleanup (dbPut triggers cleanupOldMessages on QuotaExceededError
-    // and resolves false; by the time we see false the cleanup is done and space is freed).
+    // Retry once after dbPut finishes quota cleanup.
     saved = await dbPut('messages', msgRecord, undefined, quick?.signal);
     if (!saved && !canceled() && !_ac.signal.aborted && !_vault.isBlocked()) saved = await dbPut('messages', msgRecord, undefined, quick?.signal);
     if (canceled() || _ac.signal.aborted || _vault.isBlocked()) return;
@@ -10439,18 +10440,14 @@ async function initMessenger(dbName) {
     haptic.send();
     contact.lastMsg = text.slice(0, 40);
     contact.lastMsgAt = ts; contact.lastDisappearAt = meta.disappearAt; contact.lastMsgRef = { id: msgId, ts };
-    // Read-modify-write against the STORED record: activeContact is a render-time snapshot,
-    // and writing it back verbatim erases fields the receive path persisted after the snapshot
-    // was taken (e.g. the TOFU-pinned sigPub — which the device-registry verification needs).
+    // Don't recreate a deleted contact or overwrite a newer signing pin from the receive path.
     const _storedC = await dbGet('contacts', contact.id).catch(() => null);
-    if (canceled() || _storedC?.blocked || (quick?.canSend && (!_storedC || _storedC.kicked || _storedC.pubB64 !== contact.pubB64))) return;
-    if (_storedC) {
-      if (!(_storedC.lastMsgAt > ts)) {
-        _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = ts; _storedC.lastDisappearAt = meta.disappearAt; _storedC.lastMsgRef = contact.lastMsgRef;
-      }
-      if (_storedC.sigPub && !contact.sigPub) contact.sigPub = _storedC.sigPub;
-      await dbPut('contacts', _storedC);
-    } else if (!contact.isGroup) await dbPut('contacts', contact);
+    if (canceled() || !_storedC || _storedC.blocked || _storedC.kicked || _storedC.pubB64 !== contact.pubB64) return;
+    if (!(_storedC.lastMsgAt > ts)) {
+      _storedC.lastMsg = contact.lastMsg; _storedC.lastMsgAt = ts; _storedC.lastDisappearAt = meta.disappearAt; _storedC.lastMsgRef = contact.lastMsgRef;
+    }
+    if (_storedC.sigPub && !contact.sigPub) contact.sigPub = _storedC.sigPub;
+    await dbPut('contacts', _storedC);
 
     if (canceled()) return;
     if (contact.isGroup) {
@@ -10459,6 +10456,7 @@ async function initMessenger(dbName) {
       // 1:1: v3 Double Ratchet + P2P + Sealed Sender
       const _frank = {};
       const encrypted = await encryptFor(wireText, contact.pubB64, _frank);
+      if (canceled()) return;
       if (!encrypted) { showToast(t('toastSendFail'), 'error'); _isSending = false; return; }
       // Record the commitment BEFORE the message can be reported. Fire-and-forget: a failed
       // record must never block or fail a send — it only means this message can't be reported.
@@ -10572,7 +10570,7 @@ async function initMessenger(dbName) {
     _groupTextFlights.add(msgId);
     try {
       let result;
-      const valid = () => sender === myId && !_expiryModule.expired(record, correctedNow());
+      const valid = _retryStore.guard(contactId, () => sender === myId && !_expiryModule.expired(record, correctedNow()));
       try {
         const group = retry ? await dbGet('contacts', contactId) : initial.group;
         const allowed = group?.isGroup && group.id === contactId && !group.blocked && !group.kicked &&
@@ -11113,7 +11111,7 @@ async function initMessenger(dbName) {
     setNoticeDay: (v) => { try { localStorage.setItem('brz-turn-quota-day', v); } catch {} },
     auditLog, showToast, t, dbg: _dbg,
   });
-  const _groupLive = globalThis.__breezeGroupLive?.createGroupLive({ devicesFor: _devicesFor, myOtherDevices: _myOtherDevices, relaySend, encryptFor, getSenderKey: getGroupSenderKey, poolMap: _poolMap, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, myRootPub: () => _myAcctRoot || myPubB64, acctRoot: () => (_isSecondaryDevice && _myAcctRoot) ? _myAcctRoot : undefined, groupRatchetV5: () => CONFIG.GROUP_RATCHET_V5, skRedistEvery: () => CONFIG.SK_REDIST_EVERY, authorFields: (gid, ct) => _groupAuthor.sign(gid, ct), authorCapability: gid => _groupAuthor?.capability(gid) });
+  const _groupLive = globalThis.__breezeGroupLive?.createGroupLive({ guard: _retryStore.guard, devicesFor: _devicesFor, myOtherDevices: _myOtherDevices, relaySend, encryptFor, getSenderKey: getGroupSenderKey, poolMap: _poolMap, dbg: _dbg, myId: () => myId, myPubB64: () => myPubB64, myName: () => myName, myRootPub: () => _myAcctRoot || myPubB64, acctRoot: () => (_isSecondaryDevice && _myAcctRoot) ? _myAcctRoot : undefined, groupRatchetV5: () => CONFIG.GROUP_RATCHET_V5, skRedistEvery: () => CONFIG.SK_REDIST_EVERY, authorFields: (gid, ct) => _groupAuthor.sign(gid, ct), authorCapability: gid => _groupAuthor?.capability(gid) });
   _locUI = globalThis.__breezeLocationUI?.createLocationShare({
     dbGet, dbPut, encryptFor, relaySend, showToast, t, esc, safeSetHTML, appendMsg,
     offerMesh: _offerPeerRelay,
@@ -13588,6 +13586,7 @@ async function initMessenger(dbName) {
   // safety caps posture. Untyped envelopes keep the stage-1 behaviour.
   async function _offerPeerRelay(contact, payload, ts, flags, canSend) {
     if (!_meshRelay || !payload) return false;
+    const current = _retryStore.guard(contact.id, canSend);
     const targetPeer = peers[contact.pubB64];
     if (targetPeer?.connected && targetPeer.dc?.readyState === 'open') return false;
     const cleanFlags = flags ? (globalThis.__breezeMeshRelay?.sanitizeRelayFlags(flags) || {}) : {};
@@ -13603,7 +13602,7 @@ async function initMessenger(dbName) {
     }
     let offered = 0; // Multi-hold (decision 2026-12-13 #1): up to 3 holders, still 1 hop — holders never re-forward.
     for (const [pubB64, p] of candidates) {
-      if (offered >= 3 || (canSend && !canSend())) break;
+      if (offered >= 3 || !current()) break;
       if (typed && !(caps?.[pubB64.slice(0, 12)] || []).includes(CAPS_MESH_TYPED)) continue;
       try {
         p.dc.send(JSON.stringify({ type: 'peer_relay_request', targetId: contact.id, payload, ts, ...(typed ? { flags: cleanFlags } : {}) }));
@@ -14674,17 +14673,15 @@ async function initMessenger(dbName) {
         return;
       }
       const sendAt = Date.now() + delayMs;
-      const contact = { ...activeContact }, sender = myPubB64;
-      // Store in IDB for persistence across reloads
+      const contact = { ...activeContact }, sender = myPubB64, current = _retryStore.guard(contact.id);
       const schedId = 'sched:' + uid();
-      // Cap total scheduled messages to prevent IDB quota exhaustion
       const schedCount = (await dbGetAll('identity')).filter(x => x.id?.startsWith('sched:')).length;
       if (schedCount >= 20) { showToast(t('toastScheduleMax'), 'error'); return; }
-      // Cap stored text to 64 KB — sendMessage() enforces this at send time, but the IDB
-      // write happens earlier and an unbound value bloats the identity store on startup load.
-      if (_ac.signal.aborted || sender !== myPubB64) return;
+      const stored = await dbGet('contacts', contact.id);
+      if (!current() || sender !== myPubB64 || !stored || stored.blocked || stored.kicked || stored.pubB64 !== contact.pubB64) return;
       const scheduled = { id: schedId, contactId: contact.id, recipient: contact.pubB64, sender, text: text.slice(0, 65536), sendAt };
       if (!await dbPut('identity', scheduled, schedId)) { showToast(t('toastSendFail'), 'error'); return; }
+      if (!current()) { if (!_ac.signal.aborted && sender === myPubB64) await dbDel('identity', schedId); return; }
       const timeStr = delayMs < MS.MIN ? Math.round(delayMs/MS.SEC) + 's' : delayMs < MS.HOUR ? Math.round(delayMs/MS.MIN) + 'm' : Math.round(delayMs/MS.HOUR) + 'h';
       showToast(t('toastScheduled', timeStr, text.slice(0, 30)), 'success');
       _scheduledMessages().arm(scheduled);

@@ -1,8 +1,10 @@
 export function createScheduledSend(D) {
   const identity = D.identity(), timers = new Map(), flights = new Map();
   let stopped = false;
+  // Only one attempt runs under the account's scheduled-send lock.
+  let running;
   const alive = () => !stopped && !D.signal.aborted && D.identity().pub === identity.pub;
-  const check = () => { if (!alive()) throw new Error('scheduled identity changed'); };
+  const check = () => { if (!alive() || running?.cancelled) throw new Error('scheduled send cancelled'); };
   async function step(promise) { const value = await promise; check(); return value; }
   async function save(job) {
     check();
@@ -10,8 +12,34 @@ export function createScheduledSend(D) {
   }
   function arm(job, delay = Math.max(0, job.sendAt - D.now())) {
     if (!alive()) return;
-    clearTimeout(timers.get(job.id));
-    timers.set(job.id, setTimeout(() => { timers.delete(job.id); run(job.id); }, delay));
+    clearTimeout(timers.get(job.id)?.timer);
+    const { id, contactId } = job;
+    timers.set(id, { contactId, timer: setTimeout(() => run(id), delay) });
+  }
+  function cancelRecipient(contactId, persist) {
+    for (const [id, entry] of timers) {
+      if (entry.contactId !== contactId) continue;
+      clearTimeout(entry.timer);
+      timers.delete(id);
+    }
+    for (const flight of flights.values()) if (flight.contactId === contactId) flight.cancelled = true;
+    if (!persist) return;
+    // An attempt in another tab may still be saving its prepared payload.
+    return D.lock(() => {
+      if (!alive()) return;
+      return new Promise((resolve, reject) => {
+        const tx = D.db.transaction('identity', 'readwrite');
+        const store = tx.objectStore('identity');
+        const jobs = store.getAll();
+        jobs.onsuccess = () => {
+          for (const job of jobs.result) {
+            if (job?.id?.startsWith('sched:') && job.contactId === contactId) store.delete(job.id);
+          }
+        };
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+      });
+    }, true);
   }
   async function prepare(job, contact) {
     const policy = await step(D.prepare(contact, job.text, job.ts));
@@ -57,12 +85,15 @@ export function createScheduledSend(D) {
     if (confirmed) D.status(job, 'deposited');
     return !!confirmed;
   }
-  async function attempt(id) {
+  async function attempt(flight) {
+    const { id } = flight;
+    running = flight;
     let claimed = false, job;
     try {
       check();
       job = await step(D.get('identity', id));
       if (!job) return null;
+      flight.contactId = job.contactId;
       if (job.sendAt > D.now()) return job.sendAt - D.now();
       if (job.sender && job.sender !== identity.pub) throw new Error('scheduled sender mismatch');
       if (!D.claim()) return D.MS.SEC;
@@ -107,7 +138,7 @@ export function createScheduledSend(D) {
       await step(D.del('identity', id));
       return null;
     } catch(e) {
-      if (alive()) {
+      if (alive() && !flight.cancelled) {
         D.log(e);
         if (!job?.attempts) D.failure();
         if (job) {
@@ -117,17 +148,19 @@ export function createScheduledSend(D) {
         return Math.min(D.MS.MIN, D.MS.SEC * 2 ** Math.min(job?.attempts || 0, 6));
       }
       return null;
-    } finally { if (claimed) D.release(); }
+    } finally { running = undefined; if (claimed) D.release(); }
   }
   function run(id) {
     if (!alive()) return Promise.resolve();
-    if (flights.has(id)) return flights.get(id);
-    clearTimeout(timers.get(id)); timers.delete(id);
-    const flight = Promise.resolve().then(() => D.lock(() => attempt(id)))
-      .then(delay => { if (delay !== null) arm({ id }, delay); })
-      .catch(e => { if (alive()) { D.log(e); D.failure(); arm({ id }, D.MS.MIN); } }).finally(() => flights.delete(id));
+    if (flights.has(id)) return flights.get(id).promise;
+    const entry = timers.get(id);
+    clearTimeout(entry?.timer); timers.delete(id);
+    const flight = { id, contactId: entry?.contactId };
+    flight.promise = Promise.resolve().then(() => D.lock(() => attempt(flight)))
+      .then(delay => { if (!flight.cancelled && delay !== null) arm(flight, delay); })
+      .catch(e => { if (alive() && !flight.cancelled) { D.log(e); D.failure(); arm(flight, D.MS.MIN); } }).finally(() => flights.delete(id));
     flights.set(id, flight);
-    return flight;
+    return flight.promise;
   }
-  return { arm, run, stop() { stopped = true; for (const timer of timers.values()) clearTimeout(timer); timers.clear(); } };
+  return { arm, run, cancelRecipient, stop() { stopped = true; for (const { timer } of timers.values()) clearTimeout(timer); timers.clear(); } };
 }

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, openAddContact, readMessages } from './helpers.mjs';
+import { createIdentity, openAddContact, readMessages, readOutbox, readSetting } from './helpers.mjs';
 
 async function add(page, pub, name) {
   await openAddContact(page);
@@ -16,6 +16,68 @@ const schedules = page => page.evaluate(() => new Promise((resolve, reject) => {
     tx.onerror = () => reject(tx.error);
   };
 }));
+
+test('deleting a contact in another tab cancels pending and scheduled sends across reload and re-add', async ({ browser }) => {
+  test.setTimeout(60000);
+  const contexts = await Promise.all([224, 225].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  })));
+  try {
+    const [alice, bob] = await Promise.all(contexts.map(c => c.newPage()));
+    const ap = await createIdentity(alice, 'Alice'), bp = await createIdentity(bob, 'Bob');
+    for (const ctx of contexts) await ctx.route('**/api/signal', r => r.fulfill({ json: { messages: [] } }));
+    await add(alice, bp, 'Bob'); await add(bob, ap, 'Alice');
+    await row(alice, 'Bob').click(); await row(bob, 'Alice').click();
+    let offline = true;
+    const deposits = [];
+    await contexts[0].route('**/api/sealed/send', route => {
+      if (offline) return route.fulfill({ status: 503, json: {} });
+      deposits.push(route.request().postDataJSON().envelope);
+      return route.continue();
+    });
+    const send = async text => {
+      await alice.locator('#msg-input').fill(text);
+      await alice.locator('#b-msg-send').click();
+    };
+    await send('private outbox');
+    await expect.poll(async () => !!(await readOutbox(alice))[bp]?.[0]?.wire).toBe(true);
+    await send('/schedule 1s private schedule');
+    const retries = async () => await readSetting(alice, 'retryQueue') || [];
+    await expect.poll(async () => (await schedules(alice))[0]?.attempts, { timeout: 10000 }).toBeGreaterThan(0);
+    const [job] = await schedules(alice);
+    const stale = (await retries()).find(item => item.payload.ts === job.ts)?.wire;
+    expect(stale).toBeTruthy();
+    const other = await contexts[0].newPage();
+    await other.goto(alice.url());
+    await send('/schedule 6s private future');
+    await expect.poll(async () => (await schedules(alice)).length).toBe(2);
+    await alice.locator('#msg-input').fill('private draft');
+    await row(other, 'Bob').click({ button: 'right' });
+    await other.locator('.ctx-menu .ctx-item', { hasText: /^Delete$/ }).click();
+    await other.locator('dialog[aria-labelledby] [value="ok"]').click();
+    await expect(row(other, 'Bob')).toHaveCount(0);
+    await expect(row(alice, 'Bob')).toHaveCount(0);
+    await expect(alice.locator('#msg-input-bar')).toBeHidden();
+    await expect(alice.locator('#msg-input')).toHaveValue('');
+    await expect(alice.locator('#outbox-badge')).not.toHaveClass(/active/);
+    expect(await schedules(alice)).toEqual([]);
+    expect(await retries()).toEqual([]);
+    expect((await readOutbox(alice))[bp] || []).toEqual([]);
+    await other.close();
+    await alice.reload();
+    await expect(alice.locator('#msg-main')).toBeVisible();
+    await add(alice, bp, 'Bob');
+    await row(alice, 'Bob').click();
+    offline = false;
+    await send('/schedule 7s new message');
+    await expect(bob.locator('#msg-messages')).toContainText('new message', { timeout: 25000 });
+    expect(deposits).not.toContain(stale);
+    await expect(bob.locator('#msg-messages')).not.toContainText('private');
+    expect(await schedules(alice)).toEqual([]);
+    expect(await retries()).toEqual([]);
+    expect((await readOutbox(alice))[bp] || []).toEqual([]);
+  } finally { for (const context of contexts) await context.close(); }
+});
 
 test('busy schedules keep their recipient and draft intact; cached retries survive reload without duplicate messages', async ({ browser }) => {
   test.setTimeout(150000);

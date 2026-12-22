@@ -131,6 +131,7 @@ export function createGroupLive(D) {
   // copies are flagged selfSync like the 1:1 fan-out's.
   async function depositCopies(members, ciphertext, fields, canSend) {
     try {
+      const current = D.guard(fields.groupId, canSend);
       fields = { ...fields, ...await D.authorFields?.(fields.groupId, ciphertext) };
       const byMember = {};
       await Promise.all((members || []).map(async (m) => {
@@ -141,7 +142,7 @@ export function createGroupLive(D) {
       const targets = planLiveTargets(members, byMember, ownPubs, D.myPubB64(), D.myRootPub());
       await D.poolMap(targets, 8, async (t) => {
         try {
-          if (canSend && !canSend()) return;
+          if (!current()) return;
           await D.relaySend(t.to, { to: t.to, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: ciphertext, ...fields, isGroupSK: true, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}), ...(t.own ? { selfSync: true } : {}) }, t.pub, undefined, false, canSend);
         } catch(e) { D.dbg(e, 'live-deposit'); }
       });
@@ -155,11 +156,12 @@ export function createGroupLive(D) {
   // over the default clock.
   async function depositEncrypted(member, plaintext, fields, mutation) {
     if (!member?.pubB64) return;
+    const current = D.guard(fields.groupId || member.id);
     const pubs = await devicesOf(member);
     await D.poolMap(pubs, 8, async (devPub) => {
       try {
         const encrypted = await D.encryptFor(plaintext, devPub);
-        if (!encrypted) return;
+        if (!encrypted || !current()) return;
         const devId = devPub.slice(0, 12);
         await D.relaySend(devId, { to: devId, from: D.myId(), fromPub: D.myPubB64(), fromName: D.myName(), payload: encrypted, ts: Date.now(), ...fields, ...(D.acctRoot() ? { acctRoot: D.acctRoot() } : {}) }, devPub, undefined, false, undefined, mutation);
       } catch(e) { D.dbg(e, 'live-deposit-enc'); }

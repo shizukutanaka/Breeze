@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMeshRelay, sanitizeRelayFlags } from '../src/app/mesh-relay.js';
+import { createRelayRetryStore } from '../src/app/relay-retry.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -42,6 +43,15 @@ const target = 'target000001';
 const request = (payload = 'ciphertext', extra = {}) => JSON.stringify({ type: 'peer_relay_request', targetId: target, payload, ts: 123456, ...extra });
 
 describe('mesh relay factory (src/app/mesh-relay.js)', () => {
+  it('drops the in-memory copy without replacing newer persisted targets from another tab', async () => {
+    const { relay, store } = harness({ persist: true });
+    relay.accept(sender, request());
+    await relay.flush();
+    relay.dropTarget(target, false);
+    await relay.flush();
+    expect(relay.drain(target)).toEqual([]);
+    expect(store.state.writes).toBe(1);
+  });
   it('accepts a valid ciphertext envelope while consent is on', () => {
     const { relay } = harness();
     expect(relay.accept(sender, request()).held).toBe(true);
@@ -318,9 +328,9 @@ describe('mesh relay stage 3: cross-target total cap (§4.3, §8.3 #3)', () => {
 
 describe('mesh relay deployed wiring', () => {
   it('is an offline-precached deployed ESM bridge', () => {
-    expect(html).toContain("import { createMeshRelay, sanitizeRelayFlags } from './src/app/mesh-relay.js';");
+    expect(html).toContain("import { createMeshRelay, sanitizeRelayFlags } from './src/app/mesh-relay.js?cancel=2';");
     expect(html).toContain('window.__breezeMeshRelay = { createMeshRelay, sanitizeRelayFlags };');
-    expect(sw).toContain("'/src/app/mesh-relay.js'");
+    expect(sw).toContain("'/src/app/mesh-relay.js?cancel=2'");
   });
 
   it('routes both peer-relay entry points through the module and keeps delivery consent-gated', () => {
@@ -331,8 +341,9 @@ describe('mesh relay deployed wiring', () => {
     expect(html).toContain('peerRelayPersist: false');
     expect(html).toContain("dbGet('settings', 'mesh-relay:v1')");
     expect(html).toContain("dbPut('settings', snap, 'mesh-relay:v1')");
-    expect(html).toContain('dropPeerRelay: target => _meshRelay?.dropTarget(target)');
-    expect(contactList).toContain("typeof D.dropPeerRelay === 'function') D.dropPeerRelay(c.id)");
+    expect(html).toContain('dropPeerRelay: target => _meshRelay?.dropTarget(target, false)');
+    expect(contactList).toContain('D.dropPeerRelay?.(id)');
+    expect(contactList).toContain('cancelPending(c.id, true, true)');
     expect(html).toContain('meshRelayPolicyChanged: () => _meshRelay?.policyChanged()');
     expect(html).toContain('_meshRelay?.resetMemory();');
   });
@@ -369,7 +380,7 @@ describe('mesh relay multi-hold offer (decision 2026-12-13 #1: up to 3 holders, 
     throw new Error(`unbalanced braces extracting ${name}`);
   }
 
-  function offerHarness(peerDefs) {
+  function offerHarness(peerDefs, caps = async () => ({})) {
     const sent = [];
     const peers = {};
     for (const [pub, def] of Object.entries(peerDefs)) {
@@ -379,13 +390,22 @@ describe('mesh relay multi-hold offer (decision 2026-12-13 #1: up to 3 holders, 
       };
     }
     globalThis.__breezeMeshRelay = { sanitizeRelayFlags };
-    const offer = new Function('_meshRelay', 'peers', '_dbg', '_fetchMemberCapsBatch', 'CAPS_MESH_TYPED',
+    const retry = createRelayRetryStore({ active: () => true, queue: [] });
+    const offer = new Function('_meshRelay', 'peers', '_dbg', '_fetchMemberCapsBatch', 'CAPS_MESH_TYPED', '_retryStore',
       `${extractFunction('_offerPeerRelay')}; return _offerPeerRelay;`)(
-      {}, peers, () => {}, async () => ({}), 'mesh-typed-v1');
-    return { offer, sent };
+      {}, peers, () => {}, caps, 'mesh-typed-v1', retry);
+    return { offer, sent, retry };
   }
 
   const contact = { id: 'target1', pubB64: 'TARGETPUB' };
+
+  it('stops a pending offer when the target is deleted during capability discovery', async () => {
+    const { offer, sent, retry } = offerHarness({ A: {} }, async () => ({ A: ['mesh-typed-v1'], target1: ['mesh-typed-v1'] }));
+    const result = offer(contact, 'ciphertext', 123, { isLocation: true });
+    retry.cancelRecipient(contact.id, false, true);
+    expect(await result).toBe(false);
+    expect(sent).toEqual([]);
+  });
 
   it('offers a copy to up to 3 connected holders, not just the first', async () => {
     const { offer, sent } = offerHarness({ A: {}, B: {}, C: {}, D: {}, E: {} });
