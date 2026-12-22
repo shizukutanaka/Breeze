@@ -106,7 +106,7 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
       ${powerDefaultsBlock}
       ${powerSettingsDeclLine}
       let _pollTimer = powerHooks.activeTimers ? 1 : null, _presenceTimer = powerHooks.activeTimers ? 1 : null,
-        _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null;
+        _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null, _isLeaderTab = true;
       const schedulePoll = () => powerHooks.schedulePoll(), startPresence = () => powerHooks.startPresence(),
         startPresencePolling = () => powerHooks.startPresencePolling(), refreshSignalPolls = () => powerHooks.refreshSignalPolls(),
         scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _dutyRuntime = { runOnce: () => powerHooks.dutyRunOnce() };
@@ -118,6 +118,7 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
         saveSettings,
         settings: () => _settings,
         storedMode: () => _settings.powerMode,
+        setLeader: value => { _isLeaderTab = value; },
       };
     }
     return {
@@ -219,6 +220,15 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.dutyRunOnce).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not run duty evaluation from a follower tab', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'emergency' }, { activeTimers: false });
+    const account = runtime.initMessenger();
+    account.setLeader(false);
+    await account.loadSettings();
+    expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.dutyRunOnce).not.toHaveBeenCalled();
   });
 
   it('resynchronizes timer entries in the same saveSettings invocation, before its first await', async () => {
