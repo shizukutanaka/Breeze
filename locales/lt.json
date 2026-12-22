@@ -1352,5 +1352,14 @@
   "relayShareBtn": "Bendrinti šį serverį",
   "relayShareTitle": "Bendrinkite savo serverį",
   "relayShareNote": "Duokite šią prisijungimo eilutę (arba QR kodą) asmeniui, kuriam padedate. Kai jis pridės ją kaip savo serverį, galės jus pasiekti per jį. Joje yra tik serverio adresas ir jo viešasis raktas — jokio slaptažodžio ir jokio atsiskaitymo leidimo.",
-  "helpSetShareRelay": "Rodo šio serverio prisijungimo eilutę ir QR kodą, kad galėtumėte juos perduoti asmeniui, kuriam padedate; jis prideda jį kaip savo serverį savo įrenginyje. Eilutėje yra tik adresas ir viešasis raktas, ir ji niekada nededama į kvietimų nuorodas."
+  "helpSetShareRelay": "Rodo šio serverio prisijungimo eilutę ir QR kodą, kad galėtumėte juos perduoti asmeniui, kuriam padedate; jis prideda jį kaip savo serverį savo įrenginyje. Eilutėje yra tik adresas ir viešasis raktas, ir ji niekada nededama į kvietimų nuorodas.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

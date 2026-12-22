@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Kay servidorta quykuy",
   "relayShareTitle": "Servidorniyki quykuy",
   "relayShareNote": "Kay tinkiy seqeta (utaq QR codigota) yanapashasqayki runaman quy. Payqa servidornin hina yapaptinqa, chayrayku qanman chayayta atinqa. Servidorpa direccionninwan llaves publicallan kan — contraseña mana kanchu, facturación pasepas mana kanchu.",
-  "helpSetShareRelay": "Kay servidorpa tinkiy seqenta QR codigontawan rikuchin, yanapashasqayki runaman qunaykipaq; payqa aparatunpi servidornin hina yapan. Seqepi direccionwan llaves publicalla kan, manataq haykapipas invitación enlacekunaman churakunchu."
+  "helpSetShareRelay": "Kay servidorpa tinkiy seqenta QR codigontawan rikuchin, yanapashasqayki runaman qunaykipaq; payqa aparatunpi servidornin hina yapan. Seqepi direccionwan llaves publicalla kan, manataq haykapipas invitación enlacekunaman churakunchu.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Deel deze server",
   "relayShareTitle": "Deel je server",
   "relayShareNote": "Geef deze verbindingsreeks (of de QR-code) aan iemand die je helpt. Wanneer diegene hem als zijn server toevoegt, kan hij je erdoor bereiken. De reeks bevat alleen het serveradres en de openbare sleutel — geen wachtwoord en geen factureringspas.",
-  "helpSetShareRelay": "Toont de verbindingsreeks van deze server en de QR-code, zodat je ze kunt geven aan iemand die je helpt; diegene voegt hem op zijn apparaat toe als zijn eigen server. De reeks bevat alleen het adres en de openbare sleutel en wordt nooit in uitnodigingslinks geplaatst."
+  "helpSetShareRelay": "Toont de verbindingsreeks van deze server en de QR-code, zodat je ze kunt geven aan iemand die je helpt; diegene voegt hem op zijn apparaat toe als zijn eigen server. De reeks bevat alleen het adres en de openbare sleutel en wordt nooit in uitnodigingslinks geplaatst.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

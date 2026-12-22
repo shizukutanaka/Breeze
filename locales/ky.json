@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Бул серверди бөлүшүү",
   "relayShareTitle": "Сервериңизди бөлүшүңүз",
   "relayShareNote": "Бул туташуу сабын (же QR кодун) жардам берип жаткан адамыңызга бериңиз. Ал аны өз сервери катары кошкондо, ал аркылуу сизге жете алат. Анда сервердин дареги жана анын ачык ачкычы гана бар — сырсөз да, эсеп-кысап уруксаты да жок.",
-  "helpSetShareRelay": "Жардам берип жаткан адамыңызга берүү үчүн ушул сервердин туташуу сабын жана QR кодун көрсөтөт; ал аны өз түзмөгүндө өз сервери катары кошот. Сапта дарек менен ачык ачкыч гана болот жана ал эч качан чакыруу шилтемелеринин ичине салынбайт."
+  "helpSetShareRelay": "Жардам берип жаткан адамыңызга берүү үчүн ушул сервердин туташуу сабын жана QR кодун көрсөтөт; ал аны өз түзмөгүндө өз сервери катары кошот. Сапта дарек менен ачык ачкыч гана болот жана ал эч качан чакыруу шилтемелеринин ичине салынбайт.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

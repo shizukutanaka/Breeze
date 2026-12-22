@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Pataje sèvè sa a",
   "relayShareTitle": "Pataje sèvè ou a",
   "relayShareNote": "Bay yon moun w ap ede chèn koneksyon sa a (oswa kòd QR a). Lè yo ajoute l kòm sèvè pa yo, yo ka kontakte w atravè li. Li gen sèlman adrès sèvè a ak kle piblik li — pa gen modpas epi pa gen pas faktirasyon.",
-  "helpSetShareRelay": "Li montre chèn koneksyon sèvè sa a ak kòd QR a pou w ka remèt yo bay yon moun w ap ede; yo ajoute l kòm pwòp sèvè pa yo sou aparèy yo. Chèn nan gen sèlman adrès la ak kle piblik la, epi yo pa janm mete l anndan lyen envitasyon."
+  "helpSetShareRelay": "Li montre chèn koneksyon sèvè sa a ak kòd QR a pou w ka remèt yo bay yon moun w ap ede; yo ajoute l kòm pwòp sèvè pa yo sou aparèy yo. Chèn nan gen sèlman adrès la ak kle piblik la, epi yo pa janm mete l anndan lyen envitasyon.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

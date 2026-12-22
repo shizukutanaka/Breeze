@@ -1338,5 +1338,14 @@
   "relayShareBtn": "გააზიარე ეს სერვერი",
   "relayShareTitle": "გააზიარეთ თქვენი სერვერი",
   "relayShareNote": "მიეცით ეს კავშირის სტრიქონი (ან QR კოდი) ადამიანს, რომელსაც ეხმარებით. როცა ის მას საკუთარ სერვერად დაამატებს, შეძლებს თქვენთან დაკავშირებას მისი საშუალებით. ის შეიცავს მხოლოდ სერვერის მისამართს და მის საჯარო გასაღებს — არც პაროლს და არც გადახდის საშვს.",
-  "helpSetShareRelay": "აჩვენებს ამ სერვერის კავშირის სტრიქონს და QR კოდს, რათა გადასცეთ ადამიანს, რომელსაც ეხმარებით; ის მას საკუთარ სერვერად ამატებს თავის მოწყობილობაზე. სტრიქონი შეიცავს მხოლოდ მისამართს და საჯარო გასაღებს და არასდროს თავსდება მოწვევის ბმულებში."
+  "helpSetShareRelay": "აჩვენებს ამ სერვერის კავშირის სტრიქონს და QR კოდს, რათა გადასცეთ ადამიანს, რომელსაც ეხმარებით; ის მას საკუთარ სერვერად ამატებს თავის მოწყობილობაზე. სტრიქონი შეიცავს მხოლოდ მისამართს და საჯარო გასაღებს და არასდროს თავსდება მოწვევის ბმულებში.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

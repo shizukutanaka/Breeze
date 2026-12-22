@@ -1338,5 +1338,14 @@
   "relayShareBtn": "මෙම සේවාදායකය බෙදා ගන්න",
   "relayShareTitle": "ඔබේ සේවාදායකය බෙදා ගන්න",
   "relayShareNote": "මෙම සම්බන්ධතා තන්තුව (හෝ QR කේතය) ඔබ උදව් කරන කෙනෙකුට දෙන්න. ඔවුන් එය ඔවුන්ගේ සේවාදායකය ලෙස එක් කළ විට, ඒ හරහා ඔබ වෙත ළඟා විය හැක. එහි ඇත්තේ සේවාදායකයේ ලිපිනය සහ එහි පොදු යතුර පමණි — මුරපදයක් හෝ බිල්පත් බලපත්‍රයක් නැත.",
-  "helpSetShareRelay": "ඔබ උදව් කරන කෙනෙකුට දීමට මෙම සේවාදායකයේ සම්බන්ධතා තන්තුව සහ QR කේතය පෙන්වයි; ඔවුන් එය ඔවුන්ගේ උපාංගයේ ඔවුන්ගේම සේවාදායකය ලෙස එක් කරයි. තන්තුවේ ඇත්තේ ලිපිනය සහ පොදු යතුර පමණක් වන අතර, එය කිසිවිටෙක ආරාධනා සබැඳි තුළ නොතැබේ."
+  "helpSetShareRelay": "ඔබ උදව් කරන කෙනෙකුට දීමට මෙම සේවාදායකයේ සම්බන්ධතා තන්තුව සහ QR කේතය පෙන්වයි; ඔවුන් එය ඔවුන්ගේ උපාංගයේ ඔවුන්ගේම සේවාදායකය ලෙස එක් කරයි. තන්තුවේ ඇත්තේ ලිපිනය සහ පොදු යතුර පමණක් වන අතර, එය කිසිවිටෙක ආරාධනා සබැඳි තුළ නොතැබේ.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

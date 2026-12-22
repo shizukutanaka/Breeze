@@ -1338,5 +1338,14 @@
   "relayShareBtn": "دا سرور شریک کړئ",
   "relayShareTitle": "خپل سرور شریک کړئ",
   "relayShareNote": "دا د اړیکې تار (یا QR کوډ) هغه چا ته ورکړئ چې تاسو ورسره مرسته کوئ. کله چې هغه یې د خپل سرور په توګه اضافه کړي، کولای شي ستاسو سره د هغه له لارې اړیکه ونیسي. پکې یوازې د سرور پته او عامه کیلي شته — نه پټنوم او نه د بلینګ پاس.",
-  "helpSetShareRelay": "د دې سرور د اړیکې تار او QR کوډ ښيي ترڅو هغه چا ته یې ورکړئ چې تاسو ورسره مرسته کوئ؛ هغه یې په خپل وسیله کې د خپل سرور په توګه اضافه کوي. تار یوازې پته او عامه کیلي لري، او هیڅکله د بلنې لینکونو دننه نه ایښودل کیږي."
+  "helpSetShareRelay": "د دې سرور د اړیکې تار او QR کوډ ښيي ترڅو هغه چا ته یې ورکړئ چې تاسو ورسره مرسته کوئ؛ هغه یې په خپل وسیله کې د خپل سرور په توګه اضافه کوي. تار یوازې پته او عامه کیلي لري، او هیڅکله د بلنې لینکونو دننه نه ایښودل کیږي.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

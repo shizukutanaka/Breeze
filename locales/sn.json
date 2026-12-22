@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Govera sevha iyi",
   "relayShareTitle": "Govera sevha yako",
   "relayShareNote": "Ipa tambo yekubatanidza iyi (kana QR code) kune mumwe munhu wauri kubatsira. Kana akaiwedzera sevha yake, anogona kukusvika kuburikidza nayo. Ine kero yesevha nekii yayo yeruzhinji chete — hapana password uye hapana pase yekubhadhara.",
-  "helpSetShareRelay": "Inoratidza tambo yekubatanidza yesevha iyi neQR code kuti ugone kuipa kune mumwe munhu wauri kubatsira; anoiwedzera sevha yake pachigadzirwa chake. Tambo yacho ine kero nekii yeruzhinji chete, uye haimboiswi mukati memalink ekukoka."
+  "helpSetShareRelay": "Inoratidza tambo yekubatanidza yesevha iyi neQR code kuti ugone kuipa kune mumwe munhu wauri kubatsira; anoiwedzera sevha yake pachigadzirwa chake. Tambo yacho ine kero nekii yeruzhinji chete, uye haimboiswi mukati memalink ekukoka.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

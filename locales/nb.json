@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Del denne serveren",
   "relayShareTitle": "Del serveren din",
   "relayShareNote": "Gi denne tilkoblingsstrengen (eller QR-koden) til noen du hjelper. Når de legger den til som sin server, kan de nå deg gjennom den. Den inneholder bare serveradressen og den offentlige nøkkelen — ingen passord og ingen betalingspass.",
-  "helpSetShareRelay": "Viser denne serverens tilkoblingsstreng og QR-kode slik at du kan gi dem til noen du hjelper; de legger den til som sin egen server på enheten sin. Strengen inneholder bare adressen og den offentlige nøkkelen og plasseres aldri i invitasjonslenker."
+  "helpSetShareRelay": "Viser denne serverens tilkoblingsstreng og QR-kode slik at du kan gi dem til noen du hjelper; de legger den til som sin egen server på enheten sin. Strengen inneholder bare adressen og den offentlige nøkkelen og plasseres aldri i invitasjonslenker.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

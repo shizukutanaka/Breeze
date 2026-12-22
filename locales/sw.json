@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Shiriki seva hii",
   "relayShareTitle": "Shiriki seva yako",
   "relayShareNote": "Mpe mtu unayemsaidia mfuatano huu wa muunganisho (au msimbo wa QR). Atakapoiweka kama seva yake, ataweza kukufikia kupitia hiyo. Ina anwani ya seva na ufunguo wake wa umma tu — hakuna nenosiri na hakuna pasi ya bili.",
-  "helpSetShareRelay": "Huonyesha mfuatano wa muunganisho wa seva hii na msimbo wa QR ili umpe mtu unayemsaidia; anaiweka kama seva yake mwenyewe kwenye kifaa chake. Mfuatano huo una anwani na ufunguo wa umma tu, na hauwekwi kamwe ndani ya viungo vya mialiko."
+  "helpSetShareRelay": "Huonyesha mfuatano wa muunganisho wa seva hii na msimbo wa QR ili umpe mtu unayemsaidia; anaiweka kama seva yake mwenyewe kwenye kifaa chake. Mfuatano huo una anwani na ufunguo wa umma tu, na hauwekwi kamwe ndani ya viungo vya mialiko.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

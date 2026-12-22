@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Gawani seva iyi",
   "relayShareTitle": "Gawani seva yanu",
   "relayShareNote": "Patsani chingwe cholumikizira ichi (kapena khodi ya QR) kwa munthu amene mukuthandiza. Akachiwonjezera ngati seva yawo, akhoza kukufikirani kudzera momwemo. Chili ndi adiresi ya seva ndi kiyi yake ya anthu onse kokha — palibe mawu achinsinsi ndipo palibe chiphaso cha malipiro.",
-  "helpSetShareRelay": "Imawonetsa chingwe cholumikizira cha seva iyi ndi khodi ya QR kuti muzipatse kwa munthu amene mukuthandiza; amachiwonjezera ngati seva yawo pa chipangizo chawo. Chingwecho chimanyamula adiresi ndi kiyi ya anthu onse kokha, ndipo sichimayikidwa mkati mwa maulalo oitanira."
+  "helpSetShareRelay": "Imawonetsa chingwe cholumikizira cha seva iyi ndi khodi ya QR kuti muzipatse kwa munthu amene mukuthandiza; amachiwonjezera ngati seva yawo pa chipangizo chawo. Chingwecho chimanyamula adiresi ndi kiyi ya anthu onse kokha, ndipo sichimayikidwa mkati mwa maulalo oitanira.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

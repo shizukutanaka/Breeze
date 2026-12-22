@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Raba wannan uwar garken",
   "relayShareTitle": "Raba uwar garken ka",
   "relayShareNote": "Ba da wannan layin haɗi (ko lambar QR) ga wanda kake taimakawa. Idan ya ƙara shi a matsayin uwar garken sa, zai iya samun ka ta wurinsa. Ya ƙunshi adireshin uwar garken da maɓallinsa na jama'a kawai — babu kalmar sirri kuma babu fasfo na lissafi.",
-  "helpSetShareRelay": "Yana nuna layin haɗin wannan uwar garken da lambar QR don ka ba da su ga wanda kake taimakawa; zai ƙara shi a matsayin uwar garken sa a na'urarsa. Layin yana ɗauke da adireshi da maɓalli na jama'a kawai, kuma ba a taɓa sanya shi cikin hanyoyin gayyata ba."
+  "helpSetShareRelay": "Yana nuna layin haɗin wannan uwar garken da lambar QR don ka ba da su ga wanda kake taimakawa; zai ƙara shi a matsayin uwar garken sa a na'urarsa. Layin yana ɗauke da adireshi da maɓalli na jama'a kawai, kuma ba a taɓa sanya shi cikin hanyoyin gayyata ba.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

@@ -1338,5 +1338,14 @@
   "relayShareBtn": "بۇ مۇلازىمېتىرنى ھەمبەھىرلەڭ",
   "relayShareTitle": "مۇلازىمېتىرىڭىزنى ھەمبەھىرلەڭ",
   "relayShareNote": "بۇ ئۇلىنىش قۇرنى (ياكى QR كودىنى) ياردەم قىلىۋاتقان كىشىگە بېرىڭ. ئۇ ئۇنى ئۆزىنىڭ مۇلازىمېتىرى قىلىپ قوشقاندا، ئۇنىڭ ئارقىلىق سىز بىلەن ئالاقىلىشالايدۇ. ئۇنىڭدا پەقەت مۇلازىمېتىر ئادرېسى ۋە ئۇنىڭ ئاممىۋى ئاچقۇچى بار — مەخپىي نومۇر يوق، ھېسابات كىنىشكىسىمۇ يوق.",
-  "helpSetShareRelay": "ياردەم قىلىۋاتقان كىشىگە بېرىش ئۈچۈن بۇ مۇلازىمېتىرنىڭ ئۇلىنىش قۇرى ۋە QR كودىنى كۆرسىتىدۇ؛ ئۇ ئۇنى ئۈسكۈنىسىدە ئۆزىنىڭ مۇلازىمېتىرى قىلىپ قوشىدۇ. قۇردا پەقەت ئادرېس ۋە ئاممىۋى ئاچقۇچ بار، ئۇ ھەرگىز تەكلىپ ئۇلانمىلىرىنىڭ ئىچىگە قويۇلمايدۇ."
+  "helpSetShareRelay": "ياردەم قىلىۋاتقان كىشىگە بېرىش ئۈچۈن بۇ مۇلازىمېتىرنىڭ ئۇلىنىش قۇرى ۋە QR كودىنى كۆرسىتىدۇ؛ ئۇ ئۇنى ئۈسكۈنىسىدە ئۆزىنىڭ مۇلازىمېتىرى قىلىپ قوشىدۇ. قۇردا پەقەت ئادرېس ۋە ئاممىۋى ئاچقۇچ بار، ئۇ ھەرگىز تەكلىپ ئۇلانمىلىرىنىڭ ئىچىگە قويۇلمايدۇ.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

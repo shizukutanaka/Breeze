@@ -1338,5 +1338,14 @@
   "relayShareBtn": "ይህን ሰርቨር አጋራ",
   "relayShareTitle": "ሰርቨርዎን አጋራ",
   "relayShareNote": "ይህን የግንኙነት ሕብረቁምፊ (ወይም የQR ኮድ) ለሚረዱት ሰው ይስጡት። እንደ ሰርቨራቸው ሲጨምሩት፣ በእሱ በኩል ሊገናኙዎት ይችላሉ። የሰርቨሩን አድራሻ እና የህዝብ ቁልፉን ብቻ ይዟል — የይለፍ ቃልም የክፍያ ፓስም የለም።",
-  "helpSetShareRelay": "ይህን የሰርቨሩን የግንኙነት ሕብረቁምፊ እና QR ኮድ ያሳያል፣ ለሚረዱት ሰው እንዲሰጡት፤ እነሱ በመሣሪያቸው ላይ እንደ ሰርቨራቸው ይጨምሩታል። ሕብረቁምፊው አድራሻውን እና የህዝብ ቁልፍን ብቻ ይይዛል፣ እና በፍጹም ወደ የጋብዛ አገናኞች ውስጥ አይገባም።"
+  "helpSetShareRelay": "ይህን የሰርቨሩን የግንኙነት ሕብረቁምፊ እና QR ኮድ ያሳያል፣ ለሚረዱት ሰው እንዲሰጡት፤ እነሱ በመሣሪያቸው ላይ እንደ ሰርቨራቸው ይጨምሩታል። ሕብረቁምፊው አድራሻውን እና የህዝብ ቁልፍን ብቻ ይይዛል፣ እና በፍጹም ወደ የጋብዛ አገናኞች ውስጥ አይገባም።",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

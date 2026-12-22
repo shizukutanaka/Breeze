@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Condividi questo server",
   "relayShareTitle": "Condividi il tuo server",
   "relayShareNote": "Consegna questa stringa di connessione (o il codice QR) a una persona che stai aiutando. Quando la aggiungerà come proprio server, potrà raggiungerti tramite esso. Contiene solo l'indirizzo del server e la sua chiave pubblica: nessuna password e nessun pass di fatturazione.",
-  "helpSetShareRelay": "Mostra la stringa di connessione di questo server e il codice QR in modo da poterli consegnare a una persona che stai aiutando; la aggiunge come proprio server sul suo dispositivo. La stringa contiene solo l'indirizzo e la chiave pubblica e non viene mai inserita nei link di invito."
+  "helpSetShareRelay": "Mostra la stringa di connessione di questo server e il codice QR in modo da poterli consegnare a una persona che stai aiutando; la aggiunge come proprio server sul suo dispositivo. La stringa contiene solo l'indirizzo e la chiave pubblica e non viene mai inserita nei link di invito.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

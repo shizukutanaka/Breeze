@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Jaa tämä palvelin",
   "relayShareTitle": "Jaa palvelimesi",
   "relayShareNote": "Anna tämä yhteysmerkkijono (tai QR-koodi) henkilölle, jota autat. Kun hän lisää sen omaksi palvelimekseen, hän tavoittaa sinut sen kautta. Se sisältää vain palvelimen osoitteen ja sen julkisen avaimen — ei salasanaa eikä laskutuspassia.",
-  "helpSetShareRelay": "Näyttää tämän palvelimen yhteysmerkkijonon ja QR-koodin, jotta voit antaa ne henkilölle, jota autat; hän lisää sen omaksi palvelimekseen laitteellaan. Merkkijono sisältää vain osoitteen ja julkisen avaimen, eikä sitä koskaan sijoiteta kutsulinkkien sisään."
+  "helpSetShareRelay": "Näyttää tämän palvelimen yhteysmerkkijonon ja QR-koodin, jotta voit antaa ne henkilölle, jota autat; hän lisää sen omaksi palvelimekseen laitteellaan. Merkkijono sisältää vain osoitteen ja julkisen avaimen, eikä sitä koskaan sijoiteta kutsulinkkien sisään.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

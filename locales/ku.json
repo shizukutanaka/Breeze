@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Vê serverê parve bike",
   "relayShareTitle": "Servera xwe parve bike",
   "relayShareNote": "Vê rêza girêdanê (an koda QR) bide kesekî ku tu alîkariya wî dikî. Dema ew wê wek servera xwe zêde bike, dikare bi rêya wê bigihîje te. Tenê navnîşana serverê û kilîta wê ya giştî tê de heye — ne şîfre û ne jî pasa fatûreyê.",
-  "helpSetShareRelay": "Rêza girêdanê ya vê serverê û koda QR nîşan dide da ku tu bidî kesekî ku tu alîkariya wî dikî; ew wê wek servera xwe li ser cîhaza xwe zêde dike. Rêz tenê navnîşan û kilîta giştî hildigire, û qet nayê danîn nav lînkên vexwendinê."
+  "helpSetShareRelay": "Rêza girêdanê ya vê serverê û koda QR nîşan dide da ku tu bidî kesekî ku tu alîkariya wî dikî; ew wê wek servera xwe li ser cîhaza xwe zêde dike. Rêz tenê navnîşan û kilîta giştî hildigire, û qet nayê danîn nav lînkên vexwendinê.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

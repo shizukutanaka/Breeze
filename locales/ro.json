@@ -1345,5 +1345,14 @@
   "relayShareBtn": "Partajează acest server",
   "relayShareTitle": "Partajați serverul dvs.",
   "relayShareNote": "Dați acest șir de conectare (sau codul QR) unei persoane pe care o ajutați. Când îl va adăuga ca server al său, vă va putea contacta prin intermediul lui. Conține doar adresa serverului și cheia sa publică — fără parolă și fără permis de facturare.",
-  "helpSetShareRelay": "Afișează șirul de conectare al acestui server și codul QR pentru a le putea înmâna unei persoane pe care o ajutați; aceasta îl adaugă ca server propriu pe dispozitivul său. Șirul conține doar adresa și cheia publică și nu este plasat niciodată în linkurile de invitație."
+  "helpSetShareRelay": "Afișează șirul de conectare al acestui server și codul QR pentru a le putea înmâna unei persoane pe care o ajutați; aceasta îl adaugă ca server propriu pe dispozitivul său. Șirul conține doar adresa și cheia publică și nu este plasat niciodată în linkurile de invitație.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

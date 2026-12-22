@@ -1331,5 +1331,14 @@
   "relayShareBtn": "ဤဆာဗာကို မျှဝေပါ",
   "relayShareTitle": "သင့်ဆာဗာကို မျှဝေပါ",
   "relayShareNote": "ဤချိတ်ဆက်မှု စာကြောင်း (သို့မဟုတ် QR ကုဒ်) ကို သင်ကူညီနေသူအား ပေးပါ။ ၎င်းတို့က ၎င်းတို့၏ ဆာဗာအဖြစ် ထည့်လိုက်သောအခါ ၎င်းမှတစ်ဆင့် သင့်ထံ ဆက်သွယ်နိုင်ပါသည်။ ဆာဗာ၏ လိပ်စာနှင့် ၎င်း၏ အများသုံး သော့သာ ပါဝင်သည် — စကားဝှက်နှင့် ငွေတောင်းခံ လက်မှတ် မပါဝင်ပါ။",
-  "helpSetShareRelay": "သင်ကူညီနေသူအား ပေးနိုင်ရန် ဤဆာဗာ၏ ချိတ်ဆက်မှု စာကြောင်းနှင့် QR ကုဒ်ကို ပြသသည်။ ၎င်းတို့က ၎င်းတို့၏ စက်ပစ္စည်းတွင် ၎င်းတို့၏ ဆာဗာအဖြစ် ထည့်သည်။ စာကြောင်းတွင် လိပ်စာနှင့် အများသုံး သော့သာ ပါဝင်ပြီး ဖိတ်ကြားချက် လင့်ခ်များအတွင်း မည်သည့်အခါမျှ မထည့်ပါ။"
+  "helpSetShareRelay": "သင်ကူညီနေသူအား ပေးနိုင်ရန် ဤဆာဗာ၏ ချိတ်ဆက်မှု စာကြောင်းနှင့် QR ကုဒ်ကို ပြသသည်။ ၎င်းတို့က ၎င်းတို့၏ စက်ပစ္စည်းတွင် ၎င်းတို့၏ ဆာဗာအဖြစ် ထည့်သည်။ စာကြောင်းတွင် လိပ်စာနှင့် အများသုံး သော့သာ ပါဝင်ပြီး ဖိတ်ကြားချက် လင့်ခ်များအတွင်း မည်သည့်အခါမျှ မထည့်ပါ။",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

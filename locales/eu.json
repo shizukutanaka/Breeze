@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Partekatu zerbitzari hau",
   "relayShareTitle": "Partekatu zure zerbitzaria",
   "relayShareNote": "Eman konexio-kate hau (edo QR kodea) laguntzen ari zaren norbaiti. Bere zerbitzari gisa gehitzen duenean, haren bidez zurekin harremanetan jarri ahal izango da. Zerbitzariaren helbidea eta haren gako publikoa soilik ditu: ez pasahitzik, ez fakturazio-paserik.",
-  "helpSetShareRelay": "Zerbitzari honen konexio-katea eta QR kodea erakusten ditu, laguntzen ari zaren norbaiti emateko; bere gailuan bere zerbitzari gisa gehitzen du. Kateak helbidea eta gako publikoa soilik daramatza, eta ez da inoiz gonbidapen-esteken barruan jartzen."
+  "helpSetShareRelay": "Zerbitzari honen konexio-katea eta QR kodea erakusten ditu, laguntzen ari zaren norbaiti emateko; bere gailuan bere zerbitzari gisa gehitzen du. Kateak helbidea eta gako publikoa soilik daramatza, eta ez da inoiz gonbidapen-esteken barruan jartzen.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

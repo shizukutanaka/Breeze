@@ -1345,5 +1345,14 @@
   "relayShareBtn": "שיתוף שרת זה",
   "relayShareTitle": "שתפו את השרת שלכם",
   "relayShareNote": "תנו את מחרוזת החיבור הזו (או את קוד ה-QR) למישהו שאתם עוזרים לו. כשהוא יוסיף אותה כשרת שלו, הוא יוכל להגיע אליכם דרכה. היא מכילה רק את כתובת השרת והמפתח הציבורי שלו — בלי סיסמה ובלי כרטיס חיוב.",
-  "helpSetShareRelay": "מציג את מחרוזת החיבור של שרת זה ואת קוד ה-QR כדי שתוכלו למסור אותם למישהו שאתם עוזרים לו; הוא מוסיף אותו כשרת שלו במכשיר שלו. המחרוזת מכילה רק את הכתובת והמפתח הציבורי, ולעולם אינה מוכנסת לקישורי הזמנה."
+  "helpSetShareRelay": "מציג את מחרוזת החיבור של שרת זה ואת קוד ה-QR כדי שתוכלו למסור אותם למישהו שאתם עוזרים לו; הוא מוסיף אותו כשרת שלו במכשיר שלו. המחרוזת מכילה רק את הכתובת והמפתח הציבורי, ולעולם אינה מוכנסת לקישורי הזמנה.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

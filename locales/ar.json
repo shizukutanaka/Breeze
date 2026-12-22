@@ -1366,5 +1366,14 @@
   "relayShareBtn": "مشاركة هذا الخادم",
   "relayShareTitle": "شارك خادمك",
   "relayShareNote": "أعطِ سلسلة الاتصال هذه (أو رمز QR) لشخص تساعده. عندما يضيفها كخادم له، يمكنه الوصول إليك من خلاله. تحتوي فقط على عنوان الخادم ومفتاحه العام — لا كلمة مرور ولا تصريح فوترة.",
-  "helpSetShareRelay": "يعرض سلسلة اتصال هذا الخادم ورمز QR الخاص به لتسليمهما لشخص تساعده؛ فيضيفه كخادم له على جهازه. تحمل السلسلة العنوان والمفتاح العام فقط، ولا توضع أبدًا داخل روابط الدعوة."
+  "helpSetShareRelay": "يعرض سلسلة اتصال هذا الخادم ورمز QR الخاص به لتسليمهما لشخص تساعده؛ فيضيفه كخادم له على جهازه. تحمل السلسلة العنوان والمفتاح العام فقط، ولا توضع أبدًا داخل روابط الدعوة.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

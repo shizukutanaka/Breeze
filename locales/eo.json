@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Kunhavigi ĉi tiun servilon",
   "relayShareTitle": "Kunhavigu vian servilon",
   "relayShareNote": "Donu ĉi tiun konektan ĉenon (aŭ la QR-kodon) al iu, kiun vi helpas. Kiam ili aldonos ĝin kiel sian servilon, ili povos atingi vin tra ĝi. Ĝi enhavas nur la servilan adreson kaj ĝian publikan ŝlosilon — neniun pasvorton kaj neniun fakturan pason.",
-  "helpSetShareRelay": "Montras la konektan ĉenon de ĉi tiu servilo kaj la QR-kodon, por ke vi transdonu ilin al iu, kiun vi helpas; ili aldonas ĝin kiel sian propran servilon sur sia aparato. La ĉeno portas nur la adreson kaj la publikan ŝlosilon kaj neniam estas metata en invitajn ligilojn."
+  "helpSetShareRelay": "Montras la konektan ĉenon de ĉi tiu servilo kaj la QR-kodon, por ke vi transdonu ilin al iu, kiun vi helpas; ili aldonas ĝin kiel sian propran servilon sur sia aparato. La ĉeno portas nur la adreson kaj la publikan ŝlosilon kaj neniam estas metata en invitajn ligilojn.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

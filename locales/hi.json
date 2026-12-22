@@ -1338,5 +1338,14 @@
   "relayShareBtn": "इस सर्वर को साझा करें",
   "relayShareTitle": "अपना सर्वर साझा करें",
   "relayShareNote": "यह कनेक्शन स्ट्रिंग (या QR कोड) किसी ऐसे व्यक्ति को दें जिसकी आप मदद कर रहे हैं। जब वह इसे अपने सर्वर के रूप में जोड़ेगा, तो वह इसके ज़रिए आप तक पहुँच सकेगा। इसमें केवल सर्वर का पता और उसकी सार्वजनिक कुंजी है — न पासवर्ड, न बिलिंग पास।",
-  "helpSetShareRelay": "इस सर्वर की कनेक्शन स्ट्रिंग और QR कोड दिखाता है ताकि आप उसे किसी ऐसे व्यक्ति को दे सकें जिसकी आप मदद कर रहे हैं; वह इसे अपने डिवाइस पर अपने सर्वर के रूप में जोड़ता है। स्ट्रिंग में केवल पता और सार्वजनिक कुंजी होती है, और इसे कभी आमंत्रण लिंक के अंदर नहीं रखा जाता।"
+  "helpSetShareRelay": "इस सर्वर की कनेक्शन स्ट्रिंग और QR कोड दिखाता है ताकि आप उसे किसी ऐसे व्यक्ति को दे सकें जिसकी आप मदद कर रहे हैं; वह इसे अपने डिवाइस पर अपने सर्वर के रूप में जोड़ता है। स्ट्रिंग में केवल पता और सार्वजनिक कुंजी होती है, और इसे कभी आमंत्रण लिंक के अंदर नहीं रखा जाता।",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

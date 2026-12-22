@@ -1338,5 +1338,14 @@
   "relayShareBtn": "ಈ ಸರ್ವರ್ ಹಂಚಿಕೊಳ್ಳಿ",
   "relayShareTitle": "ನಿಮ್ಮ ಸರ್ವರ್ ಹಂಚಿಕೊಳ್ಳಿ",
   "relayShareNote": "ಈ ಸಂಪರ್ಕ ಸ್ಟ್ರಿಂಗ್ ಅನ್ನು (ಅಥವಾ QR ಕೋಡ್ ಅನ್ನು) ನೀವು ಸಹಾಯ ಮಾಡುತ್ತಿರುವವರಿಗೆ ಕೊಡಿ. ಅವರು ಅದನ್ನು ತಮ್ಮ ಸರ್ವರ್ ಆಗಿ ಸೇರಿಸಿದಾಗ, ಅದರ ಮೂಲಕ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಬಹುದು. ಅದರಲ್ಲಿ ಸರ್ವರ್‌ನ ವಿಳಾಸ ಮತ್ತು ಅದರ ಸಾರ್ವಜನಿಕ ಕೀ ಮಾತ್ರ ಇದೆ — ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ, ಬಿಲ್ಲಿಂಗ್ ಪಾಸ್ ಇಲ್ಲ.",
-  "helpSetShareRelay": "ನೀವು ಸಹಾಯ ಮಾಡುತ್ತಿರುವವರಿಗೆ ಕೊಡಲು ಈ ಸರ್ವರ್‌ನ ಸಂಪರ್ಕ ಸ್ಟ್ರಿಂಗ್ ಮತ್ತು QR ಕೋಡ್ ಅನ್ನು ತೋರಿಸುತ್ತದೆ; ಅವರು ಅದನ್ನು ತಮ್ಮ ಸಾಧನದಲ್ಲಿ ತಮ್ಮ ಸರ್ವರ್ ಆಗಿ ಸೇರಿಸುತ್ತಾರೆ. ಸ್ಟ್ರಿಂಗ್‌ನಲ್ಲಿ ವಿಳಾಸ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಕೀ ಮಾತ್ರ ಇರುತ್ತದೆ, ಮತ್ತು ಅದನ್ನು ಎಂದಿಗೂ ಆಹ್ವಾನ ಲಿಂಕ್‌ಗಳ ಒಳಗೆ ಇಡಲಾಗುವುದಿಲ್ಲ."
+  "helpSetShareRelay": "ನೀವು ಸಹಾಯ ಮಾಡುತ್ತಿರುವವರಿಗೆ ಕೊಡಲು ಈ ಸರ್ವರ್‌ನ ಸಂಪರ್ಕ ಸ್ಟ್ರಿಂಗ್ ಮತ್ತು QR ಕೋಡ್ ಅನ್ನು ತೋರಿಸುತ್ತದೆ; ಅವರು ಅದನ್ನು ತಮ್ಮ ಸಾಧನದಲ್ಲಿ ತಮ್ಮ ಸರ್ವರ್ ಆಗಿ ಸೇರಿಸುತ್ತಾರೆ. ಸ್ಟ್ರಿಂಗ್‌ನಲ್ಲಿ ವಿಳಾಸ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಕೀ ಮಾತ್ರ ಇರುತ್ತದೆ, ಮತ್ತು ಅದನ್ನು ಎಂದಿಗೂ ಆಹ್ವಾನ ಲಿಂಕ್‌ಗಳ ಒಳಗೆ ಇಡಲಾಗುವುದಿಲ್ಲ.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

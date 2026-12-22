@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Deila þessum netþjóni",
   "relayShareTitle": "Deildu netþjóninum þínum",
   "relayShareNote": "Gefðu þennan tengingarstreng (eða QR-kóðann) einhverjum sem þú ert að hjálpa. Þegar viðkomandi bætir honum við sem sínum netþjóni getur hann náð í þig í gegnum hann. Hann inniheldur aðeins vistfang netþjónsins og opinbera lykilinn hans — ekkert lykilorð og ekkert greiðslupassa.",
-  "helpSetShareRelay": "Sýnir tengingarstreng þessa netþjóns og QR-kóða svo þú getir afhent þau einhverjum sem þú ert að hjálpa; viðkomandi bætir honum við sem sínum netþjóni á tækinu sínu. Strengurinn inniheldur aðeins vistfangið og opinbera lykilinn og er aldrei settur inn í boðstengla."
+  "helpSetShareRelay": "Sýnir tengingarstreng þessa netþjóns og QR-kóða svo þú getir afhent þau einhverjum sem þú ert að hjálpa; viðkomandi bætir honum við sem sínum netþjóni á tækinu sínu. Strengurinn inniheldur aðeins vistfangið og opinbera lykilinn og er aldrei settur inn í boðstengla.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

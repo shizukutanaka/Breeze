@@ -1352,5 +1352,14 @@
   "relayShareBtn": "Deli ta strežnik",
   "relayShareTitle": "Delite svoj strežnik",
   "relayShareNote": "Dajte ta povezovalni niz (ali kodo QR) nekomu, ki mu pomagate. Ko ga bo dodal kot svoj strežnik, vas bo lahko dosegel prek njega. Vsebuje samo naslov strežnika in njegov javni ključ — brez gesla in brez prepustnice za obračun.",
-  "helpSetShareRelay": "Prikaže povezovalni niz tega strežnika in kodo QR, da ju lahko izročite nekomu, ki mu pomagate; doda ga kot svoj strežnik v svoji napravi. Niz vsebuje samo naslov in javni ključ in se nikoli ne vstavi v povabila."
+  "helpSetShareRelay": "Prikaže povezovalni niz tega strežnika in kodo QR, da ju lahko izročite nekomu, ki mu pomagate; doda ga kot svoj strežnik v svoji napravi. Niz vsebuje samo naslov in javni ključ in se nikoli ne vstavi v povabila.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

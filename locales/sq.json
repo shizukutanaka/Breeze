@@ -1338,5 +1338,14 @@
   "relayShareBtn": "Ndaj këtë server",
   "relayShareTitle": "Ndani serverin tuaj",
   "relayShareNote": "Jepjani këtë varg lidhjeje (ose kodin QR) dikujt që po ndihmoni. Kur ta shtojë si serverin e vet, do të mund t'ju kontaktojë nëpërmjet tij. Përmban vetëm adresën e serverit dhe çelësin e tij publik — pa fjalëkalim dhe pa leje faturimi.",
-  "helpSetShareRelay": "Shfaq vargun e lidhjes së këtij serveri dhe kodin QR që t'ia dorëzoni dikujt që po ndihmoni; ai e shton si serverin e vet në pajisjen e tij. Vargu përmban vetëm adresën dhe çelësin publik dhe nuk vendoset kurrë brenda lidhjeve të ftesës."
+  "helpSetShareRelay": "Shfaq vargun e lidhjes së këtij serveri dhe kodin QR që t'ia dorëzoni dikujt që po ndihmoni; ai e shton si serverin e vet në pajisjen e tij. Vargu përmban vetëm adresën dhe çelësin publik dhe nuk vendoset kurrë brenda lidhjeve të ftesës.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

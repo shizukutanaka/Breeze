@@ -1352,5 +1352,14 @@
   "relayShareBtn": "Поділитися цим сервером",
   "relayShareTitle": "Поділіться своїм сервером",
   "relayShareNote": "Дайте цей рядок підключення (або QR-код) людині, якій ви допомагаєте. Коли вона додасть його як свій сервер, вона зможе зв'язуватися з вами через нього. Він містить лише адресу сервера та його відкритий ключ — без пароля і пропуска оплати.",
-  "helpSetShareRelay": "Показує рядок підключення цього сервера та QR-код, щоб ви могли передати їх людині, якій допомагаєте; вона додає його як свій сервер на своєму пристрої. Рядок містить лише адресу й відкритий ключ і ніколи не поміщається в посилання-запрошення."
+  "helpSetShareRelay": "Показує рядок підключення цього сервера та QR-код, щоб ви могли передати їх людині, якій допомагаєте; вона додає його як свій сервер на своєму пристрої. Рядок містить лише адресу й відкритий ключ і ніколи не поміщається в посилання-запрошення.",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }

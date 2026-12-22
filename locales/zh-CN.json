@@ -1331,5 +1331,14 @@
   "relayShareBtn": "分享此服务器",
   "relayShareTitle": "分享你的服务器",
   "relayShareNote": "把这条连接字符串（或二维码）交给您正在帮助的人。对方把它添加为自己的服务器后，就能通过它与您联系。其中只有服务器地址和它的公钥，没有密码，也没有付费通行证。",
-  "helpSetShareRelay": "显示此服务器的连接字符串和二维码，供您交给正在帮助的人；对方会在自己的设备上把它添加为自己的服务器。字符串中只有地址和公钥，绝不会放入邀请链接中。"
+  "helpSetShareRelay": "显示此服务器的连接字符串和二维码，供您交给正在帮助的人；对方会在自己的设备上把它添加为自己的服务器。字符串中只有地址和公钥，绝不会放入邀请链接中。",
+  "dutySection": "Listening duty",
+  "dutySettingsDesc": "Choose which group conversations use listening duty. This choice is not sent to other participants.",
+  "dutyLoading": "Loading listening-duty settings…",
+  "dutyUnavailable": "Listening-duty settings could not be loaded — reload and try again.",
+  "dutyNoGroups": "No group conversations yet.",
+  "dutyCurrent": "Current duty: {0}",
+  "dutyUnknown": "unknown",
+  "dutyYou": "you",
+  "dutyMemberUnknown": "unnamed participant"
 }
