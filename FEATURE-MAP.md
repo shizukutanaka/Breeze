@@ -228,6 +228,7 @@
 | リカバリーフレーズ | セットアップ `#b-msg-setup-phrase` | `src/crypto/seed.js`（`__breezeSeed`） | BIP39、`src/crypto/wordlist.js` |
 | 復旧の封筒（核のみ、UI未接続） | この段では到達方法なし | `src/crypto/recovery-share.js` | seed entropy の k-of-n Shamir 断片。reference-only、画面・ワイヤ変更なし |
 | 復旧の封筒の断片テキスト（reference-only、UI未接続） | この段では到達方法なし | `src/crypto/recovery-share-text.js` | 72バイト断片 ⇔ Crockford Base32（mod 37 検証文字、8文字組）。画面・ワイヤ変更なし |
+| 復旧の封筒のアプリ層接続（reference-only、UI未接続） | この段では到達方法なし | `src/app/recovery-envelope.js` | 提示されたフレーズ+パスフレーズが現在の identity 公開鍵を再導出することを確認してから k-of-n 断片テキストを発行し、断片テキストからフレーズを復元する。画面・ワイヤ変更なし |
 | キーラップ/ボルト | `/keywrap` `/vault` | `src/app/vault.js`（`__breezeVault`）、`vault-history.js`、`vault-browser.js` | アプリロック。アイドルロック設定 `vault-idle-lock`（`src/app/idle-lock.js`） |
 | 履歴移転（端末間） | `/history` | `src/app/history-sync.js`（`__breezeHistory`） | 暗号化チャンク |
 | 履歴エクスポート/インポート | `/export [json\|csv\|html\|all]` `/import` | `src/app/history-tools.js`（`__breezeHistoryTools`）、`src/app/import-parsers.js` | LINE/WhatsApp 等のパーサ |
