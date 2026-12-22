@@ -54,6 +54,7 @@ in-process against mock KV/DO stores (`tests/helpers/`).
 | `franking.js` | Message franking for abuse reports (commitment deployed; full report verification reference-only) | partial |
 | `fingerprint.js` | Iterated safety numbers | reference-only (enhancement; the deployed number is already 96-bit — see CLAUDE.md) |
 | `seed.js` / `wordlist.js` | Account seed & BIP39 recovery phrase | deployed (ESM) |
+| `recovery-share.js` | Shamir secret sharing of the seed entropy for trusted-holder recovery (recovery envelope) | reference-only (core; not yet wired to UI) |
 | `group.js` | Group state helpers | see spec §5 |
 | `bytes.js` | Shared byte/encoding + constant-time compare helpers | deployed |
 
