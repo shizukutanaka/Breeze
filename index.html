@@ -5674,7 +5674,10 @@ async function initMessenger(dbName) {
     peerRelayEnabled: true,  // mesh stage 1: consent to hold encrypted envelopes for offline peers (memory-only by default). Off accepts nothing new and delivers nothing, but never deletes what is already held.
     peerRelayPersist: false, // mesh stage 1: opt-in persistence of held ciphertext envelopes in IndexedDB across restarts.
   };
-  let _settings = { ..._defaultSettings }; _readPowerMode = () => _settings.powerMode;
+  let _settings = { ..._defaultSettings }, _powerModeTimerMode = _settings.powerMode; _readPowerMode = () => _settings.powerMode;
+
+  function _syncPowerModeTimers() { if (_settings.powerMode === _powerModeTimerMode) return; _powerModeTimerMode = _settings.powerMode;
+    if (_pollTimer) schedulePoll(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime) _dutyRuntime.runOnce().catch(e => _dbg(e, 'duty-power')); }
 
   async function loadSettings() {
     try {
@@ -5690,9 +5693,9 @@ async function initMessenger(dbName) {
       if (localStorage.getItem('brz-wallpaper')) _settings.wallpaper = localStorage.getItem('brz-wallpaper');
       if (document.body.classList.contains('light')) _settings.theme = 'light';
     } catch(e) { _dbg(e, 'load-settings'); }
-    if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); }
+    if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); } _syncPowerModeTimers();
   }
-  async function saveSettings() {
+  async function saveSettings() { _syncPowerModeTimers();
     try {
       if (!db.objectStoreNames.contains('settings')) return false;
       if (!await dbPut('settings', _settings, 'app')) return false;
@@ -5709,9 +5712,7 @@ async function initMessenger(dbName) {
 
   // Focus banner: the mode must be visible while it holds, or a user who forgot they enabled
   // it will read silence as "nobody messaged me". Clicking it ends focus immediately.
-  let _focusTimer = null;
-  let _readTimer = null; // pending delayed read receipt (see openConversation)
-  let _deviceAlertsTimer = null; // pending device-alerts check chain tick
+  let _focusTimer = null, _readTimer = null, _deviceAlertsTimer = null; // pending delayed read receipt (see openConversation) / device-alerts check chain tick
   let _noReplyNeeded = false; // one-shot: marks the NEXT message as needing no reply
   // True when this install is a LINKED secondary (see /linkto); resolved at boot and
   // refreshed by /link, /linkto and /unlink. _myAcctRoot is the account root pub this
@@ -12320,11 +12321,10 @@ async function initMessenger(dbName) {
 
     function refresh() {
       if (stopped || running) return;
-      if (!wakePending && !retryPending && connected && canPause()) {
-        clearTimeout(timer);
-        timer = null;
-      } else if (!timer) schedule(wakePending ? 0 : retryPending ? base : connected ? (isActive() ? connectedInterval : slowInterval) : Math.max(delay, _powerFloor()));
+      if (!wakePending && !retryPending && connected && canPause()) { clearTimeout(timer); timer = null; }
+      else if (!timer) schedule(wakePending ? 0 : retryPending ? base : connected ? (isActive() ? connectedInterval : slowInterval) : Math.max(delay, _powerFloor()));
       else if (connected && !wakePending && !retryPending) { const want = isActive() ? connectedInterval : slowInterval; if (scheduledFor !== want) schedule(want); } // D12: a cadence flip (conversation opened/closed) re-arms at the new interval
+      else if (!connected && !wakePending) { const want = retryPending ? Math.max(base, _powerFloor()) : Math.max(delay, _powerFloor()); if (scheduledFor !== want) schedule(want); }
     }
 
     async function tick() {
@@ -12929,8 +12929,7 @@ async function initMessenger(dbName) {
   }
 
   // ===== Presence heartbeat (v3.3: adaptive — slower in background) =====
-  let _presenceTimer = null;
-  let _presencePollTimer = null;
+  let _presenceTimer = null, _presencePollTimer = null, _presencePollGen = 0, _presenceListenerWired = false;
   let _cloneWarnedAt = 0;
   function startPresence() {
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
@@ -12982,7 +12981,7 @@ async function initMessenger(dbName) {
       _presenceTimer = setTimeout(() => { if (!_powerPresenceOff()) { beat(); if (activeContact) updateConvStatus(activeContact); } schedulePresence(); }, interval);
     }
     schedulePresence();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!_powerPresenceOff()) beat(); schedulePresence(); } }, { signal: _ac.signal });
+    if (!_presenceListenerWired) { _presenceListenerWired = true; document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!_powerPresenceOff()) beat(); schedulePresence(); } }, { signal: _ac.signal }); }
   }
 
   // v3.3: Shared lock screen function (used by /lock and auto-lock)
@@ -13151,7 +13150,7 @@ async function initMessenger(dbName) {
   // respects the power floor and sleeps when no conversation can show it.
   let _netQualityTimer = null;
   function scheduleNetworkQuality() {
-    _netQualityTimer = setTimeout(() => {
+    if (_netQualityTimer) clearTimeout(_netQualityTimer); _netQualityTimer = setTimeout(() => {
       if (!_powerPresenceOff() && activeContact) measureNetworkQuality();
       scheduleNetworkQuality();
     }, Math.max(MS.MIN, _powerPollFloorMs()));
@@ -13381,6 +13380,7 @@ async function initMessenger(dbName) {
 
   function startPresencePolling() {
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
+    const gen = ++_presencePollGen;
     async function poll() {
       if (_powerPresenceOff()) return;
       const contacts = await dbGetAll('contacts');
@@ -13430,9 +13430,9 @@ async function initMessenger(dbName) {
     }
     const tick = async () => {
       try { await poll(); } catch(e) { _dbg(e, 'presence-poll'); }
-      finally { _presencePollTimer = setTimeout(tick, Math.max(CONFIG.PRESENCE_INTERVAL_MS, _powerPollFloorMs())); }
+      finally { if (gen === _presencePollGen) _presencePollTimer = setTimeout(tick, Math.max(CONFIG.PRESENCE_INTERVAL_MS, _powerPollFloorMs())); }
     };
-    poll();
+    poll(); if (_presencePollTimer) clearTimeout(_presencePollTimer);
     _presencePollTimer = setTimeout(tick, Math.max(CONFIG.PRESENCE_INTERVAL_MS, _powerPollFloorMs()));
   }
   startPresencePolling();
