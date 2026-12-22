@@ -39,10 +39,12 @@
 // passes this layer is only bytes until `inspectFragment`/`recoverSecret`
 // accept it.
 //
-// LOADING / MIRROR STATUS: reference-only, like the recovery-share core in
-// this slice. It is not imported by index.html and intentionally has no
-// inline mirror. Deploying it later is a UI integration decision, not a
-// wire-format change: this text never replaces the binary fragment format.
+// LOADING / MIRROR STATUS: deployed alongside the recovery-share core in the
+// same lazy recovery-envelope module graph (index.html dynamic-imports
+// src/app/recovery-envelope-ui.js, which statically imports
+// src/app/recovery-envelope.js, which statically imports this module).
+// Single-source ESM with no inline mirror. Deployment changed no wire format:
+// this text never replaces the binary fragment format.
 // ============================================================================
 
 import { RECOVERY_SHARE_FRAGMENT_BYTES } from './recovery-share.js';

@@ -56,11 +56,12 @@
 // commitment mismatch throw RecoveryShareError with a machine-readable `code`
 // and a reason in `message`. No wrong secret is returned.
 //
-// LOADING / MIRROR STATUS: new reference module only. It is not imported by
-// index.html in this slice, so there is intentionally no inline mirror in
-// index.html/_worker.js. If a later UI deploys it, the deployed-vs-reference
-// rules decide whether a runtime ESM bridge or a guarded inline mirror is
-// required.
+// LOADING / MIRROR STATUS: deployed as part of the lazy recovery-envelope
+// module graph. The settings-screen click delegation in index.html
+// dynamic-imports src/app/recovery-envelope-ui.js, which statically imports
+// src/app/recovery-envelope.js, which statically imports this module. There
+// is intentionally no inline mirror in index.html/_worker.js: this module is
+// single-source ESM, reached at runtime rather than copied.
 // ============================================================================
 
 import { concatBytes, ctEqual } from './bytes.js';
