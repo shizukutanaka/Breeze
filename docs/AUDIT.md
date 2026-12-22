@@ -59,6 +59,12 @@ in-process against mock KV/DO stores (`tests/helpers/`).
 | `group.js` | Group state helpers | see spec §5 |
 | `bytes.js` | Shared byte/encoding + constant-time compare helpers | deployed |
 
+Application-layer connector note: `src/app/recovery-envelope.js` composes
+`seed.js`, `recovery-share.js`, and `recovery-share-text.js` for issuance and
+restoration of recovery-envelope text fragments. It is reference-only and not
+yet wired to the UI; it has no network, storage, or automatic fragment-transfer
+path.
+
 Inline↔reference parity is enforced by
 `tests/mirror-drift.test.js`: the shipped single-file client and
 the reference modules are cross-tested so they cannot silently
