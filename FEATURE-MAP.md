@@ -271,7 +271,7 @@
 | オフライン表示 | 自動 | `#offline-bar` | |
 | 配信停滞ヒント | 自動バナー | `server-hints.js` の `deliveryStuck` | |
 | 通知の自己診断 | 自動バナー（入力欄の上、delivery-hint と同じ作りの動的要素） | `server-hints.js` の `pushUnavailable`／`updatePushHint` | 通知許可済みなのに全リレーで push 未設定（`/api/health` の `features.push` が false）のときだけ表示。未取得（null）は「無効」と断定しない。部屋参加のみの構成では参加直後に一度だけトーストで知らせる |
-| 聞き当番ランク交換（プレゼンス配線、UI未接続） | この段では到達方法なし | `src/app/duty-presence.js`（`__breezeDuty`: beat 用広告の組立、署名入力、照会応答からの抽出・保持）、`src/app/duty-wire.js`（広告 `{r,w,t}` の符号化/復号/鮮度/名簿組立）、`src/app/duty-roster.js`（決定核）、`src/app/duty-schedule.js`（純粋な窓計画核） | 残量そのものではなく順位だけを扱う。実行側のタイマー/起床配線と画面は次段 |
+| 聞き当番ランク交換（プレゼンス配線、UI未接続） | この段では到達方法なし | `src/app/duty-presence.js`（`__breezeDuty`: beat 用広告の組立、署名入力、照会応答からの抽出・保持）、`src/app/duty-wire.js`（広告 `{r,w,t}` の符号化/復号/鮮度/名簿組立）、`src/app/duty-mailbox.js`（E2EE メールボックス制御ペイロード用の純粋 codec、未配線）、`src/app/duty-roster.js`（決定核）、`src/app/duty-schedule.js`（純粋な窓計画核） | 残量そのものではなく順位だけを扱う。実行側のタイマー/起床配線と画面は次段 |
 
 ### 2.12 課金ゲートウェイ（オペレータ課金）
 
@@ -454,7 +454,7 @@
 
 ---
 
-## 5. `src/app/` 全モジュール対応表（82 件）
+## 5. `src/app/` 全モジュール対応表（83 件）
 
 役割は各ファイル先頭のコメントと `index.html` の import 文からの実測。橋渡し名は `index.html` での代入文より。
 
@@ -481,6 +481,7 @@
 | `disappearing.js` | 消えるメッセージ（expiry-v1 認証付きコンテンツ、vault 連携削除） | `__breezeDisappearing` |
 | `drafts.js` | 会話別の下書きと返信先を入力休止時・ページを離れる時に自動保存（スラッシュコマンドを除く）。連絡先の削除時に破棄。旧形式からの移行にも対応 | `__breezeDrafts` |
 | `duty-presence.js` | 非常時「聞き当番」のプレゼンス境界アダプタ（beat の duty 組立と署名入力、照会応答の抽出・保持、名簿入力の公開）。dynamic import で読み、永続化・タイマー・ネットワークは持たない | `__breezeDuty` |
+| `duty-mailbox.js` | 非常時「聞き当番」広告を E2EE メールボックス制御ペイロードへ載せる純粋 codec（`{type:'duty_advertisement',v:1,duty:{r,w,t}}` の encode/decode のみ）。送信・受信・保存・タイマー・ネットワークは持たず、現段では未配線 | なし（純粋 codec） |
 | `duty-roster.js` | 非常時「聞き当番」の純粋決定核（10分窓・電池ランク・決定的当番）。`batteryRank` は duty-presence から使われ、`decideDuty` の実行側は次段 | なし（純粋決定核） |
 | `duty-schedule.js` | 非常時「聞き当番」の純粋窓計画核（`planDutyWindow` / `nextDutyWindow`：窓終了・次回確認時刻と、名簿不変前提の次回当番窓）。タイマー・保存・ネットワーク・時計取得を持たず、実行配線は次段 | なし（純粋計画核） |
 | `duty-wire.js` | 非常時「聞き当番」ランク広告 `{r,w,t}` の純粋な符号化/復号・鮮度判定・名簿組立。duty-presence から使われる | なし（duty-presence から import） |
