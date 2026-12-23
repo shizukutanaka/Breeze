@@ -89,14 +89,15 @@ describe('power mode — manual setting wins over the battery', () => {
 // inject `_settings` as a parameter and therefore cannot measure that production
 // wiring. This harness keeps the same nesting: the real power block stays outside
 // a model initMessenger, while the real settings declaration/load/save functions
-// stay inside it. Only the narrow live settings accessor may cross that boundary.
+// stay inside it. Only the narrow live settings reader and battery-transition sync
+// accessor may cross that boundary.
 const powerDefaultsBlock = slice('  const _defaultSettings = {', '\n  };\n  let _settings') + '\n  };';
 const powerSettingsDeclLine = html.split('\n').find(l => l.includes('let _settings = { ..._defaultSettings }'));
-const powerSyncBlock = slice('  function _syncPowerModeTimers()', '\n\n  async function loadSettings()');
+const powerSyncBlock = slice('  function _syncPowerModeTimers', '\n\n  async function loadSettings()');
 const powerLoadSettingsBlock = slice('  async function loadSettings() {', '\n  async function saveSettings()');
 const powerSaveSettingsBlock = slice('  async function saveSettings() {', '\n\n  // Focus banner');
 
-function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {}) {
+function productionPowerScopeHarness(storedSettings, { activeTimers = true, battery = null } = {}) {
   const powerHooks = {
     activeTimers,
     schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
@@ -154,7 +155,7 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
     source,
   )(
     { MIN: 60000 },
-    {},
+    battery ? { getBattery: async () => battery } : {},
     () => {},
     { objectStoreNames: { contains: () => true } },
     async () => storedSettings,
@@ -165,6 +166,16 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
   );
   runtime.powerHooks = powerHooks;
   return runtime;
+}
+
+function batteryEventSource(level = 0.95, charging = false) {
+  const listeners = {};
+  return {
+    level,
+    charging,
+    addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
+    fire: (type) => { for (const fn of listeners[type] || []) fn(); },
+  };
 }
 
 describe('power mode — production settings reachability', () => {
@@ -231,6 +242,60 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
     expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('resynchronizes armed timer entries when a battery event crosses an auto-mode boundary', async () => {
+    const battery = batteryEventSource(0.95);
+    const runtime = productionPowerScopeHarness({ powerMode: 'auto' }, { battery });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+    await flushMicrotasks();
+    expect(runtime.effectiveMode()).toBe('normal');
+    const hooks = runtime.powerHooks;
+    expect(hooks.schedulePoll).not.toHaveBeenCalled();
+    expect(hooks.startPresence).not.toHaveBeenCalled();
+    expect(hooks.startPresencePolling).not.toHaveBeenCalled();
+    expect(hooks.refreshSignalPolls).not.toHaveBeenCalled();
+    expect(hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
+    expect(hooks.updateFocus).not.toHaveBeenCalled();
+    expect(hooks.dutyRequestRun).not.toHaveBeenCalled();
+    hooks.dutyRuntime.start();
+
+    battery.level = 0.2;
+    battery.fire('levelchange');
+    expect(runtime.effectiveMode()).toBe('emergency');
+    expect(runtime.floorMs()).toBe(600000);
+    expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
+    expect(hooks.startPresence).toHaveBeenCalledTimes(1);
+    expect(hooks.startPresencePolling).toHaveBeenCalledTimes(1);
+    expect(hooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
+    expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
+    expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
+    expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    await flushMicrotasks();
+    expect(hooks.dutyWireSend).toHaveBeenCalledTimes(1);
+    expect(hooks.dutyWireSend.mock.calls[0][0].id).toBe('peer');
+    hooks.dutyRuntime.stop();
+
+    battery.level = 0.1;
+    battery.fire('levelchange');
+    expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
+    expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the legacy manual-mode resync even when the effective tier is unchanged', async () => {
+    const battery = batteryEventSource(0.95);
+    const runtime = productionPowerScopeHarness({ powerMode: 'auto' }, { battery });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+    await flushMicrotasks();
+    expect(runtime.effectiveMode()).toBe('normal');
+
+    account.settings().powerMode = 'normal';
+    await account.saveSettings();
+    expect(runtime.effectiveMode()).toBe('normal');
+    expect(runtime.powerHooks.schedulePoll).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.dutyRequestRun).toHaveBeenCalledTimes(1);
   });
 
   it('does not start absent timer chains when settings load before the live-session timers', async () => {
