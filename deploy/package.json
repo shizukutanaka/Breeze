@@ -1,0 +1,7 @@
+{
+  "name": "breeze-oneclick-deploy",
+  "private": true,
+  "scripts": {
+    "deploy": "npx wrangler deploy --config wrangler.toml"
+  }
+}
