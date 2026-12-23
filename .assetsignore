@@ -1,0 +1,6 @@
+# Workers Static Assets ignore list for the one-click deployment
+# (deploy/wrangler.toml). _worker.js is the Worker entry point itself
+# (deploy config "main"), never a public asset. deploy/ holds the
+# one-click deployment configuration, not app files.
+_worker.js
+deploy/

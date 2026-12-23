@@ -185,6 +185,44 @@ lists them all. Two differences from the Docker path:
 
 ## Cloudflare Deployment
 
+### One-command Deployment (Workers route, $0/month)
+
+The repository ships a ready-made Workers configuration in `deploy/`
+that needs no hand-editing: the KV namespace is created automatically
+on the first deploy (there is no ID to copy into a config file), the
+mailbox Durable Object is declared for you, and registration starts
+**closed**.
+
+```bash
+# 1. Get the code
+git clone https://github.com/shizukutanaka/Breeze.git && cd Breeze
+
+# 2. Login to Cloudflare
+npx wrangler login
+
+# 3. Before deploying, put your own Breeze ID in the
+#    REGISTRATION_ALLOWLIST variable in deploy/wrangler.toml, so only
+#    you can create the first account. Your Breeze ID is the
+#    12-character identifier in your invite link — you can read it in
+#    any Breeze app, including the reference deployment. Add your
+#    people's IDs the same way, comma-separated, whenever you invite
+#    someone.
+
+# 4. Deploy (one command)
+npx wrangler deploy --config deploy/wrangler.toml
+
+# 5. Visit your deployment's URL
+#    (https://breeze.<your-account-subdomain>.workers.dev)
+```
+
+**That's it.** All features work except push notifications (to enable
+them later, set the VAPID secrets — see "Adding Optional Features";
+`deploy/.dev.vars.example` lists the optional secret names). This
+route runs the identical handler code as the Pages route below; the
+two differ only in how the deployment is packaged. If you leave
+`REGISTRATION_ALLOWLIST` empty, registration stays closed to everyone
+until you set it.
+
 ### Minimum Deployment ($0/month, 5 minutes)
 
 ```bash

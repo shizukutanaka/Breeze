@@ -1,0 +1,46 @@
+# Breeze one-click deployment (Deploy to Cloudflare button).
+#
+# This file is the Workers-shaped deployment used by the one-click
+# route only. The Pages deployment (reference deployment) keeps using
+# the root wrangler.toml; nothing here affects it.
+#
+# How it is used: the Deploy to Cloudflare button clones this
+# repository into the deployer's own GitHub account, reads this file,
+# provisions the resources below in the deployer's own Cloudflare
+# account (KV namespace and Durable Object are created automatically —
+# no IDs are pinned here on purpose), and runs the deploy script.
+#
+# Registration starts CLOSED: REGISTRATION_ALLOWLIST is prompted for
+# on the deploy screen. Enter your own Breeze ID (the 12 characters in
+# your invite link) so only you can create the first account; add your
+# people's IDs later by editing this variable in the dashboard.
+# Leaving it empty closes registration to everyone.
+
+name = "breeze"
+main = "../_worker.js"
+compatibility_date = "2024-12-01"
+
+[assets]
+directory = ".."
+binding = "ASSETS"
+
+# KV is provisioned automatically: no id is declared, so each deployer
+# gets their own namespace in their own account.
+[[kv_namespaces]]
+binding = "KV"
+
+# Mailbox Durable Object. Pages configuration validation rejects
+# migrations, which is why these sections are not in the root
+# wrangler.toml; the Workers route accepts them. The mailbox backend
+# still defaults to KV (MAILBOX_BACKEND is unset); this binding only
+# makes the DO backend selectable without hand-editing config.
+[[durable_objects.bindings]]
+name = "MAILBOX_DO"
+class_name = "MailboxDO"
+
+[[migrations]]
+tag = "v1-mailbox-do"
+new_sqlite_classes = ["MailboxDO"]
+
+[vars]
+REGISTRATION_ALLOWLIST = ""
