@@ -72,6 +72,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+async function flushMicrotasks() {
+  for (let i = 0; i < 100; i++) await Promise.resolve();
+}
+
 describe('duty participation construction', () => {
   it('joins normalized enabled ids to real groups, removes self and duplicate members, and ignores unknown rows', () => {
     const alice = member('alice000001');
@@ -332,6 +336,132 @@ describe('duty runtime listening hook', () => {
   });
 });
 
+
+describe('duty runtime serialized re-evaluation entry', () => {
+  function onePeerHarness(overrides = {}) {
+    return makeHarness({
+      contacts: [group('g1', [member(SELF), member('alice000001')])],
+      settings: { dutyGroups: ['g1'] },
+      ...overrides,
+    });
+  }
+
+  it('defers a pre-start request and runs it once when the leader runtime starts', async () => {
+    const h = onePeerHarness();
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(h.measure).not.toHaveBeenCalled();
+
+    h.runtime.start();
+    await flushMicrotasks();
+    expect(h.measure).toHaveBeenCalledTimes(1);
+    expect(h.wire.send).toHaveBeenCalledTimes(1);
+    h.runtime.stop();
+  });
+
+  it('drops a pre-start request when the runtime is stopped before leadership starts it', async () => {
+    const h = onePeerHarness();
+    h.runtime.requestRun();
+    h.runtime.stop();
+    h.runtime.start();
+    await flushMicrotasks();
+    expect(h.measure).not.toHaveBeenCalled();
+    expect(h.wire.send).not.toHaveBeenCalled();
+    h.runtime.stop();
+  });
+
+  it('sends an advertisement when a requested pass re-evaluates into emergency mode', async () => {
+    const h = onePeerHarness({ powerMode: 'normal' });
+    h.runtime.start();
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(h.measure).toHaveBeenCalledTimes(1);
+    expect(h.wire.send).not.toHaveBeenCalled();
+
+    h.setPowerMode('emergency');
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(h.measure).toHaveBeenCalledTimes(2);
+    expect(h.wire.send).toHaveBeenCalledTimes(1);
+    h.runtime.stop();
+  });
+
+  it.each(['normal', 'saver', 'auto'])('sends nothing when a requested pass re-evaluates into %s mode', async powerMode => {
+    const h = onePeerHarness();
+    h.runtime.start();
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(h.wire.send).toHaveBeenCalledTimes(1);
+
+    h.setPowerMode(powerMode);
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(h.measure).toHaveBeenCalledTimes(2);
+    expect(h.wire.send).toHaveBeenCalledTimes(1);
+    h.runtime.stop();
+  });
+
+  it('queues overlapping requests without parallel fan-out or duplicate advertisements', async () => {
+    const events = [];
+    let resolveFirst;
+    const send = vi.fn(() => {
+      events.push('send:start');
+      return new Promise(resolve => {
+        resolveFirst = () => { events.push('send:end'); resolve(true); };
+      });
+    });
+    const h = onePeerHarness({ send });
+    h.measure.mockImplementation(at => { events.push('measure'); return encodeDutyAdvertisement(2, at); });
+    h.runtime.start();
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    h.runtime.requestRun();
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(events).toEqual(['measure', 'send:start']);
+    expect(send).toHaveBeenCalledTimes(1);
+
+    resolveFirst();
+    await flushMicrotasks();
+    expect(events).toEqual(['measure', 'send:start', 'send:end', 'measure']);
+    expect(send).toHaveBeenCalledTimes(1);
+    h.runtime.stop();
+  });
+
+  it('keeps lastSent success-only when a boundary wake and a re-evaluation request compete', async () => {
+    let calls = 0;
+    let resolveFirst;
+    const send = vi.fn(() => {
+      calls++;
+      if (calls === 1) return new Promise(resolve => { resolveFirst = () => resolve(false); });
+      return Promise.resolve(calls === 3);
+    });
+    const h = onePeerHarness({ at: BASE, send });
+    h.runtime.start();
+    await vi.advanceTimersByTimeAsync(DUTY_WINDOW_MS - 1000);
+    await flushMicrotasks();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    h.runtime.requestRun();
+    resolveFirst();
+    await flushMicrotasks();
+    expect(h.measure).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledTimes(2);
+
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(send).toHaveBeenCalledTimes(3);
+
+    h.runtime.requestRun();
+    await flushMicrotasks();
+    expect(h.measure).toHaveBeenCalledTimes(4);
+    expect(send).toHaveBeenCalledTimes(3);
+    h.runtime.stop();
+  });
+});
+
 describe('duty runtime production wiring source guards', () => {
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
@@ -340,6 +470,8 @@ describe('duty runtime production wiring source guards', () => {
     expect(index).toContain("contacts: () => dbGetAll('contacts')");
     expect(index).toContain('settings: () => _settings');
     expect(index).toContain('powerMode: () => _effectivePowerMode()');
+    expect(index).toContain('if (_dutyRuntime) _dutyRuntime.requestRun?.();');
+    expect(index).not.toContain('_dutyRuntime.runOnce()');
     expect(index).toContain('wire: () => _dutyMailboxWire');
     expect(index).toContain('notifyListening:');
   });

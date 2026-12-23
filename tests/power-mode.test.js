@@ -2,6 +2,8 @@ import { createDisappearing } from '../src/app/disappearing.js';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createGroupCreate } from '../src/app/group-create.js';
+import { createDutyRuntime } from '../src/app/duty-runtime.js';
+import { encodeDutyAdvertisement } from '../src/app/duty-wire.js';
 
 // Power saving (emergency design phase 1): the decision logic lives inline in
 // index.html next to _adaptiveConfig. Extract it verbatim and exercise it —
@@ -98,8 +100,27 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
   const powerHooks = {
     activeTimers,
     schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
-    refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(),
+    refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(), dutyRequestRun: vi.fn(),
   };
+  let runtime;
+  const dutyWireSend = vi.fn(async () => true);
+  const dutyCore = createDutyRuntime({
+    now: () => Date.now(),
+    schedule: () => null,
+    cancel: () => {},
+    duty: {
+      measure: at => encodeDutyAdvertisement(2, at),
+      selfRank: () => 2,
+      advertisements: () => [],
+    },
+    wire: { send: dutyWireSend },
+    settings: () => ({ dutyGroups: ['g1'] }),
+    contacts: () => [{ id: 'g1', isGroup: true, members: [{ id: 'self', pubB64: 'self-pub' }, { id: 'peer', pubB64: 'peer-pub' }] }],
+    selfId: () => 'self',
+    powerMode: () => runtime.effectiveMode(),
+  });
+  powerHooks.dutyRuntime = { requestRun: () => { powerHooks.dutyRequestRun(); dutyCore.requestRun(); }, start: () => dutyCore.start(), stop: () => dutyCore.stop() };
+  powerHooks.dutyWireSend = dutyWireSend;
   const source = block + `
     _powerState.level = 0.95;
     function initMessenger() {
@@ -109,7 +130,8 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
         _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null;
       const schedulePoll = () => powerHooks.schedulePoll(), startPresence = () => powerHooks.startPresence(),
         startPresencePolling = () => powerHooks.startPresencePolling(), refreshSignalPolls = () => powerHooks.refreshSignalPolls(),
-        scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _updateFocusBanner = () => powerHooks.updateFocus();
+        scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _updateFocusBanner = () => powerHooks.updateFocus(),
+        _dutyRuntime = powerHooks.dutyRuntime;
       ${powerSyncBlock}
       ${powerLoadSettingsBlock}
       ${powerSaveSettingsBlock}
@@ -127,7 +149,7 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {
       presenceOff: () => _powerPresenceOff(),
       setBattery: (level, charging = false) => { _powerState.level = level; _powerState.charging = charging; },
     };`;
-  const runtime = new Function(
+  runtime = new Function(
     'MS', 'navigator', '_dbg', 'db', 'dbGet', 'dbPut', 'localStorage', 'document', 'powerHooks',
     source,
   )(
@@ -199,6 +221,7 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.refreshSignalPolls).not.toHaveBeenCalled();
     expect(hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(hooks.updateFocus).not.toHaveBeenCalled();
+    expect(hooks.dutyRequestRun).not.toHaveBeenCalled();
 
     await account.loadSettings();
     expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
@@ -207,6 +230,7 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
     expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
+    expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
   });
 
   it('does not start absent timer chains when settings load before the live-session timers', async () => {
@@ -219,6 +243,21 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('defers the requested duty pass until the runtime starts, then sends through the live emergency gate', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'emergency' }, { activeTimers: false });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+    await flushMicrotasks();
+    expect(runtime.powerHooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.dutyWireSend).not.toHaveBeenCalled();
+
+    runtime.powerHooks.dutyRuntime.start();
+    await flushMicrotasks();
+    expect(runtime.powerHooks.dutyWireSend).toHaveBeenCalledTimes(1);
+    runtime.powerHooks.dutyRuntime.stop();
   });
 
   it('resynchronizes timer entries in the same saveSettings invocation, before its first await', async () => {
@@ -234,7 +273,27 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.updateFocus).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.dutyRequestRun).toHaveBeenCalledTimes(1);
     await pending;
+  });
+
+
+  it('turning powerMode to emergency reaches the real duty runtime pass and sends one advertisement', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'auto' }, { activeTimers: false });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+    runtime.powerHooks.dutyRuntime.start();
+
+    account.settings().powerMode = 'emergency';
+    const pending = account.saveSettings();
+    await flushMicrotasks();
+
+    expect(runtime.powerHooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.dutyWireSend).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.dutyWireSend.mock.calls[0][0].id).toBe('peer');
+    expect(runtime.powerHooks.dutyWireSend.mock.calls[0][1]).toMatchObject({ r: 2 });
+    await pending;
+    runtime.powerHooks.dutyRuntime.stop();
   });
 
   it('does not use an unrelated save as a battery-mode reschedule in auto mode', async () => {
@@ -252,6 +311,7 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.refreshSignalPolls).not.toHaveBeenCalled();
     expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.dutyRequestRun).not.toHaveBeenCalled();
     expect(runtime.floorMs()).toBe(600000);
   });
 
