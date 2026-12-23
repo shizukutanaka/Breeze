@@ -3308,7 +3308,7 @@ const _adaptiveConfig = {
 // Without a Battery API (iOS Safari) auto resolves to normal and the manual
 // setting still applies. Battery state is read locally and never leaves the
 // device (a charge level is also a fingerprinting signal).
-const _powerState = { level: null, charging: false }; let _readPowerMode = null; // narrow accessor installed by initMessenger; the settings object itself stays per-account
+const _powerState = { level: null, charging: false }; let _readPowerMode = null, _powerModeTimerSync = null; // narrow accessors installed by initMessenger; the settings object itself stays per-account
 function _powerModeFromBattery() {
   if (_powerState.level === null) return 'normal';
   let mode = _powerState.level > 0.5 ? 'normal' : _powerState.level > 0.2 ? 'saver' : 'emergency';
@@ -3330,7 +3330,7 @@ function _refreshSafetyBar() {
   } catch { /* bar not in DOM yet */ }
 }
 if (typeof navigator !== 'undefined' && navigator.getBattery) navigator.getBattery().then(b => {
-  const upd = () => { _powerState.level = b.level; _powerState.charging = b.charging; _refreshSafetyBar(); }; upd();
+  const upd = () => { const was = _effectivePowerMode(); _powerState.level = b.level; _powerState.charging = b.charging; _refreshSafetyBar(); if (_effectivePowerMode() !== was) _powerModeTimerSync?.(); }; upd();
   b.addEventListener('levelchange', upd); b.addEventListener('chargingchange', upd);
 }).catch(e => _dbg(e, 'battery'));
 
@@ -5674,9 +5674,9 @@ async function initMessenger(dbName) {
     peerRelayEnabled: true,  // mesh stage 1: consent to hold encrypted envelopes for offline peers (memory-only by default). Off accepts nothing new and delivers nothing, but never deletes what is already held.
     peerRelayPersist: false, // mesh stage 1: opt-in persistence of held ciphertext envelopes in IndexedDB across restarts.
   };
-  let _settings = { ..._defaultSettings }, _powerModeTimerMode = _settings.powerMode; _readPowerMode = () => _settings.powerMode;
+  let _settings = { ..._defaultSettings }, _powerModeTimerMode = _settings.powerMode, _powerModeTimerEffective = 'normal', _powerModeBatterySync = () => _syncPowerModeTimers(true); _readPowerMode = () => _settings.powerMode; _powerModeTimerEffective = _effectivePowerMode(); _powerModeTimerSync = _powerModeBatterySync;
 
-  function _syncPowerModeTimers() { if (_settings.powerMode === _powerModeTimerMode) return; _powerModeTimerMode = _settings.powerMode;
+  function _syncPowerModeTimers(battery = false) { const mode = _settings.powerMode, effective = _effectivePowerMode(); if (mode === _powerModeTimerMode && (!battery || effective === _powerModeTimerEffective)) return; _powerModeTimerMode = mode; _powerModeTimerEffective = effective;
     if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime) _dutyRuntime.requestRun?.(); }
 
   async function loadSettings() {
@@ -8106,7 +8106,7 @@ async function initMessenger(dbName) {
       activeContact = null;
       _DOM.get('msg-messages')?.replaceChildren();
       _DOM.get('msg-conv-name').textContent = t('selectContact');
-      _ac.abort(); _dutyRuntime?.stop(); // Remove all event listeners registered with signal
+      if (_powerModeTimerSync === _powerModeBatterySync) _powerModeTimerSync = null; _ac.abort(); _dutyRuntime?.stop(); // Remove all event listeners registered with signal
       const sendBtn = _DOM.get('b-msg-send');
       if (sendBtn) { sendBtn.disabled = false; sendBtn.classList.remove('op-half', 'pulse'); }
       _intervals.forEach(i => clearInterval(i));
