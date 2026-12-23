@@ -5324,6 +5324,7 @@ async function initMessenger(dbName) {
     _tabChannel.onmessage = (e) => {
       const { type, data } = e.data || {};
       if (type === 'expiry-setting' && data?.contactId === activeContact?.id) dbGet('contacts', data.contactId).then(c => { if (c && activeContact?.id === c.id) { activeContact.disappearSeconds = c.disappearSeconds; _expiry?.update(activeContact); } }).catch(e => _dbg(e, 'expiry-tab'));
+      if (type === 'settings-op' && data?.dbName === dbName) { const modeWas = _settings.powerMode, dutyWas = JSON.stringify(_settings.dutyGroups || []); loadSettings().then(() => { if (JSON.stringify(_settings.dutyGroups || []) !== dutyWas && _settings.powerMode === modeWas) _dutyRuntime?.requestRun?.(); }).catch(e => _dbg(e, 'settings-tab')); }
       if (_isLeaderTab) return; // Leader handles its own messages
       if (type === 'new-message' && data) {
         // Non-leader tabs: render incoming message if in same conversation
@@ -5674,7 +5675,7 @@ async function initMessenger(dbName) {
     peerRelayEnabled: true,  // mesh stage 1: consent to hold encrypted envelopes for offline peers (memory-only by default). Off accepts nothing new and delivers nothing, but never deletes what is already held.
     peerRelayPersist: false, // mesh stage 1: opt-in persistence of held ciphertext envelopes in IndexedDB across restarts.
   };
-  let _settings = { ..._defaultSettings }, _powerModeTimerMode = _settings.powerMode, _powerModeTimerEffective = 'normal', _powerModeBatterySync = () => _syncPowerModeTimers(true); _readPowerMode = () => _settings.powerMode; _powerModeTimerEffective = _effectivePowerMode(); _powerModeTimerSync = _powerModeBatterySync;
+  let _settings = { ..._defaultSettings }, _savedOpsSig = JSON.stringify([_settings.powerMode, _settings.dutyGroups]), _powerModeTimerMode = _settings.powerMode, _powerModeTimerEffective = 'normal', _powerModeBatterySync = () => _syncPowerModeTimers(true); _readPowerMode = () => _settings.powerMode; _powerModeTimerEffective = _effectivePowerMode(); _powerModeTimerSync = _powerModeBatterySync;
 
   function _syncPowerModeTimers(battery = false) { const mode = _settings.powerMode, effective = _effectivePowerMode(); if (mode === _powerModeTimerMode && (!battery || effective === _powerModeTimerEffective)) return; _powerModeTimerMode = mode; _powerModeTimerEffective = effective;
     if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime) _dutyRuntime.requestRun?.(); }
@@ -5693,12 +5694,13 @@ async function initMessenger(dbName) {
       if (localStorage.getItem('brz-wallpaper')) _settings.wallpaper = localStorage.getItem('brz-wallpaper');
       if (document.body.classList.contains('light')) _settings.theme = 'light';
     } catch(e) { _dbg(e, 'load-settings'); }
-    if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); } _syncPowerModeTimers();
+    _savedOpsSig = JSON.stringify([_settings.powerMode, _settings.dutyGroups]); if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); } _syncPowerModeTimers();
   }
-  async function saveSettings() { _syncPowerModeTimers();
+  async function saveSettings() { _syncPowerModeTimers(); const opSig = JSON.stringify([_settings.powerMode, _settings.dutyGroups]);
     try {
       if (!db.objectStoreNames.contains('settings')) return false;
       if (!await dbPut('settings', _settings, 'app')) return false;
+      if (opSig !== _savedOpsSig) { _savedOpsSig = opSig; broadcastToTabs('settings-op', { dbName }); }
       if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); }
       // Sync to localStorage for backward compat
       localStorage.setItem('brz-notif-sound', _settings.sound ? '1' : '0');
@@ -9337,9 +9339,7 @@ async function initMessenger(dbName) {
   }
 
   // v3.1: Track last message for grouping (consecutive same-sender within 2min → compact)
-  let _lastMsgDate = '';
-  let _lastMsgSender = '';
-  let _lastMsgTs = 0;
+  let _lastMsgDate = '', _lastMsgSender = '', _lastMsgTs = 0;
   // v3.4: Track blob URLs for memory leak prevention
   const _blobUrls = new Set();
 
