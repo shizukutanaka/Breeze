@@ -9,10 +9,11 @@
 // the remaining-window send timeout, and the transition report to the host's
 // injected listening hook.
 //
-// Time and timers are dependency-injected. The factory returns start/stop,
+// Time and timers are dependency-injected. The factory returns start/stop and
 // requestRun for host-triggered re-evaluation through the serialized wake
-// path, and runOnce, the same single execution pass exposed only so tests can
-// drive it deterministically under an injected clock. Production callers use
+// path. The deterministic single execution pass runOnce is absent from that
+// normal surface; it is present only when deps.exposeTestOnlyRunOnce is exactly
+// true, so tests can drive it under an injected clock. Production callers use
 // requestRun: calling runOnce directly can overlap an active fan-out.
 // lastSent intentionally remains memory-only: a restart forgets successful
 // sends and therefore falls toward resending, never toward suppressing an
@@ -258,7 +259,7 @@ export function createDutyRuntime(deps = {}) {
     };
   }
 
-  async function runOnce() {
+  async function executePass() {
     const runGeneration = generation;
     const atMs = clock();
     if (atMs === null) return;
@@ -312,7 +313,7 @@ export function createDutyRuntime(deps = {}) {
     if (runActive) { wakeQueued = true; return; }
     const runGeneration = generation;
     runActive = true;
-    runOnce()
+    executePass()
       .catch(error => dbg(error, 'duty-runtime-runaway'))
       .finally(() => {
         runActive = false;
@@ -380,5 +381,7 @@ export function createDutyRuntime(deps = {}) {
     return wasStarted;
   }
 
-  return Object.freeze({ start, stop, runOnce, requestRun });
+  const api = { start, stop, requestRun };
+  if (deps.exposeTestOnlyRunOnce === true) api.runOnce = executePass;
+  return Object.freeze(api);
 }

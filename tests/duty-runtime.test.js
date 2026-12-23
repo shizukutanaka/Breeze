@@ -58,6 +58,7 @@ function makeHarness(overrides = {}) {
     powerMode: () => powerMode,
     notifyListening,
     dbg: () => {},
+    exposeTestOnlyRunOnce: true,
   });
   return {
     runtime, wire, measure, notifyListening, schedule, cancel, settings, contacts,
@@ -93,6 +94,25 @@ describe('duty participation construction', () => {
       { id: 'g1', enabled: true, participants: [alice] },
       { id: 'g2', enabled: true, participants: [] },
     ]);
+  });
+});
+
+describe('duty runtime test-only runOnce surface', () => {
+  it('omits runOnce without the explicit test-only option and exposes a working single pass with it', async () => {
+    const productionLike = createDutyRuntime();
+    expect(Object.prototype.hasOwnProperty.call(productionLike, 'runOnce')).toBe(false);
+    expect(productionLike.runOnce).toBeUndefined();
+    expect(Object.keys(productionLike).sort()).toEqual(['requestRun', 'start', 'stop']);
+    expect(Object.prototype.hasOwnProperty.call(createDutyRuntime({ exposeTestOnlyRunOnce: 1 }), 'runOnce')).toBe(false);
+
+    const h = makeHarness({
+      contacts: [group('g1', [member(SELF), member('alice000001')])],
+      settings: { dutyGroups: ['g1'] },
+    });
+    expect(typeof h.runtime.runOnce).toBe('function');
+    await h.runtime.runOnce();
+    expect(h.measure).toHaveBeenCalledTimes(1);
+    expect(h.wire.send).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -210,6 +230,7 @@ describe('duty runtime memory-only lastSent handling', () => {
       contacts: () => [group('g1', [member(SELF), h.alice])],
       selfId: () => SELF,
       powerMode: () => 'emergency',
+      exposeTestOnlyRunOnce: true,
     });
     await runtime.runOnce();
     await runtime.runOnce();
@@ -472,6 +493,7 @@ describe('duty runtime production wiring source guards', () => {
     expect(index).toContain('powerMode: () => _effectivePowerMode()');
     expect(index).toContain('if (_dutyRuntime) _dutyRuntime.requestRun?.();');
     expect(index).not.toContain('_dutyRuntime.runOnce()');
+    expect(index).not.toContain('exposeTestOnlyRunOnce');
     expect(index).toContain('wire: () => _dutyMailboxWire');
     expect(index).toContain('notifyListening:');
   });
