@@ -90,15 +90,27 @@ describe('power mode — manual setting wins over the battery', () => {
 // stay inside it. Only the narrow live settings accessor may cross that boundary.
 const powerDefaultsBlock = slice('  const _defaultSettings = {', '\n  };\n  let _settings') + '\n  };';
 const powerSettingsDeclLine = html.split('\n').find(l => l.includes('let _settings = { ..._defaultSettings }'));
+const powerSyncBlock = slice('  function _syncPowerModeTimers()', '\n\n  async function loadSettings()');
 const powerLoadSettingsBlock = slice('  async function loadSettings() {', '\n  async function saveSettings()');
 const powerSaveSettingsBlock = slice('  async function saveSettings() {', '\n\n  // Focus banner');
 
-function productionPowerScopeHarness(storedSettings) {
+function productionPowerScopeHarness(storedSettings, { activeTimers = true } = {}) {
+  const powerHooks = {
+    activeTimers,
+    schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
+    refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(),
+  };
   const source = block + `
     _powerState.level = 0.95;
     function initMessenger() {
       ${powerDefaultsBlock}
       ${powerSettingsDeclLine}
+      let _pollTimer = powerHooks.activeTimers ? 1 : null, _focusTimer = powerHooks.activeTimers ? 1 : null, _presenceTimer = powerHooks.activeTimers ? 1 : null,
+        _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null;
+      const schedulePoll = () => powerHooks.schedulePoll(), startPresence = () => powerHooks.startPresence(),
+        startPresencePolling = () => powerHooks.startPresencePolling(), refreshSignalPolls = () => powerHooks.refreshSignalPolls(),
+        scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _updateFocusBanner = () => powerHooks.updateFocus();
+      ${powerSyncBlock}
       ${powerLoadSettingsBlock}
       ${powerSaveSettingsBlock}
       return {
@@ -113,9 +125,10 @@ function productionPowerScopeHarness(storedSettings) {
       effectiveMode: () => _effectivePowerMode(),
       floorMs: () => _powerPollFloorMs(),
       presenceOff: () => _powerPresenceOff(),
+      setBattery: (level, charging = false) => { _powerState.level = level; _powerState.charging = charging; },
     };`;
-  return new Function(
-    'MS', 'navigator', '_dbg', 'db', 'dbGet', 'dbPut', 'localStorage', 'document',
+  const runtime = new Function(
+    'MS', 'navigator', '_dbg', 'db', 'dbGet', 'dbPut', 'localStorage', 'document', 'powerHooks',
     source,
   )(
     { MIN: 60000 },
@@ -126,7 +139,10 @@ function productionPowerScopeHarness(storedSettings) {
     async () => true,
     { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     { body: { classList: { contains: () => false } } },
+    powerHooks,
   );
+  runtime.powerHooks = powerHooks;
+  return runtime;
 }
 
 describe('power mode — production settings reachability', () => {
@@ -173,6 +189,72 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.presenceOff()).toBe(false);
   });
 
+  it('passes a persisted manual mode to already-armed timer entries when loadSettings completes', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'emergency' });
+    const account = runtime.initMessenger();
+    const hooks = runtime.powerHooks;
+    expect(hooks.schedulePoll).not.toHaveBeenCalled();
+    expect(hooks.startPresence).not.toHaveBeenCalled();
+    expect(hooks.startPresencePolling).not.toHaveBeenCalled();
+    expect(hooks.refreshSignalPolls).not.toHaveBeenCalled();
+    expect(hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
+    expect(hooks.updateFocus).not.toHaveBeenCalled();
+
+    await account.loadSettings();
+    expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
+    expect(hooks.startPresence).toHaveBeenCalledTimes(1);
+    expect(hooks.startPresencePolling).toHaveBeenCalledTimes(1);
+    expect(hooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
+    expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
+    expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not start absent timer chains when settings load before the live-session timers', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'emergency' }, { activeTimers: false });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+    expect(runtime.powerHooks.schedulePoll).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.startPresence).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.startPresencePolling).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
+  });
+
+  it('resynchronizes timer entries in the same saveSettings invocation, before its first await', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'auto' });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+
+    account.settings().powerMode = 'emergency';
+    const pending = account.saveSettings();
+    expect(runtime.powerHooks.schedulePoll).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.startPresence).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.startPresencePolling).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.updateFocus).toHaveBeenCalledTimes(1);
+    await pending;
+  });
+
+  it('does not use an unrelated save as a battery-mode reschedule in auto mode', async () => {
+    const runtime = productionPowerScopeHarness({ powerMode: 'auto' });
+    const account = runtime.initMessenger();
+    await account.loadSettings();
+    runtime.setBattery(0.1);
+    expect(runtime.effectiveMode()).toBe('emergency');
+
+    account.settings().sound = false;
+    await account.saveSettings();
+    expect(runtime.powerHooks.schedulePoll).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.startPresence).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.startPresencePolling).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.refreshSignalPolls).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
+    expect(runtime.floorMs()).toBe(600000);
+  });
+
   it('does not leak the previous account manual mode into a replacement account before load', async () => {
     const runtime = productionPowerScopeHarness({ powerMode: 'emergency' });
     const first = runtime.initMessenger();
@@ -215,14 +297,15 @@ const pollingBlock = slice('  function startPresencePolling() {', '\n  startPres
 const createPolling = new Function(
   'API', 'dbGetAll', 'peers', '_presenceCache', '_lastSeenCache', 'renderContacts', 'postAPIRaw', '_dbg', '_devRegTs',
   '_attribDevCache', 'deliverPeerRelayQueue', 'connectPeer', 'CONFIG', '_intervals',
-  'setInterval', 'setTimeout', '_powerPresenceOff', '_powerPollFloorMs',
-  'let _presencePollTimer = null;\n' + pollingBlock + '\nreturn startPresencePolling;');
+  'setInterval', 'setTimeout', 'clearTimeout', '_powerPresenceOff', '_powerPollFloorMs',
+  'let _presencePollTimer = null, _presencePollGen = 0;\n' + pollingBlock + '\nreturn startPresencePolling;');
 
 function presenceHarness(settings) {
   const power = create({ MIN: 60000 }, settings, {}, () => {});
   const postAPIRaw = vi.fn(async () => ({ ok: true, json: async () => ({ online: { c1: true } }) }));
   const dbGetAll = vi.fn(async () => [{ id: 'c1', pubB64: 'pub1', isGroup: false }]);
   const timers = [];
+  const cleared = [];
   const renderContacts = vi.fn();
   const start = createPolling(
     'https://api.test',
@@ -241,11 +324,12 @@ function presenceHarness(settings) {
     [],
     (fn, ms) => { timers.push({ fn, ms, type: 'interval' }); return timers.length; },
     (fn, ms) => { timers.push({ fn, ms, type: 'timeout' }); return timers.length; },
+    (id) => { cleared.push(id); },
     power._powerPresenceOff,
     power._powerPollFloorMs,
   );
   start();
-  return { postAPIRaw, dbGetAll, renderContacts, timers };
+  return { postAPIRaw, dbGetAll, renderContacts, timers, cleared, start };
 }
 async function flushMicrotasks() {
   for (let i = 0; i < 10; i++) await Promise.resolve();
@@ -329,6 +413,43 @@ describe('power mode — presence checks', () => {
     expect(h.timers[1].ms).toBe(30000);
   });
 
+  it('restarts an armed chain immediately through the existing start entry when power returns to normal', async () => {
+    const settings = { powerMode: 'emergency' };
+    const h = presenceHarness(settings);
+    await flushMicrotasks();
+    expect(h.timers).toHaveLength(1);
+    expect(h.timers[0].ms).toBe(600000);
+
+    settings.powerMode = 'normal';
+    h.start();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timers).toHaveLength(2);
+    expect(h.timers[1].ms).toBe(30000);
+    await flushMicrotasks();
+    expect(h.postAPIRaw).toHaveBeenCalledTimes(1);
+
+    // A timeout callback that was already in flight when the restart happened
+    // belongs to the old generation and must not arm a parallel chain.
+    await h.timers[0].fn();
+    expect(h.timers).toHaveLength(2);
+  });
+
+  it('restarts an armed chain into the emergency floor and applies the gate before the next tick', async () => {
+    const settings = { powerMode: 'normal' };
+    const h = presenceHarness(settings);
+    await flushMicrotasks();
+    expect(h.postAPIRaw).toHaveBeenCalledTimes(1);
+    h.postAPIRaw.mockClear();
+
+    settings.powerMode = 'emergency';
+    h.start();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timers).toHaveLength(2);
+    expect(h.timers[1].ms).toBe(600000);
+    await flushMicrotasks();
+    expect(h.postAPIRaw).not.toHaveBeenCalled();
+  });
+
   it('clears the chain timer explicitly on account switch', () => {
     const cleanup = slice('_messengerCleanup = () => {', '\n      // Discard this account');
     expect(cleanup).toContain('if (_presencePollTimer) { clearTimeout(_presencePollTimer); _presencePollTimer = null; }');
@@ -338,13 +459,14 @@ describe('power mode — presence checks', () => {
 const networkBlock = slice('  // ===== v3.3: Network quality tracking =====', '\n  // ===== Share ID');
 const createNetworkQuality = new Function(
   'API', '_isOffline', 'fetchT', '_DOM', 'activeContact', 'peers',
-  'setTimeout', 'MS', '_powerPresenceOff', '_powerPollFloorMs',
-  networkBlock + '\nreturn { measure: measureNetworkQuality, setActiveContact: c => { activeContact = c; } };');
+  'setTimeout', 'clearTimeout', 'MS', '_powerPresenceOff', '_powerPollFloorMs',
+  networkBlock + '\nreturn { measure: measureNetworkQuality, reschedule: scheduleNetworkQuality, setActiveContact: c => { activeContact = c; } };');
 
 function networkHarness(settings) {
   const power = create({ MIN: 60000 }, settings, {}, () => {});
   const fetchT = vi.fn(async () => ({ ok: true }));
   const timers = [];
+  const cleared = [];
   const probe = createNetworkQuality(
     'https://api.test',
     false,
@@ -353,11 +475,12 @@ function networkHarness(settings) {
     null,
     {},
     (fn, ms) => { timers.push({ fn, ms, type: 'timeout' }); return timers.length; },
+    (id) => { cleared.push(id); },
     { MIN: 60000 },
     power._powerPresenceOff,
     power._powerPollFloorMs,
   );
-  return { fetchT, timers, ...probe };
+  return { fetchT, timers, cleared, ...probe };
 }
 
 describe('power mode — network quality probe', () => {
@@ -421,6 +544,25 @@ describe('power mode — network quality probe', () => {
     expect(h.fetchT.mock.calls[0][0]).toBe('https://api.test/health');
   });
 
+  it('re-arms an already-scheduled probe immediately through the existing reschedule entry', () => {
+    const settings = { powerMode: 'emergency' };
+    const h = networkHarness(settings);
+    expect(h.timers).toHaveLength(1);
+    expect(h.timers[0].ms).toBe(600000);
+
+    settings.powerMode = 'normal';
+    h.reschedule();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timers).toHaveLength(2);
+    expect(h.timers[1].ms).toBe(60000);
+
+    settings.powerMode = 'emergency';
+    h.reschedule();
+    expect(h.cleared).toEqual([1, 2]);
+    expect(h.timers).toHaveLength(3);
+    expect(h.timers[2].ms).toBe(600000);
+  });
+
   it('clears the chain timer explicitly on account switch', () => {
     const cleanup = slice('_messengerCleanup = () => {', '\n      // Discard this account');
     expect(cleanup).toContain('if (_netQualityTimer) { clearTimeout(_netQualityTimer); _netQualityTimer = null; }');
@@ -429,8 +571,9 @@ describe('power mode — network quality probe', () => {
 
 const signalPollBlock = slice('  function startSignalPoll(', '\n  async function connectPeer(');
 function signalPollHarness(floor, poll = vi.fn(async () => false)) {
+  const floorFn = typeof floor === 'function' ? floor : () => floor;
   const start = new Function('MS', '_dbg', '_powerPollFloorMs',
-    signalPollBlock + '\nreturn startSignalPoll;')({ SEC: 1000, MIN: 60000 }, () => {}, () => floor);
+    signalPollBlock + '\nreturn startSignalPoll;')({ SEC: 1000, MIN: 60000 }, () => {}, floorFn);
   return { controller: start(poll, () => false), poll };
 }
 
@@ -495,6 +638,31 @@ describe('power mode — signal poll discovery floor', () => {
       await vi.advanceTimersByTimeAsync(2000);
       expect(connected.poll).toHaveBeenCalledTimes(2);
       connected.controller.stop();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('refresh re-arms a sleeping discovery timer in both power-floor directions', async () => {
+    vi.useFakeTimers();
+    try {
+      const floor = { ms: 0 };
+      const h = signalPollHarness(() => floor.ms);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(h.poll).toHaveBeenCalledTimes(1);
+
+      floor.ms = 600000;
+      h.controller.refresh();
+      await vi.advanceTimersByTimeAsync(4000);
+      expect(h.poll).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(596000);
+      expect(h.poll).toHaveBeenCalledTimes(2);
+
+      floor.ms = 0;
+      h.controller.refresh();
+      await vi.advanceTimersByTimeAsync(7999);
+      expect(h.poll).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(h.poll).toHaveBeenCalledTimes(3);
+      h.controller.stop();
     } finally { vi.useRealTimers(); }
   });
 });
@@ -758,8 +926,10 @@ describe('power mode — group member poll', () => {
 const focusBannerBlock = slice('  function _updateFocusBanner() {', '\n\n  // ═══ Quiet messenger');
 
 function focusBannerHarness(floor) {
+  const floorFn = typeof floor === 'function' ? floor : () => floor;
   const state = { active: true };
   const timers = [];
+  const cleared = [];
   const bar = {
     classList: { add: vi.fn(), remove: vi.fn() },
     textContent: '',
@@ -778,13 +948,13 @@ function focusBannerHarness(floor) {
     (key) => key,
     { MIN: 60000 },
     (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
-    () => {},
+    (id) => { cleared.push(id); },
     async () => {},
     () => {},
-    () => floor,
+    floorFn,
   );
   update();
-  return { state, timers, bar, update };
+  return { state, timers, cleared, bar, update };
 }
 
 describe('power mode — focus banner countdown floor', () => {
@@ -813,6 +983,24 @@ describe('power mode — focus banner countdown floor', () => {
     h.timers[0].fn();
     expect(h.timers).toHaveLength(2);
     expect(h.timers[1].ms).toBe(600000);
+  });
+
+  it('re-invoking the existing banner update entry re-arms the pending countdown in both floor directions', () => {
+    const floor = { ms: 600000 };
+    const h = focusBannerHarness(() => floor.ms);
+    expect(h.timers[0].ms).toBe(600000);
+
+    floor.ms = 0;
+    h.update();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timers).toHaveLength(2);
+    expect(h.timers[1].ms).toBe(60000);
+
+    floor.ms = 600000;
+    h.update();
+    expect(h.cleared).toEqual([1, 2]);
+    expect(h.timers).toHaveLength(3);
+    expect(h.timers[2].ms).toBe(600000);
   });
 
   it('schedules no timer and deactivates the banner when focus is inactive', () => {
@@ -915,6 +1103,7 @@ const createPresenceSchedule = new Function(
 function presenceScheduleHarness(settings, hidden = false) {
   const power = create({ MIN: 60000 }, settings, {}, () => {});
   const timers = [];
+  const cleared = [];
   let nextTimer = 0;
   const beat = vi.fn();
   const updateConvStatus = vi.fn();
@@ -922,7 +1111,7 @@ function presenceScheduleHarness(settings, hidden = false) {
     { hidden },
     { PRESENCE_INTERVAL_MS: 30000, PRESENCE_BG_INTERVAL_MS: 120000 },
     (fn, ms) => { timers.push({ fn, ms }); return ++nextTimer; },
-    vi.fn(),
+    (id) => { cleared.push(id); },
     power._powerPresenceOff,
     power._powerPollFloorMs,
     beat,
@@ -930,7 +1119,7 @@ function presenceScheduleHarness(settings, hidden = false) {
     updateConvStatus,
   );
   schedule();
-  return { beat, updateConvStatus, timers };
+  return { beat, updateConvStatus, timers, cleared, schedule };
 }
 
 describe('power mode — presence heartbeat schedule floor', () => {
@@ -981,6 +1170,31 @@ describe('power mode — presence heartbeat schedule floor', () => {
     expect(h.timers).toHaveLength(3);
     expect(h.timers[2].ms).toBe(30000);
     expect(h.beat).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-invoking the existing schedule entry re-arms the pending heartbeat immediately', () => {
+    const settings = { powerMode: 'emergency' };
+    const h = presenceScheduleHarness(settings);
+    expect(h.timers).toHaveLength(1);
+    expect(h.timers[0].ms).toBe(600000);
+
+    settings.powerMode = 'normal';
+    h.schedule();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timers).toHaveLength(2);
+    expect(h.timers[1].ms).toBe(30000);
+
+    settings.powerMode = 'emergency';
+    h.schedule();
+    expect(h.cleared).toEqual([1, 2]);
+    expect(h.timers).toHaveLength(3);
+    expect(h.timers[2].ms).toBe(600000);
+  });
+
+  it('keeps the heartbeat visibility listener single when the existing start entry is re-invoked', () => {
+    const startBlock = slice('  function startPresence() {', '\n\n  // v3.3: Shared lock screen');
+    expect(startBlock).toContain('if (!_presenceListenerWired)');
+    expect((startBlock.match(/addEventListener\('visibilitychange'/g) || [])).toHaveLength(1);
   });
 });
 
