@@ -9,9 +9,11 @@
 // the remaining-window send timeout, and the transition report to the host's
 // injected listening hook.
 //
-// Time and timers are dependency-injected. The factory returns start/stop
-// plus runOnce, the same single execution pass the wake timer invokes; the
-// exposed pass keeps the integration deterministic under an injected clock.
+// Time and timers are dependency-injected. The factory returns start/stop,
+// requestRun for host-triggered re-evaluation through the serialized wake
+// path, and runOnce, the same single execution pass exposed only so tests can
+// drive it deterministically under an injected clock. Production callers use
+// requestRun: calling runOnce directly can overlap an active fan-out.
 // lastSent intentionally remains memory-only: a restart forgets successful
 // sends and therefore falls toward resending, never toward suppressing an
 // advertisement that may not have arrived. No battery percentage, network
@@ -103,6 +105,7 @@ export function createDutyRuntime(deps = {}) {
   let generation = 0;
   let runActive = false;
   let wakeQueued = false;
+  let startRunQueued = false;
 
   function clock() {
     try {
@@ -322,6 +325,11 @@ export function createDutyRuntime(deps = {}) {
       });
   }
 
+  function requestRun() {
+    if (!started) { startRunQueued = true; return; }
+    executeRun();
+  }
+
   function arm() {
     if (!started || wakeTimer !== null) return;
     const atMs = clock();
@@ -345,6 +353,10 @@ export function createDutyRuntime(deps = {}) {
     if (started) return false;
     started = true;
     arm();
+    if (startRunQueued) {
+      startRunQueued = false;
+      executeRun();
+    }
     return true;
   }
 
@@ -353,6 +365,7 @@ export function createDutyRuntime(deps = {}) {
     started = false;
     generation++;
     wakeQueued = false;
+    startRunQueued = false;
     clearWake();
     // A stopped runtime must leave no timeout chain behind. Cancelling alone
     // would strand the Promise.race waiter, so each pending timeout is then
@@ -367,5 +380,5 @@ export function createDutyRuntime(deps = {}) {
     return wasStarted;
   }
 
-  return Object.freeze({ start, stop, runOnce });
+  return Object.freeze({ start, stop, runOnce, requestRun });
 }
