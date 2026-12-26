@@ -21,6 +21,63 @@ async function remove(page, text) {
   await page.locator('dialog[open] [value=ok]').click();
 }
 
+for (const mode of ['restart', 'vault', 'one tab remains']) test(`two offline tabs keep both sends to the same contact (${mode})`, async ({ browser }, testInfo) => {
+  test.setTimeout(60_000);
+  const vaulted = mode === 'vault';
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ip = (vaulted ? 177 : mode === 'restart' ? 201 : 167) + 2 * testInfo.repeatEachIndex;
+  const ac = await context(ip), bc = await context(ip + 1);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const pass = 'separate outbox vault passphrase';
+    const open = async page => {
+      if (vaulted) {
+        await page.locator('#vault-gate input').fill(pass);
+        await page.locator('#vault-gate button').click();
+      }
+      await page.locator('#msg-contacts .contact:not(.self-card)').click();
+    };
+    if (vaulted) {
+      await send(a, '/vault enable');
+      await a.locator('dialog[open] button[value="ok"]').click();
+      for (const value of [pass, pass, '']) {
+        await a.locator('dialog[open] .modal-input').fill(value);
+        await a.locator('dialog[open] button[value="ok"]').click();
+      }
+      await open(a);
+    }
+    const pending = page => page.evaluate(async pub =>
+      (await window.dbGetAll('settings')).find(row => Array.isArray(row?.[pub]))?.[pub] ?? [], bp);
+    const other = await ac.newPage();
+    await other.goto('/');
+    await open(other);
+    let online = false;
+    await ac.route('**/api/sealed/send', route => online ? route.continue() : route.fulfill({ status: 503, json: {} }));
+    for (const [page, body] of [[a, 'first tab'], [other, 'second tab']]) {
+      await send(page, body);
+      await expect.poll(async () => (await pending(page)).some(item => item.text === body && !!item.wire),
+        { timeout: 15_000 }).toBe(true);
+    }
+    await a.close();
+    let restored = other;
+    if (mode !== 'one tab remains') {
+      await other.close();
+      restored = await ac.newPage();
+      await restored.goto('/');
+      await open(restored);
+    }
+    if (vaulted) expect(await readOutbox(restored)).toEqual({});
+    expect((await pending(restored)).map(item => item.text)).toEqual(['first tab', 'second tab']);
+    online = true;
+    await expect.poll(async () => (await readMessages(b)).map(m => m.text).sort(), { timeout: 25_000 })
+      .toEqual(['first tab', 'second tab']);
+    await expect.poll(() => pending(restored)).toEqual([]);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('clearing history from another tab removes queued text and keeps future delivery working', async ({ browser }, testInfo) => {
   test.setTimeout(60_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
