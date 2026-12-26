@@ -1533,7 +1533,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?expiry=8'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?expiry=9'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=8';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
@@ -7848,8 +7848,8 @@ async function initMessenger(dbName) {
     }
   }
 
-  // Flush retry queue when coming back online
-  window.addEventListener('online', () => { if (_retryQueue.length > 0) scheduleRetry(); }, { signal: _ac.signal });
+  function resumeDelivery() { if (_retryQueue.length) scheduleRetry(); flushPendingOutboxes(); }
+  window.addEventListener('online', resumeDelivery, { signal: _ac.signal });
 
   // v3.3: Background Sync — register when messages are queued
   async function registerBackgroundSync() {
@@ -7866,7 +7866,7 @@ async function initMessenger(dbName) {
     makeDialog: _makeDialog, showDialog: _showDialog, dismiss: _wireDialogDismiss, warning: c => _nameTools?.warningHtml(c) || '',
     notify: () => { showToast(t('mrNew'), 'info'); _notificationPrivacy?.show('', '', { tag: 'breeze-requests' }, true); },
   });
-  globalThis.__breezeRequests?.installNotificationActions({ serviceWorker: navigator.serviceWorker, signal: _ac.signal, blocked: () => _vault.isBlocked(), get: dbGet, put: dbPut, dom: id => _DOM.get(id), open: c => openConversation(c), send: () => sendMessage(), render: () => renderContacts(), dbg: _dbg, flush: () => { if (_retryQueue.length) scheduleRetry(); } });
+  globalThis.__breezeRequests?.installNotificationActions({ serviceWorker: navigator.serviceWorker, signal: _ac.signal, blocked: () => _vault.isBlocked(), get: dbGet, put: dbPut, dom: id => _DOM.get(id), open: c => openConversation(c), send: () => sendMessage(), render: () => renderContacts(), dbg: _dbg, flush: resumeDelivery });
 
   // SENDER KEY — Group Encryption
   //
@@ -8576,7 +8576,11 @@ async function initMessenger(dbName) {
     if (added || retryItem) broadcastToTabs('outbox-pending', { dbName, account: myId });
     return retryItem ? _outboxDelivery.retry(peerId, retryItem) : _outboxDelivery.flush(peerId, added);
   }
-  _intervals.push(setInterval(() => { for (const pub of _outbox.keys()) flushOutbox(pub).catch(e => _dbg(e, 'outbox-retry')); }, 5 * MS.SEC));
+  function flushPendingOutboxes() {
+    if (_ac.signal.aborted || _vault.isBlocked()) return;
+    for (const pub of _outbox.keys()) flushOutbox(pub).catch(e => _dbg(e, 'outbox-retry'));
+  }
+  _intervals.push(setInterval(flushPendingOutboxes, 5 * MS.SEC));
 
   // ═══ DRY: Signal helper (13 calls → 1 helper) ═══
   // _signal(room, type, data) — fire-and-forget POST to /signal

@@ -210,6 +210,108 @@ describe('queued expiry', () => {
   });
 });
 
+describe('personal outbox without a delivery path', () => {
+  it('holds 50 messages overnight without spending attempts, touching storage or preparing ciphertext', async () => {
+    let online = false;
+    const items = Array.from({ length: 50 }, (_, i) => ({
+      text: 'offline ' + i, ts: NOW + i, attempts: i % 5, meta: { msgId: ME + ':' + (NOW + i) },
+    }));
+    const w = outboxWorld({ items, peer: () => null, canRelay: () => online });
+    for (let hour = 0; hour < 12; hour++) {
+      w.advance(3600000);
+      await w.flush();
+    }
+    expect(w.queue.get(PEER)).toEqual(items);
+    expect(w.D.permit).not.toHaveBeenCalled();
+    expect(w.D.db.get).not.toHaveBeenCalled();
+    expect(w.D.persist).not.toHaveBeenCalled();
+    expect(w.D.encrypt).not.toHaveBeenCalled();
+    expect(w.D.post).not.toHaveBeenCalled();
+    online = true;
+    await Promise.all([w.flush(), w.flush(), w.flush()]);
+    expect(w.D.post.mock.calls.map(([, , body]) => JSON.parse(body.envelope).ts)).toEqual(items.map(item => item.ts));
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('resumes directly without waiting for a relay and still honors a real retry backoff', async () => {
+    const w = outboxWorld();
+    w.peer.dc.readyState = 'connecting';
+    w.item.attempts = 4;
+    w.item.nextAt = NOW + 5000;
+    await w.flush();
+    w.peer.dc.readyState = 'open';
+    w.advance(4999);
+    await w.flush();
+    expect(w.peer.dc.send).not.toHaveBeenCalled();
+    w.advance(1);
+    await w.flush();
+    expect(w.peer.dc.send).toHaveBeenCalledOnce();
+    expect(w.records.get(w.item.meta.msgId).ack).toBe(true);
+  });
+
+  it('uses the configured fallback when the contact has no home, including its cooldown', async () => {
+    const relay = { url: 'https://configured.test' };
+    const w = outboxWorld({ peer: () => null, canRelay: () => true,
+      homes: async () => ({ homes: [] }), fallback: () => [relay] });
+    w.D.post.mockResolvedValueOnce(new Response(null, { status: 429 }));
+    await w.flush();
+    expect(w.D.post.mock.calls[0][0]).toEqual(relay);
+    expect(w.item.attempts).toBe(0);
+    w.advance(59999);
+    await w.flush();
+    expect(w.D.post).toHaveBeenCalledOnce();
+    w.advance(1);
+    await w.flush();
+    expect(w.D.post.mock.calls[1][2]).toEqual(w.D.post.mock.calls[0][2]);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('does not substitute the fallback for a known home that fails', async () => {
+    const fallback = vi.fn(() => [{ url: 'https://configured.test' }]);
+    const w = outboxWorld({ peer: () => null, canRelay: () => true, fallback });
+    w.D.post.mockResolvedValue(null);
+    await w.flush();
+    expect(w.D.post).toHaveBeenCalledOnce();
+    expect(fallback).not.toHaveBeenCalled();
+    expect(w.item.attempts).toBe(1);
+  });
+
+  it('keeps a manual retry pending and prunes timed content even with no route', async () => {
+    const w = outboxWorld();
+    w.peer.connected = false;
+    Object.assign(w.item, { attempts: 5, failed: true });
+    w.records.get(w.item.meta.msgId).failed = true;
+    w.queue.get(PEER).push({ text: 'expired', ts: NOW + 1, meta: { disappearAt: NOW + 500 } });
+    await w.delivery.retry(PEER, w.item);
+    expect(w.snapshots.at(-1)[0][1][0]).toMatchObject({ failed: false, attempts: 0 });
+    w.advance(500);
+    await w.flush();
+    expect(w.snapshots.at(-1)[0][1]).toEqual([w.item]);
+    w.advance(w.D.maxAge);
+    await w.flush();
+    expect(w.item.failed).toBe(true);
+    expect(w.stale).toHaveBeenCalledOnce();
+  });
+
+  it.each(['prepare', 'resolve relay', 'post'])('does not lose the last attempt on disconnection during %s', async step => {
+    let online = true;
+    const w = outboxWorld({ canRelay: () => online, peer: () => null });
+    w.item.attempts = 4;
+    if (step === 'prepare') w.D.encrypt.mockImplementationOnce(async () => { online = false; return 'ciphertext'; });
+    if (step === 'resolve relay') w.D.homes.mockImplementationOnce(async () => { online = false; return { homes: [{ url: 'home' }] }; });
+    if (step === 'post') w.D.post.mockImplementationOnce(async () => { online = false; return null; });
+    await w.flush();
+    expect(w.item.attempts).toBe(4);
+    expect(w.item.failed).toBeFalsy();
+    expect(w.item.nextAt).toBe(0);
+    online = true;
+    await w.flush();
+    expect(w.D.encrypt).toHaveBeenCalledOnce();
+    expect(w.records.get(w.item.meta.msgId).dep).toBe(true);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+});
+
 describe('personal mailbox cooldowns', () => {
   const home = { url: 'https://relay.test' }, other = { url: 'https://other.test' };
   const limited = () => new Response(null, { status: 429 });
@@ -671,13 +773,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=8'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=9'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js?expiry=8'");
+    expect(sw).toContain("'/src/app/outbox.js?expiry=9'");
   });
 });
