@@ -267,30 +267,33 @@ export function createReliableOutbox(D) {
   let stopped = false;
   const alive = (peer, item) => !stopped && D.queue.get(peer)?.includes(item);
   const expired = item => D.expired(item.meta, D.now());
+  const exhausted = item => item.attempts >= cap || D.now() - item.ts > D.maxAge;
   const backoff = attempts => D.retryMs * 2 ** Math.min(Math.max(attempts - 1, 0), 3);
 
   async function run(peer) {
     const pending = D.queue.get(peer);
     if (stopped || !pending) return;
     if (!await prunePending([pending], D.now(), D.persist)) return;
-    let waiting = false;
+    // Idle offline ticks still prune expiry and finish status-only work.
+    let waiting = D.unavailable?.(peer);
     for (const item of [...(D.queue.get(peer) || [])]) {
       if (!alive(peer, item)) return;
+      let attempted = false;
       try {
         if (expired(item)) {
           await prunePending([D.queue.get(peer)], D.now(), D.persist);
           return;
         }
         if (item.failed || item.nextAt > D.now()) continue;
-        if (waiting && !item.handoff && !item.resetStatus && D.now() - item.ts <= D.maxAge) continue;
+        if (waiting && !item.handoff && !item.resetStatus && !exhausted(item)) continue;
         if (!await D.permit(peer) || !alive(peer, item)) return;
         if (D.current && !await D.current(peer, item)) continue;
         if (!alive(peer, item)) return;
         const manual = item.resetStatus;
-        const initial = !manual && !item.attempts && !item.wire;
+        const initial = !manual && !item.attempts && item.nextAt == null && !item.wire;
         if (manual) { await D.status(peer, item, 'sent'); delete item.resetStatus; }
         if (!alive(peer, item)) return;
-        if (!item.handoff && (item.attempts >= cap || D.now() - item.ts > D.maxAge)) {
+        if (!item.handoff && exhausted(item)) {
           await D.status(peer, item, 'failed');
           if (!alive(peer, item)) return;
           item.failed = true;
@@ -305,6 +308,7 @@ export function createReliableOutbox(D) {
             continue;
           }
           if (!alive(peer, item)) return;
+          attempted = true;
           item.attempts = (item.attempts || 0) + 1;
           item.nextAt = D.now() + backoff(item.attempts);
           if (!await D.persist() || !alive(peer, item)) continue;
@@ -314,7 +318,7 @@ export function createReliableOutbox(D) {
           if (!await D.persist() || !alive(peer, item)) continue;
           if (!expired(item)) {
             const result = await D.handoff(peer, item, () => alive(peer, item) && !expired(item), initial);
-            if (result === throttled) item.attempts--;
+            if (result === throttled) { item.attempts--; attempted = false; }
             else item.handoff = result;
           }
           if (!alive(peer, item)) return;
@@ -333,6 +337,12 @@ export function createReliableOutbox(D) {
       if (expired(item)) {
         await prunePending([D.queue.get(peer)], D.now(), D.persist);
         return;
+      }
+      // The network can drop while preparing or posting the envelope.
+      if (attempted && !item.handoff && D.unavailable?.(peer)) {
+        item.attempts--;
+        item.nextAt = 0;
+        waiting = true;
       }
       if (!item.handoff && item.attempts >= cap) {
         try { await D.status(peer, item, 'failed'); item.failed = true; } catch(e) { D.log(e); }
@@ -374,6 +384,10 @@ export function createAppOutbox(D) {
   const db = D.db;
   const wallNow = D.wallNow || Date.now;
   const waitsFor = peer => cooldowns(D.queue.get(peer) || [], wallNow());
+  const canDirect = peer => {
+    const p = D.peer(peer);
+    return p?.connected && p.dc?.readyState === 'open' && !!D.ack();
+  };
   // A tab may miss a broadcast or reload between the message and queue commits.
   async function current(peer, item) {
     const msgId = item.meta?.msgId || identity.id + ':' + item.ts;
@@ -411,12 +425,12 @@ export function createAppOutbox(D) {
     }
   }
   const delivery = createReliableOutbox({ ...D, status, current,
+    unavailable: peer => !D.canRelay() && !canDirect(peer),
     async deferred(peer) {
+      if (canDirect(peer)) return false;
+      if (!D.canRelay()) return true;
       const waits = waitsFor(peer);
       if (!waits.size) return false;
-      const p = D.peer(peer);
-      if (p?.connected && p.dc?.readyState === 'open' && D.ack()) return false;
-      if (!D.canRelay()) return true;
       const id = peer.slice(0, 12), contact = await db.get('contacts', id);
       if (stopped) return true;
       const { homes } = await D.homes(contact, id);
@@ -456,6 +470,7 @@ export function createAppOutbox(D) {
       if (!item.wire) item.wire = await D.buildWire(payload.to, payload, peer, item.ts);
       if (!active(valid) || !await D.persist() || !active(valid)) return false;
       const { homes, fan = 1 } = await D.homes(contact, payload.to);
+      const targets = homes.length ? homes : D.fallback();
       const canSend = () => active(valid) && D.canRelay();
       const waits = waitsFor(peer);
       const note = (entry, result) => {
@@ -466,7 +481,7 @@ export function createAppOutbox(D) {
         // Retain the deadline if this item is deleted or succeeds via a different home.
         for (const pending of D.queue.get(peer)) rememberWait(pending, waits);
       };
-      const unconfirmed = targets => {
+      const unconfirmed = () => {
         if (!targets.some(entry => waits.has(entry.url))) return false;
         // Don't hammer a broken alternate on every tick while another home is limited.
         if (targets.every(entry => waits.has(entry.url))) item.nextAt = 0;
@@ -478,7 +493,6 @@ export function createAppOutbox(D) {
       };
       if (item.afterDirect) {
         // Preserve the negotiated relay fan-out and fail over only if none acknowledged.
-        const targets = homes.length ? homes : D.fallback();
         const owed = [];
         let deposited = false;
         for (const [i, entry] of targets.entries()) {
@@ -501,9 +515,9 @@ export function createAppOutbox(D) {
           const edit = { msgId: item.meta.msgId, editId: item.meta.editId };
           await D.queueCopy(payload.to, payload, peer, { wire: JSON.stringify(item.wire), relays: owed, edit });
         }
-        return deposited ? 'deposited' : unconfirmed(targets);
+        return deposited ? 'deposited' : unconfirmed();
       }
-      for (const entry of homes) {
+      for (const entry of targets) {
         if (waits.has(entry.url)) continue;
         if (!active(valid) || !D.canRelay()) return false;
         if (!D.origin(entry) && await D.verdict(entry) === 'mismatch') continue;
@@ -515,7 +529,7 @@ export function createAppOutbox(D) {
           if (r?.status === 429) note(entry, await D.throttle(r));
         } catch(e) { D.log(e); }
       }
-      return unconfirmed(homes);
+      return unconfirmed();
     },
   });
   return { ...delivery, status, stop() { stopped = true; delivery.stop(); } };
