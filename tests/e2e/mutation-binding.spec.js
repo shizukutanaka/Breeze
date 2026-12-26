@@ -119,6 +119,44 @@ for (const concurrent of [false, true]) test(`personal outbox shares a cooldown 
   } finally { await ac.close(); await bc.close(); }
 });
 
+test('a vaulted personal outbox waits offline and resumes in the surviving tab without manual retry', async ({ browser }, testInfo) => {
+  test.setTimeout(90_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ip = 193 + 2 * testInfo.repeatEachIndex;
+  const ac = await context(ip), bc = await context(ip + 1);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    await send(a, 'before disconnect');
+    await expect(b.locator('#msg-messages')).toContainText('before disconnect', { timeout: 15_000 });
+    const pass = await enableVault(a);
+    const other = await ac.newPage();
+    await other.goto('/');
+    await openChat(other, pass);
+    const pending = () => other.evaluate(async pub =>
+      (await window.dbGetAll('settings')).find(row => Array.isArray(row?.[pub]))?.[pub] ?? [], bp);
+    await ac.setOffline(true);
+    await expect(a.locator('#offline-bar')).toHaveClass(/active/);
+    for (const text of ['on the train', 'back soon']) {
+      await send(a, text);
+      await expect(a.locator('#b-msg-send')).toBeEnabled();
+    }
+    await expect.poll(async () => (await pending()).length).toBe(2);
+    await a.close();
+    // Cross two real retry ticks; the unit test advances through a full night.
+    await other.waitForTimeout(11_000);
+    const held = (await pending()).map(item => [item.text, item.attempts, !!item.failed]);
+    await ac.setOffline(false);
+    expect(held).toEqual([['on the train', 0, false], ['back soon', 0, false]]);
+    await expect(other.locator('#offline-bar')).not.toHaveClass(/active/);
+    await expect.poll(pending, { timeout: 12_000 }).toEqual([]);
+    await expect.poll(async () => (await readMessages(b)).map(m => m.text).sort(), { timeout: 20_000 })
+      .toEqual(['back soon', 'before disconnect', 'on the train']);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('clearing history from another tab removes queued text and keeps future delivery working', async ({ browser }, testInfo) => {
   test.setTimeout(60_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
