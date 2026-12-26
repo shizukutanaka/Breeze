@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { carryBootstrap, createAppOutbox, currentEdit, syncQueuedMessage } from '../src/app/outbox.js';
+import { carryBootstrap, createAppOutbox, currentEdit, pruneExpired, prunePending, syncQueuedMessage } from '../src/app/outbox.js';
 import { encodeExpiry } from '../src/app/disappearing.js';
 import { outboxWorld, NOW, PEER, ME } from './helpers/outbox-world.js';
 
@@ -98,6 +98,105 @@ describe('queued edits and deletions', () => {
     for (const change of [{ editId: 'later' }, { deleted: true }, { disappearAt: NOW }, { contactId: 'other' }, { mine: false }]) {
       expect(await currentEdit(item, async () => ({ ...record, ...change }), w.now)).toBe(false);
     }
+  });
+});
+
+describe('queued expiry', () => {
+  const header = { v: 5, t: 'pkm', ik: [1], ek: [2], opkId: 3, pqct: [4] };
+  const body = JSON.stringify({ v: 4, rk: [5], d: 'current' });
+  const first = { ts: NOW - 2, text: 'expired', meta: { disappearAt: NOW }, wire: { sealed: 'expired' },
+    env: { payload: JSON.stringify({ ...header, msg: JSON.stringify({ v: 4, rk: [5], d: 'old' }) }) } };
+  const next = { ts: NOW, text: 'current', meta: { msgId: ME + ':' + NOW, disappearAt: NOW + 10000 },
+    env: { ts: NOW, payload: body }, wire: { sealed: 'stale' } };
+
+  it('persists the repaired queue before direct delivery, skipping multiple expired envelopes', async () => {
+    const w = outboxWorld({ items: [first, { ...first, ts: NOW - 1, env: { payload: 'expired' } }, next] });
+    await w.flush();
+    const saved = w.snapshots[0][0][1];
+    expect(saved).toHaveLength(1);
+    expect(saved[0].wire).toBeUndefined();
+    expect(saved[0].meta).toEqual(next.meta);
+    expect(JSON.stringify(saved)).not.toMatch(/old|expired|stale/);
+    expect(w.peer.dc.send.mock.calls).toEqual([[JSON.stringify(saved[0].env)]]);
+    expect(JSON.parse(saved[0].env.payload)).toEqual({ ...header, msg: body });
+    expect(w.D.encrypt).not.toHaveBeenCalled();
+  });
+
+  it('expires during relay verification without posting or sending the next envelope prematurely', async () => {
+    const w = outboxWorld({ items: [{ ...first, meta: { disappearAt: NOW + 1 } }, next], canRelay: () => true, peer: () => null });
+    w.D.post.mockImplementationOnce(async (_entry, _path, _body, canSend) => {
+      w.advance(1);
+      expect(canSend()).toBe(false);
+      return null;
+    });
+    await w.flush();
+    expect(w.D.log).not.toHaveBeenCalled();
+    expect(w.D.post).toHaveBeenCalledTimes(1);
+    const saved = w.queue.get(PEER);
+    expect(saved).toHaveLength(1);
+    expect(JSON.parse(saved[0].env.payload)).toEqual({ ...header, msg: body });
+    await w.flush();
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('rebuilds a sealed relay envelope once and reuses it across retries', async () => {
+    const w = outboxWorld({ items: [first, next], canRelay: () => true, peer: () => null });
+    w.D.post.mockResolvedValueOnce(Response.json({}, { status: 503 }));
+    await w.flush();
+    w.advance(5000);
+    await w.flush();
+    expect(w.D.buildWire).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(w.D.buildWire.mock.calls[0][1].payload)).toEqual({ ...header, msg: body });
+    expect(w.D.post).toHaveBeenCalledTimes(2);
+    expect(w.D.post.mock.calls[0][2]).toEqual(w.D.post.mock.calls[1][2]);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('hands off to an unprepared item without copying an expired body', async () => {
+    const w = outboxWorld({ items: [first, { ...next, env: undefined }], encrypt: vi.fn(async () => body) });
+    await w.flush();
+    const [saved] = w.snapshots[0][0][1];
+    expect(saved.bootstrap).toEqual({ header, rk: [5] });
+    expect(saved.wire).toBeUndefined();
+    expect(JSON.parse(JSON.parse(w.peer.dc.send.mock.calls[0][0]).payload)).toEqual({ ...header, msg: body });
+  });
+
+  it('never repackages a different chain, a malformed envelope or a confirmed first delivery', () => {
+    for (const payload of [JSON.stringify({ v: 4, rk: [6] }), 'invalid', 'null']) {
+      const survivor = { ...next, env: { payload } };
+      const items = [first, survivor];
+      expect(pruneExpired(items, NOW)).toBe(true);
+      expect(items[0]).toBe(survivor);
+    }
+    const items = [{ ...first, handoff: 'delivered' }, next];
+    pruneExpired(items, NOW);
+    expect(items[0]).toBe(next);
+  });
+
+  it('retries failed pruning without restoring plaintext or rewriting an idle queue', async () => {
+    const items = [first], persist = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+    expect(await prunePending([items], NOW, persist)).toBe(false);
+    expect(items).toEqual([]);
+    expect(await prunePending([items], NOW, persist)).toBe(true);
+    await prunePending([items], NOW, persist);
+    expect(persist).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries a failed sweep even when the previous cleanup commits during its write', async () => {
+    const items = [first, next];
+    let commit;
+    const pending = prunePending([items], NOW, () => new Promise(resolve => { commit = resolve; }));
+    expect(items).toHaveLength(1);
+    const later = prunePending([items], next.meta.disappearAt, async () => {
+      commit(true);
+      await pending;
+      return false;
+    });
+    expect(await later).toBe(false);
+    expect(items).toEqual([]);
+    const persist = vi.fn().mockResolvedValue(true);
+    await prunePending([items], next.meta.disappearAt, persist);
+    expect(persist).toHaveBeenCalledOnce();
   });
 });
 
@@ -269,7 +368,7 @@ describe('reliable outbox', () => {
     const w = outboxWorld({ canRelay: () => true, peer: () => null });
     await w.flush();
     expect(w.queue.get(PEER)).toHaveLength(0);
-    expect(w.D.post).toHaveBeenCalledWith(expect.anything(), '/sealed/send', expect.objectContaining({ to: PEER.slice(0, 12) }));
+    expect(w.D.post).toHaveBeenCalledWith(expect.anything(), '/sealed/send', expect.objectContaining({ to: PEER.slice(0, 12) }), expect.any(Function));
     expect(w.records.get(w.item.meta.msgId)).toMatchObject({ dep: true, failed: false });
     expect(w.records.get(w.item.meta.msgId).ack).toBeUndefined();
   });
@@ -430,13 +529,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import * as outbox from './src/app/outbox.js?mutations=4'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=5'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js?mutations=4'");
+    expect(sw).toContain("'/src/app/outbox.js?expiry=5'");
   });
 });
