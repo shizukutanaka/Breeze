@@ -148,6 +148,31 @@ export const readSetting = (page, key) => page.evaluate(key => new Promise((reso
 }), key);
 export const readOutbox = async page => await readSetting(page, 'outbox') || {};
 
+export async function enableVault(page, chatName) {
+  await page.locator('#msg-input').fill('/vault enable');
+  await page.locator('#b-msg-send').click();
+  await page.locator('dialog[open] button[value="ok"]').click();
+  const pass = 'separate outbox vault passphrase';
+  for (const value of [pass, pass, '']) {
+    await page.locator('dialog[open] .modal-input').fill(value);
+    await page.locator('dialog[open] button[value="ok"]').click();
+  }
+  await openChat(page, pass, chatName);
+  return pass;
+}
+
+export async function openChat(page, pass, chatName) {
+  if (pass) {
+    await page.locator('#vault-gate input').fill(pass);
+    await page.locator('#vault-gate button').click();
+  }
+  await page.locator('#msg-contacts .contact:not(.self-card)', { hasText: chatName }).click();
+}
+
+// Read through the unlocked account; vault settings have opaque IndexedDB keys.
+export const pendingSignals = page => page.evaluate(async () =>
+  (await window.dbGetAll('settings')).flatMap(row => Array.isArray(row) ? row.filter(item => item?.payload?.isSignal) : []));
+
 export async function editMessage(page, oldText, text) {
   await page.locator('#msg-messages .msg.me', { hasText: oldText }).click({ button: 'right' });
   await page.locator('.ctx-menu div', { hasText: /^Edit$|^編集$/ }).click();

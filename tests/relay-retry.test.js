@@ -9,17 +9,18 @@ const copy = (to, changes = {}) => ({
 
 function fixture(entries) {
   const data = { pending: entries, failed: [] };
+  const read = vi.fn(async () => structuredClone(data.pending));
   const locks = new Map();
   function lock(name, run) {
     const next = (locks.get(name) || Promise.resolve()).then(run);
     locks.set(name, next.catch(() => {}));
     return next;
   }
-  function tab(withLocks = true, active = () => true) {
+  function tab(withLocks = true, active = () => true, notify) {
     const queue = [];
     const retry = createRelayRetryStore({
-      queue, active, log: vi.fn(), lock: withLocks ? lock : (_, run) => run(),
-      read: async () => structuredClone(data.pending),
+      queue, active, notify, log: vi.fn(), lock: withLocks ? lock : (_, run) => run(),
+      read,
       write: async rows => { data.pending = structuredClone(rows); return true; },
       readFailed: async () => structuredClone(data.failed),
       writeFailed: async rows => { data.failed = structuredClone(rows); return true; },
@@ -27,8 +28,95 @@ function fixture(entries) {
     retry.restore(structuredClone(data.pending));
     return { queue, ...retry };
   }
-  return { data, tab };
+  return { data, tab, read };
 }
+
+describe('live tab handoff', () => {
+  it('reads once per tab for a burst of 50 group recipients and deposits each copy once', async () => {
+    const { data, tab, read } = fixture([]);
+    const tabs = Array.from({ length: 4 }, () => tab());
+    const entries = Array.from({ length: 50 }, (_, i) => copy('member-' + i));
+    data.pending = entries;
+    const schedule = vi.fn();
+    await Promise.all(tabs.flatMap(t => entries.map(() => t.adoptPending(schedule))));
+    expect(read).toHaveBeenCalledTimes(tabs.length);
+    expect(schedule).toHaveBeenCalledTimes(tabs.length);
+    const deposit = vi.fn(async () => true);
+    for (let i = 0; i < entries.length; i++) {
+      await Promise.all(tabs.map(t => t.attempt(t.queue[0], deposit)));
+    }
+    expect(deposit.mock.calls.map(([item]) => item)).toEqual(entries);
+    expect(data.pending).toEqual([]);
+  });
+
+  it('takes another snapshot for notifications that arrive after a read started', async () => {
+    const { data, tab, read } = fixture([]);
+    const other = tab(), schedule = vi.fn();
+    let next;
+    read.mockImplementationOnce(async () => {
+      data.pending = [copy('bob'), copy('cara')];
+      next = other.adoptPending(schedule);
+      return [copy('bob')];
+    });
+    await other.adoptPending(schedule);
+    await next;
+    expect(other.queue).toEqual(data.pending);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('announces durable additions, not failed saves or attempt updates', async () => {
+    const { data, tab } = fixture([]);
+    const notify = vi.fn(() => structuredClone(data.pending));
+    const sender = tab(true, undefined, notify);
+    sender.queue.push(copy('bob'));
+    data.pending = null;
+    expect(await sender.save()).toBe(false);
+    expect(notify).not.toHaveBeenCalled();
+    data.pending = [];
+    expect(await sender.save()).toBe(true);
+    expect(notify).toHaveReturnedWith([copy('bob')]);
+    await sender.attempt(sender.queue[0], async item => { item.attempts++; return false; });
+    await sender.attempt(sender.queue[0], async () => true);
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('adopts once and rechecks under the send lock before depositing', async () => {
+    const { data, tab } = fixture([]);
+    const first = tab(), second = tab(), schedule = vi.fn();
+    await first.transfer([copy('bob')]);
+    await Promise.all([second.adoptPending(schedule), second.adoptPending(schedule)]);
+    expect(schedule).toHaveBeenCalled();
+    expect(second.queue).toEqual([copy('bob')]);
+    const deposit = vi.fn(async () => true);
+    await Promise.all([first.attempt(first.queue[0], deposit), second.attempt(second.queue[0], deposit)]);
+    expect(deposit).toHaveBeenCalledTimes(1);
+    expect(data.pending).toEqual([]);
+  });
+
+  it('does not revive a local cancellation or lose an unsaved addition', async () => {
+    const { data, tab } = fixture([copy('bob')]);
+    const other = tab();
+    other.cancelRecipient('bob', false);
+    other.queue.push(copy('cara'));
+    data.pending.push(copy('dan'));
+    await other.adoptPending(vi.fn());
+    expect(other.queue).toEqual([copy('cara'), copy('dan')]);
+    await other.save();
+    expect(data.pending).toEqual([copy('dan'), copy('cara')]);
+  });
+
+  it('drops an in-flight read when the vault locks or account changes', async () => {
+    const queue = [], schedule = vi.fn();
+    let active = true;
+    const retry = createRelayRetryStore({
+      queue, active: () => active, lock: (_, run) => run(), log: vi.fn(),
+      read: async () => { active = false; return [copy('bob')]; },
+    });
+    await retry.adoptPending(schedule);
+    expect(queue).toEqual([]);
+    expect(schedule).not.toHaveBeenCalled();
+  });
+});
 
 describe('clearing history', () => {
   it('removes only copies of cleared messages from live, persisted and failed queues', async () => {

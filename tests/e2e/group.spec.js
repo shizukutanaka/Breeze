@@ -4,7 +4,7 @@
 // screen, contact click, compose, send). Exercises createGroup/createGroupInviteLink/
 // processJoinToken/startGroupMemberPoll/encryptGroupMsg/distributeSenderKey end to end.
 import { test, expect } from '@playwright/test';
-import { createIdentity, editMessage, openAddContact, readMessages, readSetting } from './helpers.mjs';
+import { createIdentity, editMessage, enableVault, openAddContact, openChat, pendingSignals, readMessages } from './helpers.mjs';
 import { createHash } from 'node:crypto';
 
 // Distinct synthetic CF-Connecting-IP per context — see messaging.spec.js for why: without
@@ -59,9 +59,10 @@ async function waitForMemberCount(page, n) {
   }).toPass({ timeout: 20_000, intervals: [1000] });
 }
 
-test('group edit retries use the latest revision after reload, not the member mailbox as the chat', async ({ browser }) => {
+for (const mode of ['reload', 'vault handoff']) test(`group edit retries use the latest revision, not the member mailbox as the chat (${mode})`, async ({ browser }) => {
   test.setTimeout(90_000);
-  const contexts = await Promise.all([203, 204].map(n => browser.newContext({
+  const handoff = mode === 'vault handoff';
+  const contexts = await Promise.all((handoff ? [165, 166] : [203, 204]).map(n => browser.newContext({
     ...ctxOpts('203.0.113.' + n), serviceWorkers: 'block',
   })));
   try {
@@ -75,24 +76,35 @@ test('group edit retries use the latest revision after reload, not the member ma
     await alice.locator('#msg-input').fill('Meet at noon');
     await alice.locator('#b-msg-send').click();
     await expect(bob.locator('#msg-messages')).toContainText('Meet at noon', { timeout: 15_000 });
+    let remaining = alice;
+    if (handoff) {
+      const pass = await enableVault(alice, 'Plans');
+      // Two other tabs race to take over, both with encrypted history.
+      for (let i = 0; i < 2; i++) {
+        remaining = await contexts[0].newPage();
+        await remaining.goto('/');
+        await openChat(remaining, pass, 'Plans');
+        await expect(remaining.locator('#msg-messages')).toContainText('Meet at noon');
+      }
+    }
     const retries = [];
     let recovered = false;
-    await alice.route('**/api/sealed/send', route => {
+    await contexts[0].route('**/api/sealed/send', route => {
       if (!recovered) return route.fulfill({ json: { ok: true, dedup: true } });
       retries.push(route.request().postDataJSON().envelope);
       return route.continue();
     });
-    const pending = async () => (await readSetting(alice, 'retryQueue') || []).filter(item => item.edit);
+    const pending = async () => (await pendingSignals(remaining)).filter(item => item.edit);
     await editMessage(alice, 'Meet at noon', 'Meet at one');
     await expect.poll(async () => (await pending()).length).toBe(1);
     await editMessage(alice, 'Meet at one', 'Meet at two');
     await expect(alice.locator('#msg-messages')).toContainText('Meet at two');
-    const latest = (await readMessages(alice)).find(m => m.text === 'Meet at two');
+    const latest = await alice.evaluate(async () => (await window.dbGetAll('messages')).find(m => m.text === 'Meet at two'));
     const queued = async () => (await pending()).find(item => item.edit.editId === latest.editId);
     await expect.poll(queued).toBeTruthy();
     const expected = (await queued()).wire;
-    await alice.reload();
-    await group.click();
+    if (handoff) await alice.close();
+    else { await alice.reload(); await group.click(); }
     recovered = true;
     await expect(bob.locator('#msg-messages')).toContainText('Meet at two', { timeout: 35_000 });
     await expect.poll(pending).toEqual([]);

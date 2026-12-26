@@ -32,6 +32,7 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
   const deps = {
     window: { __breezeRelayRetry: { createRelayRetryStore }, __breezeOutbox: outbox }, _ac: new AbortController(),
     _vault: { isBlocked: () => false }, dbName: 'test', navigator: {},
+    _tabChannel: { addEventListener: vi.fn() }, broadcastToTabs: vi.fn(),
     API: ORIGIN + '/api', MS: { SEC: 1000, MIN: 60000, HOUR: 3600000 }, CONFIG: { SEAL_V2_ENABLED: true },
     CAPS_SEAL_V2: 'seal-v2', _settings: {}, myId: META.from, myPubB64: META.fromPub,
     postAPIRaw: (path, body, opts) => opts?.canSend && !opts.canSend() ? null :
@@ -49,6 +50,8 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
   };
   const w = new Function(...Object.keys(deps), `
     let _isOffline = false;
+    const db = {}, _currentAccountDb = db;
+    ${slice('// Broadcast IDs only.', 'function paintMessageChange(')}
     ${slice('const _retryQueue = [];', '// ---- Multi-device (Phase 1) ----')}
     ${slice('const _sealCapsCache = new Map();', '// ONE fan-out')}
     ${slice('// Stage-2 step 6: contacts', 'function scheduleRetry()')}
@@ -370,6 +373,27 @@ describe('deployed sealed sender retries and fallbacks', () => {
     expect(store).toHaveBeenCalledWith(failed.slice(50));
     expect(write.mock.calls[1][0]).toEqual(queue);
     expect(queue[0]).toEqual({ to: 'recipient', payload: { ts: 0 }, attempts: 0 });
+  });
+
+  it('shares only the account and database, and ignores other tabs until both match', async () => {
+    const first = await world(), second = await world();
+    second.stores.settings = first.stores.settings;
+    first.navigator.locks = { request: (_, opts, run) => run() };
+    first.state.sealed = 503;
+    await first.relaySend(first.to, first.payload, first.pub);
+    expect(first.deposits()).toHaveLength(1);
+    const scope = { dbName: first.dbName, account: first.myId };
+    expect(first.broadcastToTabs).toHaveBeenCalledWith('retry-pending', scope);
+    const [, receive] = second._tabChannel.addEventListener.mock.calls[0];
+    const notify = data => receive({ data: { type: 'retry-pending', data } });
+    await notify({ ...scope, dbName: 'other' });
+    await notify({ ...scope, account: 'other' });
+    expect(second._retryQueue).toEqual([]);
+    await notify(scope);
+    expect(second._retryQueue).toEqual(first._retryQueue);
+    await second.retry();
+    expect(second.deposits()).toEqual(first.deposits());
+    expect(first.stores.settings.get('retryQueue')).toEqual([]);
   });
 
   it('merges another tab’s new work without replaying an already confirmed copy', async () => {

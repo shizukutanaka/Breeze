@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, editMessage as edit, enableDirectConnections, openAddContact, readMessages, readOutbox, readSetting } from './helpers.mjs';
+import { createIdentity, editMessage as edit, enableDirectConnections, enableVault, openAddContact, openChat, pendingSignals, readMessages, readOutbox, readSetting } from './helpers.mjs';
 
 async function addAndOpen(page, pub) {
   await openAddContact(page);
@@ -32,28 +32,12 @@ for (const mode of ['restart', 'vault', 'one tab remains']) test(`two offline ta
     const a = await ac.newPage(), b = await bc.newPage();
     const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
     await addAndOpen(a, bp); await addAndOpen(b, ap);
-    const pass = 'separate outbox vault passphrase';
-    const open = async page => {
-      if (vaulted) {
-        await page.locator('#vault-gate input').fill(pass);
-        await page.locator('#vault-gate button').click();
-      }
-      await page.locator('#msg-contacts .contact:not(.self-card)').click();
-    };
-    if (vaulted) {
-      await send(a, '/vault enable');
-      await a.locator('dialog[open] button[value="ok"]').click();
-      for (const value of [pass, pass, '']) {
-        await a.locator('dialog[open] .modal-input').fill(value);
-        await a.locator('dialog[open] button[value="ok"]').click();
-      }
-      await open(a);
-    }
+    const pass = vaulted && await enableVault(a);
     const pending = page => page.evaluate(async pub =>
       (await window.dbGetAll('settings')).find(row => Array.isArray(row?.[pub]))?.[pub] ?? [], bp);
     const other = await ac.newPage();
     await other.goto('/');
-    await open(other);
+    await openChat(other, pass);
     let online = false;
     await ac.route('**/api/sealed/send', route => online ? route.continue() : route.fulfill({ status: 503, json: {} }));
     for (const [page, body] of [[a, 'first tab'], [other, 'second tab']]) {
@@ -67,7 +51,7 @@ for (const mode of ['restart', 'vault', 'one tab remains']) test(`two offline ta
       await other.close();
       restored = await ac.newPage();
       await restored.goto('/');
-      await open(restored);
+      await openChat(restored, pass);
     }
     if (vaulted) expect(await readOutbox(restored)).toEqual({});
     expect((await pending(restored)).map(item => item.text)).toEqual(['first tab', 'second tab']);
@@ -277,10 +261,11 @@ for (const unblock of [false, true]) test(`blocking a contact cancels a pending 
   } finally { await ac.close(); await bc.close(); }
 });
 
-test('unconfirmed edits and deletes survive reload without replaying a superseded edit', async ({ browser }) => {
+for (const mode of ['reload', 'sender closes', 'vault sender closes']) test(`unconfirmed edits and deletes survive without replaying a superseded edit (${mode})`, async ({ browser }) => {
   test.setTimeout(90_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
-  const ac = await context(228), bc = await context(229);
+  const ip = mode === 'reload' ? 228 : mode === 'sender closes' ? 154 : 156;
+  const ac = await context(ip), bc = await context(ip + 1);
   try {
     for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
     const a = await ac.newPage(), b = await bc.newPage();
@@ -291,26 +276,35 @@ test('unconfirmed edits and deletes survive reload without replaying a supersede
       await expect(b.locator('#msg-messages')).toContainText(text, { timeout: 15_000 });
     }
     const originals = await readMessages(b);
+    const pass = mode === 'vault sender closes' && await enableVault(a);
+    const other = mode === 'reload' ? a : await ac.newPage();
+    if (other !== a) {
+      await other.goto('/');
+      await openChat(other, pass);
+      await expect(other.locator('#msg-messages')).toContainText('old address');
+    }
+    // Exercise handoff in both directions: to a follower and to the polling leader.
+    const [sender, remaining] = pass ? [other, a] : [a, other];
     const refused = new Set(), accepted = [];
     let recovered = false;
-    await a.route('**/api/sealed/send', route => {
+    await ac.route('**/api/sealed/send', route => {
       const wire = route.request().postDataJSON().envelope;
       if (recovered) { accepted.push(wire); return route.continue(); }
       refused.add(wire);
       return route.fulfill({ json: { ok: true, dedup: true } });
     });
-    await edit(a, 'private note', 'withdrawn update');
+    await edit(sender, 'private note', 'withdrawn update');
     await expect.poll(() => refused.size).toBe(1);
     const [obsolete] = refused;
-    await remove(a, 'withdrawn update');
+    await remove(sender, 'withdrawn update');
     await expect.poll(() => refused.size).toBe(2);
-    await edit(a, 'old address', 'correct address');
+    await edit(sender, 'old address', 'correct address');
     await expect.poll(() => refused.size).toBe(3);
-    const pending = async () => (await readSetting(a, 'retryQueue') || []).map(item => item.wire);
+    const pending = async () => (await pendingSignals(remaining)).map(item => item.wire);
     const expected = [...refused].filter(wire => wire !== obsolete).sort();
     await expect.poll(async () => (await pending()).filter(w => w !== obsolete).sort()).toEqual(expected);
-    await a.reload();
-    await a.locator('#msg-contacts .contact:not(.self-card)').click();
+    if (remaining !== sender) await sender.close();
+    else { await a.reload(); await openChat(a); }
     recovered = true;
     await expect(b.locator('#msg-messages')).toContainText('Message deleted', { timeout: 35_000 });
     await expect(b.locator('#msg-messages')).toContainText('correct address', { timeout: 35_000 });
