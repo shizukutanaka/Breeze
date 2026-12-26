@@ -133,6 +133,21 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     if (persist) return exclusive(() => discardCopies(discard));
   }
 
+  function cancelHistory(id, ids, persist) {
+    generations.set(id, (generations.get(id) || 0) + 1);
+    const discard = item => {
+      const p = item?.payload;
+      if (!p || p.isProfile) return false;
+      const chat = p.groupId || p.sfFor || item.edit?.contactId || recipient(item);
+      if (chat !== id) return false;
+      // A pending remote delete is still owed even after clearing local history.
+      if (item.edit?.msgId) return ids.has(item.edit.msgId);
+      return !p.isSignal && ids.has(p.msgId || p.from + ':' + p.ts);
+    };
+    removeLocal(discard);
+    if (persist) return exclusive(() => discardCopies(discard));
+  }
+
   // A manual retry re-encrypts, so match the logical message, not wire bytes.
   // Read again under the send lock: an automatic deposit may have won the race.
   const manual = new Set();
@@ -165,6 +180,6 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     });
   }
 
-  return { restore, transfer, save, attempt, guard, cancelRecipient, retryPolicy, retryGroupText, requeueFailed,
+  return { restore, transfer, save, attempt, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
     clear() { queue.length = 0; known.clear(); generations.clear(); } };
 }

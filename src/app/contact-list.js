@@ -59,8 +59,105 @@ export function createContactList(D) {
   }
   function onContactChange({ data: event }) {
     if (!event?.data?.id || event.data.account !== D.myId || D.signal.aborted) return;
+    if (event.type === 'history-cleared' && event.data.ids instanceof Set) applyClear(event.data.id, event.data.ids, false);
     if (event.type === 'contact-blocked' || event.type === 'contact-deleting') cancelPending(event.data.id, false, event.type === 'contact-deleting');
     if (event.type === 'contact-deleted') D.refresh();
+  }
+
+  const clearedPreview = { lastMsg: '', lastMsgSender: '', lastMsgAt: 0, unread: 0 };
+  function resetPreview(contact) {
+    Object.assign(contact, clearedPreview);
+    delete contact.lastMsgRef;
+    delete contact.lastDisappearAt;
+  }
+
+  const messageId = item => item.meta?.msgId || D.myId + ':' + item.ts;
+  function applyClear(id, ids, persist) {
+    if (D.signal.aborted || D.blocked()) return;
+    for (const [pub, items] of D._outbox) {
+      if (pub.slice(0, 12) !== id) continue;
+      const keep = items.filter(item => !ids.has(messageId(item)));
+      if (keep.length) D._outbox.set(pub, keep);
+      else D._outbox.delete(pub);
+    }
+    const cleanup = D.retryStore.cancelHistory(id, ids, persist);
+    D.refreshOutbox();
+    const active = D.activeContact;
+    if (active?.id === id && (!active.lastMsgRef || ids.has(active.lastMsgRef.id))) resetPreview(active);
+    D.clearHistoryView(id, ids);
+    D.refresh();
+    return cleanup;
+  }
+
+  function clearStoredOutbox(tx, id, pub, ids) {
+    const settings = tx.objectStore('settings'), identity = tx.objectStore('identity');
+    const pending = settings.get('outbox');
+    pending.onsuccess = () => {
+      const outbox = pending.result, items = outbox?.[pub];
+      if (!items?.length) return;
+      const removed = items.filter(item => ids.has(messageId(item)));
+      if (!removed.length) return;
+      outbox[pub] = items.filter(item => !ids.has(messageId(item)));
+      if (!outbox[pub].length) delete outbox[pub];
+      settings.put(outbox, 'outbox');
+      const session = identity.get('sess:' + id);
+      session.onsuccess = () => {
+        const header = D.pendingHeader(session.result, removed);
+        if (header) identity.put({ ...session.result, _pkm: header }, 'sess:' + id);
+      };
+    };
+  }
+
+  // One vault-aware transaction, including expired rows hidden by the UI.
+  // Read the current contact and queue, not snapshots captured when the tab opened.
+  function clearStoredHistory(id, pub) {
+    return new Promise((resolve, reject) => {
+      const tx = D.db.transaction(['contacts', 'messages', 'settings', 'identity'], 'readwrite');
+      const contacts = tx.objectStore('contacts'), messages = tx.objectStore('messages');
+      const cancel = () => tx.abort();
+      D.signal.addEventListener('abort', cancel, { once: true });
+      let ids;
+      tx.onabort = tx.oncomplete = event => {
+        D.signal.removeEventListener('abort', cancel);
+        if (event.type === 'abort') reject(tx.error || new Error('History clear aborted'));
+        else resolve(ids);
+      };
+      const contact = contacts.get(id);
+      contact.onsuccess = () => {
+        if (!contact.result || contact.result.pubB64 !== pub) return cancel();
+        resetPreview(contact.result);
+        contacts.put(contact.result);
+      };
+      const keys = messages.index('contact').getAllKeys(id);
+      keys.onsuccess = () => {
+        ids = new Set(keys.result);
+        for (const key of ids) messages.delete(key);
+        if (pub) clearStoredOutbox(tx, id, pub, ids);
+      };
+    });
+  }
+
+  async function clearHistory(contact, current) {
+    const { id, pubB64 } = contact;
+    try {
+      // The peer lock retries a rejected callback without Web Locks. Never
+      // run a destructive transaction twice against a potentially newer chat.
+      const result = await D.withPeerLock(id, async () => {
+        if (!current()) return {};
+        try { return { ids: await clearStoredHistory(id, pubB64) }; }
+        catch (error) { return { error }; }
+      });
+      if (result.error) throw result.error;
+      const { ids } = result;
+      if (!ids || D.signal.aborted || D.blocked()) return;
+      D.dirty('messages');
+      D.dirty('contacts');
+      D.broadcast('history-cleared', { account: D.myId, id, ids });
+      await applyClear(id, ids, true);
+    } catch (e) {
+      D._dbg(e, 'clear-history');
+      if (!D.signal.aborted && !D.blocked()) D.showToast(D.t('errUnknown'), 'error');
+    }
   }
 
   function deleteConversation(id) {
@@ -442,5 +539,5 @@ export function createContactList(D) {
       try { window.breeze.setBadge(totalUnread); } catch(e) {}
     }
   }
-  return { renderContacts, messageChanged, showTyping, onContactChange };
+  return { renderContacts, messageChanged, showTyping, onContactChange, clearHistory };
 }

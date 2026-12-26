@@ -1516,7 +1516,7 @@ import { createBackupTools } from './src/app/backup.js';
 window.__breezeBackup = { createBackupTools };
 import { createHistoryTools } from './src/app/history-tools.js';
 window.__breezeHistoryTools = { createHistoryTools };
-import { createContactList } from './src/app/contact-list.js?cancel=2'; window.__breezeContactList = { createContactList };
+import { createContactList } from './src/app/contact-list.js?cancel=3'; window.__breezeContactList = { createContactList };
 import { createDraftStore, watchDraft } from './src/app/drafts.js?autosave=1'; window.__breezeDrafts = { createDraftStore, watchDraft };
 import { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow } from './src/app/setup-flow.js'; window.__breezeSetupFlow = { generateDisplayName, parseRelayConnectString, isClipboardConnectString, createRelayConnectFlow, buildRelayConnectString, createRelayShareFlow };
 import * as expiryModule from './src/app/disappearing.js?quotes=1'; window.__breezeDisappearing = expiryModule;
@@ -1533,8 +1533,8 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?expiry=5'; window.__breezeOutbox = outbox;
-import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=2';
+import * as outbox from './src/app/outbox.js?expiry=6'; window.__breezeOutbox = outbox;
+import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=3';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
 window.__breezeScheduledSend = { createScheduledSend };
@@ -8927,6 +8927,17 @@ async function initMessenger(dbName) {
   }
 
   const _contactList = globalThis.__breezeContactList?.createContactList({
+    blocked: () => _vault.isBlocked(), withPeerLock: _withPeerLock, pendingHeader: globalThis.__breezeOutbox?.pendingHeader,
+    clearHistoryView(id, ids) {
+      if (ids.has(_replyDrafts[id]?.msgId)) { delete _replyDrafts[id]; _persistReplyDrafts(id); }
+      if (_replyTo?.contactId === id && ids.has(_replyTo.msgId)) _clearReply();
+      if (activeContact?.id !== id && !_globalHistory) return;
+      for (const el of _DOM.get('msg-messages').querySelectorAll('.msg')) _messageActions.get(el)?.closeMenu?.();
+      if (_selectMode) exitSelectMode();
+      if (activeContact?.id === id) { _smartReplies?.clear(); clearTimeout(_readTimer); }
+      const current = _beginHistoryView(); _resetHistoryBox();
+      if (activeContact) _showHistory(activeContact, current).catch(e => _dbg(e, 'history-refresh'));
+    },
     retryStore: _retryStore, broadcast: broadcastToTabs, refreshOutbox: _updateOutboxBadge,
     cancelScheduled: (id, persist) => _scheduledMessages().cancelRecipient(id, persist),
     signal: _ac.signal, refresh: _renderContactsThrottled, dirty: _notifyBackupDirty, sliceNoSplit,
@@ -9006,12 +9017,13 @@ async function initMessenger(dbName) {
   let _fileSelectionGeneration = 0;
   // The chat, its pager and history commands share one message pane. A contact
   // id alone cannot distinguish two searches or leaving and reopening a chat.
-  let _convPager = null, _historyGeneration = 0;
+  let _convPager = null, _historyGeneration = 0, _globalHistory = false;
   function _historyGuard() {
     const generation = _historyGeneration, id = activeContact?.id;
     return () => generation === _historyGeneration && id === activeContact?.id && !_ac.signal.aborted && !_vault.isBlocked();
   }
-  function _beginHistoryView() {
+  function _beginHistoryView(all = false) {
+    _globalHistory = all;
     _historyGeneration++;
     _convPager = null;
     _DOM.get('msg-messages').onscroll = null;
@@ -9097,12 +9109,15 @@ async function initMessenger(dbName) {
       }
     }
 
-    // v3.4: Load messages efficiently — only last PAGE_SIZE via compound index cursor
+    return _showHistory(contact, current, _msgInput);
+  };
+  // A clear event can arrive after a newer message. Reload just the pane, not the composer.
+  async function _showHistory(contact, current, _msgInput) {
     const PAGE_SIZE = 50;
     const totalMsgCount = await dbCountMsgs(contact.id);
     if (!current()) return;
     const msgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE);
-    if (!current()) return;
+    if (!current() || (!_msgInput && !msgs.length)) return;
     const box = _resetHistoryBox();
     box.setAttribute('aria-busy', 'true'); // v3.6: Suppress screen reader during batch render
     let _loadedCount = msgs.length;
@@ -9204,6 +9219,7 @@ async function initMessenger(dbName) {
         return current() ? el : null;
       },
     };
+    if (!_msgInput) return;
     await renderContacts(); await _groupProtection?.paint();
     if (!current()) return;
     // Restore the reply target stashed for this conversation. The stored entry
@@ -9285,7 +9301,6 @@ async function initMessenger(dbName) {
   }
 
   // MESSAGE RENDERER (supports all message features)
-
   // v3.1: Privacy settings (persisted in localStorage)
   let _privacyHideReadReceipts = localStorage.getItem('brz-hide-rr') === '1';
   let _privacyHideTyping = localStorage.getItem('brz-hide-typing') === '1';
@@ -10993,17 +11008,7 @@ async function initMessenger(dbName) {
     if (!activeContact) return;
     const confirmedView = _historyGuard();
     if (!await showConfirm(t('confirmClearChat', activeContact.name), { danger: true, okText: t('deleteAllConfirm') })) return;
-    if (!confirmedView()) return;
-    const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
-    if (!confirmedView()) return;
-    const current = _beginHistoryView();
-    const tx = db.transaction('messages', 'readwrite');
-    for (const m of msgs) tx.objectStore('messages').delete(m.msgId);
-    activeContact.lastMsg = '';
-    activeContact.lastMsgAt = 0;
-    await dbPut('contacts', activeContact);
-    if (current()) _resetHistoryBox();
-    renderContacts();
+    if (confirmedView()) await _contactList.clearHistory(activeContact, confirmedView);
   }
   _DOM.get('b-msg-clear')?.addEventListener('click', _clearConversation, { signal: _ac.signal });
 
@@ -14323,7 +14328,7 @@ async function initMessenger(dbName) {
   window.addEventListener('popstate', () => { if (_settingsView?.isOpen()) closeSettingsView(); }, { signal: _ac.signal });
 
   async function _readHistoryPanel(all = false) {
-    const current = _beginHistoryView();
+    const current = _beginHistoryView(all);
     try {
       const [msgs, contacts] = all ? await Promise.all([dbGetAll('messages'), dbGetAll('contacts')])
         : [await dbGetByIndex('messages', 'contact', activeContact.id), []];

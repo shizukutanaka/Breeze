@@ -98,6 +98,26 @@ function noPlaintext(snapshot, seeded, extra = []) {
   expect(snapshot.session.map(([key]) => key)).toEqual(['brz-vault-browser-v1']);
 }
 
+test('clearing vaulted history keeps the contact but removes the messages across unlock', async ({ page }) => {
+  const seeded = await seed(page);
+  await enable(page);
+  await unlock(page);
+  const chat = page.locator('#msg-contacts .contact:not(.self-card)');
+  await chat.click();
+  await expect(page.locator('#msg-messages')).toContainText(BODY);
+  await command(page, '/clear');
+  await page.locator('dialog[open] [value=ok]').click();
+  await expect(page.locator('#msg-messages')).toBeEmpty();
+  await page.reload();
+  await unlock(page);
+  await expect(chat).toContainText(NAME);
+  await chat.click();
+  const snapshot = await raw(page);
+  noPlaintext(snapshot, seeded);
+  expect(snapshot.databases['breeze-messenger'].stores.messages).toEqual([]);
+  await expect(page.locator('#msg-messages')).not.toContainText(BODY);
+});
+
 test('deleting a vaulted contact removes its encrypted history and schedule across unlock', async ({ page }) => {
   const seeded = await seed(page);
   await enable(page);

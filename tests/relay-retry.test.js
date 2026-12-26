@@ -30,6 +30,35 @@ function fixture(entries) {
   return { data, tab };
 }
 
+describe('clearing history', () => {
+  it('removes only copies of cleared messages from live, persisted and failed queues', async () => {
+    const direct = (to, changes) => copy(to, { isGroupSK: false, groupId: undefined, ...changes });
+    const edit = { ...direct('mine', { selfSync: true, isSignal: true, ts: 13 }),
+      edit: { msgId: 'alice:11', contactId: 'bob', editId: 'revision' } };
+    const removed = [direct('bob'), { ...direct('device'), recipientId: 'bob' },
+      direct('mine', { selfSync: true, sfFor: 'bob' }), edit];
+    const kept = [copy('bob'), direct('cara'), direct('bob', { ts: 12 }),
+      direct('bob', { isSignal: true, payload: 'delete' }), direct('bob', { isProfile: true, payload: 'profile' })];
+    const { data, tab } = fixture([...removed, ...kept]);
+    const first = tab(), second = tab();
+    data.failed = [...removed, ...kept];
+    const ids = new Set(['alice:11']);
+    const current = first.guard('bob');
+    await first.cancelHistory('bob', ids, true);
+    second.cancelHistory('bob', ids, false);
+    expect(current()).toBe(false);
+    expect(first.guard('bob')()).toBe(true);
+    for (const queue of [data.failed, data.pending, first.queue, second.queue]) expect(queue).toEqual(kept);
+  });
+
+  it('drops group copies without dropping direct messages to members', async () => {
+    const direct = copy('bob', { groupId: undefined, isGroupSK: false });
+    const { data, tab } = fixture([copy('bob'), copy('cara'), direct]);
+    await tab().cancelHistory('trip', new Set(['alice:11']), true);
+    expect(data.pending).toEqual([direct]);
+  });
+});
+
 describe('blocking a recipient', () => {
   it('removes only the deleted chat from pending self-sync copies', async () => {
     const own = id => copy('mine', { selfSync: true, sfFor: id, payload: 'copy-' + id, groupId: undefined, isGroupSK: false });

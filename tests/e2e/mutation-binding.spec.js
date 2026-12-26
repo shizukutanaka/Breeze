@@ -21,6 +21,62 @@ async function remove(page, text) {
   await page.locator('dialog[open] [value=ok]').click();
 }
 
+test('clearing history from another tab removes queued text and keeps future delivery working', async ({ browser }, testInfo) => {
+  test.setTimeout(60_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ip = 186 + 2 * testInfo.repeatEachIndex;
+  const ac = await context(ip), bc = await context(ip + 1);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const chat = '#msg-contacts .contact:not(.self-card)';
+    let online = false;
+    const deposits = [];
+    await ac.route('**/api/sealed/send', route => {
+      if (!online) return route.fulfill({ status: 503, json: {} });
+      deposits.push(JSON.parse(route.request().postDataJSON().envelope).ts);
+      return route.continue();
+    });
+    await send(a, 'private pending text');
+    await expect.poll(async () => !!(await readOutbox(a))[bp]?.[0]?.wire, { timeout: 15_000 }).toBe(true);
+    const [pending] = (await readOutbox(a))[bp];
+    expect(JSON.parse(pending.env.payload).t).toBe('pkm');
+    await expect(a.locator('#b-msg-send')).toBeEnabled();
+    await a.locator('.msg.me').click({ button: 'right' });
+    await a.getByRole('menuitem', { name: 'Reply', exact: true }).click();
+    await expect(a.locator('.reply-preview')).toContainText('private pending text');
+    await a.locator('#msg-input').fill('keep this draft');
+    const other = await ac.newPage();
+    await other.goto('/');
+    await other.locator(chat).click();
+    await expect(other.locator('#msg-messages')).toContainText('private pending text');
+    await other.locator('#b-msg-clear').click();
+    await other.locator('dialog[open] [value=ok]').click();
+    await expect(other.locator('#msg-messages')).toBeEmpty();
+    expect(await readMessages(a)).toEqual([]);
+    expect((await readOutbox(a))[bp] || []).toEqual([]);
+    await expect(a.locator('#msg-messages')).toBeEmpty();
+    await expect(a.locator('.reply-preview')).toHaveCount(0);
+    await expect(a.locator(chat)).not.toContainText('private pending text');
+    await expect(a.locator('#msg-input')).toHaveValue('keep this draft');
+    // The shared badge can still count independent profile updates.
+    expect((await readSetting(a, 'retryQueue') || []).some(item => item.payload.ts === pending.ts)).toBe(false);
+    await other.close();
+    online = true;
+    await a.reload();
+    await a.locator(chat).click();
+    await expect(a.locator('#msg-input')).toHaveValue('keep this draft');
+    await expect(a.locator('.reply-preview')).toHaveCount(0);
+    await send(a, 'new after clear');
+    await expect(b.locator('#msg-messages')).toContainText('new after clear', { timeout: 15_000 });
+    expect(deposits).not.toContain(pending.ts);
+    expect((await readMessages(b)).map(m => m.text)).toEqual(['new after clear']);
+    await expect.poll(async () => (await readOutbox(a))[bp] || []).toEqual([]);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('expiry of the first queued message does not strand the next one after reload', async ({ browser }, testInfo) => {
   test.setTimeout(120_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });

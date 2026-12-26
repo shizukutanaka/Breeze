@@ -45,6 +45,33 @@ function harness(contacts = []) {
   return { D, nodes, render: createContactList(D).renderContacts, rows: () => nodes.get('msg-contacts').querySelectorAll('.contact') };
 }
 
+describe('history clearing', () => {
+  it('ignores other accounts, preserves newer messages and never rebroadcasts', () => {
+    const { D } = harness();
+    const newer = { ts: 12 }, old = { ts: 11 };
+    Object.assign(D, {
+      myId: 'alice', activeContact: { id: 'bob', lastMsg: 'new', lastMsgRef: { id: 'alice:12' } },
+      signal: new AbortController().signal, blocked: () => false,
+      _outbox: new Map([['bob', [old, newer]], ['cara', [old]]]),
+      retryStore: { cancelHistory: vi.fn() }, clearHistoryView: vi.fn(),
+      refreshOutbox: vi.fn(), broadcast: vi.fn(), refresh: vi.fn(),
+    });
+    const { onContactChange } = createContactList(D);
+    const ids = new Set(['alice:11']);
+    const send = account => onContactChange({ data: { type: 'history-cleared', data: { account, id: 'bob', ids } } });
+    send('other');
+    expect(D.clearHistoryView).not.toHaveBeenCalled();
+    expect(D._outbox.get('bob')).toEqual([old, newer]);
+    send('alice');
+    expect(D.activeContact.lastMsg).toBe('new');
+    expect(D._outbox.get('bob')).toEqual([newer]);
+    expect(D._outbox.get('cara')).toEqual([old]);
+    expect(D.retryStore.cancelHistory).toHaveBeenCalledWith('bob', ids, false);
+    expect(D.clearHistoryView).toHaveBeenCalledWith('bob', ids);
+    expect(D.broadcast).not.toHaveBeenCalled();
+  });
+});
+
 describe('chat preview updates', () => {
   function update(contact, message, write = true) {
     const { D } = harness();
@@ -156,7 +183,7 @@ describe('contact-list extraction contract', () => {
 
   it('creates the factory without eagerly reading closure bindings, and wires an inert absent bridge', () => {
     expect(typeof createContactList(new Proxy({}, { get() { throw Error('eager dependency read'); } })).renderContacts).toBe('function');
-    expect(html).toContain("import { createContactList } from './src/app/contact-list.js?cancel=2'; window.__breezeContactList = { createContactList };");
+    expect(html).toContain("import { createContactList } from './src/app/contact-list.js?cancel=3'; window.__breezeContactList = { createContactList };");
     expect(html).toContain('const _contactList = globalThis.__breezeContactList?.createContactList({');
     expect(html).toContain('async function renderContacts() { return _contactList?.renderContacts(); }');
     expect(html).toContain('set activeContact(v) { activeContact = v; }');
