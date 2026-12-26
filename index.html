@@ -1534,7 +1534,7 @@ window.__breezeContactCard = { createContactCardTools, parseContactCard, validat
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import * as outbox from './src/app/outbox.js?expiry=7'; window.__breezeOutbox = outbox;
-import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=3';
+import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=4';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
 window.__breezeScheduledSend = { createScheduledSend };
@@ -6945,6 +6945,7 @@ async function initMessenger(dbName) {
   const _writeFailed = items => dbPut('settings', items, 'deadLetterQueue', _ac.signal);
   const _retryStore = window.__breezeRelayRetry.createRelayRetryStore({
     queue: _retryQueue, active: () => !_ac.signal.aborted && !_vault.isBlocked(), log: _dbg,
+    notify: () => navigator.locks && broadcastToTabs('retry-pending', { dbName, account: myId }),
     read: () => dbGet('settings', 'retryQueue'), write: items => dbPut('settings', items, 'retryQueue', _ac.signal),
     readFailed: _readFailed, writeFailed: _writeFailed, contact: id => dbGet('contacts', id),
     lock: (name, work) => navigator.locks ? navigator.locks.request('breeze-retry:' + dbName + ':' + name, { signal: _ac.signal }, work) : work(),
@@ -10010,9 +10011,10 @@ async function initMessenger(dbName) {
     _DOM.get('msg-input').focus();
   }
 
-  // Broadcast only the ID. Each tab reads its own saved copy, including the polling leader.
+  // Broadcast IDs only. Each tab reads its own saved copy, including the polling leader.
   _tabChannel?.addEventListener('message', ({ data: event }) => {
     const change = event?.data;
+    if (event?.type === 'retry-pending' && change?.account === myId && change.dbName === dbName && db === _currentAccountDb) return _retryStore.adoptPending(scheduleRetry);
     if (event?.type !== 'message-change' || change?.account !== myId || !change.msgId || safeMsgId(change.msgId) !== change.msgId) return;
     dbGet('messages', change.msgId).then(m => {
       if (!_ac.signal.aborted && (m?.deleted || m?.edited)) paintMessageChange(m, false);

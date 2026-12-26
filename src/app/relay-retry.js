@@ -1,6 +1,6 @@
 // A restored relay queue can be open in multiple tabs. Serialize attempts
 // separately from short storage edits so a slow relay never blocks new saves.
-export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log, contact }) {
+export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log, contact, notify }) {
   let known = new Set();
   // Invalidate work already waiting on a direct ACK or a relay response.
   // Unblocking allows new sends, never the previous generation.
@@ -50,7 +50,9 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
         const next = (saved || []).filter(item => !discard?.(item) && !removed.some(r => same(item, r)));
         for (const item of added) if (!next.some(other => same(item, other))) next.push(item);
         if (!active() || !await write(next) || !active()) return false;
+        const fresh = added.some(item => !known.has(item));
         known = current;
+        if (fresh) notify?.();
         return true;
       });
     } catch (e) { log(e, 'retry-save'); return false; }
@@ -60,6 +62,25 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
   let tail = Promise.resolve();
   function save(changed, discard) {
     tail = tail.then(() => commit(changed, discard));
+    return tail;
+  }
+
+  // Serialize with local saves so a finishing write cannot forget which
+  // copies came from storage. Never restore a removal awaiting its own save.
+  let adoptionQueued = false;
+  function adoptPending(schedule) {
+    if (adoptionQueued) return tail;
+    adoptionQueued = true;
+    tail = tail.then(() => lock('store', async () => {
+      // Combine bursts up to the snapshot, but never miss a later addition.
+      adoptionQueued = false;
+      if (!active()) return;
+      const saved = await read();
+      if (!active() || !Array.isArray(saved)) return;
+      const removed = [...known].filter(item => !queue.includes(item));
+      restore(saved.filter(item => !removed.some(other => same(item, other))));
+      if (queue.length) schedule();
+    })).catch(e => { adoptionQueued = false; log(e, 'retry-tab'); });
     return tail;
   }
 
@@ -180,6 +201,6 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     });
   }
 
-  return { restore, transfer, save, attempt, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
+  return { restore, adoptPending, transfer, save, attempt, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
     clear() { queue.length = 0; known.clear(); generations.clear(); } };
 }
