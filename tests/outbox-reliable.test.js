@@ -210,6 +210,125 @@ describe('queued expiry', () => {
   });
 });
 
+describe('personal mailbox cooldowns', () => {
+  const home = { url: 'https://relay.test' }, other = { url: 'https://other.test' };
+  const limited = () => new Response(null, { status: 429 });
+  const items = n => Array.from({ length: n }, (_, i) => ({
+    ts: NOW + i, text: 'parcel ' + i, attempts: 0, meta: { msgId: ME + ':' + (NOW + i) },
+  }));
+
+  it('holds 50 sends after one 429 without writing, preparing or posting the backlog on each tick', async () => {
+    const w = outboxWorld({ items: items(50), peer: () => null, canRelay: () => true });
+    w.D.post.mockResolvedValueOnce(limited());
+    await w.flush();
+    expect(w.D.noteQuota).toHaveBeenCalledWith({ notBefore: NOW + 60000 });
+    const saved = w.snapshots.at(-1)[0][1];
+    expect(saved).toHaveLength(50);
+    expect(saved.every(item => !item.failed && !item.attempts)).toBe(true);
+    w.delivery.stop();
+    w.queue.set(PEER, saved);
+    const next = createAppOutbox(w.D);
+    const writes = w.snapshots.length;
+    for (let tick = 0; tick < 11; tick++) {
+      w.advance(5000);
+      await next.flush(PEER);
+    }
+    expect(w.snapshots).toHaveLength(writes);
+    expect(w.D.encrypt).toHaveBeenCalledOnce();
+    expect(w.D.post).toHaveBeenCalledOnce();
+    w.advance(5000);
+    await next.flush(PEER);
+    expect(w.D.post).toHaveBeenCalledTimes(51);
+    expect(w.D.post.mock.calls[1][2]).toEqual(w.D.post.mock.calls[0][2]);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('does not exhaust the fifth attempt on repeated 429s and allows a direct ACK during the wait', async () => {
+    const w = outboxWorld({ canRelay: () => true });
+    w.peer.connected = false;
+    w.item.attempts = 4;
+    w.D.post.mockImplementation(async () => limited());
+    for (let i = 0; i < 6; i++) {
+      await w.flush();
+      expect(w.item.attempts).toBe(4);
+      expect(w.item.failed).toBeFalsy();
+      w.advance(i === 5 ? 40000 : 60000);
+    }
+    w.peer.connected = true;
+    await w.flush();
+    expect(w.D.post).toHaveBeenCalledTimes(6);
+    expect(w.peer.dc.send).toHaveBeenCalledOnce();
+    expect(w.records.get(w.item.meta.msgId)).toMatchObject({ ack: true, failed: false });
+  });
+
+  it('persists a manual retry without bypassing a pending deadline, and still prunes expired sends', async () => {
+    const w = outboxWorld({ items: items(3), peer: () => null, canRelay: () => true });
+    const [, failed, timed] = w.queue.get(PEER);
+    failed.failed = true;
+    failed.attempts = 5;
+    timed.meta.disappearAt = NOW + 4000;
+    w.D.post.mockResolvedValueOnce(limited());
+    await w.flush();
+    w.advance(5000);
+    await w.delivery.retry(PEER, failed);
+    expect(w.D.post).toHaveBeenCalledOnce();
+    const saved = w.snapshots.at(-1)[0][1];
+    expect(saved).toHaveLength(2);
+    expect(saved[1]).toMatchObject({ failed: false, attempts: 0, relayWait: [{ ...home, notBefore: NOW + 60000 }] });
+    w.advance(55000);
+    await w.flush();
+    expect(w.D.post).toHaveBeenCalledTimes(3);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('uses another home immediately and does not ask the busy home again for the next item', async () => {
+    const w = outboxWorld({ items: items(2), peer: () => null, canRelay: () => true, homes: async () => ({ homes: [home, other] }) });
+    w.D.post.mockResolvedValueOnce(limited());
+    await w.flush();
+    expect(w.D.post.mock.calls.map(([entry]) => entry)).toEqual([home, other, other]);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('keeps a working path available when another home fails during a cooldown', async () => {
+    const w = outboxWorld({ peer: () => null, canRelay: () => true, homes: async () => ({ homes: [home, other] }) });
+    w.D.post.mockResolvedValueOnce(limited()).mockResolvedValueOnce(new Response(null, { status: 503 }));
+    await w.flush();
+    w.advance(39999);
+    await w.flush();
+    expect(w.D.post).toHaveBeenCalledTimes(2);
+    w.advance(1);
+    await w.flush();
+    expect(w.D.post.mock.calls.map(([entry]) => entry)).toEqual([home, other, other]);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
+  it('lets a newly added relay deliver a revision and never retries a deleted item', async () => {
+    const w = outboxWorld({ items: items(2), canRelay: () => true, peer: () => null });
+    w.D.post.mockResolvedValueOnce(limited());
+    await w.flush();
+    syncQueuedMessage(w.queue, { ...w.records.get(w.item.meta.msgId), deleted: true });
+    const record = w.records.get(ME + ':' + (NOW + 1));
+    Object.assign(record, { text: 'revised', edited: true });
+    syncQueuedMessage(w.queue, record);
+    w.advance(5000);
+    await w.flush();
+    expect(w.D.post).toHaveBeenCalledOnce();
+    w.D.homes.mockResolvedValue({ homes: [home, other] });
+    await w.flush();
+    expect(w.D.post.mock.calls.map(([entry]) => entry)).toEqual([home, other]);
+    expect(w.D.encrypt.mock.calls.map(([body]) => body)).toEqual(['parcel 0', 'revised']);
+  });
+
+  it('transfers the deadline to the redundant copy after a direct timeout and a partial relay ACK', async () => {
+    const w = outboxWorld({ canRelay: () => true, homes: async () => ({ homes: [home, other], fan: 2 }),
+      deposit: vi.fn(async entry => entry === home ? { notBefore: NOW + 60000 } : { ack: true }), queueCopy: vi.fn() });
+    w.item.afterDirect = true;
+    await w.flush();
+    expect(w.D.queueCopy.mock.calls[0][3].relays).toEqual([{ ...home, notBefore: NOW + 60000 }]);
+    expect(w.records.get(w.item.meta.msgId).dep).toBe(true);
+  });
+});
+
 describe('relay fallback after an unconfirmed direct send', () => {
   function pending(overrides = {}) {
     const w = outboxWorld({
@@ -220,6 +339,19 @@ describe('relay fallback after an unconfirmed direct send', () => {
     w.item.env = { ts: NOW, type: 'msg', payload: 'original', sender: ME };
     return w;
   }
+
+  it('retries directly after a throttled fallback without duplicating the initial direct write', async () => {
+    const w = pending({ homes: async () => ({ homes: [] }) });
+    w.D.deposit.mockResolvedValueOnce({ notBefore: NOW + 60000 });
+    await w.flush();
+    expect(w.peer.dc.send).not.toHaveBeenCalled();
+    expect(w.item.attempts).toBe(0);
+    w.advance(5000);
+    await w.flush();
+    expect(w.peer.dc.send).toHaveBeenCalledOnce();
+    expect(w.D.deposit).toHaveBeenCalledOnce();
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
 
   it.each(['timer', 'manual'])('requires relay ACK, then allows a direct %s retry', async retry => {
     const w = pending({ homes: async () => ({ homes: [] }) });
@@ -539,13 +671,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=7'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=8'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js?expiry=7'");
+    expect(sw).toContain("'/src/app/outbox.js?expiry=8'");
   });
 });

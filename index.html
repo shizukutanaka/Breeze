@@ -1533,7 +1533,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?expiry=7'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?expiry=8'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=8';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
@@ -8555,6 +8555,7 @@ async function initMessenger(dbName) {
       const accountDb = _currentAccountDb;
       _outboxDelivery = globalThis.__breezeOutbox.createAppOutbox({
         queue: _outbox, persist: () => _persistOutbox(accountDb), now: correctedNow, retryMs: 5 * MS.SEC, maxAge: 7 * MS.DAY,
+        lock: (pub, work) => navigator.locks ? navigator.locks.request('breeze-outbox:' + dbName + ':' + pub.slice(0, 12), { signal: _ac.signal }, work) : work(),
         expired: (meta, now) => _expiryModule.expired(meta, now), encrypt: encryptFor, version: CONFIG.PROTOCOL_VERSION,
         sign: async text => { const sig = await signMessage(text); return sig && { sig, sigPub: _signingPubB64 }; },
         identity: () => ({ id: myId, pub: myPubB64, name: myName }), db: { get: dbGet, put: dbPut },
@@ -8567,7 +8568,7 @@ async function initMessenger(dbName) {
         deposit: _depositCopy, noteQuota: _noteQuota, queueCopy: _queueRelaySend,
         fallback: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? homeRelays().slice(0, 1) : [{ url: _servingRelayUrl() }],
         post: (entry, path, body, canSend) => _contactRelayPost(entry, path, body, undefined, _retryStore.guard(body.to, canSend)),
-        quota: body => { const rej = _classifyRejection(body); if (rej?.kind === 'quota') _quotaNotice?.note(rej); },
+        throttle: _relayThrottle,
         contact: () => activeContact, dom: id => _DOM.get(id), t, log: e => _dbg(e, 'outbox-flush'),
         stale: pub => { showToast(t('toastOutboxExpired', 1), 'error'); auditLog('msg', `Outbox: message to ${pub.slice(0, 8)} expired undelivered (>7 days)`); },
       });

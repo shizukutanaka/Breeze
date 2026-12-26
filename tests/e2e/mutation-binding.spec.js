@@ -65,6 +65,60 @@ for (const mode of ['restart', 'vault', 'one tab remains']) test(`two offline ta
   } finally { await ac.close(); await bc.close(); }
 });
 
+for (const concurrent of [false, true]) test(`personal outbox shares a cooldown across tabs (second send ${concurrent ? 'before' : 'after'} 429)`, async ({ browser }, testInfo) => {
+  test.setTimeout(90_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ip = (concurrent ? 187 : 181) + 2 * testInfo.repeatEachIndex;
+  const ac = await context(ip), bc = await context(ip + 1);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const pass = await enableVault(a);
+    const other = await ac.newPage();
+    await other.goto('/');
+    await openChat(other, pass);
+    const pending = () => other.evaluate(async pub =>
+      (await window.dbGetAll('settings')).find(row => Array.isArray(row?.[pub]))?.[pub] ?? [], bp);
+    const hits = [];
+    let limitedAt;
+    await ac.route('**/api/sealed/send', async route => {
+      const { to, envelope } = route.request().postDataJSON();
+      if (to !== bp.slice(0, 12) || !(await pending()).some(item => item.ts === JSON.parse(envelope).ts)) return route.continue();
+      hits.push({ envelope, at: Date.now() });
+      if (hits.length === 1) {
+        if (concurrent) await expect.poll(async () => (await pending()).length).toBe(2);
+        limitedAt = Date.now();
+        return route.fulfill({ status: 429, headers: concurrent ? { 'Retry-After': '18' } : {},
+          json: { code: 'MAILBOX_RATE_LIMITED', retryAfter: concurrent ? 1 : 18 } });
+      }
+      return route.continue();
+    });
+    await send(a, 'first parcel');
+    await expect.poll(() => hits.length).toBe(1);
+    if (!concurrent) {
+      await expect(a.locator('#b-msg-send')).toBeEnabled();
+      await a.close();
+    }
+    await send(other, 'second parcel');
+    await expect(other.locator('#b-msg-send')).toBeEnabled();
+    await expect.poll(async () => (await pending()).filter(item => item.relayWait?.length && !item.attempts).length).toBe(2);
+    if (concurrent) {
+      await a.close();
+      await other.reload();
+      await openChat(other, pass);
+    }
+    await expect.poll(() => hits.length, { timeout: 35_000 }).toBeGreaterThan(1);
+    expect(hits[1].at - limitedAt).toBeGreaterThanOrEqual(18_000);
+    expect(hits[1].envelope).toBe(hits[0].envelope);
+    await expect.poll(async () => (await readMessages(b)).map(m => m.text).sort(), { timeout: 25_000 })
+      .toEqual(['first parcel', 'second parcel']);
+    await expect.poll(pending).toEqual([]);
+    expect(hits).toHaveLength(3);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('clearing history from another tab removes queued text and keeps future delivery working', async ({ browser }, testInfo) => {
   test.setTimeout(60_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
