@@ -63,6 +63,7 @@ import worker, {
 import { makeKV, makeEnv, apiRequest } from './helpers/mockKV.js';
 import { createFranking } from '../src/crypto/franking.js';
 import { negotiateGroup, CAPS } from '../src/crypto/negotiate.js';
+import { decodeDutyAdvertisement } from '../src/app/duty-wire.js';
 
 // base64 helper for building signed prekey bundles in tests.
 const toB64 = (bytes) => Buffer.from(bytes).toString('base64');
@@ -5215,6 +5216,7 @@ describe('presence heartbeat ownership auth (wave 2)', () => {
     await env.KV.put(`prekey:${id}`, JSON.stringify({ edIdentityKey: b64(raw), spkPub: 'x', ...bundleExtra }));
     return async (beat, ts = Date.now()) => {
       const fields = [beat.pub || '', beat.name || '', beat.caps ?? null, beat.inst || ''];
+      if (beat.duty !== undefined) fields.push(decodeDutyAdvertisement(beat.duty) ?? null);
       if (beat.privatePresence === true) fields.push(true);
       const digest = await digest16(JSON.stringify(fields));
       const sig = b64(new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, kp.privateKey,
@@ -5309,6 +5311,103 @@ describe('presence heartbeat ownership auth (wave 2)', () => {
     const res = await handlePresence({ id: 'strict0002', check: true }, e, req({}));
     expect(res.status).toBe(200);
     expect((await res.json()).online).toBe(false);
+  });
+
+  it('stores a signed duty advertisement and returns it from the single presence check', async () => {
+    const e = makeEnv();
+    const sign = await beatSigner(e, 'duty000001');
+    const duty = { r: 2, w: 20, t: 20 * 600000 + 1000 };
+    const res = await handlePresence(await sign({ id: 'duty000001', pub: 'p', name: 'Duty', duty }), e, req({}));
+    expect(res.status).toBe(200);
+    expect(JSON.parse(await e.KV.get('presence:duty000001')).duty).toEqual(duty);
+    // Clear the warm-isolate copy so this round-trip exercises the stored record.
+    globalThis._presenceCache = new Map();
+    const j = await (await handlePresence({ id: 'duty000001', check: true }, e, req({}))).json();
+    expect(j.online).toBe(true);
+    expect(j.duty).toEqual(duty);
+  });
+
+  it('does not store duty from an unsigned beat or from a beat whose signature verification fails', async () => {
+    const e = makeEnv();
+    await e.KV.put('prekey:duty000002', JSON.stringify({ spkPub: 'x' }));
+    const duty = { r: 1, w: 21, t: 21 * 600000 + 1000 };
+    const unsigned = await handlePresence({ id: 'duty000002', pub: 'p', name: 'Duty', duty }, e, req({}));
+    expect(unsigned.status).toBe(200);
+    expect(JSON.parse(await e.KV.get('presence:duty000002')).duty).toBeUndefined();
+
+    const sign = await beatSigner(e, 'duty000007');
+    expect((await handlePresence(await sign({ id: 'duty000007', pub: 'p', name: 'Duty', duty }), e, req({}))).status).toBe(200);
+    expect(JSON.parse(await e.KV.get('presence:duty000007')).duty).toEqual(duty);
+    const good = await sign({ id: 'duty000007', pub: 'p', name: 'Duty', duty });
+    const forged = { ...good, duty: { r: 0, w: 21, t: 21 * 600000 + 1000 } };
+    const rejected = await handlePresence(forged, e, req({}));
+    expect(rejected.status).toBe(403);
+    expect(JSON.parse(await e.KV.get('presence:duty000007')).duty).toEqual(duty);
+  });
+
+  it('does not store malformed duty shapes even when the canonical null slot is signed', async () => {
+    const malformed = [
+      ['string rank', { r: '2', w: 20, t: 12000000 }],
+      ['extra field', { r: 2, w: 20, t: 12000000, percent: 73 }],
+      ['NaN time', { r: 2, w: 20, t: NaN }],
+      ['negative window', { r: 2, w: -1, t: 12000000 }],
+      ['rank above range', { r: 4, w: 20, t: 12000000 }],
+    ];
+    for (let i = 0; i < malformed.length; i++) {
+      const [name, duty] = malformed[i];
+      const id = `dutybad${String(i).padStart(3, '0')}`;
+      const e = makeEnv();
+      const sign = await beatSigner(e, id);
+      const res = await handlePresence(await sign({ id, pub: 'p', name: 'X', duty }), e, req({}));
+      expect(res.status, name).toBe(200);
+      expect(JSON.parse(await e.KV.get(`presence:${id}`)).duty, name).toBeUndefined();
+    }
+  });
+
+  it('does not return duty for a privatePresence record in single or batch checks', async () => {
+    const e = makeEnv();
+    const sign = await beatSigner(e, 'duty000003');
+    const duty = { r: 3, w: 22, t: 22 * 600000 + 1000 };
+    const res = await handlePresence(await sign({ id: 'duty000003', pub: 'p', name: 'Private', duty, privatePresence: true }), e, req({}));
+    expect(res.status).toBe(200);
+    expect(JSON.parse(await e.KV.get('presence:duty000003')).duty).toEqual(duty);
+
+    const single = await (await handlePresence({ id: 'duty000003', check: true }, e, req({}))).json();
+    expect(single.online).toBe(false);
+    expect(single.duty).toBeUndefined();
+    const batch = await (await handlePresence({ ids: ['duty000003'], check: true }, e, req({}))).json();
+    expect(batch.online.duty000003).toBe(false);
+    expect(batch.duty).toBeUndefined();
+  });
+
+  it('keeps the legacy single and batch response shapes for a signed beat without duty', async () => {
+    const e = makeEnv();
+    const sign = await beatSigner(e, 'duty000004');
+    const res = await handlePresence(await sign({ id: 'duty000004', pub: 'p', name: 'Legacy' }), e, req({}));
+    expect(res.status).toBe(200);
+    expect(JSON.parse(await e.KV.get('presence:duty000004')).duty).toBeUndefined();
+
+    const single = await (await handlePresence({ id: 'duty000004', check: true }, e, req({}))).json();
+    expect(Object.keys(single)).toEqual(['online']);
+    expect(single.online).toBe(true);
+    const batch = await (await handlePresence({ ids: ['duty000004'], check: true }, e, req({}))).json();
+    expect(Object.keys(batch)).toEqual(['online']);
+    expect(batch.online).toEqual({ duty000004: true });
+  });
+
+  it('returns duty from batch presence checks for stored records', async () => {
+    const e = makeEnv();
+    const first = await beatSigner(e, 'duty000005');
+    const second = await beatSigner(e, 'duty000006');
+    const duty1 = { r: 0, w: 23, t: 23 * 600000 + 1000 };
+    const duty2 = { r: null, w: 23, t: 23 * 600000 + 2000 };
+    expect((await handlePresence(await first({ id: 'duty000005', pub: 'p1', name: 'One', duty: duty1 }), e, req({}))).status).toBe(200);
+    expect((await handlePresence(await second({ id: 'duty000006', pub: 'p2', name: 'Two', duty: duty2 }), e, req({}))).status).toBe(200);
+    // Exercise the stored-record path rather than only same-isolate memory.
+    globalThis._presenceCache = new Map();
+    const j = await (await handlePresence({ ids: ['duty000005', 'duty000006'], check: true }, e, req({}))).json();
+    expect(j.online).toEqual({ duty000005: true, duty000006: true });
+    expect(j.duty).toEqual({ duty000005: duty1, duty000006: duty2 });
   });
 });
 

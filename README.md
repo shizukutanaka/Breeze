@@ -91,6 +91,8 @@ Breeze は Cloudflare の無料の範囲で動きます。クレジットカー�
 wrangler pages deploy . --project-name=breeze
 ```
 
+KV の用意や登録の初期設定を手作業なしで済ませたい場合は、Workers 向けの1コマンド設置もあります（[設置の手順書](docs/SELF_HOSTING.md)の One-command Deployment の節）。
+
 Cloudflare を使わず、自分の機械や VPS に置く場合は Docker でも立てられます（中身は同じソフトウェアです）。
 
 ```bash

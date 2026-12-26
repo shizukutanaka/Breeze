@@ -151,6 +151,31 @@ function sanitizeCaps(caps) {
   return caps.slice(0, 20).filter((c) => typeof c === 'string').map((c) => c.slice(0, 32));
 }
 
+// Strict shape validation for the emergency-duty rank advertisement carried
+// by a signed presence beat. This is deliberately the same three-field value
+// as src/app/duty-wire.js ({ r, w, t }): rank 0..3 or null, a non-negative
+// integer window, and a finite millisecond measurement time. Extra fields are
+// rejected rather than passed through, so raw battery state cannot ride along.
+// Returns undefined for absent or malformed input; storage decides absence by
+// that result and never coerces a malformed value into a plausible one.
+function sanitizeDutyAdvertisement(duty) {
+  try {
+    if (!duty || typeof duty !== 'object' || Array.isArray(duty)) return undefined;
+    const keys = Object.keys(duty);
+    if (keys.length !== 3
+      || !Object.prototype.hasOwnProperty.call(duty, 'r')
+      || !Object.prototype.hasOwnProperty.call(duty, 'w')
+      || !Object.prototype.hasOwnProperty.call(duty, 't')) return undefined;
+    const { r, w, t } = duty;
+    if (!(r === null || (Number.isInteger(r) && r >= 0 && r <= 3))) return undefined;
+    if (!Number.isInteger(w) || w < 0) return undefined;
+    if (typeof t !== 'number' || !Number.isFinite(t)) return undefined;
+    return { r, w, t };
+  } catch {
+    return undefined;
+  }
+}
+
 // Stage-2 step 6: sanitize a bundle's home hint — at most 3 entries, each an
 // http(s) ORIGIN (paths/queries are dropped: a home is an origin, not a URL)
 // plus an optional pin (the relay's advertised Ed25519 identity key, which
@@ -2064,12 +2089,15 @@ async function handleMsgPoll(body, env, request) {
 // values (the client sanitizes identically before signing —
 // auth-parity.test.js pins the template byte-for-byte):
 //   breeze-presence:<id>:<ts>:<sha256Short(JSON [pub, name, caps, inst])>
+// A beat carrying the emergency-duty advertisement appends the strict
+// sanitized { r, w, t } value after inst (before the conditional private
+// flag); a beat carrying no duty keeps the legacy digest byte-for-byte.
 // Rollout doctrine matches checkQueueAuth: verified when present;
 // PRESENCE_SIGN_REQUIRE_AUTH=true makes it mandatory once clients ship
 // the signing fields. A replay inside the ±5-minute ts window re-stores
 // byte-identical data (heartbeats are idempotent), so the window is the
 // whole replay exposure. `fields` carries the caller's sanitized values.
-async function checkPresenceAuth(body, env, request, fields) {
+async function checkPresenceAuth(body, env, request, fields, state) {
   const { id, ts, sig } = body;
   const hasSig = ts !== undefined || sig !== undefined;
   if (!hasSig) {
@@ -2088,10 +2116,12 @@ async function checkPresenceAuth(body, env, request, fields) {
   const edKey = (bundle && typeof bundle.edIdentityKey === 'string' && bundle.edIdentityKey) || null;
   if (!edKey) return json({ error: 'No registered identity key', code: 'NO_IDENTITY_KEY' }, 403, request);
   const fieldsToSign = [fields.pub || '', fields.name || '', fields.caps ?? null, fields.inst || ''];
+  if (fields.hasDuty) fieldsToSign.push(fields.duty ?? null);
   if (body.privatePresence === true) fieldsToSign.push(true);
   const digest = await sha256Short(JSON.stringify(fieldsToSign));
   const ok = await verifyEd25519(edKey, utf8ToB64(`breeze-presence:${id}:${ts}:${digest}`), sig);
   if (!ok) return json({ error: 'Invalid signature', code: 'SIG_INVALID' }, 403, request);
+  if (state) state.verified = true;
   return null;
 }
 
@@ -2115,6 +2145,7 @@ async function handlePresence(body, env, request) {
     // `online` and returned only when at least one record carries one, so
     // the legacy response shape is byte-identical for pre-D14 beats.
     const devTs = {};
+    const duty = {};
     const memCache = globalThis._presenceCache || null;
     const validIds = ids.slice(0, 50).filter(x => typeof x === 'string' && validateUserId(x));
     // Cache hits resolve synchronously; only cache misses need a KV round-trip, and those
@@ -2128,6 +2159,7 @@ async function handlePresence(body, env, request) {
         const p = safeJsonParse(memRaw);
         online[cid] = p && !p.privatePresence ? (Date.now() - p.at) < TIMEOUT_MS.PRESENCE_FRESH : false;
         if (p?.devTs && !p.privatePresence) devTs[cid] = p.devTs;
+        if (p?.duty && !p.privatePresence) duty[cid] = p.duty;
       } else {
         misses.push(cid);
       }
@@ -2138,11 +2170,15 @@ async function handlePresence(body, env, request) {
         const p = safeJsonParse(data);
         online[cid] = p && !p.privatePresence ? (Date.now() - p.at) < TIMEOUT_MS.PRESENCE_FRESH : false;
         if (p?.devTs && !p.privatePresence) devTs[cid] = p.devTs;
+        if (p?.duty && !p.privatePresence) duty[cid] = p.duty;
       } else {
         online[cid] = false;
       }
     }));
-    return json(Object.keys(devTs).length ? { online, devTs } : { online }, 200, request);
+    const batch = { online };
+    if (Object.keys(devTs).length) batch.devTs = devTs;
+    if (Object.keys(duty).length) batch.duty = duty;
+    return json(batch, 200, request);
   }
 
   if (!id) return json({ error: 'id required', code: 'MISSING_ID' }, 400, request);
@@ -2161,13 +2197,17 @@ async function handlePresence(body, env, request) {
     if (memData) {
       const p = safeJsonParse(memData);
       if (!p) return json({ online: false }, 200, request);
-      return json({ online: !p.privatePresence && (Date.now() - p.at) < TIMEOUT_MS.PRESENCE_FRESH, caps: p.caps }, 200, request);
+      const out = { online: !p.privatePresence && (Date.now() - p.at) < TIMEOUT_MS.PRESENCE_FRESH, caps: p.caps };
+      if (p.duty && !p.privatePresence) out.duty = p.duty;
+      return json(out, 200, request);
     }
     const data = await presenceStore(env, id).read();
     if (!data) return json({ online: false }, 200, request);
     const p = safeJsonParse(data);
     if (!p) return json({ online: false }, 200, request);
-    return json({ online: !p.privatePresence && (Date.now() - p.at) < TIMEOUT_MS.PRESENCE_FRESH, caps: p.caps }, 200, request);
+    const out = { online: !p.privatePresence && (Date.now() - p.at) < TIMEOUT_MS.PRESENCE_FRESH, caps: p.caps };
+    if (p.duty && !p.privatePresence) out.duty = p.duty;
+    return json(out, 200, request);
   }
 
   // Store presence heartbeat
@@ -2209,9 +2249,15 @@ async function handlePresence(body, env, request) {
   // client-side, so a forged hint costs one verified refetch, never
   // false data.
   const rawDevTs = typeof body.devTs === 'number' && Number.isFinite(body.devTs) && body.devTs > 0 ? body.devTs : undefined;
+  // Emergency-duty advertisements are stored only from a beat whose ownership
+  // proof verified. The strict sanitized copy is also the exact value bound
+  // into that proof; malformed input cannot be canonicalized into storage.
+  const hasDuty = body.duty !== undefined;
+  const safeDuty = sanitizeDutyAdvertisement(body.duty);
   // Ownership proof for the beat itself (see checkPresenceAuth). Runs
   // before any cache/store mutation, so a rejected beat changes nothing.
-  const presAuthErr = await checkPresenceAuth(body, env, request, { pub: safePub, name: safeName, caps: safeCaps, inst: rawInst });
+  const presAuthState = { verified: false };
+  const presAuthErr = await checkPresenceAuth(body, env, request, { pub: safePub, name: safeName, caps: safeCaps, inst: rawInst, hasDuty, duty: safeDuty }, presAuthState);
   if (presAuthErr) return presAuthErr;
 
   // v3.6: In-memory presence cache — only writes through to the store every 5 minutes (saves ~90% of store writes)
@@ -2258,6 +2304,7 @@ async function handlePresence(body, env, request) {
   if (body.privatePresence === true) presData.privatePresence = true;
   if (safeInst) presData.inst = safeInst;
   if (safeInst && rawDevTs) presData.devTs = rawDevTs;
+  if (presAuthState.verified && safeDuty) presData.duty = safeDuty;
   if (safeCaps) presData.caps = safeCaps;
   const previous = safeJsonParse(globalThis._presenceCache.get(presKey + ':data') || 'null');
   if (Date.now() - lastWrite > TIMEOUT_MS.PRESENCE_WRITE || previous?.privatePresence !== presData.privatePresence) {

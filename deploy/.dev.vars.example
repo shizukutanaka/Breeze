@@ -1,0 +1,14 @@
+# Optional secrets for the one-click / one-command Workers deployment.
+# NONE of these are required: the relay works without them (push
+# notifications stay off until VAPID keys are set). To use one, copy
+# this file to .dev.vars for local development, or set the secret on
+# the deployed Worker in the Cloudflare dashboard
+# (Workers & Pages -> breeze -> Settings -> Variables and Secrets).
+#
+# VAPID_PUBLIC_KEY=
+# VAPID_PRIVATE_KEY=
+# TURN_KEY_ID=
+# TURN_KEY_API_TOKEN=
+# RELAY_PUBLIC_KEY=
+# RELAY_PRIVATE_KEY=
+# ABUSE_WEBHOOK_URL=

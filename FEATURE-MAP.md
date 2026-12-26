@@ -226,6 +226,9 @@
 | 自動バックアップ | 設定 `auto-backup`（デフォルト ON）＋ `autobackup-arm` | settings-panel.js | パスフレーズが arm されている時のみ |
 | 端末移行 | 設定 → migrate-device／`/migrate` | | |
 | リカバリーフレーズ | セットアップ `#b-msg-setup-phrase` | `src/crypto/seed.js`（`__breezeSeed`） | BIP39、`src/crypto/wordlist.js` |
+| 復旧の封筒（核） | 設定「復旧の封筒」から画面経由 | `src/crypto/recovery-share.js` | seed entropy の k-of-n Shamir 断片。画面・ワイヤ変更なし（接続部品の import 経由で実行） |
+| 復旧の封筒の断片テキスト | 設定「復旧の封筒」から画面経由 | `src/crypto/recovery-share-text.js` | 72バイト断片 ⇔ Crockford Base32（mod 37 検証文字、8文字組）。転記チェックと復旧コミットメントは区別される |
+| 復旧の封筒 | 設定「復旧の封筒」→「封筒を発行」／「断片から復元」 | `data-action="recovery-envelope-issue"` / `"recovery-envelope-restore"`、`src/app/recovery-envelope-ui.js` → `src/app/recovery-envelope.js` | 提示されたフレーズ+パスフレーズが現在の identity 公開鍵を再導出することを確認してから k-of-n 断片テキストを発行し、断片テキストからフレーズを復元する。発行は phrase 方式の identity のみ。保存・送信・自動コピーなし。index.html からは dynamic import |
 | キーラップ/ボルト | `/keywrap` `/vault` | `src/app/vault.js`（`__breezeVault`）、`vault-history.js`、`vault-browser.js` | アプリロック。アイドルロック設定 `vault-idle-lock`（`src/app/idle-lock.js`） |
 | 履歴移転（端末間） | `/history` | `src/app/history-sync.js`（`__breezeHistory`） | 暗号化チャンク |
 | 履歴エクスポート/インポート | `/export [json\|csv\|html\|all]` `/import` | `src/app/history-tools.js`（`__breezeHistoryTools`）、`src/app/import-parsers.js` | LINE/WhatsApp 等のパーサ |
@@ -268,6 +271,7 @@
 | オフライン表示 | 自動 | `#offline-bar` | |
 | 配信停滞ヒント | 自動バナー | `server-hints.js` の `deliveryStuck` | |
 | 通知の自己診断 | 自動バナー（入力欄の上、delivery-hint と同じ作りの動的要素） | `server-hints.js` の `pushUnavailable`／`updatePushHint` | 通知許可済みなのに全リレーで push 未設定（`/api/health` の `features.push` が false）のときだけ表示。未取得（null）は「無効」と断定しない。部屋参加のみの構成では参加直後に一度だけトーストで知らせる |
+| 聞き当番（段3c: 窓境界の送信と当番聴取まで） | 設定「聞き当番」でグループを有効化。実行は自動 | `src/app/duty-presence.js`（`__breezeDuty`: beat 用広告の組立、署名入力、照会応答/メールボックス広告の保持、名簿入力の公開）、`src/app/duty-wire.js`（広告 `{r,w,t}` の符号化/復号/鮮度/名簿組立）、`src/app/duty-mailbox.js`（E2EE メールボックス制御ペイロード用の純粋 codec）、`src/app/duty-mailbox-wire.js`（`__breezeDutyMailboxWire`: 広告1件の direct-ratchet 送信 primitive と制御レーン受信取り込み）、`src/app/duty-policy.js`（純粋な送信要否決定）、`src/app/duty-session.js`（方針出力から送信 primitive を呼ぶ薄い層）、`src/app/duty-runtime.js`（`__breezeDutyRuntime`: 窓境界タイマー、正規化済み設定 id と実在グループの結合、残り窓時間の送信 timeout、memory-only lastSent、当番聴取フック）、`src/app/duty-roster.js`（決定核）、`src/app/duty-schedule.js`（純粋な窓計画核。v1 実行層では未使用）、`src/app/duty-settings.js`（設定パネル節。`_settings.dutyGroups` の端末ローカル保持、グループごとの有効化トグル、現在当番の読み取り専用表示） | 残量そのものではなく順位だけを扱う。送信は emergency モードかつ有効グループ参加者だけ。成功した相手だけ memory-only lastSent に記録し、失敗/timeout は次窓で再試行。当番中だけ注入フック経由で受信巡回を速める。電源モード設定変更時の再評価も同じ直列化に合流する。OS のバックグラウンド起床には触れない |
 
 ### 2.12 課金ゲートウェイ（オペレータ課金）
 
@@ -448,9 +452,16 @@
 | `font-size` | `fontSizeLabel` | select: standard/large/xlarge（`fontSizeStandard` 等）。保存は localStorage `brz-font-size`（`_settings` ではない）。実体は index.html の `html[data-font-scale]` による `--fs-*` 6変数の上書きで、レイアウト寸法には触れない。適用は `settings-view.js` の `applyFontScale`／`storedFontScale`、起動時にも bridge 経由で即適用 |
 | `img-compress` | `imgCompressLabel` | select: auto/lossless/off（`compressAuto` 等）。保存は localStorage `brz-img-compress`（`_settings` ではない）。未保存時の既定は `auto`（D2: 既定 off＋変更手段が `/compress` コマンドのみで、低速回線で原寸写真が詰まる実害への対処）。送信ごとに index.html の `_imgCompressMode()` が読み直すため、設定変更は再読み込みなしで効く。`/compress` コマンドも同じキーを書く。読み取りは `settings-view.js` の `storedImgCompress`／`IMG_COMPRESS_MODES` |
 
+### 4.13 聞き当番（`dutySection`、パネル上はサーバー節の後）
+
+| 項目 | 識別子 | 備考 |
+|---|---|---|
+| グループごとの有効化トグル | `data-duty-group`（グループごとに動的生成。`data-setting` ではない） | 値は `_settings.dutyGroups`（グループ id の配列、既定 `[]`）に端末ローカル保存。`src/app/duty-settings.js` を dynamic import し、読み込み/配線/保存失敗は `data-duty-error` で明示し、保存失敗時は in-memory toggle を巻き戻す。sw.js の precache には入れない |
+| 現在当番の表示 | 各有効行の `.settings-row-sub`（読み取り専用） | `duty-presence` の広告名簿入力をグループの保存済み参加者へ絞り、`buildDutyRoster` + `decideDuty` にそのまま渡す。広告の無い参加者は rank null（不明）、名前の無い当番は「名前のない参加者」と表示し、名前を捏造しない |
+
 ---
 
-## 5. `src/app/` 全モジュール対応表（70 件）
+## 5. `src/app/` 全モジュール対応表（88 件）
 
 役割は各ファイル先頭のコメントと `index.html` の import 文からの実測。橋渡し名は `index.html` での代入文より。
 
@@ -476,6 +487,16 @@
 | `direct-ack.js` | direct-delivery ack 待機（P2P 直接配信の確認） | `__breezeDirectAck` |
 | `disappearing.js` | 消えるメッセージ（expiry-v1 認証付きコンテンツ、vault 連携削除） | `__breezeDisappearing` |
 | `drafts.js` | 会話別の下書きと返信先を入力休止時・ページを離れる時に自動保存（スラッシュコマンドを除く）。連絡先の削除時に破棄。旧形式からの移行にも対応 | `__breezeDrafts` |
+| `duty-presence.js` | 非常時「聞き当番」のプレゼンス/メールボックス境界アダプタ（beat の duty 組立と署名入力、照会応答・メールボックス広告の抽出/保持、名簿入力の公開）。dynamic import で読み、永続化・タイマー・ネットワークは持たない | `__breezeDuty` |
+| `duty-mailbox.js` | 非常時「聞き当番」広告を E2EE メールボックス制御ペイロードへ載せる純粋 codec（`{type:'duty_advertisement',v:1,duty:{r,w,t}}` の encode/decode のみ）。送信・受信・保存・タイマー・ネットワークは持たない | なし（duty-mailbox-wire から import） |
+| `duty-mailbox-wire.js` | 非常時「聞き当番」広告1件を direct ratchet ciphertext として `isProfile` 制御レーンに送る primitive と、復号済み制御ペイロードを duty-presence adapter へ取り込む受信部品。送信時期・変化検知・タイマー・画面は持たず、dynamic import で読む | `__breezeDutyMailboxWire` |
+| `duty-policy.js` | 非常時「聞き当番」段3aの純粋送信方針（emergency モード限定、有効グループ参加者の dedupe、未送信/順位変化/窓変化の送信要否）。入力は plain object。送信・保存・タイマー・ネットワーク・DOM は持たず、duty-runtime から呼ばれる | なし（純粋方針核） |
+| `duty-roster.js` | 非常時「聞き当番」の純粋決定核（10分窓・電池ランク・決定的当番）。`batteryRank` は duty-presence、`decideDuty` は duty-settings の読み取り専用表示と duty-runtime の当番判定から使われる | なし（純粋決定核） |
+| `duty-runtime.js` | 非常時「聞き当番」段3cの実行接続層。10分窓境界で起き、自分の広告を測り、`_settings.dutyGroups` の正規化済み id を実在グループへ結合し、policy/session を呼ぶ。電源モード変更時の `requestRun` は開始後は同じ直列化へ合流し、開始前なら leader 開始時に1回だけ回る。送信は残り窓時間で timeout し、成功相手だけ memory-only lastSent を更新し、当番中だけ注入 hook に通知する。通常の公開面は start/stop/requestRun で、deterministic な単発 pass の runOnce は `exposeTestOnlyRunOnce === true` のときだけ存在する。保存・DOM・電源モード内部の変更は持たない | `__breezeDutyRuntime` |
+| `duty-schedule.js` | 非常時「聞き当番」の純粋窓計画核（`planDutyWindow` / `nextDutyWindow`：窓終了・次回確認時刻と、名簿不変前提の次回当番窓）。タイマー・保存・ネットワーク・時計取得を持たない。段3c v1 は窓境界ごとに起きるため `nextDutyWindow` による複数窓睡眠は使わない | なし（純粋計画核） |
+| `duty-session.js` | 非常時「聞き当番」段3aの薄い送信呼び出し層。方針出力の send:true ごとに段2b mailbox-wire primitive を呼び、失敗を相手ごとに握る。タイマー・変化検知・保存・設定読込は持たず、duty-runtime から1相手ずつ呼ばれる | なし（段3a呼び出し層） |
+| `duty-settings.js` | 非常時「聞き当番」段3bの設定パネル節。`_settings.dutyGroups` の端末ローカル保持、グループ一覧トグル、現在当番の読み取り専用表示を行い、決定は `buildDutyRoster` + `decideDuty` に委譲する。タイマー・送信・ネットワークは持たない | なし（index.html から dynamic import） |
+| `duty-wire.js` | 非常時「聞き当番」ランク広告 `{r,w,t}` の純粋な符号化/復号・鮮度判定・名簿組立。duty-presence から使われる | なし（duty-presence から import） |
 | `emoji-picker.js` | 絵文字ピッカー（カテゴリ、最近使用、検索） | `__breezeEmojiPicker` |
 | `file-transfer.js` | ファイル送受信（タイムドバイナリマニフェスト） | `__breezeFiles` |
 | `group-author.js` | グループ署名トランスクリプト（BreezeGroupAuthor/v1、Ed25519） | `__breezeGroupAuthor` |
@@ -512,6 +533,8 @@
 | `push-review.js` | push 管理の署名検証（BreezePushManage/v1 等） | なし（device-alerts から import） |
 | `qr.js` | QR 生成（ISO 18004 byte-mode、ECC M） | `__breezeQR` |
 | `quota.js` | リレー拒否の分類とクォータ通知 | `__breezeQuota` |
+| `recovery-envelope.js` | 復旧の封筒のアプリ層接続（seed/Shamir/断片テキストの合成） | なし（recovery-envelope-ui から dynamic import） |
+| `recovery-envelope-ui.js` | 設定画面の復旧の封筒フロー（発行・復元・明示的失敗表示） | なし（index.html から dynamic import） |
 | `rendezvous.js` | ランデブー（手動 P2P 接続、sdp コード交換） | `__breezeRendezvous` |
 | `safety-number.js` | 安全番号（legacy 96-bit + iterated v2 の negotiation） | contact-verify 経由（`negotiatedSafetyNumber` は `__breezeContactVerify`） |
 | `server-hints.js` | サーバー状況ヒント（初回成功のための誘導バナー） | `__breezeServerHints` |
@@ -524,6 +547,9 @@
 | `smart-replies.js` | ローカル AI ヘルパー（スマートリプライ/抽出要約） | `__breezeSmartReplies` |
 | `sound.js` | 通知音 + ハプティクス（Web Audio チャイム） | `__breezeSound` |
 | `stickers.js` | スタンプ（内蔵パック + カスタムパック） | `__breezeStickers` / `__breezeStickersUI` |
+| `transcript-eml.js` | 会話ファイルの MIME/.eml 符号化（ファイルのみ、レンダリングなし） | なし（transcript-exchange から import） |
+| `transcript-exchange.js` | 会話ファイルの export/import 変換と検証 | なし（transcript-ui から import） |
+| `transcript-ui.js` | 会話ファイル（.eml）の書き出し・閲覧 UI | `__breezeHistoryTools` 経由 |
 | `turn.js` | TURN 資格取得（`/api/turn`） | `__breezeTurn` |
 | `vault-browser.js` | ブラウザストレージ（local/session）の暗号化ボルト | `__breezeBrowser`（globalThis） |
 | `vault-history.js` | 履歴（IndexedDB）のボルト保管 | `vault.js` 経由（個別の橋渡しなし） |

@@ -42,7 +42,7 @@ describe('settings-view module contract', () => {
   });
 
   it('the historical wrapper names remain and delegate to the instance', () => {
-    expect(html).toContain('function _renderSettingsPanel(d) { _settingsView?.renderPanel(d); }');
+    expect(html).toContain('function _renderSettingsPanel(d) { _settingsView?.renderPanel(d); _mountDutySettings(d); }');
     expect(html).toContain('function openSettingsView() { _settingsView?.open(); }');
     expect(html).toContain('function closeSettingsView() { _settingsView?.close(); }');
   });

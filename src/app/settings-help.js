@@ -47,6 +47,8 @@ export const SETTINGS_HELP_MAP = Object.freeze({
     'remove-relay': 'helpSetRemoveRelay',
     restore: 'helpSetRestore',
     'restore-file': 'helpSetRestoreFile',
+    'recovery-envelope-issue': 'helpSetRecoveryEnvelopeIssue',
+    'recovery-envelope-restore': 'helpSetRecoveryEnvelopeRestore',
     'save-display-name': 'helpSetSaveDisplayName',
     'share-relay': 'helpSetShareRelay',
     'tab-move': 'helpSetTabOrder',
