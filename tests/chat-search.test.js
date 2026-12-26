@@ -1,8 +1,33 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { createChatSearch } from '../src/app/chat-search.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+it('invalidates a pending history view on replacement, contact removal, lock or account teardown', () => {
+  const start = html.indexOf('  let _convPager =');
+  const end = html.indexOf('  function _resetHistoryBox()', start);
+  const state = {
+    activeContact: { id: 'bob' }, _ac: new AbortController(), _chatSearch: null,
+    _DOM: { get: () => ({}) }, _vault: { isBlocked: () => false },
+  };
+  runInNewContext(html.slice(start, end), state);
+  const old = state._beginHistoryView();
+  const current = state._beginHistoryView();
+  expect(old()).toBe(false);
+  expect(current()).toBe(true);
+  state.activeContact = null;
+  expect(current()).toBe(false);
+  const globalSearch = state._beginHistoryView();
+  expect(globalSearch()).toBe(true);
+  state._vault.isBlocked = () => true;
+  expect(globalSearch()).toBe(false);
+  state._vault.isBlocked = () => false;
+  const beforeSwitch = state._beginHistoryView();
+  state._ac.abort();
+  expect(beforeSwitch()).toBe(false);
+});
 
 function makeEl() {
   const classes = new Set();

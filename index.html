@@ -8102,7 +8102,7 @@ async function initMessenger(dbName) {
       _DOM.get('msg-file').value = '';
       _noReplyNeeded = false; _updateNrnButton();
       activeContact = null;
-      _DOM.get('msg-messages')?.replaceChildren();
+      _beginHistoryView(); _resetHistoryBox();
       _DOM.get('msg-conv-name').textContent = t('selectContact');
       if (_powerModeTimerSync === _powerModeBatterySync) _powerModeTimerSync = null; _ac.abort(); _dutyRuntime?.stop(); // Remove all event listeners registered with signal
       const sendBtn = _DOM.get('b-msg-send');
@@ -9004,12 +9004,31 @@ async function initMessenger(dbName) {
   _vault.caches.add({ clear: () => { _locUI?.stopAll(); _voiceInput?.cleanup(); _groupProtection?.clear(); _draftStore?.clear(); _drafts = {}; _replyDrafts = {}; _pendingDraft = null; _settings = {}; _retryStore.clear(); _userId = ''; activeContact = null; _meshRelay?.resetMemory(); _attribDevCache.clear(); _sealCapsCache.clear(); _relayInfoCache.clear(); _myDevCache = null; for (const k in _crossAccountUnread) delete _crossAccountUnread[k]; for (const id of ['msg-input', 'msg-messages', 'msg-contacts', 'msg-conv-name']) { const el = _DOM.get(id); if (el) { el.replaceChildren(); if ('value' in el) el.value = ''; } } } });
 
   let _fileSelectionGeneration = 0;
-  // Pager for the currently open conversation, registered by openConversation:
-  // ensure(msgId) loads older pages until that message is in the DOM (or the
-  // history is exhausted). In-chat search uses it to reach matches older than
-  // the initially rendered page; read through the window exposure below so it
-  // always reflects the conversation open NOW, not the one open at wiring time.
-  let _convPager = null;
+  // The chat, its pager and history commands share one message pane. A contact
+  // id alone cannot distinguish two searches or leaving and reopening a chat.
+  let _convPager = null, _historyGeneration = 0;
+  function _historyGuard() {
+    const generation = _historyGeneration, id = activeContact?.id;
+    return () => generation === _historyGeneration && id === activeContact?.id && !_ac.signal.aborted && !_vault.isBlocked();
+  }
+  function _beginHistoryView() {
+    _historyGeneration++;
+    _convPager = null;
+    _DOM.get('msg-messages').onscroll = null;
+    _chatSearch?.closeSearchBar();
+    _DOM.get('search-chat-input').value = '';
+    return _historyGuard();
+  }
+  function _resetHistoryBox() {
+    const box = _DOM.get('msg-messages');
+    _blobUrls.forEach(url => URL.revokeObjectURL(url));
+    _blobUrls.clear();
+    box.replaceChildren();
+    _lastMsgDate = ''; _lastMsgSender = ''; _lastMsgTs = 0;
+    const pin = _DOM.get('pin-banner');
+    if (pin) { pin.classList.add('hidden'); pin.replaceChildren(); pin.onclick = null; }
+    return box;
+  }
   function _saveComposerDraft() {
     _cancelDraftSave?.();
     const text = _DOM.get('msg-input')?.value;
@@ -9021,7 +9040,7 @@ async function initMessenger(dbName) {
     _persistDrafts(activeContact.id);
   }
   let openConversation = async function(contact) {
-    if (_ac.signal.aborted) return;
+    if (_ac.signal.aborted || _vault.isBlocked()) return;
     const _msgInput = _DOM.get('msg-input');
     if (activeContact) _saveComposerDraft();
     if (activeContact?.id !== contact.id && !_pendingDraft?.[contact.id]) _draftStore?.load(contact.id);
@@ -9031,6 +9050,7 @@ async function initMessenger(dbName) {
       if (stray) { _drafts[contact.id] = stray; _persistDrafts(contact.id); }
     }
     if (activeContact?.id !== contact.id || activeContact?.pubB64 !== contact.pubB64) {
+      _resetHistoryBox();
       _voiceInput?.cleanup();
       dismissComposerPickers();
       _locUI?.stopAll();
@@ -9050,6 +9070,7 @@ async function initMessenger(dbName) {
         .catch(e => _dbg(e));
     }
     activeContact = contact;
+    const current = _beginHistoryView();
     _setConvName(contact);
     contact.blocked ? _DOM.get('msg-input-bar').classList.add('hidden') : _DOM.get('msg-input-bar').classList.remove('hidden');
     _expiry?.update(contact); refreshSignalPolls(); _updateDeliveryHint(); // D12: the newly open conversation's poll returns to the 15s fallback at once; the one left behind thins out
@@ -9079,18 +9100,11 @@ async function initMessenger(dbName) {
     // v3.4: Load messages efficiently — only last PAGE_SIZE via compound index cursor
     const PAGE_SIZE = 50;
     const totalMsgCount = await dbCountMsgs(contact.id);
-    const recentMsgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE);
-    if (_ac.signal.aborted || activeContact?.id !== contact.id) return;
-    const box = _DOM.get('msg-messages');
-    // v3.4: Revoke all blob URLs from previous conversation to prevent memory leaks
-    _blobUrls.forEach(url => URL.revokeObjectURL(url));
-    _blobUrls.clear();
+    if (!current()) return;
+    const msgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE);
+    if (!current()) return;
+    const box = _resetHistoryBox();
     box.setAttribute('aria-busy', 'true'); // v3.6: Suppress screen reader during batch render
-    box.replaceChildren();
-    _lastMsgDate = ''; _lastMsgSender = ''; _lastMsgTs = 0;
-    const now = Date.now();
-    // Filter expired disappearing messages
-    const msgs = recentMsgs;
     let _loadedCount = msgs.length;
     // v3.3: Compute reply counts for thread indicators
     const _replyCounts = {};
@@ -9146,18 +9160,14 @@ async function initMessenger(dbName) {
     } else {
       box.scrollTop = box.scrollHeight;
     }
-    // v3.4: Scroll-up to load more via IDB cursor (no full history in memory).
-    // The batch loader is a named closure so in-chat search can share it: a
-    // match older than the rendered window is pulled into the DOM page by page
-    // instead of being silently outside the search's reach. The in-flight
-    // guard keeps the scroll handler and a search jump from prepending the
-    // same page twice when they race.
+    // Scroll and in-chat search share one in-flight page load.
     let _olderLoad = null;
     const loadOlderBatch = () => {
-      if (_loadedCount >= totalMsgCount) return Promise.resolve(0);
+      if (!current() || _loadedCount >= totalMsgCount) return Promise.resolve(0);
       if (_olderLoad) return _olderLoad;
       _olderLoad = (async () => {
         const olderMsgs = await dbGetRecentMsgs(contact.id, PAGE_SIZE + _loadedCount);
+        if (!current()) return 0;
         const newBatch = olderMsgs.slice(0, olderMsgs.length - _loadedCount);
         if (newBatch.length === 0) return 0;
         const frag = document.createDocumentFragment();
@@ -9179,23 +9189,23 @@ async function initMessenger(dbName) {
     box.onscroll = async () => {
       if (box.scrollTop < 60 && _loadedCount < totalMsgCount) {
         const prevHeight = box.scrollHeight;
-        if (await loadOlderBatch() > 0) box.scrollTop = box.scrollHeight - prevHeight;
+        if (await loadOlderBatch() > 0 && current()) box.scrollTop = box.scrollHeight - prevHeight;
       }
     };
     _convPager = {
       contactId: contact.id,
       ensure: async (msgId) => {
         const sel = `[data-msgid="${safeMsgId(msgId)}"]`;
-        let el = document.querySelector(sel);
+        let el = box.querySelector(sel);
         while (!el && _loadedCount < totalMsgCount) {
           if (await loadOlderBatch() === 0) break;
-          el = document.querySelector(sel);
+          el = box.querySelector(sel);
         }
-        return el;
+        return current() ? el : null;
       },
     };
     await renderContacts(); await _groupProtection?.paint();
-    if (activeContact?.id !== contact.id || _ac.signal.aborted) return;
+    if (!current()) return;
     // Restore the reply target stashed for this conversation. The stored entry
     // is never trusted directly: the target is re-fetched and re-validated
     // through _setReply (provenance, deleted, blocked), and a stale entry is
@@ -9203,7 +9213,7 @@ async function initMessenger(dbName) {
     const _savedReply = _replyDrafts[contact.id];
     if (_savedReply && !_replyTo && !window._breezeReplyTo) {
       const _replyTarget = await dbGet('messages', _savedReply.msgId).catch(() => null);
-      if (activeContact?.id !== contact.id || _ac.signal.aborted) return;
+      if (!current()) return;
       if (_replyDrafts[contact.id] === _savedReply && !_replyTo && !window._breezeReplyTo) {
         if (_replyTarget && _setReply(_replyTarget)) _renderReplyPreview(_replyTarget.text);
         else { delete _replyDrafts[contact.id]; _persistReplyDrafts(contact.id); }
@@ -9224,6 +9234,7 @@ async function initMessenger(dbName) {
     const pinBanner = _DOM.get('pin-banner');
     if (pinBanner) {
       const allMsgs = await dbGetByIndex('messages', 'contact', contact.id);
+      if (!current()) return;
       const pinned = allMsgs.filter(m => m.pinned);
       if (pinned.length > 0) {
         const latest = pinned.sort((a, b) => b.ts - a.ts)[0];
@@ -10978,18 +10989,23 @@ async function initMessenger(dbName) {
   });
 
   // Clear conversation
-  _DOM.get('b-msg-clear')?.addEventListener('click', async () => {
+  async function _clearConversation() {
     if (!activeContact) return;
+    const confirmedView = _historyGuard();
     if (!await showConfirm(t('confirmClearChat', activeContact.name), { danger: true, okText: t('deleteAllConfirm') })) return;
+    if (!confirmedView()) return;
     const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
+    if (!confirmedView()) return;
+    const current = _beginHistoryView();
     const tx = db.transaction('messages', 'readwrite');
     for (const m of msgs) tx.objectStore('messages').delete(m.msgId);
     activeContact.lastMsg = '';
     activeContact.lastMsgAt = 0;
     await dbPut('contacts', activeContact);
-    _DOM.get('msg-messages').replaceChildren();
+    if (current()) _resetHistoryBox();
     renderContacts();
-  });
+  }
+  _DOM.get('b-msg-clear')?.addEventListener('click', _clearConversation, { signal: _ac.signal });
 
   // VOICE / VIDEO CALLING (WebRTC MediaStream)
   //
@@ -14306,6 +14322,15 @@ async function initMessenger(dbName) {
   });
   window.addEventListener('popstate', () => { if (_settingsView?.isOpen()) closeSettingsView(); }, { signal: _ac.signal });
 
+  async function _readHistoryPanel(all = false) {
+    const current = _beginHistoryView();
+    try {
+      const [msgs, contacts] = all ? await Promise.all([dbGetAll('messages'), dbGetAll('contacts')])
+        : [await dbGetByIndex('messages', 'contact', activeContact.id), []];
+      if (msgs && contacts) return { current, msgs, contactMap: new Map(contacts.map(c => [c.id, c.name])) };
+    } catch (e) { _dbg(e, 'history-panel'); }
+    return {};
+  }
   _DOM.get('msg-input')?.addEventListener('keydown', async (e) => {
     if (e.key !== 'Enter') return;
     const val = _DOM.get('msg-input').value.trim();
@@ -14584,21 +14609,19 @@ async function initMessenger(dbName) {
     if (val === '/pins') {
       e.preventDefault(); clearInput();
       if (!activeContact) return;
-      const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
+      const { current, msgs } = await _readHistoryPanel();
+      if (!current?.()) return;
+      const box = _resetHistoryBox();
       const pinned = msgs.filter(m => m.pinned && !m.deleted);
-      const box = _DOM.get('msg-messages');
       if (pinned.length === 0) {
-        const d = document.createElement('div');
-        d.className = 'cmd-center';
+        const [, d] = _cmdPanelEl('cmd-center');
         d.textContent = t('uiNoPins');
         box.appendChild(d); box.scrollTop = box.scrollHeight;
       } else {
-        box.replaceChildren();
         for (const m of pinned.sort((a, b) => a.ts - b.ts)) {
           appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, contactId: m.contactId, pinned: true, senderName: m.senderName, replyTo: m.replyTo });
         }
-        const d = document.createElement('div');
-        d.className = 'cmd-center';
+        const [, d] = _cmdPanelEl('cmd-center');
         d.textContent = t('uiPinnedCount', pinned.length);
         box.appendChild(d); box.scrollTop = box.scrollHeight;
       }
@@ -14696,23 +14719,21 @@ async function initMessenger(dbName) {
       const query = val.slice(8).toLowerCase();
       clearInput();
       if (!activeContact || !query) return;
-      const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
+      const { current, msgs } = await _readHistoryPanel();
+      if (!current?.()) return;
+      const box = _resetHistoryBox();
       const matches = msgs.filter(m => m.text && !m.deleted && m.text.toLowerCase().includes(query));
-      const box = _DOM.get('msg-messages');
       if (matches.length === 0) {
         const input = _DOM.get('msg-input');
         box.appendChild(_emptyState(t('uiNoResults', '"' + query + '"'), [{ label: t('emptySearchAgain'), primary: true, onClick: () => { input.value = '/search '; input.focus(); } }]));
         box.scrollTop = box.scrollHeight;
       } else {
-        box.replaceChildren();
         for (const m of matches.sort((a,b) => a.ts - b.ts)) {
           appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, contactId: m.contactId, pinned: m.pinned, senderName: m.senderName, replyTo: m.replyTo, edited: m.edited });
         }
         // Highlight search terms in results
         highlightSearch(query);
-        const d = document.createElement('div');
-        d.className = 'text-xs color-g text-c';
-        d.classList.add('i-pad8');
+        const [, d] = _cmdPanelEl('text-xs color-g text-c i-pad8');
         d.textContent = t('searchResults', matches.length, query);
         box.appendChild(d); box.scrollTop = box.scrollHeight;
       }
@@ -14724,17 +14745,14 @@ async function initMessenger(dbName) {
       const query = val.slice(11).toLowerCase();
       clearInput();
       if (!query) return;
-      const allMsgs = await dbGetAll('messages');
-      const contacts = await dbGetAll('contacts');
-      const contactMap = {};
-      for (const c of contacts) contactMap[c.id] = c.name;
-      const matches = allMsgs.filter(m => m.text && !m.deleted && m.text.toLowerCase().includes(query));
-      const box = _DOM.get('msg-messages');
+      const { current, msgs, contactMap } = await _readHistoryPanel(true);
+      if (!current?.()) return;
+      const box = _resetHistoryBox();
+      const matches = msgs.filter(m => m.text && !m.deleted && m.text.toLowerCase().includes(query));
       if (matches.length === 0) {
         const input = _DOM.get('msg-input');
         box.appendChild(_emptyState(t('uiNoResults', '"' + query + '"'), [{ label: t('emptySearchAgain'), primary: true, onClick: () => { input.value = '/searchall '; input.focus(); } }]));
       } else {
-        box.replaceChildren();
         const grouped = {};
         for (const m of matches.sort((a, b) => b.ts - a.ts)) {
           if (!grouped[m.contactId]) grouped[m.contactId] = [];
@@ -14743,10 +14761,10 @@ async function initMessenger(dbName) {
         for (const [cid, cmsgs] of Object.entries(grouped)) {
           const header = document.createElement('div');
           header.className = 'help-header';
-          header.textContent = contactMap[cid] || cid;
+          header.textContent = contactMap.get(cid) || cid;
           header.tabIndex = 0;
           header.setAttribute('role', 'button');
-          header.onclick = async () => { const c = await dbGet('contacts', cid); if (c) openConversation(c); };
+          header.onclick = async () => { const c = await dbGet('contacts', cid); if (c && current()) openConversation(c); };
           header.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); header.click(); } };
           box.appendChild(header);
           for (const m of cmsgs.slice(0, 5)) {
@@ -14758,9 +14776,7 @@ async function initMessenger(dbName) {
           }
           if (cmsgs.length > 5) { const more = document.createElement('div'); more.className = 'text-xs color-t3 i-pad-more'; more.textContent = '... ' + t('uiMoreCount', cmsgs.length - 5); box.appendChild(more); }
         }
-        const total = document.createElement('div');
-        total.className = 'text-xs color-g text-c';
-        total.classList.add('i-pad8');
+        const [, total] = _cmdPanelEl('text-xs color-g text-c i-pad8');
         total.textContent = t('searchAllResults', matches.length, Object.keys(grouped).length);
         box.appendChild(total);
       }
@@ -15541,44 +15557,28 @@ async function initMessenger(dbName) {
     // v3.1: /clear — Clear chat history with active contact
     if (val === '/clear') {
       e.preventDefault(); clearInput();
-      if (!activeContact) return;
-      if (!await showConfirm(`${t('clear')} ${activeContact.name}?`, { danger: true, okText: t('clear') })) return;
-      const msgs = await dbGetByIndex('messages', 'contact', activeContact.id);
-      const tx = db.transaction('messages', 'readwrite');
-      for (const m of msgs) { tx.objectStore('messages').delete(m.msgId); _replayCache.delete(m.msgId); }
-      activeContact.lastMsg = '';
-      await dbPut('contacts', activeContact);
-      _DOM.get('msg-messages').replaceChildren();
-      renderContacts();
+      await _clearConversation();
     }
 
     // v3.1: /bookmarks — Show all bookmarked messages
     if (val === '/bookmarks') {
       e.preventDefault(); clearInput();
-      const allMsgs = await dbGetAll('messages');
-      const contacts = await dbGetAll('contacts');
-      const contactMap = {};
-      for (const c of contacts) contactMap[c.id] = c.name;
-      const bookmarks = allMsgs.filter(m => m.bookmarked && !m.deleted);
-      const box = _DOM.get('msg-messages');
+      const { current, msgs, contactMap } = await _readHistoryPanel(true);
+      if (!current?.()) return;
+      const box = _resetHistoryBox();
+      const bookmarks = msgs.filter(m => m.bookmarked && !m.deleted);
       if (bookmarks.length === 0) {
-        const d = document.createElement('div');
-        d.className = 'chat-empty';
+        const [, d] = _cmdPanelEl('chat-empty');
         d.textContent = t('noBookmarks');
         box.appendChild(d);
       } else {
-        box.replaceChildren();
         for (const m of bookmarks.sort((a, b) => b.ts - a.ts)) {
-          const header = document.createElement('div');
-          header.className = 'text-xs color-t3';
-          header.classList.add('i-pad-4');
-          header.textContent = contactMap[m.contactId] || m.contactId;
+          const [, header] = _cmdPanelEl('text-xs color-t3 i-pad-4');
+          header.textContent = contactMap.get(m.contactId) || m.contactId;
           box.appendChild(header);
           appendMsg(m.text, m.mine, m.ts, box, m.fileData, { msgId: m.msgId, contactId: m.contactId, senderName: m.senderName, disappearAt: m.disappearAt });
         }
-        const total = document.createElement('div');
-        total.className = 'text-xs color-g text-c';
-        total.classList.add('i-pad8');
+        const [, total] = _cmdPanelEl('text-xs color-g text-c i-pad8');
         total.textContent = bookmarks.length + ' bookmarked message' + (bookmarks.length !== 1 ? 's' : '');
         box.appendChild(total);
       }
@@ -15624,13 +15624,8 @@ async function initMessenger(dbName) {
   // them, which is exactly why those two still worked and these two didn't.
   // activeContact is reassigned throughout this closure (contact open/close/switch), so
   // a getter — not a one-time copy — is what stays correct as it changes.
-  // In-chat search host functions (consumed by src/app/chat-search.js via the
-  // lazy window reads in its wiring — that module is constructed outside this
-  // closure). The scan reads only this device's stored messages for the one
-  // conversation; the query never leaves the client. The predicate matches
-  // the /search command exactly, so the bar and the command agree on what a
-  // match is; the bar previously scanned only the rendered page and silently
-  // missed everything older.
+  // The search bar scans the whole local conversation with the /search predicate.
+  // The query never leaves this device.
   async function _searchConversationMatches(contactId, query) {
     const q = (query || '').toLowerCase();
     if (!contactId || q.length < 2) return [];

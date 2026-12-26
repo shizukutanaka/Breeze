@@ -18,6 +18,152 @@ import { createIdentity, readMessages, openAddContact } from './helpers.mjs';
 // stored message, which would make the "never received /help" assertions below vacuous.
 const messageTexts = async (page) => (await readMessages(page)).map((m) => (m.text || '').trim());
 
+async function seedSearchHistory(page) {
+  await createIdentity(page, 'Search owner');
+  await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('breeze-messenger');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const tx = db.transaction(['contacts', 'messages'], 'readwrite');
+    for (const name of ['Bob', 'Carol']) {
+      const pubB64 = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const id = pubB64.slice(0, 12);
+      tx.objectStore('contacts').put({ id, pubB64, name });
+      const count = name === 'Bob' ? 51 : 1;
+      for (let i = 0; i < count; i++) tx.objectStore('messages').put({
+        msgId: name + i, contactId: id, text: name + ' private ' + i, mine: true, ts: Date.now() - count + i,
+        pinned: name === 'Bob' && i === 1, bookmarked: name === 'Carol',
+      });
+    }
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = () => reject(tx.error); });
+    db.close();
+    const contacts = await window.dbGetAll('contacts');
+    window.openChat = name => window.openConversation(contacts.find(c => c.name === name));
+  });
+}
+
+// Hold one completed history read, without blocking other IndexedDB requests.
+async function holdBobRead(page, count) {
+  await page.evaluate(count => {
+    const open = window._msgOpenAll;
+    const gate = new Promise(resolve => { window.releaseRead = resolve; });
+    window.readHeld = new Promise(held => {
+      window._msgOpenAll = async (...args) => {
+        const rows = await open(...args);
+        if (rows.length === count && rows.some(m => m.msgId === 'Bob50')) {
+          window._msgOpenAll = open;
+          held();
+          await gate;
+        }
+        return rows;
+      };
+    });
+  }, count);
+}
+
+async function runCommand(page, command) {
+  await page.locator('#msg-input').fill(command);
+  await page.locator('#msg-input').press('Enter');
+}
+
+test('a slow first page cannot replace newer global search results', async ({ page }) => {
+  await seedSearchHistory(page);
+  await holdBobRead(page, 50);
+  await page.evaluate(() => { window.opening = window.openChat('Bob'); return window.readHeld; });
+  await runCommand(page, '/searchall Carol');
+  await expect(page.locator('.help-header')).toHaveText('Carol');
+  await page.evaluate(() => { window.releaseRead(); return window.opening; });
+  await expect(page.locator('.help-header')).toHaveText('Carol');
+  await expect(page.locator('#msg-messages')).not.toContainText('Bob private');
+});
+
+test('paging an older message cannot prepend it in another chat', async ({ page }) => {
+  await seedSearchHistory(page);
+  await page.evaluate(() => window.openChat('Bob'));
+  await holdBobRead(page, 51);
+  await page.evaluate(() => {
+    window.older = window._ensureMsgRendered(window._getActiveContact().id, 'Bob0');
+    return window.readHeld;
+  });
+  await page.evaluate(() => window.openChat('Carol'));
+  await expect(page.locator('#msg-messages')).toContainText('Carol private');
+  await expect(page.locator('#pin-banner')).toBeHidden();
+  expect(await page.evaluate(async () => { window.releaseRead(); return await window.older === null; })).toBe(true);
+  await expect(page.locator('#msg-messages')).not.toContainText('Bob private');
+  await page.evaluate(() => window.openChat('Bob'));
+  await page.evaluate(async () => { await window._ensureMsgRendered(window._getActiveContact().id, 'Bob0'); });
+  await expect(page.locator('#msg-messages [data-msgid="Bob0"]')).toHaveCount(1);
+});
+
+test('a newer query wins even on the same contact, including empty results', async ({ page }) => {
+  await seedSearchHistory(page);
+  await page.evaluate(() => window.openChat('Bob'));
+  await holdBobRead(page, 52);
+  await runCommand(page, '/searchall Bob');
+  await page.evaluate(() => window.readHeld);
+  await runCommand(page, '/searchall Carol');
+  await expect(page.locator('.help-header')).toHaveText('Carol');
+  await page.evaluate(async () => { window.releaseRead(); await window.dbGetAll('contacts'); });
+  await expect(page.locator('.help-header')).toHaveText('Carol');
+  await runCommand(page, '/searchall nonexistent');
+  await expect(page.locator('#msg-messages .empty-state')).toContainText('nonexistent');
+  await expect(page.locator('.help-header')).toHaveCount(0);
+});
+
+test('late contact search cannot overwrite another chat, pins or bookmarks', async ({ page }) => {
+  await seedSearchHistory(page);
+  await page.evaluate(() => window.openChat('Bob'));
+  await holdBobRead(page, 51);
+  await runCommand(page, '/search Bob');
+  await page.evaluate(() => window.readHeld);
+  await page.evaluate(() => window.openChat('Carol'));
+  await page.evaluate(async () => { window.releaseRead(); await window.dbGetAll('contacts'); });
+  const box = page.locator('#msg-messages');
+  await expect(box).toContainText('Carol private');
+  await expect(box).not.toContainText('Bob private');
+  await page.evaluate(() => window.openChat('Bob'));
+  await runCommand(page, '/pins');
+  await expect(box.locator('.msg')).toHaveCount(1);
+  await expect(box).toContainText('Bob private 1');
+  await runCommand(page, '/bookmarks');
+  await expect(box).toContainText('Carol private');
+  await expect(box).not.toContainText('Bob private');
+});
+
+test('switching chats dismisses a pending in-chat search and forgets its text', async ({ page }) => {
+  await seedSearchHistory(page);
+  await page.evaluate(() => window.openChat('Bob'));
+  await holdBobRead(page, 51);
+  await page.locator('#b-msg-search').click();
+  await page.locator('#search-chat-input').fill('Bob private');
+  await page.evaluate(() => window.readHeld);
+  await page.evaluate(() => window.openChat('Carol'));
+  await page.evaluate(async () => { window.releaseRead(); await window.dbGetAll('contacts'); });
+  await expect(page.locator('#search-bar')).toBeHidden();
+  await expect(page.locator('#search-chat-input')).toHaveValue('');
+  await expect(page.locator('#msg-messages')).toContainText('Carol private');
+  await expect(page.locator('#msg-messages .highlight-mark')).toHaveCount(0);
+});
+
+test('clearing history invalidates an in-flight older page', async ({ page }) => {
+  await seedSearchHistory(page);
+  await page.evaluate(() => window.openChat('Bob'));
+  await holdBobRead(page, 51);
+  await page.evaluate(() => {
+    window.older = window._ensureMsgRendered(window._getActiveContact().id, 'Bob0');
+    return window.readHeld;
+  });
+  await runCommand(page, '/clear');
+  await page.locator('dialog[open] button[value="ok"]').click();
+  await expect(page.locator('#msg-messages')).toBeEmpty();
+  await page.evaluate(async () => { window.releaseRead(); await window.older; });
+  await expect(page.locator('#msg-messages')).toBeEmpty();
+  expect((await readMessages(page)).map(m => m.msgId)).toEqual(['Carol0']);
+});
+
 async function trustSender(page, pub) {
   await openAddContact(page);
   const form = page.locator('dialog[open] .add-form-contact');
