@@ -261,6 +261,37 @@ for (const unblock of [false, true]) test(`blocking a contact cancels a pending 
   } finally { await ac.close(); await bc.close(); }
 });
 
+test('50 offline revisions do not crowd the final delete out of the relay queue', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ac = await context(159), bc = await context(160);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    await send(a, 'revision 0');
+    await expect(b.locator('#msg-messages')).toContainText('revision 0', { timeout: 15_000 });
+    await ac.setOffline(true);
+    let previous;
+    for (let n = 1; n <= 50; n++) {
+      await edit(a, 'revision ' + (n - 1), 'revision ' + n);
+      await expect.poll(async () => {
+        const id = (await pendingSignals(a)).at(-1)?.edit?.editId;
+        if (!id || id === previous) return false;
+        previous = id;
+        return true;
+      }, { intervals: [10, 50] }).toBe(true);
+    }
+    await remove(a, 'revision 50');
+    await expect.poll(async () => (await pendingSignals(a)).map(item => !!item.edit)).toEqual([false]);
+    await ac.setOffline(false);
+    await a.reload();
+    await expect(b.locator('#msg-messages')).toContainText('Message deleted', { timeout: 20_000 });
+    await expect.poll(() => pendingSignals(a)).toEqual([]);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 for (const mode of ['reload', 'sender closes', 'vault sender closes']) test(`unconfirmed edits and deletes survive without replaying a superseded edit (${mode})`, async ({ browser }) => {
   test.setTimeout(90_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
@@ -302,7 +333,7 @@ for (const mode of ['reload', 'sender closes', 'vault sender closes']) test(`unc
     await expect.poll(() => refused.size).toBe(3);
     const pending = async () => (await pendingSignals(remaining)).map(item => item.wire);
     const expected = [...refused].filter(wire => wire !== obsolete).sort();
-    await expect.poll(async () => (await pending()).filter(w => w !== obsolete).sort()).toEqual(expected);
+    await expect.poll(async () => (await pending()).sort()).toEqual(expected);
     if (remaining !== sender) await sender.close();
     else { await a.reload(); await openChat(a); }
     recovered = true;

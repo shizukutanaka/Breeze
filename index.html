@@ -1534,7 +1534,7 @@ window.__breezeContactCard = { createContactCardTools, parseContactCard, validat
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import * as outbox from './src/app/outbox.js?expiry=7'; window.__breezeOutbox = outbox;
-import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=4';
+import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=5';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
 window.__breezeScheduledSend = { createScheduledSend };
@@ -6947,7 +6947,7 @@ async function initMessenger(dbName) {
     queue: _retryQueue, active: () => !_ac.signal.aborted && !_vault.isBlocked(), log: _dbg,
     notify: () => navigator.locks && broadcastToTabs('retry-pending', { dbName, account: myId }),
     read: () => dbGet('settings', 'retryQueue'), write: items => dbPut('settings', items, 'retryQueue', _ac.signal),
-    readFailed: _readFailed, writeFailed: _writeFailed, contact: id => dbGet('contacts', id),
+    readFailed: _readFailed, writeFailed: _writeFailed, contact: id => dbGet('contacts', id), message: id => dbGet('messages', id),
     lock: (name, work) => navigator.locks ? navigator.locks.request('breeze-retry:' + dbName + ':' + name, { signal: _ac.signal }, work) : work(),
   });
   const _saveRetryQueue = _retryStore.save;
@@ -7530,8 +7530,9 @@ async function initMessenger(dbName) {
   } }) || null;
   function _noteQuota(r) { if (r && r.quota) _quotaNotice?.note(r.quota); }
 
-  async function _queueRelaySend(to, payload, sealPub, extra = {}) {
-    if (_retryQueue.length < 50) { _retryQueue.push({ to, payload, sealPub, attempts: 0, ...extra }); await _saveRetryQueue(); scheduleRetry(); }
+  async function _queueRelaySend(to, payload, sealPub, extra = {}, mutation, current) {
+    await _retryStore.enqueue({ to, payload, sealPub, attempts: 0, ...extra }, mutation, current);
+    scheduleRetry();
   }
 
   async function _depositCopy(entry, to, wire, payload, canSend) {
@@ -7614,7 +7615,7 @@ async function initMessenger(dbName) {
     const current = _retryStore.guard(recipient, conversation ? _retryStore.guard(conversation, canSend) : canSend, to);
     const retry = recipient === to ? {} : { recipientId: recipient };
     if (mutation?.editId) retry.edit = mutation;
-    const enqueue = extra => current() && _queueRelaySend(to, payload, sealPub, { ...extra, ...retry });
+    const enqueue = extra => current() && _queueRelaySend(to, payload, sealPub, { ...extra, ...retry }, mutation, current);
     if (!current()) return false;
     if (globalThis.__breezeDisappearing?.expired(payload, correctedNow())) return;
     if (!(globalThis.__brzApiReady?.() ?? !!API)) return;
@@ -10171,8 +10172,7 @@ async function initMessenger(dbName) {
     if (!stored || stored.blocked || stored.pubB64 !== contact.pubB64 || !await _contactVerify.permit(stored) || !current()) return false;
     const signalPayload = JSON.stringify(data);
     const reaction = data.type === 'reaction';
-    const mutation = reaction ? undefined : data.type === 'delete' ? { type: 'delete' }
-      : { msgId: data.msgId, contactId: contact.id, editId };
+    const mutation = reaction ? undefined : { msgId: data.msgId, contactId: contact.id, ...(data.type === 'delete' ? { type: 'delete' } : { editId }) };
     // Keep the original timestamp inside the edit, not on the new delivery envelope.
     const ts = Math.max(correctedNow(), _lastSendTs + 1);
     _lastSendTs = ts;

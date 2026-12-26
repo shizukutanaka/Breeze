@@ -1,6 +1,6 @@
 // A restored relay queue can be open in multiple tabs. Serialize attempts
 // separately from short storage edits so a slow relay never blocks new saves.
-export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log, contact, notify }) {
+export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log, contact, message, notify }) {
   let known = new Set();
   // Invalidate work already waiting on a direct ACK or a relay response.
   // Unblocking allows new sends, never the previous generation.
@@ -36,11 +36,34 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     }
   }
 
+  // Under the store lock, use the committed revision, not the order of
+  // network failures. A delete still needs delivery after history is cleared.
+  async function stageMutation({ item, mutation, current }) {
+    const { msgId, contactId } = mutation;
+    const stored = await message(msgId);
+    if (!active() || !current()) return false;
+    let discard;
+    if (stored?.mine && stored.contactId === contactId) {
+      if (item.edit && (stored.deleted || stored.editId !== item.edit.editId)) return false;
+      discard = other => other?.edit?.msgId === msgId && (other.edit.contactId ?? other.to) === contactId &&
+        (stored.deleted || other.edit.editId !== stored.editId);
+      removeLocal(discard);
+    }
+    if (queue.length >= 50) return false;
+    queue.push(item);
+    return { discard };
+  }
+
   // Commit only our changes; another tab may have added or finished work.
-  async function commit(changed, discard) {
+  async function commit({ changed, discard, pending }) {
     try {
       return await lock('store', async () => {
         if (!active()) return false;
+        if (pending) {
+          const staged = await stageMutation(pending);
+          if (!staged) return false;
+          discard = staged.discard;
+        }
         const current = new Set(queue);
         const removed = [...known].filter(item => !current.has(item) || item === changed);
         const added = queue.filter(item => !known.has(item) || item === changed);
@@ -48,7 +71,13 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
         const saved = await read();
         if (saved !== undefined && !Array.isArray(saved)) return false;
         const next = (saved || []).filter(item => !discard?.(item) && !removed.some(r => same(item, r)));
-        for (const item of added) if (!next.some(other => same(item, other))) next.push(item);
+        for (const item of added) {
+          // A failed in-flight attempt must not recreate a copy pruned by another tab.
+          if (known.has(item) && !saved?.some(other => same(item, other))) {
+            removeLocal(other => other === item);
+            current.delete(item);
+          } else if (!next.some(other => same(item, other))) next.push(item);
+        }
         if (!active() || !await write(next) || !active()) return false;
         const fresh = added.some(item => !known.has(item));
         known = current;
@@ -61,7 +90,17 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
   // Even without Web Locks, writes from this tab must finish in order.
   let tail = Promise.resolve();
   function save(changed, discard) {
-    tail = tail.then(() => commit(changed, discard));
+    tail = tail.then(() => commit({ changed, discard }));
+    return tail;
+  }
+
+  function enqueue(item, mutation, current) {
+    if (!mutation?.msgId) {
+      if (queue.length >= 50) return false;
+      queue.push(item);
+      return save();
+    }
+    tail = tail.then(() => commit({ pending: { item, mutation, current } }));
     return tail;
   }
 
@@ -78,6 +117,13 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
       const saved = await read();
       if (!active() || !Array.isArray(saved)) return;
       const removed = [...known].filter(item => !queue.includes(item));
+      // Retire other tabs' completed or superseded copies without touching
+      // unsaved additions or marking those remote removals as local changes.
+      removeLocal(item => {
+        if (!known.has(item) || saved.some(other => same(item, other))) return false;
+        known.delete(item);
+        return true;
+      });
       restore(saved.filter(item => !removed.some(other => same(item, other))));
       if (queue.length) schedule();
     })).catch(e => { adoptionQueued = false; log(e, 'retry-tab'); });
@@ -201,6 +247,6 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     });
   }
 
-  return { restore, adoptPending, transfer, save, attempt, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
+  return { restore, adoptPending, transfer, save, enqueue, attempt, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
     clear() { queue.length = 0; known.clear(); generations.clear(); } };
 }

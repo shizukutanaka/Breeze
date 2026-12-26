@@ -103,6 +103,7 @@ for (const mode of ['reload', 'vault handoff']) test(`group edit retries use the
     const queued = async () => (await pending()).find(item => item.edit.editId === latest.editId);
     await expect.poll(queued).toBeTruthy();
     const expected = (await queued()).wire;
+    expect((await pending()).map(item => item.wire)).toEqual([expected]);
     if (handoff) await alice.close();
     else { await alice.reload(); await group.click(); }
     recovered = true;
