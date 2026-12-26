@@ -179,6 +179,50 @@ describe('mutation queue pressure', () => {
   });
 });
 
+describe('relay turns', () => {
+  const direct = (to, ts) => copy(to, { groupId: undefined, isGroupSK: false, ts });
+
+  it('interleaves a 50-member group, a linked device and a third chat across four tabs', async () => {
+    const group = Array.from({ length: 50 }, (_, i) => copy('member-' + i));
+    const bob = [direct('bob', 1), { ...direct('device', 2), recipientId: 'bob' }];
+    const cara = [direct('cara', 3), direct('cara', 4)];
+    const { tab, data } = fixture([...group, ...bob, ...cara]);
+    const tabs = Array.from({ length: 4 }, () => tab());
+    const deposit = vi.fn(async () => true);
+    for (let i = 0; i < 54; i++) {
+      await Promise.all(tabs.map(t => t.attempt(t.queue[0], deposit)));
+    }
+    expect(deposit.mock.calls.map(([item]) => item)).toEqual([
+      group[0], bob[0], cara[0], group[1], bob[1], cara[1], ...group.slice(2),
+    ]);
+    expect(data.pending).toEqual([]);
+  });
+
+  it('does not promote a direct message ahead of an earlier group copy to that mailbox', async () => {
+    const rows = [copy('amy'), copy('bob'), direct('bob', 12), direct('cara', 13)];
+    const a = fixture(rows).tab();
+    const deposit = vi.fn(async () => true);
+    while (a.queue.length) await a.attempt(a.queue[0], deposit);
+    expect(deposit.mock.calls.map(([item]) => item)).toEqual([rows[0], rows[3], rows[1], rows[2]]);
+  });
+
+  it('yields after a failed attempt, including work adopted during the request', async () => {
+    const first = direct('bob', 1), second = direct('bob', 2), other = direct('cara', 3);
+    const { tab, data } = fixture([first, second]);
+    const a = tab(), b = tab();
+    await a.attempt(a.queue[0], async item => {
+      await b.enqueue(other);
+      await a.adoptPending(vi.fn());
+      expect(a.queue[0]).toBe(item);
+      return false;
+    });
+    expect(a.queue).toEqual([other, second, first]);
+    await a.cancelRecipient('cara');
+    expect(a.queue).toEqual([second, first]);
+    expect(data.pending).toEqual([second, first]);
+  });
+});
+
 describe('live tab handoff', () => {
   it('reads once per tab for a burst of 50 group recipients and deposits each copy once', async () => {
     const { data, tab, read } = fixture([]);

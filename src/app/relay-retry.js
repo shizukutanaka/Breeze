@@ -172,6 +172,29 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     throw new Error('retry transfer failed');
   }
 
+  const chat = item => item.payload.groupId || item.payload.sfFor || item.edit?.contactId || recipient(item);
+  const turns = new Set();
+  // Rotate conversations, not mailboxes: a group fan-out is one turn.
+  // Only promote a chat's first copy if it is also first for its mailbox.
+  function advanceTurn(previous) {
+    const first = new Map(), mailboxes = new Set();
+    for (const item of queue) {
+      const id = chat(item);
+      if (!first.has(id)) first.set(id, mailboxes.has(item.to) ? null : item);
+      mailboxes.add(item.to);
+      turns.add(id);
+    }
+    for (const id of turns) if (!first.has(id)) turns.delete(id);
+    const last = chat(previous);
+    if (turns.delete(last)) turns.add(last);
+    for (const id of turns) {
+      const next = first.get(id);
+      if (!next) continue;
+      if (next !== queue[0]) queue.unshift(...queue.splice(queue.indexOf(next), 1));
+      break;
+    }
+  }
+
   async function attempt(item, deposit) {
     return exclusive(async () => {
       if (!active() || queue[0] !== item) return;
@@ -193,6 +216,7 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
       if (!active() || queue[0] !== item) return;
       queue.shift();
       if (!done) queue.push(item);
+      advanceTurn(item);
       if (!refreshed) await save(item);
     });
   }
@@ -228,8 +252,7 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     const discard = item => {
       const p = item?.payload;
       if (!p || p.isProfile) return false;
-      const chat = p.groupId || p.sfFor || item.edit?.contactId || recipient(item);
-      if (chat !== id) return false;
+      if (chat(item) !== id) return false;
       // A pending remote delete is still owed even after clearing local history.
       if (item.edit?.msgId) return ids.has(item.edit.msgId);
       return !p.isSignal && ids.has(p.msgId || p.from + ':' + p.ts);
@@ -269,5 +292,5 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
   }
 
   return { restore, adoptPending, transfer, save, enqueue, attempt, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
-    clear() { queue.length = 0; known.clear(); generations.clear(); } };
+    clear() { queue.length = 0; known.clear(); generations.clear(); turns.clear(); } };
 }
