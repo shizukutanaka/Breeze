@@ -1,4 +1,5 @@
 import * as expiry from '../src/app/disappearing.js';
+import * as outbox from '../src/app/outbox.js';
 // P2P_PLAN Step 2 — direct-first delivery: the mailbox deposit is
 // skipped ONLY when the peer's post-persistence app-layer ack arrives.
 //
@@ -131,7 +132,8 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
      const activeBlocks = new Set();
      const clearInput = () => { _DOM.get('msg-input').value = ''; };
      const _profileUI = null, _mock = null, _updateDeliveryHint = () => {};
-     const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId });
+     const _expiry = _expiryModule.createDisappearing({ dom: () => null, now: correctedNow, myId: () => myId,
+       targets: async () => ['recipient'], caps: async () => [_expiryModule.EXPIRY_CAP], ms: { SEC: 1000 } });
      ${sliceBetween('async function _sendGroupTransport(', '// Devices of a CONTACT')}
      ${sliceBetween('async function sendMessage(', '// File send (v3: binary chunks for P2P, sealed relay fallback)')}
      return { sendMessage, retryGroupText: _sendGroupText, block: id => activeBlocks.add(id), switchChat: c => { activeContact = c; },
@@ -141,15 +143,16 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
     activeContact, false,
     { get: (id) => (id === 'msg-input' ? input : sendBtn) },
     { querySelector: () => null },
-    { _breezeReplyTo: null },
+    { _breezeReplyTo: null, __breezeOutbox: outbox },
     { getItem: () => null, setItem: () => {} }, ac, { isBlocked: () => false },
     (k) => k, () => {}, () => {},
     null, 0, false, () => {},
     drafts, () => {}, {}, () => {}, () => {}, () => {}, { send() {} },
     () => TS, 0, 'meId00000001', 'Me', 'MEPUBMEPUBME',
-    async (store, row) => {
+    async (store, row, key, signal, insertOnly) => {
       if (store === 'messages') {
-        if (!saveMessage()) return false;
+        const result = saveMessage(row, insertOnly);
+        if (result !== true) return result;
         calls.saved.push(row);
       }
       return true;
@@ -183,6 +186,61 @@ function buildSendMessage({ peers = {}, waiter = null, activeContact, auxiliaryP
 function fakePeer(onSend) {
   return { connected: true, dc: { readyState: 'open', send(str) { onSend?.(str); } } };
 }
+
+describe('concurrent text send identities', () => {
+  const first = { id: 'first', pubB64: PUB1 }, second = { id: 'second', pubB64: PUB2 };
+  it('keeps 50 simultaneous sends distinct across contacts, including the authenticated expiry and envelope', async () => {
+    const stored = new Map();
+    const saveMessage = (record, insertOnly) => {
+      if (insertOnly && stored.has(record.msgId)) return 'collision';
+      stored.set(record.msgId, record);
+      return true;
+    };
+    const tabs = Array.from({ length: 50 }, (_, i) => buildSendMessage({
+      activeContact: { ...(i % 2 ? first : second), disappearSeconds: 30 }, saveMessage,
+    }));
+    await Promise.all(tabs.map((tab, i) => tab.sendMessage({ text: 'message ' + i })));
+    expect(stored.size).toBe(50);
+    for (const [i, tab] of tabs.entries()) {
+      const [{ meta, env, text, pub }] = tab.calls.outbox;
+      const record = stored.get(meta.msgId);
+      const contact = i % 2 ? first : second;
+      expect(pub).toBe(contact.pubB64);
+      expect(record).toMatchObject({ text: 'message ' + i, contactId: contact.id, ts: env.ts, disappearAt: env.ts + 30000 });
+      expect(expiry.decodeExpiry(text, env, TS)).toMatchObject({ authenticated: true, body: record.text,
+        msgId: record.msgId, ts: record.ts, disappearAt: record.disappearAt });
+    }
+  });
+  it('does not start another insert if the tab switches accounts during a collision', async () => {
+    let writes = 0;
+    const h = buildSendMessage({ activeContact: first, saveMessage: () => {
+      writes++; h.ac.abort(); return 'collision';
+    } });
+    await h.sendMessage();
+    expect(writes).toBe(1);
+    expect(h.calls.outbox).toEqual([]);
+    expect(h.calls.saved).toEqual([]);
+  });
+  it('uses the committed ID for a direct ACK and the later franking update', async () => {
+    const waiter = createDirectAckWaiter({ timeoutMs: 50 });
+    const peers = { [PUB1]: fakePeer(str => waiter.resolve(PUB1, JSON.parse(str).ts)) };
+    const h = buildSendMessage({ activeContact: first, peers, waiter, auxiliaryPending: true,
+      saveMessage: (row, insertOnly) => insertOnly && row.ts === TS ? 'collision' : true });
+    await h.sendMessage();
+    const msgId = 'meId00000001:' + (TS + 1);
+    expect(h.calls.saved).toMatchObject([{ msgId }, { msgId, frankId: 'fi' }]);
+    expect(h.calls.status).toEqual([{ ts: TS + 1, status: 'delivered' }]);
+    expect(h.calls.outbox).toEqual([]);
+  });
+  it('restores the draft without sending when every candidate is taken', async () => {
+    const h = buildSendMessage({ activeContact: first, saveMessage: () => 'collision' });
+    await h.sendMessage();
+    expect(h.input.value).toBe('hello world');
+    expect(h.calls.saved).toEqual([]);
+    expect(h.calls.outbox).toEqual([]);
+    expect(h.calls.status).toEqual([]);
+  });
+});
 
 describe('composer ownership while contact verification is pending', () => {
   const first = { id: 'first', pubB64: PUB1 }, second = { id: 'second', pubB64: PUB2 };
@@ -421,6 +479,17 @@ describe('sendMessage direct-first (sliced from index.html)', () => {
 describe('group text confirmation and retry', () => {
   const group = { id: 'group', isGroup: true, members: [{ id: 'one', pubB64: PUB1 }] };
   const record = { msgId: 'meId00000001:' + TS, contactId: group.id, text: 'hello', mine: true, failed: true, ts: TS };
+
+  it('tracks the new group ID on every copy after another tab claims the first ID', async () => {
+    const { sendMessage, calls } = buildSendMessage({ activeContact: group, relayAck: true,
+      saveMessage: row => row.ts === TS ? 'collision' : true });
+    await sendMessage();
+    const ts = TS + 1;
+    expect(calls.saved).toMatchObject([{ ts, msgId: 'meId00000001:' + ts, groupPending: ['one'] }]);
+    expect(calls.copies).toMatchObject([{ ts }]);
+    expect(calls.deposits).toMatchObject([{ ts }]);
+    expect(calls.status).toEqual([{ ts, status: 'deposited' }]);
+  });
 
   it.each([
     ['missing relay ACK', {}],

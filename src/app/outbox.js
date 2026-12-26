@@ -9,6 +9,57 @@ export const peerLimit = 50;
 const keyOf = (peer, item) => peer + ':' + item.ts;
 const throttled = Symbol('relay throttled');
 
+// Only initial writes may claim a message ID. Both native IDB and the vault
+// support add(); a successful request alone is not a committed transaction.
+export async function insertMessage(db, record, signal, cleanup, log) {
+  if (signal?.aborted) return false;
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('messages', 'readwrite');
+      const request = tx.objectStore('messages').add(record);
+      const cancel = () => { try { tx.abort(); } catch (e) { log(e, 'write-abort'); } };
+      signal?.addEventListener('abort', cancel, { once: true });
+      let failure;
+      request.onerror = () => { failure = request.error; };
+      tx.onabort = () => {
+        signal?.removeEventListener('abort', cancel);
+        if (signal?.aborted) resolve(false);
+        else reject(failure || tx.error);
+      };
+      tx.oncomplete = () => {
+        signal?.removeEventListener('abort', cancel);
+        resolve(true);
+      };
+    });
+  } catch (e) {
+    if (e?.name === 'ConstraintError') return 'collision';
+    if (e?.name === 'QuotaExceededError') await cleanup();
+    else log(e, 'message-insert');
+    return false;
+  }
+}
+
+// The timestamp is also the delivery/ACK identity. Retimestamp before
+// encryption and keep the exact duration authenticated by the expiry wire.
+export async function saveText(record, { insert, active, nextTs, sender }) {
+  let retried = false, collisions = 0;
+  while (active()) {
+    const result = await insert(record);
+    if (result === true) return record;
+    if (result !== 'collision') {
+      if (retried) return null;
+      retried = true; // one retry after quota cleanup
+      continue;
+    }
+    if (!active() || ++collisions > peerLimit) return null;
+    const ts = nextTs();
+    const next = { ...record, ts, msgId: sender + ':' + ts };
+    if (record.disappearAt) next.disappearAt += ts - record.ts;
+    record = next;
+  }
+  return null;
+}
+
 // Relay deadlines use the local clock, not the message timestamp correction.
 function cooldowns(items, now) {
   const waits = new Map();
