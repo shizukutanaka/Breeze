@@ -46,30 +46,56 @@ export function rememberOutbox(db, queue) {
   remember(db, snapshot(queue));
 }
 
-// A sender can close before the relay recovers. Take over unseen entries
-// without replacing in-flight objects or undoing local edits and removals.
-export async function adoptPending(db, queue, read, active) {
-  while (active()) {
-    const start = writes.get(db);
-    const saved = await read('settings', 'outbox');
-    if (!active() || !saved) return;
-    // A save queued after our read does not yet know about these entries.
-    if (start !== writes.get(db)) continue;
-    const view = views.get(db) ?? { keys: new Set(), values: new WeakMap() };
-    for (const [peer, items] of Object.entries(saved)) {
-      const local = queue.get(peer) ?? [];
-      for (const item of items) {
-        const key = keyOf(peer, item);
-        if (view.keys.has(key) || local.some(other => other.ts === item.ts)) continue;
-        view.keys.add(key);
-        view.values.set(item, structuredClone(item));
+// Take over new sends and manual retries, not in-flight work or local edits.
+function adoptSnapshot(db, queue, saved) {
+  const view = views.get(db) ?? { keys: new Set(), values: new WeakMap() };
+  for (const [peer, items] of Object.entries(saved)) {
+    const local = queue.get(peer) ?? [];
+    const positions = new Map(local.map((item, i) => [item.ts, i]));
+    for (const item of items) {
+      const key = keyOf(peer, item);
+      const index = positions.get(item.ts);
+      if (index !== undefined) {
+        const previous = local[index];
+        if (item.failed || !previous.failed || !view.values.get(previous)?.failed) continue;
+        local[index] = item;
+      } else {
+        if (view.keys.has(key)) continue;
         local.push(item);
+        view.keys.add(key);
       }
-      if (local.length) queue.set(peer, local.sort((a, b) => a.ts - b.ts));
+      view.values.set(item, structuredClone(item));
     }
-    views.set(db, view);
-    return;
+    if (local.length) queue.set(peer, local.sort((a, b) => a.ts - b.ts));
   }
+  views.set(db, view);
+}
+
+// A burst needs only one outstanding vault read and one catch-up snapshot.
+const adoptions = new WeakMap();
+export function adoptPending(db, queue, read, active) {
+  const pending = adoptions.get(db);
+  if (pending) {
+    pending.again = true;
+    return pending.done;
+  }
+  const state = {};
+  adoptions.set(db, state);
+  state.done = (async () => {
+    try {
+      while (active()) {
+        state.again = false;
+        const start = writes.get(db);
+        const saved = await read('settings', 'outbox');
+        if (!active()) return;
+        // A local save queued after our read does not yet know these entries.
+        if (start !== writes.get(db)) continue;
+        if (saved) adoptSnapshot(db, queue, saved);
+        if (!state.again) return;
+      }
+    } finally { adoptions.delete(db); }
+  })();
+  return state.done;
 }
 
 function mergeOutbox(saved, previous, entries) {
@@ -366,13 +392,24 @@ export function createReliableOutbox(D) {
     return flight;
   }
 
-  function retry(peer, item) {
-    if (stopped || flights.has(peer)) return flights.get(peer) || Promise.resolve();
+  async function retry(peer, item) {
+    if (!alive(peer, item) || item.resetStatus) return;
+    const { failed, attempts, nextAt } = item;
     item.failed = false;
     item.attempts = 0;
     item.nextAt = 0;
     item.resetStatus = true;
-    return flush(peer);
+    // Commit the request before announcing it, even during another send's ACK wait.
+    if (!await D.persist()) {
+      if (alive(peer, item) && item.resetStatus) {
+        Object.assign(item, { failed, attempts, nextAt });
+        delete item.resetStatus;
+      }
+      return;
+    }
+    if (!alive(peer, item)) return;
+    D.notify?.();
+    return flush(peer, item);
   }
   return { flush, retry, stop() { stopped = true; } };
 }

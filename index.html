@@ -1533,7 +1533,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?expiry=9'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?expiry=10'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=8';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
@@ -8550,6 +8550,7 @@ async function initMessenger(dbName) {
       }).catch(e => _dbg(e, 'p2p-stats'));
     } catch(e) { _dbg(e, 'p2p-stats'); }
   }
+  function notifyOutbox() { broadcastToTabs('outbox-pending', { dbName, account: myId }); }
   async function flushOutbox(peerId, { retryItem, added } = {}) {
     if (!_outboxDelivery) {
       const accountDb = _currentAccountDb;
@@ -8568,12 +8569,12 @@ async function initMessenger(dbName) {
         deposit: _depositCopy, noteQuota: _noteQuota, queueCopy: _queueRelaySend,
         fallback: () => globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? homeRelays().slice(0, 1) : [{ url: _servingRelayUrl() }],
         post: (entry, path, body, canSend) => _contactRelayPost(entry, path, body, undefined, _retryStore.guard(body.to, canSend)),
-        throttle: _relayThrottle,
+        throttle: _relayThrottle, notify: notifyOutbox,
         contact: () => activeContact, dom: id => _DOM.get(id), t, log: e => _dbg(e, 'outbox-flush'),
         stale: pub => { showToast(t('toastOutboxExpired', 1), 'error'); auditLog('msg', `Outbox: message to ${pub.slice(0, 8)} expired undelivered (>7 days)`); },
       });
     }
-    if (added || retryItem) broadcastToTabs('outbox-pending', { dbName, account: myId });
+    if (added) notifyOutbox();
     return retryItem ? _outboxDelivery.retry(peerId, retryItem) : _outboxDelivery.flush(peerId, added);
   }
   function flushPendingOutboxes() {

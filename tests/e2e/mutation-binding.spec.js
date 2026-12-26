@@ -157,6 +157,61 @@ test('a vaulted personal outbox waits offline and resumes in the surviving tab w
   } finally { await ac.close(); await bc.close(); }
 });
 
+test('a surviving vault tab takes over a manual retry of an already failed send', async ({ browser }, testInfo) => {
+  test.setTimeout(90_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ip = 211 + 2 * testInfo.repeatEachIndex;
+  const ac = await context(ip), bc = await context(ip + 1);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    await a.clock.install();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const pass = await enableVault(a);
+    const pending = page => page.evaluate(async pub =>
+      (await window.dbGetAll('settings')).find(row => Array.isArray(row?.[pub]))?.[pub] ?? [], bp);
+    let blocked = true;
+    const attempts = [];
+    await ac.route('**/api/sealed/send', async route => {
+      const { envelope } = route.request().postDataJSON();
+      const target = attempts.length ? JSON.parse(attempts[0]).ts : (await pending(a))[0]?.ts;
+      if (target !== JSON.parse(envelope).ts) return route.continue();
+      attempts.push(envelope);
+      if (!blocked) return route.continue();
+      return route.fulfill({ status: 503, json: {} });
+    });
+    await send(a, 'please retry');
+    await expect.poll(() => attempts.length).toBe(1);
+    for (const [index, delay] of [5, 10, 20, 40].entries()) {
+      await a.clock.fastForward((delay + 1) * 1000);
+      // A tick can still be waiting for the previous 503 to commit to the vault.
+      await expect.poll(async () => {
+        if (attempts.length === index + 1) await a.clock.fastForward(5000);
+        return attempts.length;
+      }).toBe(index + 2);
+    }
+    const retry = page => page.locator('.msg.me', { hasText: 'please retry' }).locator('[data-action="retry-msg"]');
+    await expect(retry(a)).toBeVisible();
+    const other = await ac.newPage();
+    await other.goto('/');
+    await openChat(other, pass);
+    await expect(retry(other)).toBeVisible();
+    await ac.setOffline(true);
+    await expect(a.locator('#offline-bar')).toHaveClass(/active/);
+    await retry(a).click();
+    await expect.poll(async () => (await pending(other))[0]).toMatchObject({ failed: false, attempts: 0 });
+    await a.close();
+    blocked = false;
+    await ac.setOffline(false);
+    await expect.poll(async () => (await pending(other)).length, { timeout: 12_000 }).toBe(0);
+    await expect.poll(async () => (await readMessages(b)).map(m => m.text), { timeout: 15_000 }).toEqual(['please retry']);
+    await expect(retry(other)).toHaveCount(0);
+    expect(attempts).toHaveLength(6);
+    expect(new Set(attempts).size).toBe(1);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('clearing history from another tab removes queued text and keeps future delivery working', async ({ browser }, testInfo) => {
   test.setTimeout(60_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
