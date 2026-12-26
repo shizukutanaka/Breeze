@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { sealMeta, unsealMeta } from '../src/crypto/seal.js';
 import { createRelayRetryStore } from '../src/app/relay-retry.js';
+import * as quota from '../src/app/quota.js';
 import * as outbox from '../src/app/outbox.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -25,15 +26,15 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
     if (path === '/prekey/status') return new Response(JSON.stringify({ identityKey: pub, caps: state.caps }), { status: state.status });
     const status = path === '/sealed/send' ? state.sealed : state.plain;
     if (status === 'throw') throw new Error('Offline');
-    return new Response(JSON.stringify(state.receipt ?? { ack: state.ack ?? true }), { status });
+    return new Response(JSON.stringify(state.receipt ?? { ack: state.ack ?? true }), { status, headers: state.headers });
   });
   const seal = vi.fn((...args) => sealMeta(subtle, ...args));
   let timer;
   const deps = {
-    window: { __breezeRelayRetry: { createRelayRetryStore }, __breezeOutbox: outbox }, _ac: new AbortController(),
+    window: { __breezeRelayRetry: { createRelayRetryStore }, __breezeOutbox: outbox, __breezeQuota: quota }, _ac: new AbortController(),
     _vault: { isBlocked: () => false }, dbName: 'test', navigator: {},
     _tabChannel: { addEventListener: vi.fn() }, broadcastToTabs: vi.fn(),
-    API: ORIGIN + '/api', MS: { SEC: 1000, MIN: 60000, HOUR: 3600000 }, CONFIG: { SEAL_V2_ENABLED: true },
+    API: ORIGIN + '/api', MS: { SEC: 1000, MIN: 60000, HOUR: 3600000, DAY: 86400000 }, CONFIG: { SEAL_V2_ENABLED: true },
     CAPS_SEAL_V2: 'seal-v2', _settings: {}, myId: META.from, myPubB64: META.fromPub,
     postAPIRaw: (path, body, opts) => opts?.canSend && !opts.canSend() ? null :
       post(path, body, typeof opts === 'string' ? opts : ORIGIN),
@@ -45,7 +46,7 @@ async function world({ caps = ['seal-v2'], contact = true } = {}) {
     _deviceRevocation: { allowed: async () => null }, _contactVerify: { permit: async () => true },
     _updateOutboxBadge: vi.fn(), updateMsgStatus: vi.fn(), registerBackgroundSync: vi.fn(),
     _dbg: vi.fn(), _diagBump: vi.fn(), showToast: vi.fn(), announceToSR: vi.fn(), auditLog: vi.fn(), t: s => s,
-    setTimeout: fn => { timer = fn; return 1; },
+    setTimeout: vi.fn(fn => { timer = fn; return 1; }), clearTimeout: vi.fn(),
     localStorage: { getItem: id => ls.get(id), removeItem: id => ls.delete(id) },
   };
   const w = new Function(...Object.keys(deps), `
@@ -334,6 +335,90 @@ describe('deployed sealed sender retries and fallbacks', () => {
     await w.retry();
     expect(w.ls.get('brz-retry-queue')).toBe(saved);
     expect(w.deposits()).toEqual([]);
+  });
+
+  it('keeps a monthly quota in the queue and wakes for another mailbox without overtaking its own', async () => {
+    const w = await world({ caps: [] });
+    w.state.sealed = 429;
+    w.state.receipt = { code: 'USAGE_QUOTA_EXCEEDED', quotaScope: 'monthly', retryAfter: 31 * 86400 };
+    const start = Date.now();
+    await w.relaySend(w.to, w.payload, w.pub);
+    const [first] = w.stores.settings.get('retryQueue');
+    expect(first.notBefore).toBeGreaterThanOrEqual(start + 31 * w.MS.DAY);
+    expect(w.setTimeout.mock.calls.at(-1)[1]).toBe(w.MS.DAY);
+    expect(w.deposits().map(([path]) => path)).toEqual(['/sealed/send']);
+    expect(w.showToast).toHaveBeenCalledWith('toastQuotaExceeded', 'error');
+    w.setOffline(true);
+    await w.relaySend(w.to, { ...w.payload, ts: w.payload.ts + 1 }, w.pub);
+    expect(w.clearTimeout).not.toHaveBeenCalled();
+    const other = 'other0000001';
+    w._sealCapsCache.set(other, { ok: false, ts: Date.now() });
+    await w.relaySend(other, { ...w.payload, to: other }, w.pub);
+    expect(w.clearTimeout).toHaveBeenCalledOnce();
+    expect(w.setTimeout.mock.calls.at(-1)[1]).toBe(5000);
+    w.setOffline(false);
+    w.state.sealed = 200;
+    w.state.receipt = { ack: true };
+    await w.retry();
+    expect(w.deposits().map(([, body]) => body.to)).toEqual([w.to, other]);
+    expect(w.stores.settings.get('retryQueue')).toMatchObject([first, { to: w.to, attempts: 0 }]);
+  });
+
+  it('shares successive 429s across tabs without consuming a retry or falling back to plain', async () => {
+    const w = await world({ caps: [] }), other = await world({ caps: [] });
+    other.stores.settings = w.stores.settings;
+    w.setOffline(true);
+    await w.relaySend(w.to, w.payload, w.pub);
+    w.setOffline(false);
+    await other._loadRetryQueue();
+    w.state.sealed = 429;
+    w.state.headers = { 'Retry-After': '60' };
+    w.state.receipt = { code: 'MAILBOX_RATE_LIMITED', retryAfter: 30 };
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now());
+    try {
+      for (let round = 0; round < 5; round++) {
+        const now = Date.now();
+        await w.retry();
+        await other.retry();
+        expect(w.stores.settings.get('retryQueue')).toMatchObject([{ attempts: 0, notBefore: now + 60_000 }]);
+        expect(other._retryQueue[0].notBefore).toBe(now + 60_000);
+        clock.mockReturnValue(now + 59_999);
+        await other.retry();
+        expect(other.deposits()).toHaveLength(0);
+        clock.mockReturnValue(now + 60_000);
+      }
+      expect(w.deposits().map(([path]) => path)).toEqual(Array(5).fill('/sealed/send'));
+      other._sealCapsCache.set(w.to, { ok: false, ts: Date.now() });
+      await other.retry();
+      expect(other.deposits()[0][1]).toEqual(w.deposits()[0][1]);
+      expect(w.stores.settings.get('retryQueue')).toEqual([]);
+      expect(w.stores.settings.has('deadLetterQueue')).toBe(false);
+    } finally { clock.mockRestore(); }
+  });
+
+  it('exhausts only the failing relay while its sibling waits, then retries only the failed home manually', async () => {
+    const w = await world();
+    const deadline = Date.now() + 60_000;
+    const failed = { url: ORIGIN, pin: '' }, limited = { url: OTHER, pin: '', notBefore: deadline };
+    await w._retryStore.enqueue({ to: w.to, sealPub: w.pub, payload: w.payload, attempts: 0, relays: [failed, limited] });
+    w.scheduleRetry();
+    w.state.sealed = 503;
+    for (let i = 0; i < 4; i++) await w.retry();
+    expect(w.deposits().map(([, , relay]) => relay)).toEqual(Array(3).fill(ORIGIN));
+    expect(w.stores.settings.get('retryQueue')).toMatchObject([{ notBefore: deadline, attempts: 0 }]);
+    w.state.sealed = 200;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(deadline);
+    try {
+      await w.retry(); await w.retry();
+      expect(w.deposits().map(([, , relay]) => relay)).toEqual([ORIGIN, ORIGIN, ORIGIN, OTHER]);
+      expect(w.stores.settings.get('deadLetterQueue')).toMatchObject([{ relays: [failed] }]);
+      await w._retryStore.requeueFailed(() => w.stores.settings.get('deadLetterQueue'),
+        rows => w.stores.settings.set('deadLetterQueue', rows));
+      w.scheduleRetry();
+      await w.retry();
+      expect(w.deposits().at(-1)[2]).toBe(ORIGIN);
+      expect(w.stores.settings.get('retryQueue')).toEqual([]);
+    } finally { clock.mockRestore(); }
   });
 
   it('persists a rate-limited legacy fallback without sending before Retry-After', async () => {

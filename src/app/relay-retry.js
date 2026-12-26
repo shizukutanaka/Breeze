@@ -90,12 +90,17 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
           discard = staged.discard;
         }
         const current = new Set(queue);
-        const removed = [...known].filter(item => !current.has(item) || item === changed);
+        const hold = changed?.notBefore > Date.now() && current.has(changed);
+        const removed = [...known].filter(item => !current.has(item) || (item === changed && !hold));
         const added = queue.filter(item => !known.has(item) || item === changed);
         if (!removed.length && !added.length && !discard) return true;
         if (!prepare) saved = await read();
         if (saved !== undefined && !Array.isArray(saved)) return false;
         const next = (saved || []).filter(item => !discard?.(item) && !removed.some(r => same(item, r)));
+        if (hold) {
+          const index = next.findIndex(item => same(item, changed));
+          if (index !== -1) next[index] = changed;
+        }
         for (const item of added) {
           // A failed in-flight attempt must not recreate a copy pruned by another tab.
           if (known.has(item) && !saved?.some(other => same(item, other))) {
@@ -124,6 +129,9 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
   }
 
   function enqueue(item, mutation, current = guard(recipient(item), undefined, item.to)) {
+    if (item.relays?.length && item.relays.every(entry => entry.notBefore)) {
+      item.notBefore = Math.min(...item.relays.map(entry => entry.notBefore));
+    }
     return serialize({ prepare: () => stage(item, mutation, current) });
   }
 
@@ -195,6 +203,32 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     }
   }
 
+  // A sleeping mailbox must not delay ready work in other mailboxes.
+  function selectReady(now) {
+    const seen = new Set();
+    let next = queue[0];
+    for (const item of queue) {
+      if (seen.has(item.to)) continue;
+      seen.add(item.to);
+      if (!(item.notBefore > now)) { next = item; break; }
+      if (item.notBefore < next.notBefore) next = item;
+    }
+    if (next !== queue[0]) queue.unshift(...queue.splice(queue.indexOf(next), 1));
+  }
+
+  // An exhausted home cannot spend a throttled sibling's retry budget.
+  // Keep the legacy shape when every outstanding copy has the same count.
+  function recordOwed(item, still) {
+    item.attempts = Math.min(...still.map(entry => entry.failures));
+    const pending = still.filter(entry => entry.failures < 3);
+    const earliest = pending.length && Math.min(...pending.map(entry => entry.notBefore || 0));
+    if (earliest || item.notBefore) item.notBefore = earliest;
+    // A 429 changes the retry state even when the attempt count is unchanged.
+    if (item.retryVersion || still.some(entry => entry.notBefore)) item.retryVersion = (item.retryVersion || 0) + 1;
+    for (const entry of still) if (entry.failures === item.attempts) delete entry.failures;
+    item.relays = still;
+  }
+
   async function attempt(item, deposit) {
     return exclusive(async () => {
       if (!active() || queue[0] !== item) return;
@@ -206,16 +240,19 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
           if (!Array.isArray(saved)) return;
           const latest = saved.find(other => same(item, other));
           if (!latest) done = true; // Another tab already finished this copy.
-          else if (latest.attempts > item.attempts) {
+          else if (latest.attempts > item.attempts || (latest.retryVersion || 0) > (item.retryVersion || 0)) {
             Object.assign(item, latest);
             refreshed = true; // Don't spend a second attempt in the same interval.
           }
         }
-        if (!done && !refreshed && active() && queue[0] === item) done = await deposit(item);
+        if (!done && !refreshed && active() && queue[0] === item) {
+          if (item.notBefore > Date.now()) refreshed = true;
+          else done = await deposit(item);
+        }
       } catch (e) { log(e, 'retry-deposit'); }
       if (!active() || queue[0] !== item) return;
-      queue.shift();
-      if (!done) queue.push(item);
+      if (done) queue.shift();
+      else if (!(item.notBefore > Date.now())) queue.push(queue.shift());
       advanceTurn(item);
       if (!refreshed) await save(item);
     });
@@ -291,6 +328,6 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     });
   }
 
-  return { restore, adoptPending, transfer, save, enqueue, attempt, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
+  return { restore, adoptPending, transfer, save, enqueue, attempt, selectReady, recordOwed, guard, cancelRecipient, cancelHistory, retryPolicy, retryGroupText, requeueFailed,
     clear() { queue.length = 0; known.clear(); generations.clear(); turns.clear(); } };
 }
