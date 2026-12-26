@@ -678,6 +678,41 @@ describe('reliable outbox', () => {
     expect(w.peer.dc.send).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps a failed retry clickable without broadcasting when its save aborts', async () => {
+    const notify = vi.fn();
+    const w = outboxWorld({ notify });
+    Object.assign(w.item, { attempts: 5, failed: true, nextAt: NOW + 1000 });
+    w.D.persist.mockResolvedValueOnce(false);
+    await w.delivery.retry(PEER, w.item);
+    expect(w.item).toMatchObject({ attempts: 5, failed: true, nextAt: NOW + 1000 });
+    expect(notify).not.toHaveBeenCalled();
+    expect(w.peer.dc.send).not.toHaveBeenCalled();
+    await w.delivery.retry(PEER, w.item);
+    expect(notify).toHaveBeenCalledOnce();
+    expect(w.peer.dc.send).toHaveBeenCalledOnce();
+  });
+
+  it('persists a manual retry even while a later send is awaiting a relay receipt', async () => {
+    let release, started;
+    const posting = new Promise(resolve => { started = resolve; });
+    const notify = vi.fn();
+    const w = outboxWorld({ peer: () => null, canRelay: () => true, notify, items: [
+      { ts: NOW, text: 'retry me', failed: true, attempts: 5, meta: { msgId: ME + ':' + NOW } },
+      { ts: NOW + 1, text: 'sending', attempts: 0, meta: { msgId: ME + ':' + (NOW + 1) } },
+    ] });
+    w.D.post.mockImplementationOnce(() => { started(); return new Promise(resolve => { release = resolve; }); });
+    notify.mockImplementation(() => expect(w.snapshots.at(-1)[0][1][0]).toMatchObject({ failed: false, attempts: 0 }));
+    const running = w.flush();
+    await posting;
+    const retry = w.delivery.retry(PEER, w.item);
+    await Promise.resolve();
+    expect(notify).toHaveBeenCalledOnce();
+    release(Response.json({ ok: true, ack: NOW }));
+    await Promise.all([running, retry]);
+    expect(w.D.post.mock.calls.map(([, , body]) => JSON.parse(body.envelope).ts)).toEqual([NOW + 1, NOW]);
+    expect(w.queue.get(PEER)).toEqual([]);
+  });
+
   it('manual retry resets capped attempts, clears failed status and keeps the original deadline/ciphertext', async () => {
     const w = outboxWorld({ items: [{ text: 'retry', ts: NOW, meta: { msgId: ME + ':' + NOW, disappearAt: NOW + 30000 }, failed: true, attempts: 5, env: { ts: NOW, payload: 'original', disappearAt: NOW + 30000 } }] });
     w.records.get(w.item.meta.msgId).failed = true;
@@ -773,13 +808,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=9'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=10'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js?expiry=9'");
+    expect(sw).toContain("'/src/app/outbox.js?expiry=10'");
   });
 });

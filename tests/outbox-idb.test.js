@@ -211,6 +211,32 @@ describe('outbox persistence across tabs', () => {
     expect(queue.get('bob')).toEqual([local]);
   });
 
+  it('adopts rearmed failures and the last addition in a burst without replacing local edits', async () => {
+    const failed = Array.from({ length: 50 }, (_, i) => ({ ...entry(i + 1, 'failed'), attempts: 5, failed: true }));
+    const backing = { outbox: { bob: failed } };
+    const tabs = await Promise.all(Array.from({ length: 4 }, () => open(backing)));
+    const edit = { ...failed[1], text: 'local edit' };
+    tabs[0].queue.get('bob')[1] = edit;
+    let reads = 0;
+    const read = async () => { reads++; return structuredClone(backing.outbox); };
+    const pending = [];
+    for (const item of failed) {
+      Object.assign(item, { failed: false, attempts: 0, nextAt: 0 });
+      for (const tab of tabs) pending.push(outbox.adoptPending(tab.db, tab.queue, read, () => true));
+    }
+    await Promise.all(pending);
+    expect(reads).toBeLessThanOrEqual(8);
+    for (const tab of tabs) {
+      const local = tab.queue.get('bob');
+      expect(local).toHaveLength(50);
+      expect(local.at(-1)).toEqual(failed.at(-1));
+      if (tab === tabs[0]) expect(local[1]).toBe(edit);
+      else expect(local).toEqual(failed);
+    }
+    await tabs[1]._persistOutbox();
+    expect(backing.outbox.bob).toEqual(failed);
+  });
+
   it('ignores an adoption read after account switch or vault lock', async () => {
     const { db, queue } = await open({});
     let active = true;
