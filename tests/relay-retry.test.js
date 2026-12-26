@@ -8,7 +8,7 @@ const copy = (to, changes = {}) => ({
 });
 
 function fixture(entries) {
-  const data = { pending: entries, failed: [] };
+  const data = { pending: entries, failed: [], onFull: vi.fn() };
   const read = vi.fn(async () => structuredClone(data.pending));
   const locks = new Map();
   function lock(name, run) {
@@ -20,7 +20,7 @@ function fixture(entries) {
     const queue = [];
     const retry = createRelayRetryStore({
       queue, active, notify, log: vi.fn(), lock: withLocks ? lock : (_, run) => run(),
-      read, message: async () => data.message,
+      read, message: async () => data.message, onFull: data.onFull,
       write: async rows => { data.pending = structuredClone(rows); return true; },
       readFailed: async () => structuredClone(data.failed),
       writeFailed: async rows => { data.failed = structuredClone(rows); return true; },
@@ -93,7 +93,8 @@ describe('mutation queue pressure', () => {
   });
 
   it('never evicts unrelated work or guesses which edit is stale on a failed read', async () => {
-    const full = [edit('bob', 'old'), ...Array.from({ length: 49 }, (_, i) => copy('member-' + i))];
+    const full = [edit('bob', 'old'), ...Array.from({ length: 49 }, (_, i) => copy('member-' + i)),
+      ...Array.from({ length: 50 }, (_, i) => remove('other-' + i))];
     const { data, tab } = fixture(full);
     const a = tab();
     data.message = null;
@@ -104,6 +105,61 @@ describe('mutation queue pressure', () => {
     expect(data.pending).toEqual([...full.slice(1), remove('bob')]);
     expect(await a.enqueue(remove('cara'), deletion, current)).toBe(false);
     expect(a.queue).toEqual(data.pending);
+  });
+
+  it('shares one reserved batch across four stale tabs without evicting normal traffic', async () => {
+    const normal = Array.from({ length: 50 }, (_, i) => copy('member-' + i));
+    const { data, tab } = fixture([]);
+    const tabs = Array.from({ length: 4 }, () => tab());
+    data.pending = normal;
+    expect(await tabs[0].enqueue(copy('extra'))).toBe(false);
+    const edits = normal.map(item => edit(item.to, 'new'));
+    data.message = { ...record, mine: true, editId: 'new' };
+    const results = await Promise.all(edits.map((item, i) => tabs[i % 4].enqueue(item, item.edit, current)));
+    expect(results.every(Boolean)).toBe(true);
+    expect(data.pending).toHaveLength(100);
+    expect(data.pending.slice(0, 50)).toEqual(normal);
+    expect(data.pending.slice(50)).toEqual(expect.arrayContaining(edits));
+    expect(await tabs[0].enqueue(edits[0], edits[0].edit, current)).toBe(true);
+    expect(await tabs[1].enqueue(remove('other'), deletion, current)).toBe(false);
+    expect(data.onFull).toHaveBeenCalledTimes(2);
+    data.message.deleted = true;
+    const device = { ...remove('linked'), recipientId: 'bob' };
+    expect(await tabs[2].enqueue(device, deletion, current)).toBe(true);
+    expect(tab().queue).toEqual([...normal, device]);
+  });
+
+  it('counts shared slots for manual recovery and leaves rejected dead letters intact', async () => {
+    const { data, tab } = fixture([]);
+    const a = tab(), b = tab(), store = vi.fn(async () => true);
+    data.pending = Array.from({ length: 49 }, (_, i) => copy('member-' + i));
+    const load = async () => [copy('bob'), copy('cara')];
+    expect(await a.requeueFailed(load, store)).toBe(1);
+    expect(store).toHaveBeenCalledWith([copy('cara')]);
+    await expect(b.requeueFailed(load, store)).rejects.toThrow();
+    expect(store).toHaveBeenCalledOnce();
+    expect(await b.enqueue(remove('bob'), deletion, current)).toBe(true);
+    expect(data.pending).toHaveLength(51);
+    await b.cancelRecipient('bob');
+    expect(await a.enqueue(copy('dan'))).toBe(true);
+    expect(data.pending).toHaveLength(50);
+  });
+
+  it('keeps an unsaved delete local after a read error and never publishes it while locked', async () => {
+    const full = Array.from({ length: 50 }, (_, i) => copy('member-' + i));
+    const { data, tab, read } = fixture(full);
+    let active = true;
+    const notify = vi.fn(), a = tab(true, () => active, notify);
+    read.mockResolvedValueOnce(null);
+    expect(await a.enqueue(remove('bob'), deletion, current)).toBe(false);
+    expect(a.queue).toHaveLength(51);
+    read.mockImplementationOnce(async () => { active = false; return full; });
+    expect(await a.enqueue(remove('cara'), deletion, current)).toBe(false);
+    expect(data.pending).toEqual(full);
+    expect(notify).not.toHaveBeenCalled();
+    active = true;
+    expect(await a.save()).toBe(true);
+    expect(data.pending).toEqual([...full, remove('bob')]);
   });
 
   it('rechecks cancellation after reading the revision and retains unrelated work', async () => {
