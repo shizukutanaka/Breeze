@@ -153,6 +153,7 @@ test('enable → cross-tab lock → reload → unlock → message; locked quick 
   const unlock = async page => { await page.locator('#vault-gate input').fill(PASS); await page.locator('#vault-gate button').click(); await expect(page.locator('#vault-gate')).toHaveCount(0); await expect(page.locator('#msg-main')).toBeVisible(); };
   await unlock(A);
   const tab = await aCtx.newPage(); await tab.goto('/'); await expect(tab.locator('#vault-gate')).toBeVisible(); await unlock(tab);
+  await A.locator('#msg-contacts .contact:not(.self-card)').click();
   await A.locator('#msg-input').fill('/vault lock'); await A.locator('#msg-input').press('Enter');
   await expect(A.locator('#vault-gate')).toBeVisible(); await expect(tab.locator('#vault-gate')).toBeVisible();
   await A.evaluate(id => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'quick-reply', contactId: id, text: 'DENIED VAULT REPLY' } })), bob.slice(0, 12));

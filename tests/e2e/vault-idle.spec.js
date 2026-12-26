@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createIdentity, submitSetup } from './helpers.mjs';
+import { createIdentity, openCommandChat, submitSetup } from './helpers.mjs';
 
 const PASS = 'a separate strong vault idle passphrase';
 const MIN = 60_000;
@@ -33,6 +33,7 @@ test('vault-only idle lock: shared activity, persisted setting, two accounts and
   await expect(A.locator('#msg-contacts .self-card')).toContainText('Idle second');
   await A.reload();
   await expect(A.locator('#msg-main')).toBeVisible();
+  await openCommandChat(A);
   await A.locator('#msg-input').fill('/vault enable');
   await A.locator('#msg-input').press('Enter');
   await A.locator('dialog[open] button[value="ok"]').click();
