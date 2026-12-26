@@ -1534,7 +1534,7 @@ window.__breezeContactCard = { createContactCardTools, parseContactCard, validat
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import * as outbox from './src/app/outbox.js?expiry=7'; window.__breezeOutbox = outbox;
-import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=5';
+import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=6';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
 window.__breezeScheduledSend = { createScheduledSend };
@@ -6944,7 +6944,7 @@ async function initMessenger(dbName) {
   const _readFailed = () => dbGet('settings', 'deadLetterQueue');
   const _writeFailed = items => dbPut('settings', items, 'deadLetterQueue', _ac.signal);
   const _retryStore = window.__breezeRelayRetry.createRelayRetryStore({
-    queue: _retryQueue, active: () => !_ac.signal.aborted && !_vault.isBlocked(), log: _dbg,
+    queue: _retryQueue, active: () => !_ac.signal.aborted && !_vault.isBlocked(), log: _dbg, onFull: () => showToast(t('toastSendFailed'), 'error'),
     notify: () => navigator.locks && broadcastToTabs('retry-pending', { dbName, account: myId }),
     read: () => dbGet('settings', 'retryQueue'), write: items => dbPut('settings', items, 'retryQueue', _ac.signal),
     readFailed: _readFailed, writeFailed: _writeFailed, contact: id => dbGet('contacts', id), message: id => dbGet('messages', id),

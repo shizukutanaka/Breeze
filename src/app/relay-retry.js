@@ -1,6 +1,9 @@
+// Keep one additional batch for edits and deletes, never ordinary traffic.
+const batchSize = 50;
+
 // A restored relay queue can be open in multiple tabs. Serialize attempts
 // separately from short storage edits so a slow relay never blocks new saves.
-export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log, contact, message, notify }) {
+export function createRelayRetryStore({ queue, read, write, readFailed, writeFailed, lock, active, log, contact, message, notify, onFull }) {
   let known = new Set();
   // Invalidate work already waiting on a direct ACK or a relay response.
   // Unblocking allows new sends, never the previous generation.
@@ -36,11 +39,24 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
     }
   }
 
+  function reconcile(saved) {
+    const removed = [...known].filter(item => !queue.includes(item));
+    // Retire other tabs' completed or superseded copies without touching
+    // unsaved additions or marking those remote removals as local changes.
+    removeLocal(item => {
+      if (!known.has(item) || saved.some(other => same(item, other))) return false;
+      known.delete(item);
+      return true;
+    });
+    restore(saved.filter(item => !removed.some(other => same(item, other))));
+  }
+
   // Under the store lock, use the committed revision, not the order of
   // network failures. A delete still needs delivery after history is cleared.
-  async function stageMutation({ item, mutation, current }) {
-    const { msgId, contactId } = mutation;
-    const stored = await message(msgId);
+  async function stage(item, mutation, current) {
+    const { msgId, contactId } = mutation || {};
+    const reserved = msgId && (item.edit || mutation.type === 'delete');
+    const stored = reserved ? await message(msgId) : undefined;
     if (!active() || !current()) return false;
     let discard;
     if (stored?.mine && stored.contactId === contactId) {
@@ -49,26 +65,35 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
         (stored.deleted || other.edit.editId !== stored.editId);
       removeLocal(discard);
     }
-    if (queue.length >= 50) return false;
+    if (queue.some(other => same(item, other))) return { discard };
+    if (queue.length >= (reserved ? 2 * batchSize : batchSize)) {
+      onFull?.();
+      return false;
+    }
     queue.push(item);
     return { discard };
   }
 
   // Commit only our changes; another tab may have added or finished work.
-  async function commit({ changed, discard, pending }) {
+  async function commit({ changed, discard, prepare }) {
     try {
       return await lock('store', async () => {
         if (!active()) return false;
-        if (pending) {
-          const staged = await stageMutation(pending);
-          if (!staged) return false;
+        let saved;
+        if (prepare) {
+          // Count the shared backlog, not a stale tab's local snapshot.
+          saved = await read();
+          if (!active()) return false;
+          if (saved === undefined || Array.isArray(saved)) reconcile(saved || []);
+          const staged = await prepare();
+          if (!staged || !active()) return false;
           discard = staged.discard;
         }
         const current = new Set(queue);
         const removed = [...known].filter(item => !current.has(item) || item === changed);
         const added = queue.filter(item => !known.has(item) || item === changed);
         if (!removed.length && !added.length && !discard) return true;
-        const saved = await read();
+        if (!prepare) saved = await read();
         if (saved !== undefined && !Array.isArray(saved)) return false;
         const next = (saved || []).filter(item => !discard?.(item) && !removed.some(r => same(item, r)));
         for (const item of added) {
@@ -89,19 +114,17 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
 
   // Even without Web Locks, writes from this tab must finish in order.
   let tail = Promise.resolve();
-  function save(changed, discard) {
-    tail = tail.then(() => commit({ changed, discard }));
+  function serialize(change) {
+    tail = tail.then(() => commit(change));
     return tail;
   }
 
-  function enqueue(item, mutation, current) {
-    if (!mutation?.msgId) {
-      if (queue.length >= 50) return false;
-      queue.push(item);
-      return save();
-    }
-    tail = tail.then(() => commit({ pending: { item, mutation, current } }));
-    return tail;
+  function save(changed, discard) {
+    return serialize({ changed, discard });
+  }
+
+  function enqueue(item, mutation, current = guard(recipient(item), undefined, item.to)) {
+    return serialize({ prepare: () => stage(item, mutation, current) });
   }
 
   // Serialize with local saves so a finishing write cannot forget which
@@ -116,15 +139,7 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
       if (!active()) return;
       const saved = await read();
       if (!active() || !Array.isArray(saved)) return;
-      const removed = [...known].filter(item => !queue.includes(item));
-      // Retire other tabs' completed or superseded copies without touching
-      // unsaved additions or marking those remote removals as local changes.
-      removeLocal(item => {
-        if (!known.has(item) || saved.some(other => same(item, other))) return false;
-        known.delete(item);
-        return true;
-      });
-      restore(saved.filter(item => !removed.some(other => same(item, other))));
+      reconcile(saved);
       if (queue.length) schedule();
     })).catch(e => { adoptionQueued = false; log(e, 'retry-tab'); });
     return tail;
@@ -139,10 +154,18 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
 
   // If persistence failed, the source still owns these entries. Don't send
   // an in-memory copy now and then replay the original on the next load.
-  async function transfer(items) {
-    restore(items, false);
-    if (await save()) return;
-    for (const item of items) {
+  async function transfer(items, manual = false) {
+    let batch = items;
+    const saved = await serialize({ prepare: () => {
+      if (manual) {
+        if (queue.length >= batchSize) return false;
+        batch = items.slice(0, batchSize - queue.length);
+      }
+      restore(batch, false);
+      return {};
+    } });
+    if (saved) return batch.length;
+    for (const item of batch) {
       const index = queue.indexOf(item);
       if (index !== -1 && !known.has(item)) queue.splice(index, 1);
     }
@@ -239,11 +262,9 @@ export function createRelayRetryStore({ queue, read, write, readFailed, writeFai
       const failed = await load();
       if (!active() || failed === null) throw new Error('dead-letter read failed');
       if (!failed?.length) return 0;
-      if (queue.length >= 50) throw new Error('retry queue full');
-      const batch = failed.slice(0, 50 - queue.length);
-      await transfer(batch.map(({ failedAt, ...item }) => ({ ...item, attempts: 0 })));
-      if (!active() || !await store(failed.slice(batch.length))) throw new Error('dead-letter update failed');
-      return batch.length;
+      const count = await transfer(failed.map(({ failedAt, ...item }) => ({ ...item, attempts: 0 })), true);
+      if (!active() || !await store(failed.slice(count))) throw new Error('dead-letter update failed');
+      return count;
     });
   }
 

@@ -1,13 +1,16 @@
 import { test, expect } from '@playwright/test';
 import { createIdentity, editMessage as edit, enableDirectConnections, enableVault, openAddContact, openChat, pendingSignals, readMessages, readOutbox, readSetting } from './helpers.mjs';
 
-async function addAndOpen(page, pub) {
+async function addAndOpen(page, pub, name) {
   await openAddContact(page);
   const dialog = page.locator('dialog[open] .add-form-contact');
-  await dialog.locator('.modal-input').fill(pub);
+  const invite = new URL('/', page.url());
+  invite.searchParams.set('add', pub);
+  if (name) invite.searchParams.set('name', name);
+  await dialog.locator('.modal-input').fill(name ? invite.href : pub);
   await dialog.locator('button.btn-g').click();
   await expect(dialog).toBeHidden();
-  await page.locator('#msg-contacts .contact:not(.self-card)').click();
+  await openChat(page, undefined, name);
 }
 
 async function send(page, text) {
@@ -259,6 +262,48 @@ for (const unblock of [false, true]) test(`blocking a contact cancels a pending 
     await expect(b.locator('#msg-messages')).toContainText('original');
     await expect(b.locator('#msg-messages')).not.toContainText('private');
   } finally { await ac.close(); await bc.close(); }
+});
+
+test('a full relay queue keeps another chat’s edit and delete across reload', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexts = await Promise.all([161, 162, 163].map(ip => browser.newContext({
+    serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip },
+  })));
+  try {
+    for (const ctx of contexts) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const [a, b, c] = await Promise.all(contexts.map(ctx => ctx.newPage()));
+    const [ap, bp, cp] = await Promise.all([createIdentity(a, 'Alice'), createIdentity(b, 'Bob'), createIdentity(c, 'Carol')]);
+    await addAndOpen(a, bp, 'Bob'); await addAndOpen(b, ap);
+    for (const body of ['old address', 'private note']) {
+      await send(a, body);
+      await expect(b.locator('#msg-messages')).toContainText(body, { timeout: 15_000 });
+    }
+    await addAndOpen(a, cp, 'Carol'); await addAndOpen(c, ap);
+    await send(a, 'busy conversation');
+    await expect(c.locator('#msg-messages')).toContainText('busy conversation', { timeout: 15_000 });
+    await contexts[0].setOffline(true);
+    const id = await a.locator('.msg.me', { hasText: 'busy conversation' }).getAttribute('data-msgid');
+    await a.evaluate(async id => {
+      for (let i = 0; i < 50; i++) await window.toggleReaction(id, String.fromCodePoint(0x1f600 + i));
+    }, id);
+    const pending = async () => (await pendingSignals(a)).map(item => item.to);
+    await expect.poll(async () => (await pending()).length).toBe(50);
+    await openChat(a, undefined, 'Bob');
+    await edit(a, 'old address', 'new address');
+    await remove(a, 'private note');
+    await expect.poll(async () => (await pending()).length).toBe(52);
+    await contexts[0].setOffline(false);
+    await a.reload();
+    await expect(a.locator('#msg-main')).toBeVisible();
+    await expect.poll(async () => (await pending()).length).toBe(52);
+    // Cancel only Carol's pending work. Bob's copies must still drain automatically.
+    await a.locator('#msg-contacts .contact', { hasText: 'Carol' }).click({ button: 'right' });
+    await a.locator('.ctx-menu .ctx-item', { hasText: /^Block$/ }).click();
+    await expect.poll(pending).toEqual([bp.slice(0, 12), bp.slice(0, 12)]);
+    await expect(b.locator('#msg-messages')).toContainText('new address', { timeout: 25_000 });
+    await expect(b.locator('#msg-messages')).toContainText('Message deleted', { timeout: 25_000 });
+    await expect.poll(pending).toEqual([]);
+  } finally { await Promise.all(contexts.map(ctx => ctx.close())); }
 });
 
 test('50 offline revisions do not crowd the final delete out of the relay queue', async ({ browser }) => {
