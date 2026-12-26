@@ -155,7 +155,8 @@ function buildWorld({ fetchT, settings = {}, origin = ORIGIN, api = API, stubs =
     `const _nameTools = null;
      let _retryTimer = null;
      const _retryQueue = [];
-     const _contactVerify = null, _retryStore = { guard: () => () => true, retryPolicy: async () => 'send' };
+     const _contactVerify = null, _retryStore = { guard: () => () => true, retryPolicy: async () => 'send',
+       enqueue(item) { _retryQueue.push(item); return _saveRetryQueue(); } };
      const _ac = new AbortController(), _vault = { isBlocked: () => false, enabled: () => false };
      const _isOffline = false;
      ${sliceBetween('const CAPS_X3DH_V5', 'const CAPS_GROUP_V5')}

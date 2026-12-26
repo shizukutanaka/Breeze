@@ -20,7 +20,7 @@ function fixture(entries) {
     const queue = [];
     const retry = createRelayRetryStore({
       queue, active, notify, log: vi.fn(), lock: withLocks ? lock : (_, run) => run(),
-      read,
+      read, message: async () => data.message,
       write: async rows => { data.pending = structuredClone(rows); return true; },
       readFailed: async () => structuredClone(data.failed),
       writeFailed: async rows => { data.failed = structuredClone(rows); return true; },
@@ -30,6 +30,98 @@ function fixture(entries) {
   }
   return { data, tab, read };
 }
+
+describe('mutation queue pressure', () => {
+  const revision = editId => ({ msgId: record.msgId, contactId: record.contactId, editId });
+  const edit = (to, id) => ({ ...copy(to, { isGroupSK: false, isSignal: true, payload: id }), edit: revision(id) });
+  const deletion = { msgId: record.msgId, contactId: record.contactId, type: 'delete' };
+  const remove = to => copy(to, { isGroupSK: false, isSignal: true, payload: 'delete' });
+  const current = () => true;
+
+  it('replaces 50 group mailbox copies under pressure, without pruning peers on the same revision', async () => {
+    const members = Array.from({ length: 50 }, (_, i) => 'member-' + i);
+    const { data, tab } = fixture(members.map(to => edit(to, 'old')));
+    const a = tab(), b = tab();
+    data.message = { ...record, mine: true, editId: 'new' };
+    const latest = members.map(to => edit(to, 'new'));
+    await Promise.all(latest.map(item => a.enqueue(item, item.edit, current)));
+    await b.adoptPending(vi.fn());
+    for (const rows of [data.pending, a.queue, b.queue]) expect(rows).toEqual(latest);
+    data.message.deleted = true;
+    const deletes = members.map(remove);
+    await Promise.all(deletes.map(item => b.enqueue(item, deletion, current)));
+    await a.adoptPending(vi.fn());
+    for (const rows of [data.pending, a.queue, b.queue]) expect(rows).toEqual(deletes);
+    expect(await a.enqueue(copy('unrelated'))).toBe(false);
+    expect(data.pending).toEqual(deletes);
+  });
+
+  it('prunes only the targeted message in its chat, including copies unseen by the sender', async () => {
+    const keep = [copy('bob'), remove('cara'),
+      { ...edit('other', 'old'), edit: { ...revision('old'), contactId: 'other' } },
+      { ...edit('peer', 'old'), edit: { ...revision('old'), msgId: 'alice:12' } }];
+    const { data, tab } = fixture([...keep]);
+    const a = tab();
+    data.pending.push(edit('bob', 'old'), edit('device', 'older'));
+    data.message = { ...record, mine: true, deleted: true };
+    await a.enqueue(remove('bob'), deletion, current);
+    expect(data.pending).toEqual([...keep, remove('bob')]);
+  });
+
+  it('does not let late initial failures or attempts put an edit back after deletion', async () => {
+    const old = edit('bob', 'old');
+    const { data, tab } = fixture([old]);
+    const a = tab(), b = tab();
+    await a.attempt(a.queue[0], async () => {
+      data.message = { ...record, mine: true, deleted: true };
+      await b.enqueue(remove('bob'), deletion, current);
+      return false;
+    });
+    expect(a.queue).toEqual([]);
+    expect(await a.enqueue(old, old.edit, current)).toBe(false);
+    expect(data.pending).toEqual([remove('bob')]);
+  });
+
+  it('leaves a newer edit intact when an older response arrives last', async () => {
+    const latest = edit('bob', 'new'), old = edit('bob', 'old');
+    const { data, tab } = fixture([latest]);
+    data.message = { ...record, mine: true, editId: 'new' };
+    const a = tab();
+    expect(await a.enqueue(old, old.edit, current)).toBe(false);
+    expect(data.pending).toEqual([latest]);
+    expect(a.queue).toEqual([latest]);
+  });
+
+  it('never evicts unrelated work or guesses which edit is stale on a failed read', async () => {
+    const full = [edit('bob', 'old'), ...Array.from({ length: 49 }, (_, i) => copy('member-' + i))];
+    const { data, tab } = fixture(full);
+    const a = tab();
+    data.message = null;
+    expect(await a.enqueue(remove('bob'), deletion, current)).toBe(false);
+    expect(a.queue).toEqual(full);
+    data.message = { ...record, mine: true, deleted: true };
+    expect(await a.enqueue(remove('bob'), deletion, current)).toBe(true);
+    expect(data.pending).toEqual([...full.slice(1), remove('bob')]);
+    expect(await a.enqueue(remove('cara'), deletion, current)).toBe(false);
+    expect(a.queue).toEqual(data.pending);
+  });
+
+  it('rechecks cancellation after reading the revision and retains unrelated work', async () => {
+    const old = edit('bob', 'old');
+    const { data, tab } = fixture([old, copy('cara')]);
+    const a = tab();
+    const started = Promise.withResolvers(), lookup = Promise.withResolvers();
+    Object.defineProperty(data, 'message', { get() { started.resolve(); return lookup.promise; } });
+    const pending = a.enqueue(remove('bob'), deletion, a.guard('bob'));
+    await started.promise;
+    const canceled = a.cancelRecipient('bob');
+    lookup.resolve({ ...record, mine: true, deleted: true });
+    expect(await pending).toBe(false);
+    await canceled;
+    expect(data.pending).toEqual([copy('cara')]);
+    expect(a.queue).toEqual(data.pending);
+  });
+});
 
 describe('live tab handoff', () => {
   it('reads once per tab for a burst of 50 group recipients and deposits each copy once', async () => {

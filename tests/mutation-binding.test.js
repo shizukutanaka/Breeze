@@ -106,8 +106,9 @@ describe('mutation dispatch', () => {
     const { D, send } = sender();
     D._mutationAck.expect.mockResolvedValue(false);
     await send(contact, { type: 'delete', msgId: data.msgId });
-    expect(D.relaySend.mock.calls[0][6]).toEqual({ type: 'delete' });
-    expect(D._fanOut.mock.calls[0][6]).toEqual({ type: 'delete' });
+    const deletion = { type: 'delete', msgId: data.msgId, contactId: contact.id };
+    expect(D.relaySend.mock.calls[0][6]).toEqual(deletion);
+    expect(D._fanOut.mock.calls[0][6]).toEqual(deletion);
   });
   it('never sends raw edits on verification or encryption failure', async () => {
     const { D, dc, send } = sender();
