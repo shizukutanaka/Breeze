@@ -1533,7 +1533,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?expiry=6'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?expiry=7'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=3';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
@@ -4098,17 +4098,19 @@ const _rateLimiter = {
 // v3.5 SPEC: Message outbox — persistent (IDB) retry queue for offline peers, auto-sent on reconnect.
 const _outbox = new Map(); // peerId → [{text, ts, attempts}]
 
-function queueOutbox(peerId, text, meta, env, afterDirect = false) {
+async function queueOutbox(peerId, text, meta, env, afterDirect = false) {
   if (!_outbox.has(peerId)) _outbox.set(peerId, []);
   const queue = _outbox.get(peerId);
   const ts = env?.ts || meta?.ts || Date.now();
   const existing = queue.find(item => meta?.msgId ? item.meta?.msgId === meta.msgId : item.ts === ts);
   if (existing) return existing;
-  if (queue.length >= 50) return null;
+  if (queue.length >= globalThis.__breezeOutbox.peerLimit) return null;
   const item = { text, meta, ts, attempts: 0, ...(env ? { env } : {}) };
+  if (env?.isFile) item.failed = true;
   if (afterDirect) item.afterDirect = true;
   queue.push(item);
-  _persistOutbox();
+  await _persistOutbox();
+  if (!_outbox.get(peerId)?.includes(item)) return null;
   _dbg(null, `Outbox: queued for ${peerId.slice(0, 8)} (${queue.length} pending)`);
   return item;
 }
@@ -4116,19 +4118,8 @@ function queueOutbox(peerId, text, meta, env, afterDirect = false) {
 // The per-account settings store holds the outbox; vault interception seals it.
 function _persistOutbox(d = _currentAccountDb) {
   try {
-    const obj = {};
-    for (const [k, v] of _outbox) {
-      if (v.length > 0) obj[k] = v.slice(-50);
-    }
-    if (!d || !d.objectStoreNames.contains('settings')) return Promise.resolve(false);
-    // Same-connection readwrite transactions commit these snapshots in request order.
-    const tx = d.transaction('settings', 'readwrite', { durability: 'relaxed' });
-    tx.objectStore('settings').put(obj, 'outbox');
-    return new Promise(r => {
-      tx.oncomplete = () => r(true);
-      tx.onerror = () => { _dbg(tx.error, 'outbox-persist'); r(false); };
-      tx.onabort = () => { _dbg(tx.error, 'outbox-persist'); r(false); };
-    });
+    if (!d || d !== _currentAccountDb || !d.objectStoreNames.contains('settings')) return Promise.resolve(false);
+    return globalThis.__breezeOutbox.persistOutbox(d, _outbox, _dbg);
   } catch(e) { _dbg(e, 'outbox-persist'); return Promise.resolve(false); }
 }
 async function _restoreOutbox(accountId) {
@@ -4152,10 +4143,11 @@ async function _restoreOutbox(accountId) {
         if (raw) { const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object') { obj = parsed; migrated = true; } }
       } catch(e) { _dbg(e, 'outbox-legacy'); }
     }
-    if (!obj) return;
+    if (!obj || d !== _currentAccountDb) return;
     for (const [k, v] of Object.entries(obj)) {
       if (Array.isArray(v) && v.length > 0) _outbox.set(k, v);
     }
+    if (!migrated) globalThis.__breezeOutbox.rememberOutbox(d, _outbox);
     if (migrated && !await _persistOutbox(d)) return;
     for (const k of legacyKeys) { try { localStorage.removeItem(k); } catch(e) { _dbg(e); } }
     if (_outbox.size > 0) _dbg(null, `Outbox: restored ${_outbox.size} peer queues`);
@@ -5322,6 +5314,10 @@ async function initMessenger(dbName) {
   if (_tabChannel) {
     _tabChannel.onmessage = (e) => {
       const { type, data } = e.data || {};
+      if (type === 'outbox-pending' && data?.dbName === dbName && data.account === myId) {
+        globalThis.__breezeOutbox.adoptPending(db, _outbox, dbGet, () => db === _currentAccountDb && !_ac.signal.aborted && !_vault.isBlocked())
+          .catch(e => _dbg(e, 'outbox-tab'));
+      }
       if (type === 'expiry-setting' && data?.contactId === activeContact?.id) dbGet('contacts', data.contactId).then(c => { if (c && activeContact?.id === c.id) { activeContact.disappearSeconds = c.disappearSeconds; _expiry?.update(activeContact); } }).catch(e => _dbg(e, 'expiry-tab'));
       if (type === 'settings-op' && data?.dbName === dbName) { const modeWas = _settings.powerMode, dutyWas = JSON.stringify(_settings.dutyGroups || []); loadSettings().then(() => { if (JSON.stringify(_settings.dutyGroups || []) !== dutyWas && _settings.powerMode === modeWas) _dutyRuntime?.requestRun?.(); }).catch(e => _dbg(e, 'settings-tab')); }
       if (_isLeaderTab) return; // Leader handles its own messages
@@ -8580,6 +8576,7 @@ async function initMessenger(dbName) {
         stale: pub => { showToast(t('toastOutboxExpired', 1), 'error'); auditLog('msg', `Outbox: message to ${pub.slice(0, 8)} expired undelivered (>7 days)`); },
       });
     }
+    if (added || retryItem) broadcastToTabs('outbox-pending', { dbName, account: myId });
     return retryItem ? _outboxDelivery.retry(peerId, retryItem) : _outboxDelivery.flush(peerId, added);
   }
   _intervals.push(setInterval(() => { for (const pub of _outbox.keys()) flushOutbox(pub).catch(e => _dbg(e, 'outbox-retry')); }, 5 * MS.SEC));
@@ -10333,8 +10330,8 @@ async function initMessenger(dbName) {
     permit: async c => { const current = await dbGet('contacts', c.id); return !!current && !current.blocked && current.pubB64 === c.pubB64 && await _contactVerify.permit(current); }, compress: _compressImage, prepare: (...a) => _expiry.prepare(...a), encrypt: encryptFor, relay: relaySend, fanOut: _fanOut, base64: bufToB64,
     relayMax: 44 * 1024, wait: waitForBuffer,
     failed: async (c, wire, meta, payload) => {
-      const item = queueOutbox(c.pubB64, wire, meta, { v: CONFIG.PROTOCOL_VERSION, type: 'msg', sender: payload.fromPub, name: payload.fromName, payload: payload.payload, ts: payload.ts, isFile: true, disappearAt: payload.disappearAt });
-      if (item) { item.failed = true; await _persistOutbox(); }
+      await queueOutbox(c.pubB64, wire, meta, { v: CONFIG.PROTOCOL_VERSION, type: 'msg', sender: payload.fromPub, name: payload.fromName, payload: payload.payload, ts: payload.ts, isFile: true, disappearAt: payload.disappearAt });
+      if (_ac.signal.aborted || _vault.isBlocked()) return;
       await updateMsgStatus(payload.ts, 'failed', c.id, meta.msgId);
     },
     expect: (pub, ts) => _directAck?.expect(pub, ts) || Promise.resolve(false), toast: showToast, t, dbg: _dbg,
@@ -10543,7 +10540,8 @@ async function initMessenger(dbName) {
       // an independent ciphertext retry that survives a later edit or deletion.
       if (!directAcked) {
         if (canceled() || _expiryModule.expired(meta, correctedNow())) return;
-        const queued = queueOutbox(contact.pubB64, wireText, { ...meta, ts }, envelope, !!attempted);
+        const queued = await queueOutbox(contact.pubB64, wireText, { ...meta, ts }, envelope, !!attempted);
+        if (canceled() || _ac.signal.aborted || _vault.isBlocked()) return;
         if (!queued) { await updateMsgStatus(ts, 'failed', contact.id, msgId); showToast(t('toastSendFail'), 'error'); return; }
         // Peer relay: try relaying via connected peers
         if (!attempted) for (const [pubB64, p] of Object.entries(peers)) {
@@ -13995,8 +13993,8 @@ async function initMessenger(dbName) {
                 finally { _updateOutboxBadge(); }
               } else await _sendGroupText(stored); // Cached pre-coordination module.
             } else {
-              const item = stored.fileData ? _outbox.get(retryContact.pubB64)?.find(entry => entry.meta?.msgId === stored.msgId) : queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
-              if (!item) return;
+              const item = stored.fileData ? _outbox.get(retryContact.pubB64)?.find(entry => entry.meta?.msgId === stored.msgId) : await queueOutbox(retryContact.pubB64, _expiryModule.encodeExpiry(stored.text, stored, 'text'), stored);
+              if (!item || _ac.signal.aborted || _vault.isBlocked()) return;
               await flushOutbox(retryContact.pubB64, { retryItem: item });
             }
           } catch(err) { _dbg(err, 'retry-msg'); }

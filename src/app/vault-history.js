@@ -1,5 +1,5 @@
 import { expired, withoutQuoteText } from './disappearing.js?quotes=1';
-import { pruneExpired } from './outbox.js?expiry=6';
+import { pruneExpired } from './outbox.js?expiry=7';
 
 const MARKER = 'vault:manifest';
 const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });

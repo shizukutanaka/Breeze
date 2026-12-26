@@ -1,5 +1,118 @@
 import { decodeExpiry, encodeExpiry, expired, wireReply } from './disappearing.js?quotes=1';
 
+// Track only the entries this connection has observed. The queue owns the
+// references: clearing it must release the previous values (including text).
+const views = new WeakMap();
+const writes = new WeakMap();
+export const peerLimit = 50;
+// The account is scoped by db; legacy items acquire their msgId on first flush.
+const keyOf = (peer, item) => peer + ':' + item.ts;
+
+function snapshot(queue) {
+  const entries = new Map();
+  for (const [peer, items] of queue) {
+    for (const item of items) entries.set(keyOf(peer, item), { peer, item, value: structuredClone(item) });
+  }
+  return entries;
+}
+
+function remember(db, entries) {
+  // A second save may already be queued with references retired by this one.
+  const values = views.get(db)?.values ?? new WeakMap();
+  for (const { item, value } of entries.values()) values.set(item, value);
+  views.set(db, { keys: new Set(entries.keys()), values });
+}
+
+export function rememberOutbox(db, queue) {
+  remember(db, snapshot(queue));
+}
+
+// A sender can close before the relay recovers. Take over unseen entries
+// without replacing in-flight objects or undoing local edits and removals.
+export async function adoptPending(db, queue, read, active) {
+  while (active()) {
+    const start = writes.get(db);
+    const saved = await read('settings', 'outbox');
+    if (!active() || !saved) return;
+    // A save queued after our read does not yet know about these entries.
+    if (start !== writes.get(db)) continue;
+    const view = views.get(db) ?? { keys: new Set(), values: new WeakMap() };
+    for (const [peer, items] of Object.entries(saved)) {
+      const local = queue.get(peer) ?? [];
+      for (const item of items) {
+        const key = keyOf(peer, item);
+        if (view.keys.has(key) || local.some(other => other.ts === item.ts)) continue;
+        view.keys.add(key);
+        view.values.set(item, structuredClone(item));
+        local.push(item);
+      }
+      if (local.length) queue.set(peer, local.sort((a, b) => a.ts - b.ts));
+    }
+    views.set(db, view);
+    return;
+  }
+}
+
+function mergeOutbox(saved, previous, entries) {
+  const refresh = [];
+  const pending = new Map(entries);
+  for (const [peer, items] of Object.entries(saved)) {
+    saved[peer] = items.flatMap(stored => {
+      const key = keyOf(peer, stored), local = pending.get(key);
+      pending.delete(key);
+      if (!local) return previous?.keys.has(key) ? [] : [stored];
+      const before = previous?.values.get(local.item);
+      // Another tab advanced this retry or replaced the envelope. Invalidate
+      // our old object so an in-flight flush fails its membership check.
+      if (!previous?.keys.has(key) || (before && JSON.stringify(before) !== JSON.stringify(stored))) {
+        const replacement = structuredClone(stored);
+        refresh.push({ ...local, replacement });
+        entries.set(key, { peer, item: replacement, value: stored });
+        return [stored];
+      }
+      return [local.value];
+    });
+    if (!saved[peer].length) delete saved[peer];
+  }
+  for (const [key, local] of pending) {
+    // A missing known item is complete or canceled. For a new item, enforce
+    // the shared limit here too: another tab may have taken the last slot.
+    if (previous?.keys.has(key) || previous?.values.has(local.item) || saved[local.peer]?.length >= peerLimit) {
+      refresh.push(local);
+      entries.delete(key);
+    } else (saved[local.peer] ??= []).push(local.value);
+  }
+  return refresh;
+}
+
+export function persistOutbox(db, queue, log) {
+  const entries = snapshot(queue);
+  writes.set(db, Symbol());
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('settings', 'readwrite', { durability: 'relaxed' });
+    const store = tx.objectStore('settings');
+    const req = store.get('outbox');
+    let refresh;
+    req.onsuccess = () => {
+      const saved = req.result ?? {};
+      refresh = mergeOutbox(saved, views.get(db), entries);
+      store.put(saved, 'outbox');
+    };
+    tx.oncomplete = () => {
+      remember(db, entries);
+      for (const { peer, item, replacement } of refresh) {
+        if (!replacement) views.get(db).values.set(item, null);
+        const items = queue.get(peer), index = items?.indexOf(item) ?? -1;
+        if (index < 0) continue;
+        if (replacement) items[index] = replacement;
+        else items.splice(index, 1);
+      }
+      resolve(true);
+    };
+    tx.onabort = () => reject(tx.error);
+  }).catch(e => { log(e, 'outbox-persist'); return false; });
+}
+
 // Older relays can report a duplicate before storage completes.
 export async function hasDepositAck(response) {
   if (!response?.ok) return false;
