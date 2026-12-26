@@ -7,6 +7,25 @@ const writes = new WeakMap();
 export const peerLimit = 50;
 // The account is scoped by db; legacy items acquire their msgId on first flush.
 const keyOf = (peer, item) => peer + ':' + item.ts;
+const throttled = Symbol('relay throttled');
+
+// Relay deadlines use the local clock, not the message timestamp correction.
+function cooldowns(items, now) {
+  const waits = new Map();
+  for (const item of items) {
+    if (!Array.isArray(item.relayWait)) continue;
+    for (const wait of item.relayWait) {
+      if (wait?.url && Number.isFinite(wait.notBefore) && wait.notBefore > now && wait.notBefore > (waits.get(wait.url) || 0)) {
+        waits.set(wait.url, wait.notBefore);
+      }
+    }
+  }
+  return waits;
+}
+
+function rememberWait(item, waits) {
+  item.relayWait = Array.from(waits, ([url, notBefore]) => ({ url, notBefore }));
+}
 
 function snapshot(queue) {
   const entries = new Map();
@@ -81,6 +100,18 @@ function mergeOutbox(saved, previous, entries) {
       refresh.push(local);
       entries.delete(key);
     } else (saved[local.peer] ??= []).push(local.value);
+  }
+  // A second tab can enqueue before OR after the first tab receives a 429.
+  // Share deadlines in the same transaction, even if a broadcast was missed.
+  const now = Date.now();
+  for (const [peer, items] of Object.entries(saved)) {
+    const waits = cooldowns(items, now);
+    if (!waits.size) continue;
+    for (const item of items) {
+      rememberWait(item, waits);
+      const local = entries.get(keyOf(peer, item));
+      if (local) local.item.relayWait = item.relayWait;
+    }
   }
   return refresh;
 }
@@ -242,6 +273,7 @@ export function createReliableOutbox(D) {
     const pending = D.queue.get(peer);
     if (stopped || !pending) return;
     if (!await prunePending([pending], D.now(), D.persist)) return;
+    let waiting = false;
     for (const item of [...(D.queue.get(peer) || [])]) {
       if (!alive(peer, item)) return;
       try {
@@ -250,11 +282,13 @@ export function createReliableOutbox(D) {
           return;
         }
         if (item.failed || item.nextAt > D.now()) continue;
+        if (waiting && !item.handoff && !item.resetStatus && D.now() - item.ts <= D.maxAge) continue;
         if (!await D.permit(peer) || !alive(peer, item)) return;
         if (D.current && !await D.current(peer, item)) continue;
         if (!alive(peer, item)) return;
-        const initial = !item.resetStatus && !item.attempts;
-        if (item.resetStatus) { await D.status(peer, item, 'sent'); delete item.resetStatus; }
+        const manual = item.resetStatus;
+        const initial = !manual && !item.attempts && !item.wire;
+        if (manual) { await D.status(peer, item, 'sent'); delete item.resetStatus; }
         if (!alive(peer, item)) return;
         if (!item.handoff && (item.attempts >= cap || D.now() - item.ts > D.maxAge)) {
           await D.status(peer, item, 'failed');
@@ -265,6 +299,12 @@ export function createReliableOutbox(D) {
           continue;
         }
         if (!item.handoff) {
+          if (D.deferred && await D.deferred(peer)) {
+            waiting = true;
+            if (manual && alive(peer, item)) await D.persist();
+            continue;
+          }
+          if (!alive(peer, item)) return;
           item.attempts = (item.attempts || 0) + 1;
           item.nextAt = D.now() + backoff(item.attempts);
           if (!await D.persist() || !alive(peer, item)) continue;
@@ -272,7 +312,11 @@ export function createReliableOutbox(D) {
           if (!alive(peer, item)) return;
           if (!item.env) throw new Error('Outbox encryption failed');
           if (!await D.persist() || !alive(peer, item)) continue;
-          if (!expired(item)) item.handoff = await D.handoff(peer, item, () => alive(peer, item) && !expired(item), initial);
+          if (!expired(item)) {
+            const result = await D.handoff(peer, item, () => alive(peer, item) && !expired(item), initial);
+            if (result === throttled) item.attempts--;
+            else item.handoff = result;
+          }
           if (!alive(peer, item)) return;
         }
         if (item.handoff) {
@@ -305,7 +349,9 @@ export function createReliableOutbox(D) {
     if (running) return added ? running.then(() => {
       if (alive(peer, added) && !added.attempts) return flush(peer, added);
     }) : running;
-    const flight = Promise.resolve().then(() => run(peer)).catch(D.log).finally(() => flights.delete(peer));
+    const start = () => run(peer);
+    const flight = Promise.resolve().then(() => D.lock && D.queue.get(peer)?.length ? D.lock(peer, start) : start())
+      .catch(D.log).finally(() => flights.delete(peer));
     flights.set(peer, flight);
     return flight;
   }
@@ -326,6 +372,8 @@ export function createAppOutbox(D) {
   const active = valid => !stopped && valid();
   const identity = D.identity();
   const db = D.db;
+  const wallNow = D.wallNow || Date.now;
+  const waitsFor = peer => cooldowns(D.queue.get(peer) || [], wallNow());
   // A tab may miss a broadcast or reload between the message and queue commits.
   async function current(peer, item) {
     const msgId = item.meta?.msgId || identity.id + ':' + item.ts;
@@ -363,6 +411,17 @@ export function createAppOutbox(D) {
     }
   }
   const delivery = createReliableOutbox({ ...D, status, current,
+    async deferred(peer) {
+      const waits = waitsFor(peer);
+      if (!waits.size) return false;
+      const p = D.peer(peer);
+      if (p?.connected && p.dc?.readyState === 'open' && D.ack()) return false;
+      if (!D.canRelay()) return true;
+      const id = peer.slice(0, 12), contact = await db.get('contacts', id);
+      if (stopped) return true;
+      const { homes } = await D.homes(contact, id);
+      return (homes.length ? homes : D.fallback()).every(entry => waits.has(entry.url));
+    },
     async prepare(peer, item) {
       const body = item.meta?.authenticated ? decodeExpiry(item.text, item.meta, D.now())?.body : item.text;
       if (!body) return null;
@@ -398,6 +457,25 @@ export function createAppOutbox(D) {
       if (!active(valid) || !await D.persist() || !active(valid)) return false;
       const { homes, fan = 1 } = await D.homes(contact, payload.to);
       const canSend = () => active(valid) && D.canRelay();
+      const waits = waitsFor(peer);
+      const note = (entry, result) => {
+        if (!active(valid)) return;
+        D.noteQuota(result);
+        if (!result.notBefore) return;
+        waits.set(entry.url, result.notBefore);
+        // Retain the deadline if this item is deleted or succeeds via a different home.
+        for (const pending of D.queue.get(peer)) rememberWait(pending, waits);
+      };
+      const unconfirmed = targets => {
+        if (!targets.some(entry => waits.has(entry.url))) return false;
+        // Don't hammer a broken alternate on every tick while another home is limited.
+        if (targets.every(entry => waits.has(entry.url))) item.nextAt = 0;
+        else {
+          const next = Math.min(...waits.values()) - wallNow();
+          item.nextAt = Math.max(item.nextAt, D.now() + Math.min(next, 8 * D.retryMs));
+        }
+        return throttled;
+      };
       if (item.afterDirect) {
         // Preserve the negotiated relay fan-out and fail over only if none acknowledged.
         const targets = homes.length ? homes : D.fallback();
@@ -406,12 +484,16 @@ export function createAppOutbox(D) {
         for (const [i, entry] of targets.entries()) {
           if (i >= fan && deposited) break;
           if (!canSend() || !await current(peer, item) || !canSend()) return false;
+          if (waits.has(entry.url)) {
+            if (i < fan) owed.push({ ...entry, notBefore: waits.get(entry.url) });
+            continue;
+          }
           const result = await D.deposit(entry, payload.to, item.wire, payload, canSend);
-          D.noteQuota(result);
+          note(entry, result);
           if (result.ack) {
             deposited = true;
             if (i >= fan) owed.length = 0;
-          } else if (!result.withheld && i < fan) owed.push(entry);
+          } else if (!result.withheld && i < fan) owed.push(result.notBefore ? { ...entry, notBefore: result.notBefore } : entry);
         }
         // Only a partial success owes a redundant copy. Total failure stays
         // in the editable outbox; a successful failover replaces a failed home.
@@ -419,9 +501,10 @@ export function createAppOutbox(D) {
           const edit = { msgId: item.meta.msgId, editId: item.meta.editId };
           await D.queueCopy(payload.to, payload, peer, { wire: JSON.stringify(item.wire), relays: owed, edit });
         }
-        return deposited && 'deposited';
+        return deposited ? 'deposited' : unconfirmed(targets);
       }
       for (const entry of homes) {
+        if (waits.has(entry.url)) continue;
         if (!active(valid) || !D.canRelay()) return false;
         if (!D.origin(entry) && await D.verdict(entry) === 'mismatch') continue;
         if (!active(valid) || !await current(peer, item) || !active(valid)) return false;
@@ -429,10 +512,10 @@ export function createAppOutbox(D) {
           const r = await D.post(entry, '/sealed/send', { to: payload.to, envelope: JSON.stringify(item.wire) }, canSend);
           if (!active(valid)) return false;
           if (await hasDepositAck(r)) return 'deposited';
-          if (r?.status === 429) D.quota(await r.json().catch(() => ({})));
+          if (r?.status === 429) note(entry, await D.throttle(r));
         } catch(e) { D.log(e); }
       }
-      return false;
+      return unconfirmed(homes);
     },
   });
   return { ...delivery, status, stop() { stopped = true; delivery.stop(); } };

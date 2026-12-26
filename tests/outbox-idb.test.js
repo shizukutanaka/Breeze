@@ -251,6 +251,30 @@ describe('outbox persistence across tabs', () => {
     expect(backing.outbox).toEqual({ bob: [second], cara: [other] });
   });
 
+  it('inherits only live deadlines from the same peer even if the tab missed the broadcast', async () => {
+    const backing = {};
+    const tab = await open(backing);
+    const wait = { url: 'https://relay.test', notBefore: Date.now() + 60000 };
+    backing.outbox = { bob: [{ ...entry(1, 'other tab'), relayWait: [wait, { url: 'old', notBefore: 1 }] }] };
+    const next = await tab.queueOutbox('bob', 'pending', { ts: 2 });
+    const unrelated = await tab.queueOutbox('cara', 'ready', { ts: 3 });
+    expect(next.relayWait).toEqual([wait]);
+    expect(unrelated.relayWait).toBeUndefined();
+    expect(backing.outbox.bob[1].relayWait).toEqual([wait]);
+  });
+
+  it('shares a late 429 with already queued sends in tabs unknown to the sender', async () => {
+    const backing = {};
+    const tabs = await Promise.all(Array.from({ length: 4 }, () => open(backing)));
+    const items = await Promise.all(tabs.map((tab, i) => tab.queueOutbox('bob', 'pending', { ts: i + 1 })));
+    const wait = { url: 'https://relay.test', notBefore: Date.now() + 60000 };
+    items[0].relayWait = [wait];
+    await tabs[0]._persistOutbox();
+    expect(backing.outbox.bob.map(item => item.relayWait)).toEqual(Array(4).fill([wait]));
+    await Promise.all(tabs.slice(1).map(tab => tab._persistOutbox()));
+    for (const tab of tabs) expect(tab.queue.get('bob')[0].relayWait).toEqual([wait]);
+  });
+
   it('reserves the last slot once when both tabs see room', async () => {
     const earlier = Array.from({ length: 49 }, (_, i) => entry(i + 1, 'pending'));
     const backing = { outbox: { bob: [...earlier] } };
