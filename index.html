@@ -1533,7 +1533,7 @@ import { createContactCardTools, parseContactCard, validateContactCard, contactC
 window.__breezeContactCard = { createContactCardTools, parseContactCard, validateContactCard, contactCardHtml, CAPS_CONTACT_CARD };
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
-import * as outbox from './src/app/outbox.js?expiry=10'; window.__breezeOutbox = outbox;
+import * as outbox from './src/app/outbox.js?expiry=11'; window.__breezeOutbox = outbox;
 import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=8';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
@@ -5380,12 +5380,17 @@ async function initMessenger(dbName) {
     const rec = await new Promise((r, reject) => { const fail = e => { if (store === 'identity' && (String(key).startsWith('verify:') || typeof _vault !== 'undefined' && _vault.enabled())) reject(e); else r(null); }; try { const tx = db.transaction(store); const req = tx.objectStore(store).get(key); req.onsuccess = () => r(req.result); req.onerror = () => fail(req.error); } catch(e) { _dbg(e, 'db-get'); fail(e); } });
     return store === 'messages' && rec ? _msgOpenRecord(rec) : store === 'contacts' && rec?.lastDisappearAt <= Date.now() ? { ...rec, lastMsg: '', lastMsgSender: '' } : rec;
   }
-  async function dbPut(store, val, key, signal) {
+  async function dbPut(store, val, key, signal, insertOnly = false) {
     if (signal?.aborted) return false;
     if (store === 'settings' && key === 'device-alerts:v1') return new Promise((resolve, reject) => { try { const tx = db.transaction(store, 'readwrite'); tx.oncomplete = () => resolve(true); tx.onabort = tx.onerror = () => reject(tx.error || new Error('activity persistence failed')); tx.objectStore(store).put(val, key); } catch(e) { reject(e); } });
     if (store === 'contacts' && typeof _contactVerify !== 'undefined') await _contactVerify?.observe(val);
     if (store === 'messages') { if (globalThis.__breezeDisappearing?.expired(val)) return false; val = await _msgSealRecord(val); }
     if (signal?.aborted) return false;
+    if (insertOnly && store === 'messages') {
+      const result = await globalThis.__breezeOutbox.insertMessage(db, val, signal, cleanupOldMessages, _dbg);
+      if (result === true) _notifyBackupDirty(store, key);
+      return result;
+    }
     if (typeof _vault !== 'undefined' && _vault.enabled()) { const saved = await _vault.put(db, store, val, key, signal); if (saved) _notifyBackupDirty(store, key); return saved; }
     if (store === 'identity' && String(key).startsWith('verify:')) return new Promise((resolve, reject) => { try { const tx = db.transaction(store, 'readwrite'); tx.oncomplete = () => { _notifyBackupDirty(store, key); resolve(true); }; tx.onabort = tx.onerror = () => reject(tx.error || new Error('verification persistence failed')); tx.objectStore(store).put(val, key); } catch(e) { reject(e); } });
     if (store === 'identity' && _keywrapSlots.includes(key)) {
@@ -10415,12 +10420,8 @@ async function initMessenger(dbName) {
     const permitted = await _contactVerify.permit(contact);
     if (canceled() || _ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
     if (!permitted) { restoreDraft(); showToast(t('cvBlocked'), 'error'); return; }
-    // Monotonic send timestamp keeps the wire timestamp and msgId unique.
-    let ts = startedTs;
-    if (ts <= _lastSendTs) ts = _lastSendTs + 1;
-    _lastSendTs = ts;
-    const msgId = myId + ':' + ts;
-
+    let ts = _lastSendTs = Math.max(startedTs, _lastSendTs + 1);
+    let msgId = myId + ':' + ts;
     const meta = { msgId };
     if (reply && !_ac.signal.aborted && reply.contactId === contact.id && reply.contactPub === contact.pubB64 && reply.accountPub === myPubB64 && !(reply.disappearAt <= correctedNow())) {
       meta.replyTo = { msgId: reply.msgId, disappearAt: reply.disappearAt };
@@ -10429,8 +10430,6 @@ async function initMessenger(dbName) {
     const prepared = await _expiry.prepare(contact, text, ts);
     if (canceled() || _ac.signal.aborted || _vault.isBlocked() || (!quick && !_pendingDraft)) return;
     Object.assign(meta, prepared.meta);
-    const wireText = prepared.wire;
-    // No-reply-needed is a one-shot flag: this message raises no unread count.
     if (nrn) meta.nrn = true;
     if (contact.isGroup) {
       // D25 (Phase 2): a linked SECONDARY sends with its OWN per-device sender key and names its
@@ -10440,16 +10439,24 @@ async function initMessenger(dbName) {
     }
 
     meta._animate = true;
-    const msgRecord = { msgId, contactId: contact.id, text, mine: true, ts, ...meta };
+    const outgoing = { contactId: contact.id, text, mine: true, ...meta };
     const target = await dbGet('contacts', contact.id);
     if (target === null && !canceled()) throw new Error('contact read failed');
     if (canceled() || !target || target.blocked || target.kicked || target.pubB64 !== contact.pubB64) return;
-    if (contact.isGroup) { msgRecord.failed = true; msgRecord.groupPending = (contact.members || []).filter(m => m.id !== myId).map(m => m.id); }
-    // Retry once after dbPut finishes quota cleanup.
-    saved = await dbPut('messages', msgRecord, undefined, quick?.signal);
-    if (!saved && !canceled() && !_ac.signal.aborted && !_vault.isBlocked()) saved = await dbPut('messages', msgRecord, undefined, quick?.signal);
+    if (contact.isGroup) { outgoing.failed = true; outgoing.groupPending = (contact.members || []).filter(m => m.id !== myId).map(m => m.id); }
+    const msgRecord = await window.__breezeOutbox.saveText(outgoing, {
+      insert: m => dbPut('messages', m, undefined, quick?.signal, true), sender: myId, nextTs: () => ++_lastSendTs,
+      active: () => !canceled() && !_ac.signal.aborted && !_vault.isBlocked() && (quick || _pendingDraft),
+    });
+    saved = !!msgRecord;
     if (canceled() || _ac.signal.aborted || _vault.isBlocked()) return;
     if (!saved) throw new Error('message persistence failed');
+    let wireText = prepared.wire;
+    if (msgRecord !== outgoing) {
+      ({ ts, msgId } = msgRecord);
+      Object.assign(meta, { ts, msgId, disappearAt: msgRecord.disappearAt });
+      wireText = _expiryModule.encodeExpiry(text, meta, 'text');
+    }
     if (!quick && reply) {
       if (reply === (_replyTo || window._breezeReplyTo)) _clearReply();
       if (_replyDrafts[contact.id]?.msgId === reply.msgId) delete _replyDrafts[contact.id];
@@ -10484,20 +10491,14 @@ async function initMessenger(dbName) {
         postAPIRaw('/abuse/record', { frankId: _frank.frankId, commitment: _frank.commitment })
           .catch(e => _dbg(e, 'frank-record'));
       }
-      // Persist the frankId on the local copy of this message (msgRecord was stored
-      // BEFORE encryptFor ran, so it carries no frankId yet). /wipe hands these ids to
-      // /account/delete so the relay-side frank/report records — keyed by frankId
-      // alone, with no user link by design — are erased with the account.
+      // Keep the frankId for account erasure; the initial save precedes encryption.
       if (_frank.frankId) {
         try { await dbPut('messages', { ...msgRecord, frankId: _frank.frankId }); } catch(e) { _dbg(e, 'frank-persist'); }
       }
       const peer = peers[contact.pubB64];
       const envelope = { v: CONFIG.PROTOCOL_VERSION, type: 'msg', payload: encrypted, ts, sender: myPubB64, name: myName };
       if (meta.nrn) envelope.nrn = true; // rides inside the sealed-v2 meta block — invisible to the relay
-      // Multi-device: a SECONDARY device names its account root so the recipient can attribute
-      // this message to the root's conversation instead of auto-adding a stranger contact.
-      // The claim alone proves nothing — the recipient verifies it against the ROOT-SIGNED
-      // device registry (see handleIncoming). Primary sends carry nothing (root IS the contact).
+      // Secondary devices name the account root; handleIncoming verifies the signed registry.
       const _sendAcct = await dbGet('identity', 'account').catch(() => null);
       if (_sendAcct?.root && _sendAcct.root !== myPubB64) envelope.acctRoot = _sendAcct.root;
       // v3.3: Ed25519 message signing (authenticity)
@@ -10508,13 +10509,11 @@ async function initMessenger(dbName) {
       if (meta.replyTo) envelope.replyTo = _expiryModule.wireReply(meta.replyTo, correctedNow(), t);
       if (meta.disappearAt) envelope.disappearAt = meta.disappearAt;
 
-      // v3.5 SPEC: Client-side rate limiting
       if (!_rateLimiter.consume()) {
         showToast(t('toastRateLimit'), 'info');
         return;
       }
 
-      // v3.5 SPEC: Timing obfuscation (metadata protection)
       await timingDelay();
 
       // P2P direct (preferred)

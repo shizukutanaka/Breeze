@@ -65,6 +65,55 @@ for (const mode of ['restart', 'vault', 'one tab remains']) test(`two offline ta
   } finally { await ac.close(); await bc.close(); }
 });
 
+for (const vault of [false, true]) test(`same-millisecond sends from two tabs keep distinct identities (vault: ${vault})`, async ({ browser }, testInfo) => {
+  test.setTimeout(60_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ip = (vault ? 225 : 235) + 2 * testInfo.repeatEachIndex;
+  const ac = await context(ip), bc = await context(ip + 1);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    // Keep both tabs on exactly the same clock, without per-page relay offsets.
+    await ac.route('**/api/health', async route => {
+      const response = await route.fetch();
+      const health = await response.json();
+      delete health.serverTime;
+      await route.fulfill({ response, json: health });
+    });
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    const pass = vault && await enableVault(a);
+    const other = await ac.newPage();
+    await other.goto('/');
+    await openChat(other, pass);
+    await ac.setOffline(true);
+    for (const page of [a, other]) await expect(page.locator('#offline-bar')).toHaveClass(/active/);
+    const ts = Date.now();
+    await a.clock.setFixedTime(new Date(ts));
+    const texts = ['one', 'two'];
+    await Promise.all([send(a, texts[0]), send(other, texts[1])]);
+    for (const page of [a, other]) await expect(page.locator('#b-msg-send')).toBeEnabled();
+    const pending = page => page.evaluate(async pub =>
+      (await window.dbGetAll('settings')).find(row => Array.isArray(row?.[pub]))?.[pub] ?? [], bp);
+    const saved = await pending(a);
+    expect(saved.map(item => item.text).sort()).toEqual(texts);
+    expect(saved.map(item => item.ts).sort()).toEqual([ts, ts + 1]);
+    const ids = saved.map(item => item.meta.msgId).sort();
+    expect(ids).toEqual([ts, ts + 1].map(t => ap.slice(0, 12) + ':' + t));
+    const history = await a.evaluate(() => window.dbGetAll('messages'));
+    expect(history.map(m => m.msgId).sort()).toEqual(ids);
+    expect(history.some(m => m.dep || m.ack || m.failed)).toBe(false);
+    await a.close();
+    await ac.setOffline(false);
+    await expect.poll(async () => (await readMessages(b)).map(m => m.text).sort(), { timeout: 20_000 }).toEqual(texts);
+    await expect.poll(() => pending(other)).toEqual([]);
+    expect((await readMessages(b)).map(m => m.msgId).sort()).toEqual(ids);
+    await other.reload();
+    await openChat(other, pass);
+    for (const text of texts) await expect(other.locator('.msg.me', { hasText: text })).toHaveCount(1);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 for (const concurrent of [false, true]) test(`personal outbox shares a cooldown across tabs (second send ${concurrent ? 'before' : 'after'} 429)`, async ({ browser }, testInfo) => {
   test.setTimeout(90_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });

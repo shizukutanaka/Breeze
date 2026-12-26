@@ -66,6 +66,35 @@ function build({ db, ls, queue = new Map() } = {}) {
   return fn(queue, db ?? null, ls ?? mockLocalStorage(), () => {}, { __breezeOutbox: outbox });
 }
 
+describe('initial text insert', () => {
+  function pendingInsert() {
+    const request = {}, controller = new AbortController();
+    const tx = { objectStore: () => ({ add: () => request }), abort: () => tx.onabort() };
+    let cleanups = 0;
+    const done = outbox.insertMessage({ transaction: () => tx }, { msgId: 'me:1' },
+      controller.signal, async () => { cleanups++; }, () => {});
+    return { tx, request, controller, done, cleanups: () => cleanups };
+  }
+
+  it('does not treat a successful request as a save if commit runs out of space', async () => {
+    const { tx, request, done, cleanups } = pendingInsert();
+    request.onsuccess?.();
+    tx.error = new DOMException('full', 'QuotaExceededError');
+    tx.abort();
+    expect(await done).toBe(false);
+    expect(cleanups()).toBe(1);
+  });
+
+  it('does not retry a duplicate if the send is canceled before the abort event', async () => {
+    const { request, controller, done, cleanups } = pendingInsert();
+    request.error = new DOMException('taken', 'ConstraintError');
+    request.onerror();
+    controller.abort();
+    expect(await done).toBe(false);
+    expect(cleanups()).toBe(0);
+  });
+});
+
 describe('outbox persistence — IndexedDB, not localStorage', () => {
   it('persists a complete snapshot to the settings store under "outbox"', async () => {
     const backing = {};
