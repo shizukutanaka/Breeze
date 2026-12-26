@@ -72,7 +72,8 @@ describe('deployed wiring', () => {
     expect(html).toContain("from './src/app/quota.js'");
     expect(html).toContain('window.__breezeQuota = { classifyRelayRejection, createQuotaNotice }');
     // _depositCopy (sealed + plain) and both primary-path 429 handlers.
-    expect(html.match(/_classifyRejection\(d\)/g).length).toBe(4);
+    expect(html).toContain('window.__breezeQuota?.classifyRelayRejection(body)');
+    expect(html.match(/(?:return|await) _relayThrottle\(resp\)/g).length).toBe(4);
     expect(html).toContain('_noteQuota(r)');
     expect(html).toContain("t('toastQuotaExceeded')");
   });

@@ -69,7 +69,7 @@ const ME_PUB = ME_ID + 'PUBKEYxxxx';
 const PEER_ID = 'bobUser00001';
 const PEER_PUB = PEER_ID + 'PUBKEYxxxx';
 const flush = () => new Promise((r) => setTimeout(r, 30));
-const MS = { MIN: 60000, HOUR: 3600000, DAY: 86400000 };
+const MS = { SEC: 1000, MIN: 60000, HOUR: 3600000, DAY: 86400000 };
 const CONFIG = { X3DH_V5_ENABLED: true, GROUP_RATCHET_V5: true, SEAL_V2_ENABLED: true, MULTI_RELAY_ENABLED: true, PREKEY_OTP_COUNT: 3 };
 
 beforeEach(() => {
@@ -566,6 +566,8 @@ describe('client — redundant deposit at the contact\u2019s home relays', () =>
     expect(w.calls.delivered).toEqual([{ ts: 1700000000010, status: 'deposited' }]); // B's ack counts (as a deposit)
     expect(w._retryQueue).toHaveLength(1);
     expect(w._retryQueue[0].relays.map((r) => r.url)).toEqual([C_ORIGIN]); // only C is owed
+    expect(w._retryQueue[0].notBefore).toBeGreaterThan(now);
+    expect(w._retryQueue[0].relays[0].notBefore).toBe(w._retryQueue[0].notBefore);
   });
 });
 

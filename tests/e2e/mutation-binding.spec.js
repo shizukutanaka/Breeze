@@ -316,6 +316,44 @@ for (const mode of ['block', 'vault rotation']) test(`a full relay queue keeps a
   } finally { await Promise.all(contexts.map(ctx => ctx.close())); }
 });
 
+test('a throttled delete respects both relay cooldowns across vault reloads', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });
+  const ac = await context(167), bc = await context(168);
+  try {
+    for (const ctx of [ac, bc]) await ctx.route('**/api/signal', route => route.fulfill({ json: { messages: [] } }));
+    const a = await ac.newPage(), b = await bc.newPage();
+    const ap = await createIdentity(a, 'Alice'), bp = await createIdentity(b, 'Bob');
+    await addAndOpen(a, bp); await addAndOpen(b, ap);
+    await send(a, 'temporary address');
+    await expect(b.locator('#msg-messages')).toContainText('temporary address', { timeout: 15_000 });
+    const pass = await enableVault(a);
+    const hits = [];
+    let wire;
+    await ac.route('**/api/sealed/send', route => {
+      const envelope = route.request().postDataJSON().envelope;
+      wire ??= envelope;
+      if (envelope !== wire) return route.continue();
+      hits.push(Date.now());
+      if (hits.length === 1) return route.fulfill({ status: 429, headers: { 'Retry-After': '14' }, json: { code: 'RATE_LIMITED' } });
+      if (hits.length === 2) return route.fulfill({ status: 429, json: { code: 'MAILBOX_RATE_LIMITED', retryAfter: 14 } });
+      return route.continue();
+    });
+    await remove(a, 'temporary address');
+    await expect.poll(async () => (await pendingSignals(a)).length).toBe(1);
+    for (let round = 1; round <= 2; round++) {
+      await a.reload();
+      await openChat(a, pass);
+      await expect.poll(() => hits.length, { timeout: 25_000 }).toBe(round + 1);
+      expect(hits[round] - hits[round - 1]).toBeGreaterThanOrEqual(14_000);
+      if (round === 1) await expect.poll(async () => (await pendingSignals(a))[0]?.attempts).toBe(0);
+    }
+    await expect(b.locator('#msg-messages')).toContainText('Message deleted', { timeout: 15_000 });
+    await expect.poll(() => pendingSignals(a)).toEqual([]);
+    expect(hits).toHaveLength(3);
+  } finally { await ac.close(); await bc.close(); }
+});
+
 test('50 offline revisions do not crowd the final delete out of the relay queue', async ({ browser }) => {
   test.setTimeout(90_000);
   const context = ip => browser.newContext({ serviceWorkers: 'block', extraHTTPHeaders: { 'CF-Connecting-IP': '203.0.113.' + ip } });

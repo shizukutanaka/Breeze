@@ -1534,7 +1534,7 @@ window.__breezeContactCard = { createContactCardTools, parseContactCard, validat
 import { createDirectAckWaiter } from './src/app/direct-ack.js';
 window.__breezeDirectAck = { createDirectAckWaiter };
 import * as outbox from './src/app/outbox.js?expiry=7'; window.__breezeOutbox = outbox;
-import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=7';
+import { createRelayRetryStore } from './src/app/relay-retry.js?cancel=8';
 window.__breezeRelayRetry = { createRelayRetryStore };
 import { createScheduledSend } from './src/app/scheduled-send.js?cancel=2';
 window.__breezeScheduledSend = { createScheduledSend };
@@ -7523,8 +7523,20 @@ async function initMessenger(dbName) {
   // refuses a deposit because the free quota is spent, say so once per
   // episode — details to the audit log, the user gets the way out
   // (their own relay). The message stays in the retry queue.
-  const _classifyRejection = (body) => globalThis.__breezeQuota?.classifyRelayRejection(body) || null;
-  const _quotaNotice = globalThis.__breezeQuota?.createQuotaNotice({ cooldownMs: MS.HOUR, notify: (info) => {
+  const _classifyRejection = body => window.__breezeQuota?.classifyRelayRejection(body) || null;
+  async function _relayThrottle(resp) {
+    const body = await resp.json().catch(() => null);
+    const info = _classifyRejection(body);
+    const quota = info?.kind === 'quota' ? info : null;
+    const header = resp.headers.get('Retry-After'), now = Date.now();
+    const seconds = Number(header);
+    const fromHeader = Number.isFinite(seconds) ? seconds * MS.SEC : Date.parse(header) - now;
+    const fromBody = Number.isFinite(body?.retryAfter) ? body.retryAfter * MS.SEC : 0;
+    const delay = Math.max(0, fromHeader || 0, fromBody) || (quota ? MS.HOUR : 5 * MS.SEC);
+    return { ok: false, quota, notBefore: now + Math.min(delay, 31 * MS.DAY) };
+  }
+  const _owedRelay = (entry, result) => result.notBefore ? { ...entry, notBefore: result.notBefore } : entry;
+  const _quotaNotice = window.__breezeQuota?.createQuotaNotice({ cooldownMs: MS.HOUR, notify: (info) => {
     auditLog('relay', `Deposit refused: free quota used up on this relay (${info.scope || 'window'} limit ${info.limit ?? 'unknown'}). Delivery resumes when the quota resets, or via your own relay.`);
     showToast(t('toastQuotaExceeded'), 'error');
   } }) || null;
@@ -7549,27 +7561,14 @@ async function initMessenger(dbName) {
     try {
       const resp = await post('/sealed/send', { to, envelope: JSON.stringify(wire) });
       if (resp?.ok) { const ack = await window.__breezeOutbox.hasDepositAck(resp); return { ok: ack, ack }; }
-      if (resp?.status === 429) {
-        const d = await resp.json().catch(() => ({}));
-        const rej = _classifyRejection(d);
-        // A spent quota is conclusive for this relay: falling through
-        // to the plain path would only spend a second deposit against
-        // the same exhausted budget, so report the refusal as what it
-        // is and let the caller queue the copy as owed.
-        if (rej?.kind === 'quota') return { ok: false, quota: rej };
-        if (rej?.kind === 'limited') return { ok: false, limited: true };
-      }
+      // Both mailbox paths share a budget. Never spend another deposit on a 429.
+      if (resp?.status === 429) return _relayThrottle(resp);
     } catch(e) { _dbg(e, 'fanout-sealed'); }
     if (wire.sv === 2) return { ok: false };
     try {
       const resp = await post('/msg/send', payload);
       if (resp?.ok) { const ack = await window.__breezeOutbox.hasDepositAck(resp); return { ok: ack, ack }; }
-      if (resp?.status === 429) {
-        const d = await resp.json().catch(() => ({}));
-        const rej = _classifyRejection(d);
-        if (rej?.kind === 'quota') return { ok: false, quota: rej };
-        return { ok: false, limited: true };
-      }
+      if (resp?.status === 429) return _relayThrottle(resp);
     } catch(e) { _dbg(e, 'fanout-plain'); }
     return { ok: false };
   }
@@ -7666,7 +7665,7 @@ async function initMessenger(dbName) {
         const r = await _depositCopy(entry, to, wire, payload, current);
         _noteQuota(r);
         if (r.ok) { if (r.ack) anyAck = true; if (!r.withheld) anyDeposited = true; }
-        else owed.push(entry);
+        else owed.push(_owedRelay(entry, r));
       }
       // H4 failover: the capped targets are the copies a HEALTHY send
       // makes — but if none of them landed a copy anywhere (a dead
@@ -7688,7 +7687,7 @@ async function initMessenger(dbName) {
             owed.length = 0;
             break;
           }
-          if (!r.ok) owed.push(entry);
+          if (!r.ok) owed.push(_owedRelay(entry, r));
         }
       }
       // A relay ACK proves deposit, not delivery. Retry owed copies with identical bytes.
@@ -7706,32 +7705,24 @@ async function initMessenger(dbName) {
     };
     // Sealed Sender (preferred — and with v2, actually sealed: see sealMeta above).
     // Every relay receives the identical capability-gated wire bytes.
+    let throttle;
     try {
       const resp = await postAPIRaw('/sealed/send', { to, envelope: JSON.stringify(wire) }, { canSend: current });
       if (!current()) return false;
       if (resp.ok) return confirmOrigin(resp);
       if (resp.status === 429) {
-        const d = await resp.json().catch(() => ({}));
-        const rej = _classifyRejection(d);
-        if (rej?.kind === 'quota') {
-          // A spent budget, not a broken relay: the plain fallback
-          // below would only spend a second deposit against the same
-          // exhausted quota. Queue the message as owed instead and
-          // tell the user once why delivery is waiting.
-          _quotaNotice?.note(rej);
-          await enqueue({ wire: JSON.stringify(wire) });
-          return;
-        }
+        throttle = await _relayThrottle(resp);
+        _noteQuota(throttle);
       }
     } catch(e) { _dbg(e, 'sealed'); }
 
-    if (wire.sv === 2) {
+    if (wire.sv === 2 || throttle) {
       for (const entry of homeCandidates.slice(fanTargets.length)) {
         const r = await _depositCopy(entry, to, wire, payload, current);
         _noteQuota(r);
         if (r.ok && !r.withheld) { if (r.ack && msgTs) deposited(); _noteRelayFailover(fanTargets[0], entry); return requireAck ? !!r.ack : true; }
       }
-      await enqueue({ wire: JSON.stringify(wire) }); return;
+      await enqueue({ wire: JSON.stringify(wire), ...(throttle && { notBefore: throttle.notBefore }) }); return;
     }
     // Standard relay fallback (DEPRECATED path — servers announce it via the
     // Deprecation response header and can disable it with PLAIN_PATH_DISABLED)
@@ -7750,19 +7741,10 @@ async function initMessenger(dbName) {
         _dbg(null, 'relay: plain path disabled by server (410 PLAIN_PATH_DISABLED)');
       }
       if (resp.status === 429) {
-        const d = await resp.json().catch(() => ({}));
-        const rej = _classifyRejection(d);
-        if (rej?.kind === 'quota') {
-          // Not a burst limit: the Retry-After toast below would
-          // promise a retry in seconds for a window that resets in
-          // hours. Queue as owed and surface the quota notice instead.
-          _quotaNotice?.note(rej);
-          await enqueue();
-          return;
-        }
-        const retryAfter = (parseInt(resp.headers.get('Retry-After') || '5') || 5) * MS.SEC;
-        showToast(t('toastRateLimit') + ' ' + Math.ceil(retryAfter/MS.SEC) + 's', 'info');
-        await enqueue({ notBefore: Date.now() + retryAfter });
+        const limited = await _relayThrottle(resp);
+        _noteQuota(limited);
+        if (!limited.quota) showToast(t('toastRateLimit') + ' ' + Math.ceil((limited.notBefore - Date.now()) / MS.SEC) + 's', 'info');
+        await enqueue({ wire: JSON.stringify(wire), notBefore: limited.notBefore });
         return;
       }
       throw new Error('relay-' + resp.status);
@@ -7782,10 +7764,18 @@ async function initMessenger(dbName) {
     }
   }
 
+  let retryWake = 0;
   function scheduleRetry() {
     _updateOutboxBadge();
-    if (_retryTimer || !_retryQueue.length || _ac.signal.aborted || _vault.isBlocked()) return;
+    if ((_retryTimer && !retryWake) || !_retryQueue.length || _ac.signal.aborted || _vault.isBlocked()) return;
+    const now = Date.now();
+    if (_retryQueue[0].notBefore > now) _retryStore.selectReady(now);
+    const delay = Math.max(5 * MS.SEC * 2 ** Math.min(_retryQueue[0].attempts || 0, 3), (_retryQueue[0].notBefore || 0) - now);
+    if (_retryTimer && retryWake <= now + delay) return;
+    if (_retryTimer) clearTimeout(_retryTimer);
+    retryWake = now + delay;
     _retryTimer = setTimeout(async () => {
+      retryWake = 0;
       // Leave the head in every snapshot while network requests are pending.
       const item = _retryQueue[0];
       try { if (item && !_isOffline) await _retryStore.attempt(item, _retryDeposit); }
@@ -7793,7 +7783,7 @@ async function initMessenger(dbName) {
       if (!_retryTimer || _ac.signal.aborted) return;
       _retryTimer = null;
       if (!_isOffline) scheduleRetry(); else _updateOutboxBadge();
-    }, 5000 * Math.pow(2, Math.min(_retryQueue[0]?.attempts || 0, 3)));
+    }, Math.min(delay, MS.DAY)); // Monthly quota windows can overflow a browser timer.
   }
   async function _retryDeposit(item) {
     if (item.edit && !await window.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
@@ -7821,21 +7811,25 @@ async function initMessenger(dbName) {
     item.wire = JSON.stringify(wire);
     const targets = Array.isArray(item.relays) && item.relays.length ? item.relays : (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true ? homeRelays().slice(0, 1) : [{ url: _servingRelayUrl(), pin: '' }]);
     if (!targets.length) return false;
-    item.attempts++;
     const still = [];
     let anyAck = false;
     for (const entry of targets) {
       if (!current()) return false;
+      const failures = entry.failures ?? item.attempts;
+      if (entry.notBefore > Date.now() || failures >= 3) { still.push({ ...entry, failures }); continue; }
       if (item.edit && !await window.__breezeOutbox.currentEdit(item, dbGet, correctedNow)) return true;
       if (globalThis.__breezeDisappearing?.expired(item.payload, Date.now())) return true;
       const r = await _depositCopy(entry, item.to, wire, item.payload, current);
       _noteQuota(r);
       if (r.ack) anyAck = true;
-      else if (!r.withheld) still.push(entry);
+      else if (!r.withheld) {
+        const { url, pin } = entry;
+        still.push(_owedRelay({ url, pin, failures: failures + (r.notBefore ? 0 : 1) }, r));
+      }
     }
     if (_ac.signal.aborted || _retryQueue[0] !== item) return false;
     if (anyAck && item.payload.ts) await updateMsgStatus(item.payload.ts, 'deposited', item.payload.groupId || item.to, item.payload.msgId || item.payload.from + ':' + item.payload.ts, undefined, { member: item.to });
-    if (still.length) item.relays = still;
+    if (still.length) _retryStore.recordOwed(item, still);
     return !still.length;
   }
 

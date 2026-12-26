@@ -52,7 +52,7 @@ const PEER_PUB = PEER_ID + 'PUBKEYxxxx';
 const PEER2_ID = 'carolUser001';
 const PEER2_PUB = PEER2_ID + 'PUBKEYxxxx';
 const flush = () => new Promise((r) => setTimeout(r, 30));
-const MS = { MIN: 60000, HOUR: 3600000, DAY: 86400000 };
+const MS = { SEC: 1000, MIN: 60000, HOUR: 3600000, DAY: 86400000 };
 const CONFIG = { X3DH_V5_ENABLED: true, GROUP_RATCHET_V5: true, SEAL_V2_ENABLED: true, MULTI_RELAY_ENABLED: true, PREKEY_OTP_COUNT: 3 };
 
 beforeEach(() => {

@@ -180,6 +180,25 @@ describe('mutation queue pressure', () => {
 });
 
 describe('relay turns', () => {
+  it('bypasses 50 sleeping group copies without losing mailbox order on reload or tab handoff', async () => {
+    const now = Date.now();
+    const group = Array.from({ length: 50 }, (_, i) => ({ ...copy('m' + i), notBefore: now + (50 - i) * 1000 }));
+    const later = copy('m0', { groupId: undefined, ts: 12 });
+    const ready = copy('other', { groupId: undefined });
+    const { tab, data } = fixture([...group, later, ready]);
+    const tabs = Array.from({ length: 4 }, () => tab());
+    const send = vi.fn(async () => true);
+    await Promise.all(tabs.map(t => {
+      t.selectReady(now);
+      return t.attempt(t.queue[0], send);
+    }));
+    expect(send.mock.calls).toEqual([[ready]]);
+    expect(data.pending).toEqual([...group, later]);
+    const resumed = tab();
+    resumed.selectReady(now);
+    expect(resumed.queue[0]).toEqual(group.at(-1));
+  });
+
   const direct = (to, ts) => copy(to, { groupId: undefined, isGroupSK: false, ts });
 
   it('interleaves a 50-member group, a linked device and a third chat across four tabs', async () => {
