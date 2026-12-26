@@ -37,6 +37,19 @@ export function carryBootstrap(bootstrap, payload) {
   return JSON.stringify({ ...bootstrap.header, msg: payload });
 }
 
+// Clearing the whole queue leaves no next envelope to carry the first
+// message's public header. Return it to the same, still unanswered session.
+export function pendingHeader(session, items) {
+  if (!session?.ratchetPub || session._pkm || session.recvCounter !== 0) return;
+  for (const item of items) {
+    if (item.handoff) continue;
+    const bootstrap = queuedBootstrap(item);
+    if (!bootstrap?.rk || JSON.stringify(bootstrap.rk) !== JSON.stringify(session.ratchetPub)) continue;
+    const { ik, ek, opkId, pqct } = bootstrap.header;
+    return { ik, ek, opkId, ...(pqct ? { pqct } : {}) };
+  }
+}
+
 function cancel(items, index) {
   const [removed] = items.splice(index, 1);
   if (removed.handoff) return {};

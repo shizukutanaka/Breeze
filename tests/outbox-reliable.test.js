@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { carryBootstrap, createAppOutbox, currentEdit, pruneExpired, prunePending, syncQueuedMessage } from '../src/app/outbox.js';
+import { carryBootstrap, createAppOutbox, currentEdit, pendingHeader, pruneExpired, prunePending, syncQueuedMessage } from '../src/app/outbox.js';
 import { encodeExpiry } from '../src/app/disappearing.js';
 import { outboxWorld, NOW, PEER, ME } from './helpers/outbox-world.js';
 
@@ -108,6 +108,16 @@ describe('queued expiry', () => {
     env: { payload: JSON.stringify({ ...header, msg: JSON.stringify({ v: 4, rk: [5], d: 'old' }) }) } };
   const next = { ts: NOW, text: 'current', meta: { msgId: ME + ':' + NOW, disappearAt: NOW + 10000 },
     env: { ts: NOW, payload: body }, wire: { sealed: 'stale' } };
+
+  it('recovers only public setup fields from the same unanswered queue on clear', () => {
+    const session = { ratchetPub: [5], recvCounter: 0 };
+    expect(pendingHeader(session, [first])).toEqual({ ik: [1], ek: [2], opkId: 3, pqct: [4] });
+    expect(pendingHeader(session, [next])).toBeUndefined();
+    expect(pendingHeader(session, [{ ...first, handoff: 'deposited' }])).toBeUndefined();
+    expect(pendingHeader({ ...session, recvCounter: 1 }, [first])).toBeUndefined();
+    expect(pendingHeader({ ...session, ratchetPub: [6] }, [first])).toBeUndefined();
+    expect(pendingHeader({ ...session, _pkm: {} }, [first])).toBeUndefined();
+  });
 
   it('persists the repaired queue before direct delivery, skipping multiple expired envelopes', async () => {
     const w = outboxWorld({ items: [first, { ...first, ts: NOW - 1, env: { payload: 'expired' } }, next] });
@@ -529,13 +539,13 @@ describe('reliable outbox', () => {
   it('is bridged, account-stopped, periodically retried and routed through the existing vault-aware settings store', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=5'");
+    expect(html).toContain("import * as outbox from './src/app/outbox.js?expiry=6'");
     expect(html).toContain('globalThis.__breezeOutbox.createAppOutbox(');
     expect(html).toContain('persist: () => _persistOutbox(accountDb)');
     expect(html).toContain('failed: m.failed, ack: m.ack, dep: m.dep, readAt: m.readAt');
     expect(html).toContain('_outboxDelivery?.stop();');
     expect(html).toContain("for (const pub of _outbox.keys()) flushOutbox(pub).catch");
     expect(html).toContain('env');
-    expect(sw).toContain("'/src/app/outbox.js?expiry=5'");
+    expect(sw).toContain("'/src/app/outbox.js?expiry=6'");
   });
 });

@@ -2,7 +2,7 @@ const VERSION = '3.8.0';
 const CACHE = 'breeze-v' + VERSION + '-setup-friction';
 const ASSETS = ['/src/app/scheduled-send.js?cancel=2', '/src/app/outbox.js', '/src/app/disappearing.js', '/src/app/file-transfer.js', '/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
   // The previous worker can still serve the old unversioned module on first navigation.
-  '/src/app/disappearing.js?quotes=1', '/src/app/outbox.js?expiry=5', '/src/app/relay-retry.js?cancel=2',
+  '/src/app/disappearing.js?quotes=1', '/src/app/outbox.js?expiry=6', '/src/app/relay-retry.js?cancel=3',
   '/src/app/smart-replies.js?recipient=1', '/src/app/drafts.js?autosave=1',
   '/src/app/device-alerts.js', '/src/app/device-keys.js', '/src/app/device-revocation.js', '/src/app/idle-lock.js', '/src/app/push-review.js', '/src/app/notification-privacy.js',
   // Stage-3 step 3: the PQ prekey helper module closure index.html imports
@@ -22,7 +22,7 @@ const ASSETS = ['/src/app/scheduled-send.js?cancel=2', '/src/app/outbox.js', '/s
   // (calls, backup/restore, QR, import parsers, notification sound) —
   // precached so a first offline boot keeps those features instead of
   // degrading to their inert fallbacks.
-  '/src/app/mock.js', '/src/app/account-tabs.js', '/src/app/icons.js', '/src/app/call.js', '/src/app/backup.js', '/src/app/history-tools.js', '/src/app/contact-list.js?cancel=2', '/src/app/qr.js',
+  '/src/app/mock.js', '/src/app/account-tabs.js', '/src/app/icons.js', '/src/app/call.js', '/src/app/backup.js', '/src/app/history-tools.js', '/src/app/contact-list.js?cancel=3', '/src/app/qr.js',
   '/src/app/transcript-eml.js', '/src/app/transcript-exchange.js', '/src/app/transcript-ui.js',
   '/src/app/import-parsers.js', '/src/app/sound.js', '/src/app/share.js', '/src/app/contact-card.js', '/src/app/settings-panel.js', '/src/app/dialogs.js', '/src/app/landing-links.js', '/src/app/local-room.js', '/src/app/server-hints.js', '/src/app/slash-picker.js?composer=1', '/src/app/settings-view.js',
   '/src/app/direct-ack.js', '/src/app/p2p-stats.js', '/src/app/mesh-relay.js?cancel=2', '/src/app/rendezvous.js', '/src/app/offline-pairing.js', '/src/app/quota.js', '/src/app/history-sync.js', '/src/app/group-call.js', '/src/app/profile.js', '/src/app/group-create.js', '/src/app/device-link.js', '/src/app/stickers.js', '/src/app/info-panels.js', '/src/app/location.js?sharing=1', '/src/app/safety-checkin.js', '/src/app/setup-flow.js', '/src/app/address.js', '/src/app/turn.js', '/src/app/data-lifecycle.js', '/src/app/group-file.js', '/src/app/group-live.js?cancel=2', '/src/app/voice-input.js?composer=1', '/src/app/emoji-picker.js', '/src/app/install-banner.js', '/src/app/context-menu.js', '/src/app/lightbox.js', '/src/app/smart-replies.js', '/src/app/chat-search.js', '/src/app/call-history.js', '/src/app/settings-help.js', '/src/app/cloudflare.js', '/src/crypto/msgstore.js',

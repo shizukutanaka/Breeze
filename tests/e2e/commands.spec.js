@@ -69,6 +69,48 @@ async function runCommand(page, command) {
   await page.locator('#msg-input').press('Enter');
 }
 
+test('an aborted history clear rolls back without repeating the deletion outside the lock', async ({ page }) => {
+  await seedSearchHistory(page);
+  await page.evaluate(() => window.openChat('Bob'));
+  await page.evaluate(() => {
+    const remove = IDBObjectStore.prototype.delete;
+    IDBObjectStore.prototype.delete = function(key) {
+      const req = remove.call(this, key);
+      if (this.name === 'messages' && key === 'Bob0') {
+        IDBObjectStore.prototype.delete = remove;
+        req.onsuccess = () => this.transaction.abort();
+      }
+      return req;
+    };
+  });
+  await runCommand(page, '/clear');
+  await page.locator('dialog[open] [value=ok]').click();
+  await expect(page.locator('.toast-error')).toBeVisible();
+  await expect(page.locator('#msg-messages')).toContainText('Bob private');
+  expect(await readMessages(page)).toHaveLength(52);
+});
+
+test('a cross-tab clear invalidates pending global results and preserves the other chat', async ({ page }) => {
+  await seedSearchHistory(page);
+  await page.evaluate(() => window.openChat('Carol'));
+  const other = await page.context().newPage();
+  await other.goto('/');
+  await other.locator('#msg-contacts .contact', { hasText: 'Bob' }).click();
+  await expect(other.locator('#msg-messages')).toContainText('Bob private');
+  await holdBobRead(page, 52);
+  await runCommand(page, '/searchall Bob');
+  await page.evaluate(() => window.readHeld);
+  await page.locator('#msg-input').fill('Carol draft');
+  await runCommand(other, '/clear');
+  await other.locator('dialog[open] [value=ok]').click();
+  await expect(other.locator('#msg-messages')).toBeEmpty();
+  await page.evaluate(async () => { window.releaseRead(); await window.dbGetAll('contacts'); });
+  await expect(page.locator('#msg-messages')).toContainText('Carol private');
+  await expect(page.locator('#msg-messages')).not.toContainText('Bob private');
+  await expect(page.locator('#msg-input')).toHaveValue('Carol draft');
+  expect((await readMessages(page)).map(m => m.msgId)).toEqual(['Carol0']);
+});
+
 test('a slow first page cannot replace newer global search results', async ({ page }) => {
   await seedSearchHistory(page);
   await holdBobRead(page, 50);
