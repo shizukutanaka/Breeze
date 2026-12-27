@@ -146,6 +146,12 @@ export function createBackupTools(D) {
       typeof m.msgId === 'string' && !!m.msgId && m.msgId.length <= 64 &&
       typeof m.ts === 'number' && Number.isFinite(m.ts);
   }
+  function _backupResealedMessageOk(input, output) {
+    if (!output || typeof output !== 'object' || Array.isArray(output)) return false;
+    if (typeof input.text !== 'string' || input.text === '') return true;
+    return output.text === '' && !!output.enc && output.enc.v === 1 &&
+      typeof output.enc.iv === 'string' && typeof output.enc.ct === 'string';
+  }
   function _restoreBackupRecords(identity, keys, records, skipped) {
     return new Promise((resolve, reject) => {
       try {
@@ -192,9 +198,10 @@ export function createBackupTools(D) {
 
   function _finishRestoredPayload(data, result, reloadMs) {
     showToast(t('backupRestored', result.added, result.skipped), 'success');
-    const legacy = !data.keyMaterial;
+    const legacy = !data.keyMaterial, sealFailed = result.sealFailures > 0;
     if (legacy) showToast(t('toastRestoredLegacy'), 'warn', 9000);
-    setTimeout(() => location.reload(), legacy ? 6 * MS.SEC : reloadMs);
+    if (sealFailed) showToast(t('secDiagMsgStore'), 'warn', 9000);
+    setTimeout(() => location.reload(), legacy || sealFailed ? 6 * MS.SEC : reloadMs);
   }
 
   async function backupToFile() {
@@ -667,14 +674,21 @@ export function createBackupTools(D) {
     data = filterBackupExpiry({ ...data, contacts: contacts.filter(_backupContactOk), messages: messages.filter(_backupMessageOk) });
     const identity = { ...data.identity, ...(mode ? { recoveryMode: 'simple', recoveryAccount: mode.account, recoveryLocator: mode.locator } : {}) };
     const keys = [['identity', identity, 'keys']], records = [];
+    let sealFailures = 0;
     try {
       await _restoreBackupKeyMaterial(data.keyMaterial, async (store, value, key) => { keys.push([store, value, key]); return true; });
       for (const c of data.contacts) records.push(['contacts', c]);
       for (const m of data.messages) {
-        const value = D.sealMessage ? await D.sealMessage(m) : m;
+        let value = m;
+        if (D.sealMessage) {
+          try { value = await D.sealMessage(m); }
+          catch(e) { _dbg(e, 'backup-reseal'); value = null; }
+          if (!_backupResealedMessageOk(m, value)) { sealFailures++; continue; }
+        }
         records.push(['messages', value]);
       }
-      return await _restoreBackupRecords(identity, keys, records, total - records.length);
+      const restored = await _restoreBackupRecords(identity, keys, records, total - records.length);
+      return { ...restored, sealFailures };
     } catch(e) {
       _dbg(e, 'backup-restore');
       const failure = new Error('backup restore failed', { cause: e });
