@@ -185,6 +185,18 @@ export function createBackupTools(D) {
     });
   }
 
+  function _backupVersionOk(data) {
+    const v = data?.backupV;
+    return v === undefined || v === 1 || v === BACKUP_FORMAT_V;
+  }
+
+  function _finishRestoredPayload(data, result, reloadMs) {
+    showToast(t('backupRestored', result.added, result.skipped), 'success');
+    const legacy = !data.keyMaterial;
+    if (legacy) showToast(t('toastRestoredLegacy'), 'warn', 9000);
+    setTimeout(() => location.reload(), legacy ? 6 * MS.SEC : reloadMs);
+  }
+
   async function backupToFile() {
     if (D.vault?.enabled()) {
       try { const data = await D.vault.backup(); downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'breeze-vault-backup.json', { vault: true }); }
@@ -248,17 +260,14 @@ export function createBackupTools(D) {
     try {
       const decrypted = await decrypt(pass, enc);
       const data = JSON.parse(decrypted);
-      if (!data.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
+      if (!data.identity?.pubB64 || !_backupVersionOk(data)) { showToast(t('toastInvalidBackup'), 'error'); return; }
 
       const result = await _applySimplePayload(data);
-      const legacy = result.empty && !data.keyMaterial;
-      showToast(t('backupRestored', result.added, result.skipped), 'success');
       // A v1 restore brings back the address and contacts but NOT device
       // management: initSigning() mints a new signing key at boot (the limit
       // SECURITY.md records for pre-step-1 backups). Say so before the
       // reload, and hold the reload long enough for it to be read.
-      if (legacy) showToast(t('toastRestoredLegacy'), 'warn', 9000);
-      setTimeout(() => location.reload(), legacy ? 6 * MS.SEC : 1.5 * MS.SEC);
+      _finishRestoredPayload(data, result, 1.5 * MS.SEC);
     } catch(e) { _dbg(e,'restore'); showToast(t(e.name === 'BackupRestoreError' ? 'backupFailed' : 'toastWrongPassphrase'), 'error'); }
   }
 
@@ -421,13 +430,12 @@ export function createBackupTools(D) {
       try { kit = JSON.parse(await res.kitFile.text()); } catch(e) { _dbg(e, 'kit-parse'); showToast(t('toastRecoveryInvalidKit'), 'error'); return; }
       const data = await seedH.unwrapKit(entropy, res.passphrase || '', kit);
       if (!data) { showToast(t('toastRecoveryKitFailed'), 'error'); return; }
-      if (!data.identity?.pubB64) { showToast(t('toastRecoveryInvalidKit'), 'error'); return; }
+      if (!data.identity?.pubB64 || !_backupVersionOk(data)) { showToast(t('toastRecoveryInvalidKit'), 'error'); return; }
       let result;
       try { result = await _applySimplePayload(data); }
       catch(e) { _dbg(e, 'kit-restore'); showToast(t('backupFailed'), 'error'); return; }
       if (result.empty) await _markJustRecovered();
-      showToast(t('backupRestored', result.added, result.skipped), 'success');
-      setTimeout(() => location.reload(), 1.5 * MS.SEC);
+      _finishRestoredPayload(data, result, 1.5 * MS.SEC);
       return;
     }
     let m;
@@ -649,6 +657,11 @@ export function createBackupTools(D) {
   }
 
   async function _applySimplePayload(data, mode) {
+    if (!_backupVersionOk(data)) {
+      const failure = new Error('unsupported backup format version');
+      failure.name = 'BackupVersionError';
+      throw failure;
+    }
     const contacts = Array.isArray(data.contacts) ? data.contacts : [], messages = Array.isArray(data.messages) ? data.messages : [];
     const total = contacts.length + messages.length;
     data = filterBackupExpiry({ ...data, contacts: contacts.filter(_backupContactOk), messages: messages.filter(_backupMessageOk) });
@@ -684,12 +697,11 @@ export function createBackupTools(D) {
     let data;
     try { data = await _simpleDecryptPayload(passphrase, backupStr); }
     catch(e) { _dbg(e, 'simple-restore-decrypt'); showToast(t('backupWrongPass'), 'error'); return; }
-    if (!data?.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
+    if (!data?.identity?.pubB64 || !_backupVersionOk(data)) { showToast(t('toastInvalidBackup'), 'error'); return; }
     const slotPub = data.keyMaterial?.signing?.pubB64;
     if (ownerPub && slotPub && ownerPub !== slotPub) { showToast(t('toastInvalidBackup'), 'error'); return; }
     const result = await _applySimplePayload(data, mode);
-    showToast(t('backupRestored', result.added, result.skipped), 'success');
-    setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
+    _finishRestoredPayload(data, result, CONFIG.TOAST_DURATION_MS);
   }
 
   // COLD restore — the setup screen's simple entry, and this step's
@@ -864,10 +876,9 @@ export function createBackupTools(D) {
       const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: bIter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: CONFIG.AES_KEY_BITS }, false, ['decrypt']);
       const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
       const data = JSON.parse(new TextDecoder().decode(pt));
-      if (!data.identity?.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return; }
+      if (!data.identity?.pubB64 || !_backupVersionOk(data)) { showToast(t('toastInvalidBackup'), 'error'); return; }
       const result = await _applySimplePayload(data);
-      showToast(t('backupRestored', result.added, result.skipped), 'success');
-      setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
+      _finishRestoredPayload(data, result, CONFIG.TOAST_DURATION_MS);
     } catch(e) { _dbg(e, 'restore'); showToast(t(e.name === 'BackupRestoreError' ? 'backupFailed' : 'backupWrongPass'), 'error'); }
   }
   // ===== Automatic backup, post-recovery restore, device migration =====
@@ -1127,10 +1138,9 @@ export function createBackupTools(D) {
       // The backup must belong to the identity that was just
       // recovered — a payload naming anyone else writes NOTHING (the
       // step-2 doctrine, applied to the automatic path too).
-      if (!data?.identity?.pubB64 || data.identity.pubB64 !== identity.pubB64) { showToast(t('toastInvalidBackup'), 'error'); return false; }
+      if (!data?.identity?.pubB64 || data.identity.pubB64 !== identity.pubB64 || !_backupVersionOk(data)) { showToast(t('toastInvalidBackup'), 'error'); return false; }
       const result = await _applySimplePayload(data);
-      showToast(t('backupRestored', result.added, result.skipped), 'success');
-      setTimeout(() => location.reload(), CONFIG.TOAST_DURATION_MS);
+      _finishRestoredPayload(data, result, CONFIG.TOAST_DURATION_MS);
       return true;
     } catch(e) { _dbg(e, 'autorestore'); return false; }
   }

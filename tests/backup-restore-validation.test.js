@@ -344,3 +344,32 @@ describe('non-destructive backup recovery', () => {
     expect(db._stores.identity.size + db._stores.contacts.size + db._stores.messages.size).toBe(0);
   });
 });
+
+describe('backup format-version honesty', () => {
+  it.each(['file', 'simple', 'cloud'])('%s merge restore of a legacy payload announces its missing key material', async mode => {
+    const db = mockDb();
+    db._stores.identity.set('keys', { ...identity, recoveryAccount: 'myaccount' });
+    db._stores.messages.set('local', { ...validMessage, msgId: 'local' });
+    const incoming = { ...validMessage, msgId: 'incoming' };
+    await restorePayload(mode, db, { identity, contacts: [peer], messages: [incoming] });
+    expect(db._stores.contacts.get(peer.id)).toMatchObject({ id: peer.id });
+    expect(db._stores.messages.get('incoming')).toMatchObject({ msgId: 'incoming' });
+    expect(H.toasts).toContainEqual({ msg: 'backupRestored:2:0', type: 'success' });
+    expect(H.toasts).toContainEqual({ msg: 'toastRestoredLegacy', type: 'warn' });
+  });
+
+  it.each(['file', 'simple', 'cloud'])('%s rejects an unsupported backupV before any write', async mode => {
+    const db = mockDb();
+    const local = { ...identity, recoveryAccount: 'myaccount' };
+    db._stores.identity.set('keys', local);
+    db._stores.messages.set('local', { ...validMessage, msgId: 'local' });
+    await restorePayload(mode, db, { backupV: 3, identity, contacts: [peer], messages: [{ ...validMessage, msgId: 'incoming' }], keyMaterial: {} });
+    expect(db._stores.identity.size).toBe(1);
+    expect(db._stores.identity.get('keys')).toEqual(local);
+    expect(db._stores.contacts.size).toBe(0);
+    expect([...db._stores.messages.keys()]).toEqual(['local']);
+    expect(H.toasts).toContainEqual({ msg: 'toastInvalidBackup', type: 'error' });
+    expect(H.toasts.some(x => x.type === 'success')).toBe(false);
+    expect(H.reloads).toBe(0);
+  });
+});
