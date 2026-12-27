@@ -164,6 +164,34 @@ describe('backup key material — collect', () => {
     const api = build(mockDb());
     expect(await api._collectBackupKeyMaterial()).toEqual({});
   });
+
+  it('rejects when a key-material read errors, instead of silently omitting the slot', async () => {
+    const db = mockDb();
+    const km = await makeKeyMaterial();
+    seedStore(db, km);
+    // Poison the identity store: IDB-level reads of 'signing' error out.
+    // dbGet resolves null for such errors (its reject path covers only
+    // verify:* slots), so only a collector that watches the raw request
+    // can tell a failed read from an absent record.
+    class FailSigning extends Map {
+      get(k) { if (k === 'signing') throw new Error('idb read failure'); return super.get(k); }
+    }
+    db._stores.identity = new FailSigning(db._stores.identity);
+    const api = build(db);
+    await expect(api._collectBackupKeyMaterial()).rejects.toThrow(/signing/);
+  });
+
+  it('rejects when the gsk key enumeration errors, instead of dropping every group key', async () => {
+    const db = mockDb();
+    const km = await makeKeyMaterial();
+    seedStore(db, km);
+    class FailKeys extends Map {
+      keys() { throw new Error('idb enumeration failure'); }
+    }
+    db._stores.identity = new FailKeys(db._stores.identity);
+    const api = build(db);
+    await expect(api._collectBackupKeyMaterial()).rejects.toThrow(/gsk/);
+  });
 });
 
 describe('backup key material — the round-trip drill', () => {
