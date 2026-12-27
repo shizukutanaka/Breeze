@@ -42,28 +42,54 @@ export function createBackupTools(D) {
   const BACKUP_FORMAT_V = 2;
   async function _collectBackupKeyMaterial() {
     const out = {};
+    const failed = [];
+    // Slots are read DIRECTLY, not via dbGet: dbGet resolves null on a read
+    // error for almost every identity key (its reject path covers only
+    // verify:* slots and the vault), so there a failed read is
+    // indistinguishable from an absent record — and a backup that silently
+    // omits the signing key is the exact defect format v2 exists to heal.
+    // A raw request's onerror is a failure signal; an empty onsuccess
+    // result is a legitimately absent slot and stays collectable.
+    const readSlot = (slot) => new Promise((resolve, reject) => {
+      try {
+        const req = db.transaction('identity').objectStore('identity').get(slot);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('identity read failed: ' + slot));
+      } catch(e) { reject(e); }
+    });
+    const take = async (slot, key) => {
+      try { const rec = await readSlot(slot); if (rec) out[key] = rec; }
+      catch(e) { _dbg(e, 'backup-collect-' + slot); failed.push(slot); }
+    };
+    await take('signing', 'signing');
+    await take('account', 'account');
+    await take('spk-priv', 'spkPriv');
+    await take('otp-priv', 'otpPriv');
+    await take('pq-priv', 'pqPriv');
+    // Group sender keys live under one IDB key per group (gsk:<groupId>) — the
+    // session-pruning enumeration precedent, filtered to that prefix only.
+    let idKeys = null;
     try {
-      const signing = await dbGet('identity', 'signing');
-      if (signing) out.signing = signing;
-      const account = await dbGet('identity', 'account');
-      if (account) out.account = account;
-      const spkPriv = await dbGet('identity', 'spk-priv');
-      if (spkPriv) out.spkPriv = spkPriv;
-      const otpPriv = await dbGet('identity', 'otp-priv');
-      if (otpPriv) out.otpPriv = otpPriv;
-      const pqPriv = await dbGet('identity', 'pq-priv');
-      if (pqPriv) out.pqPriv = pqPriv;
-      // Group sender keys live under one IDB key per group (gsk:<groupId>) — the
-      // session-pruning enumeration precedent, filtered to that prefix only.
-      const idKeys = await new Promise(r => { try { const req = db.transaction('identity').objectStore('identity').getAllKeys(); req.onsuccess = () => r(req.result || []); req.onerror = () => r([]); } catch(e) { _dbg(e, 'backup-gsk-keys'); r([]); } });
+      idKeys = await new Promise((resolve, reject) => { try { const req = db.transaction('identity').objectStore('identity').getAllKeys(); req.onsuccess = () => resolve(req.result || []); req.onerror = () => reject(req.error || new Error('identity key enumeration failed')); } catch(e) { reject(e); } });
+    } catch(e) { _dbg(e, 'backup-gsk-keys'); failed.push('gsk'); }
+    if (idKeys) {
       const gsk = {};
       for (const k of idKeys) {
         if (typeof k !== 'string' || !k.startsWith('gsk:')) continue;
-        const rec = await dbGet('identity', k);
-        if (rec) gsk[k.slice(4)] = rec;
+        try { const rec = await readSlot(k); if (rec) gsk[k.slice(4)] = rec; }
+        catch(e) { _dbg(e, 'backup-collect-gsk'); failed.push(k); }
       }
       if (Object.keys(gsk).length) out.gsk = gsk;
-    } catch(e) { _dbg(e, 'backup-collect'); }
+    }
+    // Fail closed: a backup missing part of the authority it promises to
+    // carry is worse than no backup. Every producer surfaces this throw
+    // through its existing backup-failure path instead of minting a
+    // silently partial kit.
+    if (failed.length) {
+      const err = new Error('backup key material unreadable: ' + failed.join(', '));
+      err.name = 'BackupCollectError';
+      throw err;
+    }
     return out;
   }
   // Shape guards for restored key material — a malformed or hostile backup entry is
@@ -177,7 +203,9 @@ export function createBackupTools(D) {
     // Creation-side only: restore accepts whatever opened an old backup.
     if (!pass || pass.length < 6) { showToast(t('backupPassMin'), 'error'); return; }
 
-    const keyMaterial = await _collectBackupKeyMaterial();
+    let keyMaterial;
+    try { keyMaterial = await _collectBackupKeyMaterial(); }
+    catch(e) { _dbg(e, 'backup-collect'); showToast(t('backupFailed'), 'error'); return; }
     const data = JSON.stringify({ backupV: BACKUP_FORMAT_V, identity, contacts, keyMaterial, exportedAt: new Date().toISOString() });
     const enc = await encrypt(pass, data);
     const blob = new Blob([JSON.stringify(enc)], { type: 'application/json' });
