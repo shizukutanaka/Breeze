@@ -5319,7 +5319,7 @@ async function initMessenger(dbName) {
           .catch(e => _dbg(e, 'outbox-tab'));
       }
       if (type === 'expiry-setting' && data?.contactId === activeContact?.id) dbGet('contacts', data.contactId).then(c => { if (c && activeContact?.id === c.id) { activeContact.disappearSeconds = c.disappearSeconds; _expiry?.update(activeContact); } }).catch(e => _dbg(e, 'expiry-tab'));
-      if (type === 'settings-op' && data?.dbName === dbName) { const modeWas = _settings.powerMode, dutyWas = JSON.stringify(_settings.dutyGroups || []); loadSettings().then(() => { if (JSON.stringify(_settings.dutyGroups || []) !== dutyWas && _settings.powerMode === modeWas) _dutyRuntime?.requestRun?.(); }).catch(e => _dbg(e, 'settings-tab')); }
+      if (type === 'settings-op' && data?.dbName === dbName) { const modeWas = _settings.powerMode, dutyWas = JSON.stringify(_settings.dutyGroups || []), focusWas = JSON.stringify([_settings.focusUntil || 0, !!_settings.focusStrict]); loadSettings().then(() => { if (JSON.stringify([_settings.focusUntil || 0, !!_settings.focusStrict]) !== focusWas) _updateFocusBanner(); if (JSON.stringify(_settings.dutyGroups || []) !== dutyWas && _settings.powerMode === modeWas) _dutyRuntime?.requestRun?.(); }).catch(e => _dbg(e, 'settings-tab')); }
       if (_isLeaderTab) return; // Leader handles its own messages
       if (type === 'new-message' && data) {
         // Non-leader tabs: render incoming message if in same conversation
@@ -5675,7 +5675,7 @@ async function initMessenger(dbName) {
     peerRelayEnabled: true,  // mesh stage 1: consent to hold encrypted envelopes for offline peers (memory-only by default). Off accepts nothing new and delivers nothing, but never deletes what is already held.
     peerRelayPersist: false, // mesh stage 1: opt-in persistence of held ciphertext envelopes in IndexedDB across restarts.
   };
-  let _settings = { ..._defaultSettings }, _savedOpsSig = JSON.stringify([_settings.powerMode, _settings.dutyGroups]), _powerModeTimerMode = _settings.powerMode, _powerModeTimerEffective = 'normal', _powerModeBatterySync = () => _syncPowerModeTimers(true); _readPowerMode = () => _settings.powerMode; _powerModeTimerEffective = _effectivePowerMode(); _powerModeTimerSync = _powerModeBatterySync;
+  let _settings = { ..._defaultSettings }, _opSettingsSig = () => { const relays = Array.isArray(_settings.relays) ? _settings.relays.map(e => [e?.url || '', e?.pin || '', e?.label || '']) : []; return JSON.stringify([_settings.powerMode, _settings.dutyGroups || [], relays, _settings.focusUntil || 0, !!_settings.focusStrict]); }, _savedOpsSig = _opSettingsSig(), _powerModeTimerMode = _settings.powerMode, _powerModeTimerEffective = 'normal', _powerModeBatterySync = () => _syncPowerModeTimers(true); _readPowerMode = () => _settings.powerMode; _powerModeTimerEffective = _effectivePowerMode(); _powerModeTimerSync = _powerModeBatterySync;
 
   function _syncPowerModeTimers(battery = false) { const mode = _settings.powerMode, effective = _effectivePowerMode(); if (mode === _powerModeTimerMode && (!battery || effective === _powerModeTimerEffective)) return; _powerModeTimerMode = mode; _powerModeTimerEffective = effective;
     if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime) _dutyRuntime.requestRun?.(); }
@@ -5694,9 +5694,9 @@ async function initMessenger(dbName) {
       if (localStorage.getItem('brz-wallpaper')) _settings.wallpaper = localStorage.getItem('brz-wallpaper');
       if (document.body.classList.contains('light')) _settings.theme = 'light';
     } catch(e) { _dbg(e, 'load-settings'); }
-    _savedOpsSig = JSON.stringify([_settings.powerMode, _settings.dutyGroups]); if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); } _syncPowerModeTimers();
+    _savedOpsSig = _opSettingsSig(); if (globalThis.__BREEZE_NO_DEFAULT_SERVER__ === true) { _updateNoDefaultBanner(); _updateServerGate(); } _syncPowerModeTimers();
   }
-  async function saveSettings() { _syncPowerModeTimers(); const opSig = JSON.stringify([_settings.powerMode, _settings.dutyGroups]);
+  async function saveSettings() { _syncPowerModeTimers(); const opSig = _opSettingsSig();
     try {
       if (!db.objectStoreNames.contains('settings')) return false;
       if (!await dbPut('settings', _settings, 'app')) return false;
