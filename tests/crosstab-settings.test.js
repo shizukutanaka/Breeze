@@ -18,6 +18,8 @@ const settingsDeclLine = html.split('\n').find(l => l.includes('let _settings = 
 const syncBlock = slice('  function _syncPowerModeTimers', '\n\n  async function loadSettings()');
 const loadSettingsBlock = slice('  async function loadSettings() {', '\n  async function saveSettings()');
 const saveSettingsBlock = slice('  async function saveSettings() {', '\n\n  // Focus banner');
+const relayResolveBlock = slice('  function _servingRelayUrl() {', '\n  function relayApiBase(relay)');
+const focusRuleBlock = slice('  function _focusActive()', '\n\n  // v3.3: ENTERPRISE');
 
 function clone(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
@@ -63,6 +65,8 @@ function twoTabHarness(initialSettings = {}) {
       function initTab() {
         const dbName = 'breeze-messenger';
         ${tabChannelBlock}
+        const sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
+        ${relayResolveBlock}
         ${defaultsBlock}
         ${settingsDeclLine}
         let _pollTimer = 1, _focusTimer = 1, _presenceTimer = 1, _presencePollTimer = 1, _netQualityTimer = 1;
@@ -73,9 +77,13 @@ function twoTabHarness(initialSettings = {}) {
         ${syncBlock}
         ${loadSettingsBlock}
         ${saveSettingsBlock}
+        const myName = 'Receiver Name', myAlias = 'receiver';
+        ${focusRuleBlock}
         return {
           loadSettings, saveSettings, broadcastToTabs,
           settings: () => _settings,
+          homeRelays,
+          shouldAlert: (contact, text) => _shouldAlert(contact, text),
           channel: () => _tabChannel,
           setLeader: value => { _isLeaderTab = value; },
           isLeader: () => _isLeaderTab,
@@ -83,7 +91,7 @@ function twoTabHarness(initialSettings = {}) {
       }
       return initTab();`;
     const tab = new Function(
-      'MS', 'navigator', '_dbg', 'db', 'dbGet', 'dbPut', 'localStorage', 'document', 'BroadcastChannel', 'hooks',
+      'MS', 'navigator', '_dbg', 'db', 'dbGet', 'dbPut', 'localStorage', 'document', 'BroadcastChannel', 'location', 'hooks',
       source,
     )(
       { MIN: 60000 },
@@ -95,6 +103,7 @@ function twoTabHarness(initialSettings = {}) {
       { getItem: () => null, setItem: () => {}, removeItem: () => {} },
       { body: { classList: { contains: () => false } } },
       MockBroadcastChannel,
+      { origin: 'https://primary.example' },
       hooks,
     );
     return { tab, hooks, dbGet, dbPut };
@@ -160,6 +169,62 @@ describe('cross-tab operational settings propagation', () => {
   });
 
 
+
+  it('a home-relay save reaches the leader tab and changes the relay set its poll resolver returns', async () => {
+    const h = twoTabHarness();
+    await bootPair(h);
+    const added = { url: 'https://relay-two.example', pin: 'relay-two-key', label: 'relay two' };
+    expect(h.receiver.tab.homeRelays().map(r => r.url)).toEqual(['https://primary.example']);
+
+    h.sender.tab.settings().relays = [added];
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.receiver.tab.settings().relays).toEqual([added]);
+    expect(h.receiver.tab.homeRelays().map(r => r.url)).toEqual(['https://primary.example', added.url]);
+
+    h.sender.tab.settings().relays = [];
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.receiver.tab.settings().relays).toEqual([]);
+    expect(h.receiver.tab.homeRelays().map(r => r.url)).toEqual(['https://primary.example']);
+  });
+
+  it('a focusUntil/focusStrict save reaches the leader tab and changes the real alert suppression decision', async () => {
+    const h = twoTabHarness();
+    await bootPair(h);
+    const plainContact = { muted: false, vip: false };
+    const vipContact = { muted: false, vip: true };
+    expect(h.receiver.tab.shouldAlert(plainContact, 'hello')).toBe(true);
+
+    const until = Date.now() + 30 * 60000;
+    h.sender.tab.settings().focusUntil = until;
+    h.sender.tab.settings().focusStrict = true;
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.receiver.tab.settings().focusUntil).toBe(until);
+    expect(h.receiver.tab.settings().focusStrict).toBe(true);
+    expect(h.receiver.hooks.updateFocus).toHaveBeenCalledTimes(1);
+    expect(h.receiver.tab.shouldAlert(plainContact, 'hello')).toBe(false);
+    expect(h.receiver.tab.shouldAlert(vipContact, 'hello')).toBe(false);
+
+    h.sender.tab.settings().focusStrict = false;
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.receiver.tab.settings().focusStrict).toBe(false);
+    expect(h.receiver.tab.shouldAlert(plainContact, 'hello')).toBe(false);
+    expect(h.receiver.tab.shouldAlert(vipContact, 'hello')).toBe(true);
+
+    h.sender.tab.settings().focusUntil = 0;
+    h.sender.tab.settings().focusStrict = false;
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.receiver.tab.shouldAlert(plainContact, 'hello')).toBe(true);
+  });
 
   it('ignores an operational invalidation addressed to another account database on the same channel', async () => {
     const h = twoTabHarness();
