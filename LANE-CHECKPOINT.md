@@ -1,6 +1,6 @@
 # LANE-CHECKPOINT
 
-状態: 作業中（実装済み・最終検証中）
+状態: 詰まり（Blocked）— 実装と対象検証は完了。全件 `npm test` の全合格だけが、この環境の 5 秒 timeout 型負荷 flake により未達。
 
 済んだこと:
 - 基点 `ede8e2b269b8cd626d5d3c03a1a13d54f875ed0f` / branch `lane/breeze-renotify-1228` を確認し、初期 checkpoint commit `c91f21a5` を push した。
@@ -12,8 +12,14 @@
 - 回帰テストでは relay 追加・除去で leader tab の `homeRelays()` が変わること、focus 開始・strict 解除・focus 終了で leader tab の `_shouldAlert()` が変わることを確認した。
 - 対象テスト `npm test -- tests/crosstab-settings.test.js tests/power-mode.test.js` は最終実装で 101/101 合格（`/tmp/breeze-targeted-final2.log`）。
 - `index.html` inline script 変更に伴い、プロジェクト既存 gate が要求する CSP hash だけ `node tools/csp-hash.mjs --write` で `_headers` / `tauri/src-tauri/tauri.conf.json` に機械的に同期した。これらは機能変更ではなく、index.html 変更の派生成果物。
-- 初回の全件 `npm test` は targeted test / validate と並行した負荷下で 18 件の timeout 系失敗を出し、合格判定には使わない（`/tmp/breeze-full-test.log`）。最終コード・非並行で再実行する。
-- `./validate.sh` は直前版で PASSED（44 checks, 43 pass / 0 fail / 1 warning, `/tmp/breeze-validate-3.log`）。最終版の validate を再実行中（`/tmp/breeze-validate-final2.log`）。
+- 実装 commit `b53298867373826a5191cf39f26340cc6187382c` を origin へ push した。
+- `./validate.sh` は最終実装で PASSED（44 checks, 43 pass / 0 fail / 1 warning, score 168/171, `/tmp/breeze-validate-final2.log`）。warning は index.html 行数帯の既存警告。
+- 全件 `npm test` は最終実装で 2 回、非並行の最終候補として実行した:
+  - `/tmp/breeze-full-test-final.log`: 7 failed / 4627 passed / 4634 total。失敗 7 件はすべて `Test timed out in 5000ms`。
+  - `/tmp/breeze-full-test-final3.log`: 6 failed / 4628 passed / 4634 total。失敗 6 件はすべて `Test timed out in 5000ms`。
+  - 失敗は mirror-drift at-rest / pqkey at-rest / safety-number / vault key-wrap の PBKDF2・反復 KDF 系に集中し、relays/focus の変更領域ではない。いずれの全件 run でも `tests/crosstab-settings.test.js` と `tests/power-mode.test.js` は pass した。
+- 個別切り分けでは `tests/safety-number.test.js` 4/4、`tests/pqkey.test.js` 19/19、`tests/vault.test.js` 23/23 が plain `npm test -- <file>` で pass。`tests/mirror-drift.test.js` は plain でも 3 件が 5 秒 timeout になるが、診断用に `--testTimeout=20000` を付けただけの同一コードでは 95/95 pass（`/tmp/breeze-mirror-timeout20.log`）。assertion failure ではないことを確認した。
+- 初回の全件 `/tmp/breeze-full-test.log` は targeted test / validate と並行した負荷下で 18 failed / 4616 passed となり、最終判定には使っていない。
 
 編集対象ファイル（着手時記録）:
 - `index.html`
@@ -24,12 +30,10 @@
 - `tauri/src-tauri/tauri.conf.json`
 
 いまやっていること:
-- 最終 `./validate.sh` の完了待ち。その後、実装 checkpoint commit を push し、非並行の全件 `npm test` をやり直す。
+- 最終状態を commit/push し、`REPORT.md` を未コミットのまま作成する。
 
 次にやること:
-1. 実装 commit を作成して origin へ push する。
-2. 最終コードで非並行の全件 `npm test` を実行し、ログ全体の集計を確認する。
-3. `REPORT.md` を未コミットのまま作成する。
+- なし。同一原因（5 秒 timeout 系 flake）で全件テストが繰り返し失敗したため、lane 指示どおり止めて報告する。
 
 詰まっている点:
-- なし。
+- 完了条件の「全件テストがログ上で全合格」だけ未達。失敗は lane 変更領域の assertion failure ではなく、既存の反復 KDF / PBKDF2 系テストが default 5 秒 timeout を超える環境・並行スケジューリング問題として切り分けた。テスト timeout や assertion を変更する回避は lane scope / rule により行っていない。
