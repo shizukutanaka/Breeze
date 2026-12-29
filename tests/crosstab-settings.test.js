@@ -53,7 +53,7 @@ function twoTabHarness(initialSettings = {}) {
       label,
       schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
       refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(),
-      dutyRequestRun: vi.fn(),
+      dutyRequestRun: vi.fn(), meshPolicyChanged: vi.fn(),
     };
     hooks.dutyRuntime = { requestRun: hooks.dutyRequestRun, start: vi.fn(), stop: vi.fn() };
     const dbGet = vi.fn(async (store, key) => store === 'settings' && key === 'app' ? clone(stored.settings) : null);
@@ -64,6 +64,7 @@ function twoTabHarness(initialSettings = {}) {
     const source = powerBlock + `
       function initTab() {
         const dbName = 'breeze-messenger';
+        const _meshRelay = { policyChanged: hooks.meshPolicyChanged };
         ${tabChannelBlock}
         const sliceNoSplit = (s, n) => { const o = s.slice(0, n); return o.length && o.charCodeAt(o.length - 1) >= 0xD800 && o.charCodeAt(o.length - 1) <= 0xDBFF ? o.slice(0, -1) : o; };
         ${relayResolveBlock}
@@ -120,7 +121,8 @@ async function bootPair(h) {
   await h.receiver.tab.loadSettings();
   for (const side of [h.sender, h.receiver]) {
     for (const fn of [side.hooks.schedulePoll, side.hooks.startPresence, side.hooks.startPresencePolling,
-      side.hooks.refreshSignalPolls, side.hooks.scheduleNetworkQuality, side.hooks.updateFocus, side.hooks.dutyRequestRun]) fn.mockClear();
+      side.hooks.refreshSignalPolls, side.hooks.scheduleNetworkQuality, side.hooks.updateFocus, side.hooks.dutyRequestRun,
+      side.hooks.meshPolicyChanged]) fn.mockClear();
     side.dbGet.mockClear();
     side.dbPut.mockClear();
   }
@@ -148,6 +150,7 @@ describe('cross-tab operational settings propagation', () => {
     expect(h.receiver.hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(h.receiver.hooks.updateFocus).toHaveBeenCalledTimes(1);
     expect(h.receiver.hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(h.receiver.hooks.meshPolicyChanged).not.toHaveBeenCalled();
   });
 
   it('a dutyGroups-only save reaches the leader tab and re-evaluates duty without a power-mode transition', async () => {
@@ -189,6 +192,22 @@ describe('cross-tab operational settings propagation', () => {
 
     expect(h.receiver.tab.settings().relays).toEqual([]);
     expect(h.receiver.tab.homeRelays().map(r => r.url)).toEqual(['https://primary.example']);
+  });
+
+  it.each([
+    ['peerRelayEnabled', false],
+    ['peerRelayPersist', true],
+  ])('a mesh relay %s save reaches the leader tab and runs the real mesh policy hook', async (key, value) => {
+    const h = twoTabHarness();
+    await bootPair(h);
+
+    h.sender.tab.settings()[key] = value;
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.posted).toEqual([{ type: 'settings-op', data: { dbName: 'breeze-messenger' } }]);
+    expect(h.receiver.tab.settings()[key]).toBe(value);
+    expect(h.receiver.hooks.meshPolicyChanged).toHaveBeenCalledTimes(1);
   });
 
   it('a focusUntil/focusStrict save reaches the leader tab and changes the real alert suppression decision', async () => {
