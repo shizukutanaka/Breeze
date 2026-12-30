@@ -53,5 +53,8 @@ export function createIdleLock({ vault, storage, target, document, signal, MS, p
       if (!validMinutes(value)) throw new Error('invalid idle timeout');
       vault.assert(); storage.setItem(KEY, String(value)); arm();
     },
+    powerModeChanged() {
+      try { if (active()) arm(); } catch (e) { fail(e); }
+    },
   };
 }

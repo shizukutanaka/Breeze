@@ -54,7 +54,7 @@ export function decodeExpiry(text, envelope, now = Date.now()) {
 
 export function createDisappearing(D) {
   const urls = new Map(), deadlines = new Map();
-  let timer, closed = false, running;
+  let timer, closed = false, running, started = false, generation = 0;
   const seconds = c => durations.includes(c?.disappearSeconds) ? c.disappearSeconds : 0;
   const now = () => D.now();
   function release(id) {
@@ -209,12 +209,25 @@ export function createDisappearing(D) {
     }
     return opened;
   }
-  async function tick() {
+  async function tick(gen) {
     try { await sweep(); }
-    finally { if (!closed) timer = D.schedule(tick, Math.max(D.checkMs, D.floor())); }
+    finally { if (!closed && gen === generation) timer = D.schedule(() => tick(gen), Math.max(D.checkMs, D.floor())); }
   }
-  function start() { timer = D.schedule(tick, Math.max(D.checkMs, D.floor())); }
+  function arm() {
+    if (!started || closed) return;
+    if (timer !== undefined) D.cancel(timer);
+    const gen = ++generation;
+    timer = D.schedule(() => tick(gen), Math.max(D.checkMs, D.floor()));
+  }
+  function start() {
+    if (started || closed) return;
+    started = true;
+    arm();
+  }
+  function powerModeChanged() {
+    if (started) arm();
+  }
   function clear() { closed = true; D.cancel(timer); for (const id of urls.keys()) release(id); }
   D.dom('b-msg-timer')?.addEventListener('click', change, { signal: D.signal });
-  return { seconds, prepare, receive, sweep, update, track, release, start, clear, bindQuote, updateQuotes };
+  return { seconds, prepare, receive, sweep, update, track, release, start, powerModeChanged, clear, bindQuote, updateQuotes };
 }
