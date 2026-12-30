@@ -34,6 +34,12 @@ describe('read receipt timer cleanup on account switch', () => {
     }
   });
 
+  it('clears the per-message countdown registry so rendered rows cannot ghost-chain across accounts', () => {
+    const block = cleanupBlock();
+    expect(block).toContain('for (const rec of _countdownTimers.values()) clearTimeout(rec.timer)');
+    expect(block).toContain('_countdownTimers.clear()');
+  });
+
   it('leaves the openConversation scheduling side untouched', () => {
     const block = openConversationBlock();
     expect(block).toContain('_readTimer = setTimeout(fire,');

@@ -103,7 +103,7 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true, batt
     activeTimers,
     schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
     refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(), dutyRequestRun: vi.fn(),
-    groupPowerModeChanged: vi.fn(), idlePowerModeChanged: vi.fn(), expiryPowerModeChanged: vi.fn(),
+    deviceAlertsRearm: vi.fn(), countdownsRearm: vi.fn(), groupPowerModeChanged: vi.fn(), idlePowerModeChanged: vi.fn(), expiryPowerModeChanged: vi.fn(),
   };
   let runtime;
   const dutyWireSend = vi.fn(async () => true);
@@ -130,11 +130,13 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true, batt
       ${powerDefaultsBlock}
       ${powerSettingsDeclLine}
       let _pollTimer = powerHooks.activeTimers ? 1 : null, _focusTimer = powerHooks.activeTimers ? 1 : null, _presenceTimer = powerHooks.activeTimers ? 1 : null,
-        _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null;
+        _presencePollTimer = powerHooks.activeTimers ? 1 : null, _netQualityTimer = powerHooks.activeTimers ? 1 : null,
+        _deviceAlertsTimer = powerHooks.activeTimers ? 1 : null, _countdownTimers = { size: powerHooks.activeTimers ? 1 : 0 };
       const schedulePoll = () => powerHooks.schedulePoll(), startPresence = () => powerHooks.startPresence(),
         startPresencePolling = () => powerHooks.startPresencePolling(), refreshSignalPolls = () => powerHooks.refreshSignalPolls(),
         scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _updateFocusBanner = () => powerHooks.updateFocus(),
-        _dutyRuntime = powerHooks.dutyRuntime, _groupCreate = { powerModeChanged: () => powerHooks.groupPowerModeChanged() },
+        _scheduleDeviceAlerts = () => powerHooks.deviceAlertsRearm(), _rearmCountdowns = () => powerHooks.countdownsRearm(), _dutyRuntime = powerHooks.dutyRuntime,
+        _groupCreate = { powerModeChanged: () => powerHooks.groupPowerModeChanged() },
         _idleLock = { powerModeChanged: () => powerHooks.idlePowerModeChanged() }, _expiry = { powerModeChanged: () => powerHooks.expiryPowerModeChanged() };
       ${powerSyncBlock}
       ${powerLoadSettingsBlock}
@@ -236,6 +238,8 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(hooks.updateFocus).not.toHaveBeenCalled();
     expect(hooks.dutyRequestRun).not.toHaveBeenCalled();
+    expect(hooks.deviceAlertsRearm).not.toHaveBeenCalled();
+    expect(hooks.countdownsRearm).not.toHaveBeenCalled();
 
     await account.loadSettings();
     expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
@@ -245,6 +249,8 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
     expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(hooks.deviceAlertsRearm).toHaveBeenCalledTimes(1);
+    expect(hooks.countdownsRearm).toHaveBeenCalledTimes(1);
   });
 
   it('resynchronizes armed timer entries when a battery event crosses an auto-mode boundary', async () => {
@@ -262,6 +268,8 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(hooks.updateFocus).not.toHaveBeenCalled();
     expect(hooks.dutyRequestRun).not.toHaveBeenCalled();
+    expect(hooks.deviceAlertsRearm).not.toHaveBeenCalled();
+    expect(hooks.countdownsRearm).not.toHaveBeenCalled();
     expect(hooks.groupPowerModeChanged).not.toHaveBeenCalled();
     expect(hooks.idlePowerModeChanged).not.toHaveBeenCalled();
     expect(hooks.expiryPowerModeChanged).not.toHaveBeenCalled();
@@ -278,6 +286,8 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
     expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(hooks.deviceAlertsRearm).toHaveBeenCalledTimes(1);
+    expect(hooks.countdownsRearm).toHaveBeenCalledTimes(1);
     expect(hooks.groupPowerModeChanged).toHaveBeenCalledTimes(1);
     expect(hooks.idlePowerModeChanged).toHaveBeenCalledTimes(1);
     expect(hooks.expiryPowerModeChanged).toHaveBeenCalledTimes(1);
@@ -290,6 +300,8 @@ describe('power mode — production settings reachability', () => {
     battery.fire('levelchange');
     expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
     expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(hooks.deviceAlertsRearm).toHaveBeenCalledTimes(1);
+    expect(hooks.countdownsRearm).toHaveBeenCalledTimes(1);
     expect(hooks.groupPowerModeChanged).toHaveBeenCalledTimes(1);
     expect(hooks.idlePowerModeChanged).toHaveBeenCalledTimes(1);
     expect(hooks.expiryPowerModeChanged).toHaveBeenCalledTimes(1);
@@ -321,6 +333,8 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.refreshSignalPolls).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
     expect(runtime.powerHooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.deviceAlertsRearm).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.countdownsRearm).not.toHaveBeenCalled();
   });
 
   it('defers the requested duty pass until the runtime starts, then sends through the live emergency gate', async () => {
@@ -351,6 +365,8 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.updateFocus).toHaveBeenCalledTimes(1);
     expect(runtime.powerHooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.deviceAlertsRearm).toHaveBeenCalledTimes(1);
+    expect(runtime.powerHooks.countdownsRearm).toHaveBeenCalledTimes(1);
     await pending;
   });
 
@@ -389,6 +405,8 @@ describe('power mode — production settings reachability', () => {
     expect(runtime.powerHooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(runtime.powerHooks.updateFocus).not.toHaveBeenCalled();
     expect(runtime.powerHooks.dutyRequestRun).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.deviceAlertsRearm).not.toHaveBeenCalled();
+    expect(runtime.powerHooks.countdownsRearm).not.toHaveBeenCalled();
     expect(runtime.floorMs()).toBe(600000);
   });
 
@@ -963,25 +981,28 @@ function lineContaining(needle) {
 // the deployed registration verbatim and drive its self-rescheduling chain with
 // the real power-mode helpers.
 const deviceAlertsRegistration = slice('    _deviceAlerts?.check();', '\n    await _contactVerify.migrate();').trim();
+const deviceAlertsSchedule = lineContaining('function _scheduleDeviceAlerts()');
 const runDeviceAlertsRegistration = new Function(
-  '_deviceAlerts', '_intervals', 'setInterval', 'setTimeout', 'MS', '_powerPresenceOff', '_powerPollFloorMs',
-  'let _deviceAlertsTimer = null;\n' + deviceAlertsRegistration + '\nreturn { pendingTimer: () => _deviceAlertsTimer };');
+  '_deviceAlerts', '_intervals', 'setInterval', 'setTimeout', 'clearTimeout', 'MS', '_powerPresenceOff', '_powerPollFloorMs',
+  'let _deviceAlertsTimer = null, _deviceAlertsGen = 0;\n' + deviceAlertsSchedule + '\n' + deviceAlertsRegistration + '\nreturn { pendingTimer: () => _deviceAlertsTimer, generation: () => _deviceAlertsGen, rearm: _scheduleDeviceAlerts };');
 
 function deviceAlertsHarness(settings) {
   const power = create({ MIN: 60000 }, settings, {}, () => {});
   const check = vi.fn();
   const timers = [];
+  const cleared = [];
   const intervals = [];
   const registration = runDeviceAlertsRegistration(
     { check },
     intervals,
     (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; },
     (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+    (id) => { cleared.push(id); },
     { MIN: 60000 },
     power._powerPresenceOff,
     power._powerPollFloorMs,
   );
-  return { check, timers, intervals, registration };
+  return { check, timers, cleared, intervals, registration };
 }
 
 describe('power mode — device alerts check', () => {
@@ -1038,12 +1059,13 @@ describe('power mode — device alerts check', () => {
     expect(h.timers).toHaveLength(3);
   });
 
-  it('keeps the immediate session-start call direct, ungated, and ahead of the timer', () => {
+  it('keeps the immediate session-start call direct, ungated, and ahead of the timer entry', () => {
     const directCall = deviceAlertsRegistration.indexOf('_deviceAlerts?.check();');
-    const timer = deviceAlertsRegistration.indexOf('setTimeout(');
+    const scheduleCall = deviceAlertsRegistration.indexOf('_scheduleDeviceAlerts();');
     const firstStatement = deviceAlertsRegistration.split('\n', 1)[0];
     expect(directCall).toBe(0);
-    expect(timer).toBeGreaterThan(directCall);
+    expect(scheduleCall).toBeGreaterThan(directCall);
+    expect(deviceAlertsSchedule).toContain('setTimeout(');
     expect(firstStatement).toBe('_deviceAlerts?.check();');
     expect(firstStatement).not.toContain('_powerPresenceOff');
     expect(deviceAlertsRegistration).not.toContain('setInterval(');
@@ -1053,9 +1075,47 @@ describe('power mode — device alerts check', () => {
     expect(h.check).toHaveBeenCalledTimes(1);
   });
 
+  it('re-arms a pending chain immediately in both floor directions through the schedule entry', () => {
+    const settings = { powerMode: 'emergency' };
+    const h = deviceAlertsHarness(settings);
+    expect(h.timers[0].ms).toBe(600000);
+    expect(h.registration.generation()).toBe(1);
+
+    settings.powerMode = 'normal';
+    h.registration.rearm();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timers).toHaveLength(2);
+    expect(h.timers[1].ms).toBe(60000);
+    expect(h.registration.pendingTimer()).toBe(2);
+    expect(h.registration.generation()).toBe(2);
+
+    settings.powerMode = 'emergency';
+    h.registration.rearm();
+    expect(h.cleared).toEqual([1, 2]);
+    expect(h.timers).toHaveLength(3);
+    expect(h.timers[2].ms).toBe(600000);
+    expect(h.registration.pendingTimer()).toBe(3);
+    expect(h.registration.generation()).toBe(3);
+  });
+
+  it('does not arm a parallel chain when an old tick fires after a power-mode re-arm', () => {
+    const settings = { powerMode: 'emergency' };
+    const h = deviceAlertsHarness(settings);
+
+    settings.powerMode = 'normal';
+    h.registration.rearm();
+    expect(h.timers).toHaveLength(2);
+
+    h.timers[0].fn();
+    expect(h.timers).toHaveLength(2);
+    expect(h.registration.pendingTimer()).toBe(2);
+    expect(h.registration.generation()).toBe(2);
+  });
+
   it('clears the pending chain explicitly in messenger cleanup', () => {
     const cleanupBlock = slice('  function _registerMessengerCleanup() {', '\n  async function _startLiveSession()');
     expect(cleanupBlock).toContain('if (_deviceAlertsTimer) { clearTimeout(_deviceAlertsTimer); _deviceAlertsTimer = null; }');
+    expect(cleanupBlock).toContain('++_deviceAlertsGen;');
   });
 });
 
@@ -1482,35 +1542,40 @@ describe('power mode — presence heartbeat schedule floor', () => {
 
 // The per-message disappearing countdown is display-only — expiry is enforced by
 // the gated DB sweep above — but each rendered message owns a self-rescheduling
-// timer chain. Extract the deployed updateCountdown closure verbatim and drive it
-// with controlled clocks, timers, DOM nodes, and power floors.
-const countdownBlock = slice('        const updateCountdown = () => {', '\n        requestAnimationFrame(() => setTimeout(updateCountdown, MS.SEC));');
+// timer chain. Extract the deployed scheduler and updateCountdown closure verbatim
+// and drive them with controlled clocks, timers, DOM nodes, and power floors.
+const countdownSchedule = lineContaining('function _scheduleCountdown');
+const countdownRearm = lineContaining('function _rearmCountdowns');
+const countdownBlock = slice('        const updateCountdown = () => {', '\n        requestAnimationFrame(() => _scheduleCountdown(timerId, updateCountdown, MS.SEC));');
 const createCountdown = new Function(
-  '_DOM', 'CONFIG', 'MS', 'setTimeout', 'requestAnimationFrame', 'timerId', 'disappearAt', 'Date', '_powerPollFloorMs',
-  'const meta = { msgId: "countdown" }; const calls = []; const _expiry = { release(id) { calls.push(id); }, sweep() { calls.push("sweep"); } };' + countdownBlock + '\nreturn { updateCountdown, calls };');
+  '_DOM', 'CONFIG', 'MS', 'setTimeout', 'clearTimeout', 'timerId', 'disappearAt', 'Date', '_powerPollFloorMs',
+  'let _countdownTimers = new Map();\n' + countdownSchedule + '\n' + countdownRearm + '\nconst meta = { msgId: "countdown" }; const calls = []; const _expiry = { release(id) { calls.push(id); }, sweep() { calls.push("sweep"); } };' + countdownBlock + '\nreturn { updateCountdown, calls, rearm: _rearmCountdowns, timerCount: () => _countdownTimers.size, registered: () => _countdownTimers.has(timerId) };');
 
 function countdownHarness(floor, remainingMs) {
   const now = 1000000;
+  const power = { floor };
   const timeouts = [];
+  const cleared = [];
   const msgEl = { classList: { add: vi.fn() }, remove: vi.fn() };
   const badge = {
     textContent: '',
     classList: { add: vi.fn() },
     closest: vi.fn(() => msgEl),
   };
-  const { updateCountdown, calls } = createCountdown(
-    { get: vi.fn(() => badge) },
+  const domGet = vi.fn(() => badge);
+  const countdown = createCountdown(
+    { get: domGet },
     { FADE_OUT_MS: 250 },
     { SEC: 1000, MIN: 60000 },
     (fn, ms) => { timeouts.push({ fn, ms }); return timeouts.length; },
-    () => 1,
+    (id) => { cleared.push(id); },
     'ttl-test',
     now + remainingMs,
     { now: () => now },
-    () => floor,
+    () => power.floor,
   );
-  updateCountdown();
-  return { timeouts, badge, msgEl, calls };
+  countdown.updateCountdown();
+  return { ...countdown, timeouts, cleared, badge, msgEl, domGet, setFloor(ms) { power.floor = ms; } };
 }
 
 describe('power mode — disappearing message countdown floor', () => {
@@ -1518,6 +1583,7 @@ describe('power mode — disappearing message countdown floor', () => {
     const h = countdownHarness(0, 120000);
     expect(h.timeouts).toHaveLength(1);
     expect(h.timeouts[0].ms).toBe(30000);
+    expect(h.timerCount()).toBe(1);
   });
 
   it('keeps the one-second reschedule in normal mode during the final minute', () => {
@@ -1545,6 +1611,46 @@ describe('power mode — disappearing message countdown floor', () => {
     h.timeouts[0].fn();
     expect(h.timeouts).toHaveLength(2);
     expect(h.timeouts[1].ms).toBe(120000);
+    expect(h.timerCount()).toBe(1);
+  });
+
+  it('re-arms the pending countdown immediately in both floor directions without a parallel chain', () => {
+    const h = countdownHarness(600000, 900000);
+    expect(h.timeouts[0].ms).toBe(600000);
+
+    h.setFloor(0);
+    h.rearm();
+    expect(h.cleared).toEqual([1]);
+    expect(h.timeouts).toHaveLength(2);
+    expect(h.timeouts[1].ms).toBe(30000);
+    expect(h.timerCount()).toBe(1);
+
+    h.setFloor(600000);
+    h.rearm();
+    expect(h.cleared).toEqual([1, 2]);
+    expect(h.timeouts).toHaveLength(3);
+    expect(h.timeouts[2].ms).toBe(600000);
+    expect(h.timerCount()).toBe(1);
+
+    h.timeouts[0].fn();
+    h.timeouts[1].fn();
+    expect(h.timeouts).toHaveLength(3);
+    expect(h.timerCount()).toBe(1);
+
+    h.timeouts[2].fn();
+    expect(h.timeouts).toHaveLength(4);
+    expect(h.timeouts[3].ms).toBe(600000);
+    expect(h.timerCount()).toBe(1);
+  });
+
+  it('drops the registry entry when the row disappears before expiry', () => {
+    const h = countdownHarness(0, 120000);
+    expect(h.timerCount()).toBe(1);
+    h.domGet.mockReturnValue(null);
+    h.timeouts[0].fn();
+    expect(h.timeouts).toHaveLength(1);
+    expect(h.timerCount()).toBe(0);
+    expect(h.registered()).toBe(false);
   });
 
   it('releases immediately and requests cleanup at the expiry boundary', () => {
@@ -1552,5 +1658,6 @@ describe('power mode — disappearing message countdown floor', () => {
     expect(h.badge.closest).toHaveBeenCalledWith('.msg');
     expect(h.calls).toEqual(['countdown', 'sweep']);
     expect(h.timeouts).toHaveLength(0);
+    expect(h.registered()).toBe(false);
   });
 });

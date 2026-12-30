@@ -5678,7 +5678,7 @@ async function initMessenger(dbName) {
   let _settings = { ..._defaultSettings }, _opSettingsSig = () => { const relays = Array.isArray(_settings.relays) ? _settings.relays.map(e => [e?.url || '', e?.pin || '', e?.label || '']) : []; return JSON.stringify([_settings.powerMode, _settings.dutyGroups || [], relays, _settings.focusUntil || 0, !!_settings.focusStrict, _settings.peerRelayEnabled !== false, _settings.peerRelayPersist === true]); }, _savedOpsSig = _opSettingsSig(), _powerModeTimerMode = _settings.powerMode, _powerModeTimerEffective = 'normal', _powerModeBatterySync = () => _syncPowerModeTimers(true); _readPowerMode = () => _settings.powerMode; _powerModeTimerEffective = _effectivePowerMode(); _powerModeTimerSync = _powerModeBatterySync;
 
   function _syncPowerModeTimers(battery = false) { const mode = _settings.powerMode, effective = _effectivePowerMode(); if (mode === _powerModeTimerMode && (!battery || effective === _powerModeTimerEffective)) return; _powerModeTimerMode = mode; _powerModeTimerEffective = effective;
-    if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime) _dutyRuntime.requestRun?.(); _expiry?.powerModeChanged?.(); _groupCreate?.powerModeChanged?.(); _idleLock?.powerModeChanged?.(); }
+    if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_deviceAlertsTimer) _scheduleDeviceAlerts(); if (_countdownTimers.size) _rearmCountdowns(); if (_dutyRuntime) _dutyRuntime.requestRun?.(); _expiry?.powerModeChanged?.(); _groupCreate?.powerModeChanged?.(); _idleLock?.powerModeChanged?.(); }
 
   async function loadSettings() {
     try {
@@ -5714,7 +5714,7 @@ async function initMessenger(dbName) {
 
   // Focus banner: the mode must be visible while it holds, or a user who forgot they enabled
   // it will read silence as "nobody messaged me". Clicking it ends focus immediately.
-  let _focusTimer = null, _readTimer = null, _deviceAlertsTimer = null; // pending delayed read receipt (see openConversation) / device-alerts check chain tick
+  let _focusTimer = null, _readTimer = null, _deviceAlertsTimer = null, _deviceAlertsGen = 0, _countdownTimers = new Map(); // pending delayed read receipt (see openConversation) / device-alerts check chain tick
   let _noReplyNeeded = false; // one-shot: marks the NEXT message as needing no reply
   // True when this install is a LINKED secondary (see /linkto); resolved at boot and
   // refreshed by /link, /linkto and /unlink. _myAcctRoot is the account root pub this
@@ -8125,7 +8125,8 @@ async function initMessenger(dbName) {
         _readTimer = null;
       }
       // The expiry sweep and device-alerts check are timeout chains too; neither may survive account switch.
-      if (_deviceAlertsTimer) { clearTimeout(_deviceAlertsTimer); _deviceAlertsTimer = null; }
+      if (_deviceAlertsTimer) { clearTimeout(_deviceAlertsTimer); _deviceAlertsTimer = null; } ++_deviceAlertsGen;
+      for (const rec of _countdownTimers.values()) clearTimeout(rec.timer); _countdownTimers.clear();
       // Discard this account's in-memory outbox. The Map is module-level and persists
       // across initMessenger calls; without clearing it here, pending P2P messages from
       // the old account would be sent under the new account's identity if both accounts
@@ -8185,7 +8186,9 @@ async function initMessenger(dbName) {
       _expiry?.clear(); _files?.clear(); _meshRelay?.resetMemory();
     };
   }
-
+  function _scheduleDeviceAlerts() { const gen = ++_deviceAlertsGen; if (_deviceAlertsTimer) clearTimeout(_deviceAlertsTimer); const tick = () => { try { if (!_powerPresenceOff()) _deviceAlerts?.check(); } finally { if (gen === _deviceAlertsGen) _deviceAlertsTimer = setTimeout(tick, Math.max(MS.MIN, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))); } }; _deviceAlertsTimer = setTimeout(tick, Math.max(MS.MIN, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))); }
+  function _scheduleCountdown(key, fn, ms) { const rec = _countdownTimers.get(key) || { gen: 0 }; if (rec.timer !== undefined) clearTimeout(rec.timer); const gen = ++rec.gen; rec.fn = fn; rec.timer = setTimeout(() => { if (_countdownTimers.get(key) === rec && rec.gen === gen) fn(); }, ms); _countdownTimers.set(key, rec); }
+  function _rearmCountdowns() { for (const rec of [..._countdownTimers.values()]) { clearTimeout(rec.timer); rec.timer = undefined; rec.gen++; try { rec.fn(); } catch(e) { _dbg(e, 'countdown-rearm'); } } }
   // Everything a live session needs regardless of HOW identity became available (an
   // existing identity loaded by _boot(), or a brand-new one just created by the setup
   // form) — extracted for the exact same reason as _registerMessengerCleanup() just
@@ -8200,8 +8203,7 @@ async function initMessenger(dbName) {
   // diffing _boot() against the setup-completion handler line-by-line.
   async function _startLiveSession() {
     _deviceAlerts?.check();
-    const _deviceAlertsTick = () => { try { if (!_powerPresenceOff()) _deviceAlerts?.check(); } finally { _deviceAlertsTimer = setTimeout(_deviceAlertsTick, Math.max(MS.MIN, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))); } };
-    _deviceAlertsTimer = setTimeout(_deviceAlertsTick, Math.max(MS.MIN, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0)));
+    _scheduleDeviceAlerts();
     await _contactVerify.migrate();
     // v3.3: Show human-readable short ID
     const shortIdEl = _DOM.get('msg-short-id');
@@ -9452,19 +9454,19 @@ async function initMessenger(dbName) {
         const disappearAt = meta.disappearAt;
         const updateCountdown = () => {
           const el = _DOM.get(timerId);
-          if (!el) return;
+          if (!el) { _countdownTimers.delete(timerId); return; }
           const left = disappearAt - Date.now();
           if (left <= 0) {
-            const msgEl = el.closest('.msg');
+            _countdownTimers.delete(timerId); const msgEl = el.closest('.msg');
             if (msgEl) { _expiry?.release(meta.msgId); _expiry?.sweep(); }
             return;
           }
           const s = Math.ceil(left / 1000);
           el.textContent = s >= 3600 ? '⏱' + Math.floor(s / 3600) + 'h' : s >= 60 ? '⏱' + Math.ceil(s / 60) + 'm' : '⏱' + s + 's';
           if (s <= 30) el.classList.add('color-r');
-          setTimeout(updateCountdown, Math.min(left, Math.max(s > 60 ? MS.SEC * 30 : MS.SEC, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))));
+          _scheduleCountdown(timerId, updateCountdown, Math.min(left, Math.max(s > 60 ? MS.SEC * 30 : MS.SEC, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))));
         };
-        requestAnimationFrame(() => setTimeout(updateCountdown, MS.SEC));
+        requestAnimationFrame(() => _scheduleCountdown(timerId, updateCountdown, MS.SEC));
       }
     }
     // v3.3: Signature verification badge
