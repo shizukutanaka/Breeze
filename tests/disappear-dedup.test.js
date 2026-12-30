@@ -23,7 +23,9 @@ describe('disappearing-message cleanup deduplication', () => {
     const block = cleanupBlock();
     expect(html).toContain('checkMs: CONFIG.DISAPPEAR_CHECK_MS');
     expect(block).toContain('Math.max(D.checkMs, D.floor())');
-    expect(block).toContain('D.schedule(tick,');
+    expect(block).toContain('D.schedule(() => tick(gen), Math.max(D.checkMs, D.floor()))');
+    expect(block).toContain('gen === generation');
+    expect(block).toContain('D.cancel(timer)');
     expect(block).not.toContain('_intervals.push(setInterval(');
   });
 

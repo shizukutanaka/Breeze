@@ -2,6 +2,7 @@ import { createDisappearing } from '../src/app/disappearing.js';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createGroupCreate } from '../src/app/group-create.js';
+import { createIdleLock } from '../src/app/idle-lock.js';
 import { createDutyRuntime } from '../src/app/duty-runtime.js';
 import { encodeDutyAdvertisement } from '../src/app/duty-wire.js';
 
@@ -102,6 +103,7 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true, batt
     activeTimers,
     schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
     refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(), dutyRequestRun: vi.fn(),
+    groupPowerModeChanged: vi.fn(), idlePowerModeChanged: vi.fn(), expiryPowerModeChanged: vi.fn(),
   };
   let runtime;
   const dutyWireSend = vi.fn(async () => true);
@@ -132,7 +134,8 @@ function productionPowerScopeHarness(storedSettings, { activeTimers = true, batt
       const schedulePoll = () => powerHooks.schedulePoll(), startPresence = () => powerHooks.startPresence(),
         startPresencePolling = () => powerHooks.startPresencePolling(), refreshSignalPolls = () => powerHooks.refreshSignalPolls(),
         scheduleNetworkQuality = () => powerHooks.scheduleNetworkQuality(), _updateFocusBanner = () => powerHooks.updateFocus(),
-        _dutyRuntime = powerHooks.dutyRuntime;
+        _dutyRuntime = powerHooks.dutyRuntime, _groupCreate = { powerModeChanged: () => powerHooks.groupPowerModeChanged() },
+        _idleLock = { powerModeChanged: () => powerHooks.idlePowerModeChanged() }, _expiry = { powerModeChanged: () => powerHooks.expiryPowerModeChanged() };
       ${powerSyncBlock}
       ${powerLoadSettingsBlock}
       ${powerSaveSettingsBlock}
@@ -259,6 +262,9 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(hooks.updateFocus).not.toHaveBeenCalled();
     expect(hooks.dutyRequestRun).not.toHaveBeenCalled();
+    expect(hooks.groupPowerModeChanged).not.toHaveBeenCalled();
+    expect(hooks.idlePowerModeChanged).not.toHaveBeenCalled();
+    expect(hooks.expiryPowerModeChanged).not.toHaveBeenCalled();
     hooks.dutyRuntime.start();
 
     battery.level = 0.2;
@@ -272,6 +278,9 @@ describe('power mode — production settings reachability', () => {
     expect(hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(hooks.updateFocus).toHaveBeenCalledTimes(1);
     expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(hooks.groupPowerModeChanged).toHaveBeenCalledTimes(1);
+    expect(hooks.idlePowerModeChanged).toHaveBeenCalledTimes(1);
+    expect(hooks.expiryPowerModeChanged).toHaveBeenCalledTimes(1);
     await flushMicrotasks();
     expect(hooks.dutyWireSend).toHaveBeenCalledTimes(1);
     expect(hooks.dutyWireSend.mock.calls[0][0].id).toBe('peer');
@@ -281,6 +290,9 @@ describe('power mode — production settings reachability', () => {
     battery.fire('levelchange');
     expect(hooks.schedulePoll).toHaveBeenCalledTimes(1);
     expect(hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(hooks.groupPowerModeChanged).toHaveBeenCalledTimes(1);
+    expect(hooks.idlePowerModeChanged).toHaveBeenCalledTimes(1);
+    expect(hooks.expiryPowerModeChanged).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the legacy manual-mode resync even when the effective tier is unchanged', async () => {
@@ -390,6 +402,151 @@ describe('power mode — production settings reachability', () => {
     expect(replacement.storedMode()).toBe('auto');
     expect(runtime.effectiveMode()).toBe('normal');
     expect(runtime.floorMs()).toBe(0);
+  });
+});
+
+
+describe('power mode — production-scope module timer re-arm', () => {
+  function useRealTimers(cleanup) {
+    try { cleanup?.(); } finally { vi.clearAllTimers(); vi.useRealTimers(); }
+  }
+
+  it('re-arms a live group member poll through the real saveSettings power-mode path', async () => {
+    vi.useFakeTimers();
+    let stopped = false;
+    try {
+      const runtime = productionPowerScopeHarness({ powerMode: 'emergency' });
+      const account = runtime.initMessenger();
+      const groupId = 'g_rearm';
+      const postAPIRaw = vi.fn(async () => ({ ok: true, json: async () => ({ members: [] }) }));
+      const groupCreate = createGroupCreate({
+        hasApi: () => true,
+        postAPIRaw,
+        dbGet: vi.fn(async () => ({ id: groupId, members: [{ id: 'self' }] })),
+        pushInterval: () => {},
+        minMs: () => 60000,
+        myId: () => 'self',
+        powerOff: () => runtime.presenceOff(),
+        powerFloorMs: () => runtime.floorMs(),
+        dbg: vi.fn(),
+      });
+      runtime.powerHooks.groupPowerModeChanged.mockImplementation(() => groupCreate.powerModeChanged?.());
+      await account.loadSettings();
+      runtime.powerHooks.groupPowerModeChanged.mockClear();
+
+      groupCreate.startGroupMemberPoll('token-rearm', groupId);
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(postAPIRaw).not.toHaveBeenCalled();
+
+      account.settings().powerMode = 'normal';
+      const pending = account.saveSettings();
+      expect(runtime.powerHooks.groupPowerModeChanged).toHaveBeenCalledTimes(1);
+      await pending;
+
+      await vi.advanceTimersByTimeAsync(4999);
+      expect(postAPIRaw).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(postAPIRaw).toHaveBeenCalledTimes(1);
+      expect(postAPIRaw).toHaveBeenLastCalledWith('/group/info', { token: 'token-rearm' });
+      stopped = true;
+    } finally {
+      useRealTimers();
+    }
+  });
+
+  it('re-arms the vault idle lock through the real saveSettings power-mode path', async () => {
+    vi.useFakeTimers();
+    const ac = new AbortController();
+    try {
+      const runtime = productionPowerScopeHarness({ powerMode: 'emergency' });
+      const account = runtime.initMessenger();
+      const values = new Map([['brz-vault-idle-lock', '1']]);
+      let blocked = false;
+      const vault = {
+        enabled: () => true,
+        isBlocked: () => blocked,
+        assert: () => { if (blocked) throw new Error('blocked'); },
+        lock: vi.fn(async () => { blocked = true; }),
+      };
+      const idleLock = createIdleLock({
+        vault,
+        storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) },
+        target: new EventTarget(),
+        document: new EventTarget(),
+        signal: ac.signal,
+        MS: { SEC: 1000, MIN: 60000 },
+        powerFloor: () => runtime.floorMs(),
+        dbg: vi.fn(),
+        channel: null,
+      });
+      runtime.powerHooks.idlePowerModeChanged.mockImplementation(() => idleLock?.powerModeChanged?.());
+      await account.loadSettings();
+      runtime.powerHooks.idlePowerModeChanged.mockClear();
+
+      await vi.advanceTimersByTimeAsync(30000);
+      expect(vault.lock).not.toHaveBeenCalled();
+      account.settings().powerMode = 'normal';
+      const pending = account.saveSettings();
+      expect(runtime.powerHooks.idlePowerModeChanged).toHaveBeenCalledTimes(1);
+      await pending;
+
+      await vi.advanceTimersByTimeAsync(29999);
+      expect(vault.lock).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(vault.lock).toHaveBeenCalledTimes(1);
+    } finally {
+      ac.abort();
+      useRealTimers();
+    }
+  });
+
+  it('re-arms the disappearing-message sweep through the real saveSettings power-mode path', async () => {
+    vi.useFakeTimers();
+    let expiry;
+    try {
+      const runtime = productionPowerScopeHarness({ powerMode: 'emergency' });
+      const account = runtime.initMessenger();
+      const all = vi.fn(async () => []);
+      expiry = createDisappearing({
+        db: null,
+        dom: () => null,
+        document: { querySelectorAll: () => [] },
+        ms: { SEC: 1000 },
+        now: () => Date.now(),
+        myId: () => 'self',
+        active: () => null,
+        blocked: () => false,
+        idle: () => runtime.presenceOff(),
+        all,
+        del: vi.fn(async () => true),
+        contacts: vi.fn(async () => []),
+        pruneTransfers: vi.fn(),
+        render: vi.fn(),
+        dbg: vi.fn(),
+        checkMs: 10000,
+        floor: () => runtime.floorMs(),
+        schedule: (fn, ms) => setTimeout(fn, ms),
+        cancel: handle => clearTimeout(handle),
+      });
+      runtime.powerHooks.expiryPowerModeChanged.mockImplementation(() => expiry.powerModeChanged?.());
+      expiry.start();
+      await account.loadSettings();
+      runtime.powerHooks.expiryPowerModeChanged.mockClear();
+
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(all).not.toHaveBeenCalled();
+      account.settings().powerMode = 'normal';
+      const pending = account.saveSettings();
+      expect(runtime.powerHooks.expiryPowerModeChanged).toHaveBeenCalledTimes(1);
+      await pending;
+
+      await vi.advanceTimersByTimeAsync(9999);
+      expect(all).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(all).toHaveBeenCalledTimes(1);
+    } finally {
+      useRealTimers(() => expiry?.clear());
+    }
   });
 });
 

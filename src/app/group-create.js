@@ -15,6 +15,13 @@ function sliceNoSplit(s, n) {
 // beyond what the deps expose.
 
 export function createGroupCreate(D) {
+  const memberPollRearmers = new Set();
+  function powerModeChanged() {
+    for (const rearm of [...memberPollRearmers]) {
+      try { rearm(); } catch (e) { D.dbg(e, 'group-member-power'); }
+    }
+  }
+
   async function createGroup(name) {
     try {
       const contacts = (await D.dbGetAll('contacts')).filter(c => !c.isGroup);
@@ -121,12 +128,17 @@ export function createGroupCreate(D) {
     const floor = () => (typeof D.powerFloorMs === 'function' ? (D.powerFloorMs() || 0) : 0);
     function schedule() {
       if (stopped) return;
+      if (timer) { clearTimeout(timer); timer = null; }
       timer = setTimeout(tick, Math.max(5000, floor()));
       D.pushInterval?.(timer);
     }
     function stop() {
       stopped = true;
+      memberPollRearmers.delete(rearm);
       if (timer) { clearTimeout(timer); timer = null; }
+    }
+    function rearm() {
+      if (!stopped) schedule();
     }
     async function tick() {
       timer = null;
@@ -174,6 +186,7 @@ export function createGroupCreate(D) {
         }
       } catch(e) { D.dbg(e); } finally { polling = false; schedule(); }
     }
+    memberPollRearmers.add(rearm);
     schedule();
     // Stop after 30 minutes
     const stopTimer = setTimeout(stop, 30 * D.minMs());
@@ -246,7 +259,7 @@ export function createGroupCreate(D) {
     } catch(e) { D.dbg(e, 'join'); D.showToast(D.t('toastJoinFail'), 'error'); }
   }
 
-  return { createGroup, createGroupInviteLink, startGroupMemberPoll, processJoinToken };
+  return { createGroup, createGroupInviteLink, startGroupMemberPoll, processJoinToken, powerModeChanged };
 }
 
 // Sanitize a server-returned member list to known-safe field sizes. The

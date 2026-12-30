@@ -54,6 +54,7 @@ function twoTabHarness(initialSettings = {}) {
       schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
       refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(),
       dutyRequestRun: vi.fn(), meshPolicyChanged: vi.fn(),
+      groupPowerModeChanged: vi.fn(), idlePowerModeChanged: vi.fn(), expiryPowerModeChanged: vi.fn(),
     };
     hooks.dutyRuntime = { requestRun: hooks.dutyRequestRun, start: vi.fn(), stop: vi.fn() };
     const dbGet = vi.fn(async (store, key) => store === 'settings' && key === 'app' ? clone(stored.settings) : null);
@@ -74,7 +75,8 @@ function twoTabHarness(initialSettings = {}) {
         const schedulePoll = () => hooks.schedulePoll(), startPresence = () => hooks.startPresence(),
           startPresencePolling = () => hooks.startPresencePolling(), refreshSignalPolls = () => hooks.refreshSignalPolls(),
           scheduleNetworkQuality = () => hooks.scheduleNetworkQuality(), _updateFocusBanner = () => hooks.updateFocus(),
-          _dutyRuntime = hooks.dutyRuntime;
+          _dutyRuntime = hooks.dutyRuntime, _groupCreate = { powerModeChanged: () => hooks.groupPowerModeChanged() },
+          _idleLock = { powerModeChanged: () => hooks.idlePowerModeChanged() }, _expiry = { powerModeChanged: () => hooks.expiryPowerModeChanged() };
         ${syncBlock}
         ${loadSettingsBlock}
         ${saveSettingsBlock}

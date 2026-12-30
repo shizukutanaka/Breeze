@@ -5678,7 +5678,7 @@ async function initMessenger(dbName) {
   let _settings = { ..._defaultSettings }, _opSettingsSig = () => { const relays = Array.isArray(_settings.relays) ? _settings.relays.map(e => [e?.url || '', e?.pin || '', e?.label || '']) : []; return JSON.stringify([_settings.powerMode, _settings.dutyGroups || [], relays, _settings.focusUntil || 0, !!_settings.focusStrict, _settings.peerRelayEnabled !== false, _settings.peerRelayPersist === true]); }, _savedOpsSig = _opSettingsSig(), _powerModeTimerMode = _settings.powerMode, _powerModeTimerEffective = 'normal', _powerModeBatterySync = () => _syncPowerModeTimers(true); _readPowerMode = () => _settings.powerMode; _powerModeTimerEffective = _effectivePowerMode(); _powerModeTimerSync = _powerModeBatterySync;
 
   function _syncPowerModeTimers(battery = false) { const mode = _settings.powerMode, effective = _effectivePowerMode(); if (mode === _powerModeTimerMode && (!battery || effective === _powerModeTimerEffective)) return; _powerModeTimerMode = mode; _powerModeTimerEffective = effective;
-    if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime) _dutyRuntime.requestRun?.(); }
+    if (_pollTimer) schedulePoll(); if (_focusTimer) _updateFocusBanner(); if (_presenceTimer) startPresence(); if (_presencePollTimer) startPresencePolling(); refreshSignalPolls(); if (_netQualityTimer) scheduleNetworkQuality(); if (_dutyRuntime) _dutyRuntime.requestRun?.(); _expiry?.powerModeChanged?.(); _groupCreate?.powerModeChanged?.(); _idleLock?.powerModeChanged?.(); }
 
   async function loadSettings() {
     try {
