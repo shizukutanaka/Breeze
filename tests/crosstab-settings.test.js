@@ -53,7 +53,7 @@ function twoTabHarness(initialSettings = {}) {
       label,
       schedulePoll: vi.fn(), startPresence: vi.fn(), startPresencePolling: vi.fn(),
       refreshSignalPolls: vi.fn(), scheduleNetworkQuality: vi.fn(), updateFocus: vi.fn(),
-      dutyRequestRun: vi.fn(), meshPolicyChanged: vi.fn(),
+      dutyRequestRun: vi.fn(), meshPolicyChanged: vi.fn(), deviceAlertsRearm: vi.fn(), countdownsRearm: vi.fn(),
       groupPowerModeChanged: vi.fn(), idlePowerModeChanged: vi.fn(), expiryPowerModeChanged: vi.fn(),
     };
     hooks.dutyRuntime = { requestRun: hooks.dutyRequestRun, start: vi.fn(), stop: vi.fn() };
@@ -71,11 +71,12 @@ function twoTabHarness(initialSettings = {}) {
         ${relayResolveBlock}
         ${defaultsBlock}
         ${settingsDeclLine}
-        let _pollTimer = 1, _focusTimer = 1, _presenceTimer = 1, _presencePollTimer = 1, _netQualityTimer = 1;
+        let _pollTimer = 1, _focusTimer = 1, _presenceTimer = 1, _presencePollTimer = 1, _netQualityTimer = 1, _deviceAlertsTimer = 1, _countdownTimers = { size: 1 };
         const schedulePoll = () => hooks.schedulePoll(), startPresence = () => hooks.startPresence(),
           startPresencePolling = () => hooks.startPresencePolling(), refreshSignalPolls = () => hooks.refreshSignalPolls(),
           scheduleNetworkQuality = () => hooks.scheduleNetworkQuality(), _updateFocusBanner = () => hooks.updateFocus(),
-          _dutyRuntime = hooks.dutyRuntime, _groupCreate = { powerModeChanged: () => hooks.groupPowerModeChanged() },
+          _scheduleDeviceAlerts = () => hooks.deviceAlertsRearm(), _rearmCountdowns = () => hooks.countdownsRearm(), _dutyRuntime = hooks.dutyRuntime,
+          _groupCreate = { powerModeChanged: () => hooks.groupPowerModeChanged() },
           _idleLock = { powerModeChanged: () => hooks.idlePowerModeChanged() }, _expiry = { powerModeChanged: () => hooks.expiryPowerModeChanged() };
         ${syncBlock}
         ${loadSettingsBlock}
@@ -124,7 +125,7 @@ async function bootPair(h) {
   for (const side of [h.sender, h.receiver]) {
     for (const fn of [side.hooks.schedulePoll, side.hooks.startPresence, side.hooks.startPresencePolling,
       side.hooks.refreshSignalPolls, side.hooks.scheduleNetworkQuality, side.hooks.updateFocus, side.hooks.dutyRequestRun,
-      side.hooks.meshPolicyChanged]) fn.mockClear();
+      side.hooks.meshPolicyChanged, side.hooks.deviceAlertsRearm, side.hooks.countdownsRearm]) fn.mockClear();
     side.dbGet.mockClear();
     side.dbPut.mockClear();
   }
@@ -152,6 +153,8 @@ describe('cross-tab operational settings propagation', () => {
     expect(h.receiver.hooks.scheduleNetworkQuality).toHaveBeenCalledTimes(1);
     expect(h.receiver.hooks.updateFocus).toHaveBeenCalledTimes(1);
     expect(h.receiver.hooks.dutyRequestRun).toHaveBeenCalledTimes(1);
+    expect(h.receiver.hooks.deviceAlertsRearm).toHaveBeenCalledTimes(1);
+    expect(h.receiver.hooks.countdownsRearm).toHaveBeenCalledTimes(1);
     expect(h.receiver.hooks.meshPolicyChanged).not.toHaveBeenCalled();
   });
 
@@ -171,6 +174,8 @@ describe('cross-tab operational settings propagation', () => {
     expect(h.receiver.hooks.startPresencePolling).not.toHaveBeenCalled();
     expect(h.receiver.hooks.scheduleNetworkQuality).not.toHaveBeenCalled();
     expect(h.receiver.hooks.updateFocus).not.toHaveBeenCalled();
+    expect(h.receiver.hooks.deviceAlertsRearm).not.toHaveBeenCalled();
+    expect(h.receiver.hooks.countdownsRearm).not.toHaveBeenCalled();
   });
 
 
