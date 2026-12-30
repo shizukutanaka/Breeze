@@ -8125,8 +8125,7 @@ async function initMessenger(dbName) {
         _readTimer = null;
       }
       // The expiry sweep and device-alerts check are timeout chains too; neither may survive account switch.
-      if (_deviceAlertsTimer) { clearTimeout(_deviceAlertsTimer); _deviceAlertsTimer = null; } ++_deviceAlertsGen;
-      for (const rec of _countdownTimers.values()) clearTimeout(rec.timer); _countdownTimers.clear();
+      if (_deviceAlertsTimer) { clearTimeout(_deviceAlertsTimer); _deviceAlertsTimer = null; } ++_deviceAlertsGen; for (const rec of _countdownTimers.values()) clearTimeout(rec.timer); _countdownTimers.clear();
       // Discard this account's in-memory outbox. The Map is module-level and persists
       // across initMessenger calls; without clearing it here, pending P2P messages from
       // the old account would be sent under the new account's identity if both accounts
@@ -8187,8 +8186,7 @@ async function initMessenger(dbName) {
     };
   }
   function _scheduleDeviceAlerts() { const gen = ++_deviceAlertsGen; if (_deviceAlertsTimer) clearTimeout(_deviceAlertsTimer); const tick = () => { try { if (!_powerPresenceOff()) _deviceAlerts?.check(); } finally { if (gen === _deviceAlertsGen) _deviceAlertsTimer = setTimeout(tick, Math.max(MS.MIN, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))); } }; _deviceAlertsTimer = setTimeout(tick, Math.max(MS.MIN, (typeof _powerPollFloorMs === 'function' ? _powerPollFloorMs() : 0))); }
-  function _scheduleCountdown(key, fn, ms) { const rec = _countdownTimers.get(key) || { gen: 0 }; if (rec.timer !== undefined) clearTimeout(rec.timer); const gen = ++rec.gen; rec.fn = fn; rec.timer = setTimeout(() => { if (_countdownTimers.get(key) === rec && rec.gen === gen) fn(); }, ms); _countdownTimers.set(key, rec); }
-  function _rearmCountdowns() { for (const rec of [..._countdownTimers.values()]) { clearTimeout(rec.timer); rec.timer = undefined; rec.gen++; try { rec.fn(); } catch(e) { _dbg(e, 'countdown-rearm'); } } }
+  function _scheduleCountdown(key, fn, ms) { const rec = _countdownTimers.get(key) || { gen: 0 }; if (rec.timer !== undefined) clearTimeout(rec.timer); const gen = ++rec.gen; rec.fn = fn; rec.timer = setTimeout(() => { if (_countdownTimers.get(key) === rec && rec.gen === gen) fn(); }, ms); _countdownTimers.set(key, rec); } function _rearmCountdowns() { for (const rec of [..._countdownTimers.values()]) { clearTimeout(rec.timer); rec.timer = undefined; rec.gen++; try { rec.fn(); } catch(e) { _dbg(e, 'countdown-rearm'); } } }
   // Everything a live session needs regardless of HOW identity became available (an
   // existing identity loaded by _boot(), or a brand-new one just created by the setup
   // form) — extracted for the exact same reason as _registerMessengerCleanup() just

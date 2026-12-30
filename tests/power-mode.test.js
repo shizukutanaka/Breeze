@@ -975,13 +975,24 @@ function lineContaining(needle) {
   const end = html.indexOf('\n', at);
   return html.slice(start, end < 0 ? undefined : end).trim();
 }
+function functionSource(needle) {
+  const at = html.indexOf(needle);
+  if (at < 0) throw Error('timer function moved');
+  const open = html.indexOf('{', at);
+  let depth = 0;
+  for (let i = open; i < html.length; i++) {
+    if (html[i] === '{') depth++;
+    else if (html[i] === '}' && --depth === 0) return html.slice(at, i + 1).trim();
+  }
+  throw Error('timer function is unterminated');
+}
 
 // The device-alerts check is periodic network work, so its timer must both honour
 // the power gate and stop waking the device merely to evaluate that gate. Extract
 // the deployed registration verbatim and drive its self-rescheduling chain with
 // the real power-mode helpers.
 const deviceAlertsRegistration = slice('    _deviceAlerts?.check();', '\n    await _contactVerify.migrate();').trim();
-const deviceAlertsSchedule = lineContaining('function _scheduleDeviceAlerts()');
+const deviceAlertsSchedule = functionSource('function _scheduleDeviceAlerts()');
 const runDeviceAlertsRegistration = new Function(
   '_deviceAlerts', '_intervals', 'setInterval', 'setTimeout', 'clearTimeout', 'MS', '_powerPresenceOff', '_powerPollFloorMs',
   'let _deviceAlertsTimer = null, _deviceAlertsGen = 0;\n' + deviceAlertsSchedule + '\n' + deviceAlertsRegistration + '\nreturn { pendingTimer: () => _deviceAlertsTimer, generation: () => _deviceAlertsGen, rearm: _scheduleDeviceAlerts };');
@@ -1544,8 +1555,8 @@ describe('power mode — presence heartbeat schedule floor', () => {
 // the gated DB sweep above — but each rendered message owns a self-rescheduling
 // timer chain. Extract the deployed scheduler and updateCountdown closure verbatim
 // and drive them with controlled clocks, timers, DOM nodes, and power floors.
-const countdownSchedule = lineContaining('function _scheduleCountdown');
-const countdownRearm = lineContaining('function _rearmCountdowns');
+const countdownSchedule = functionSource('function _scheduleCountdown');
+const countdownRearm = functionSource('function _rearmCountdowns');
 const countdownBlock = slice('        const updateCountdown = () => {', '\n        requestAnimationFrame(() => _scheduleCountdown(timerId, updateCountdown, MS.SEC));');
 const createCountdown = new Function(
   '_DOM', 'CONFIG', 'MS', 'setTimeout', 'clearTimeout', 'timerId', 'disappearAt', 'Date', '_powerPollFloorMs',
