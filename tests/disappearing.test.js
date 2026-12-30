@@ -183,6 +183,33 @@ describe('deletion, lock and power boundaries', () => {
     h.block(false); await h.policy.sweep(); expect(h.D.del).toHaveBeenCalledWith('old');
     h.policy.clear(); expect(h.D.cancel).toHaveBeenCalled();
   });
+  it('keeps exactly one sweep chain when power re-arms during an in-flight sweep', async () => {
+    const h = harness(); let floor = 600000, nextId = 1, finishAll;
+    const timers = new Map(), allBlocked = new Promise(resolve => { finishAll = resolve; });
+    h.D.floor = () => floor;
+    h.D.all = vi.fn(() => allBlocked);
+    h.D.schedule = vi.fn((fn, ms) => { const id = nextId++; timers.set(id, { fn, ms }); return id; });
+    h.D.cancel = vi.fn(id => { timers.delete(id); });
+    const fire = id => { const entry = timers.get(id); if (!entry) return undefined; timers.delete(id); return entry.fn(); };
+
+    h.policy.powerModeChanged();
+    expect(h.D.schedule).not.toHaveBeenCalled();
+    h.policy.start();
+    expect(timers.size).toBe(1); expect(timers.get(1).ms).toBe(600000);
+
+    const inFlight = fire(1);
+    expect(h.D.all).toHaveBeenCalledTimes(1);
+    floor = 0; h.policy.powerModeChanged();
+    expect(timers.size).toBe(1); expect(timers.get(2).ms).toBe(10000);
+    finishAll([]); await inFlight;
+    expect(timers.size).toBe(1); expect(timers.has(2)).toBe(true);
+
+    h.D.all = vi.fn(async () => []);
+    await fire(2);
+    expect(timers.size).toBe(1); expect(timers.has(3)).toBe(true);
+    h.policy.clear();
+    expect(timers.size).toBe(0);
+  });
   it('handles empty stores and read failures without breaking the cleanup chain', async () => {
     const h = harness(); await h.policy.sweep(); expect(h.D.render).not.toHaveBeenCalled();
     h.D.all = async () => { throw new Error('storage'); }; await h.policy.sweep(); expect(h.D.dbg).toHaveBeenCalled();
