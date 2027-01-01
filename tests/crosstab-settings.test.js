@@ -201,6 +201,25 @@ describe('cross-tab operational settings propagation', () => {
     expect(h.receiver.tab.homeRelays().map(r => r.url)).toEqual(['https://primary.example']);
   });
 
+  it('an origin relayPin save reaches the leader tab', async () => {
+    const h = twoTabHarness();
+    await bootPair(h);
+    expect(h.receiver.tab.settings().relayPin).toBe('');
+
+    h.sender.tab.settings().relayPin = 'origin-relay-key';
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.posted).toEqual([{ type: 'settings-op', data: { dbName: 'breeze-messenger' } }]);
+    expect(h.receiver.tab.settings().relayPin).toBe('origin-relay-key');
+
+    h.sender.tab.settings().relayPin = '';
+    await h.sender.tab.saveSettings();
+    await flushMicrotasks();
+
+    expect(h.receiver.tab.settings().relayPin).toBe('');
+  });
+
   it.each([
     ['peerRelayEnabled', false],
     ['peerRelayPersist', true],
