@@ -528,6 +528,7 @@
 | `modal-a11y.js` | オーバーレイモーダルのアクセシビリティ（フォーカストラップ等） | なし（`installModalA11y()` を直接呼ぶ） |
 | `notification-privacy.js` | 通知プライバシーモード（generic/name/preview） | `__breezeNotificationPrivacy` |
 | `offline-pairing.js` | オフライン pairing（v1 招待トランスクリプト） | `__breezeOfflinePairing` |
+| `poll-vote.js` | 1対1投票の適用（検証と投票者の帰属を一元化、DataChannel と暗号化シグナルの両経路から使用） | なし（index.html 内で `applyPollVote` を import して使用） |
 | `p2p-stats.js` | P2P 配信/経路の端末内カウンタ | なし（index.html 内で `createP2pStats` を import して使用） |
 | `profile.js` | E2EE プロフィール配布（表示名/アバター絵文字/写真） | `__breezeProfile` / `__breezeProfileUI` |
 | `push-review.js` | push 管理の署名検証（BreezePushManage/v1 等） | なし（device-alerts から import） |
