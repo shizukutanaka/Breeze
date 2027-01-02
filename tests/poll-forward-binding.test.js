@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as outbox from '../src/app/outbox.js';
+import { applyPollVote } from '../src/app/poll-vote.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const slice = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
@@ -15,10 +16,10 @@ function pollWorld(records, contacts = [peer, group], putResult = true) {
     dbGetAll: vi.fn(async () => structuredClone(records)),
     dbGet: vi.fn(async (_s, id) => contacts.find(c => c.id === id)),
     dbPut: vi.fn(async () => putResult), document: { querySelector: vi.fn(() => ({ querySelector: () => ({}) })) },
-    activeContact: peer, safeMsgId: id => id, _safeReplace: vi.fn(), renderPollHtml: vi.fn(() => 'poll'),
+    activeContact: peer, safeMsgId: id => id, _safeReplace: vi.fn(), renderPollHtml: vi.fn(() => 'poll'), _applyPollVoteModule: applyPollVote,
   };
   const run = new AsyncFunction('D', 'msg', 'contact',
-    'const { dbGetAll, dbGet, dbPut, document, activeContact, safeMsgId, _safeReplace, renderPollHtml } = D;\n' +
+    'const { dbGetAll, dbGet, dbPut, document, activeContact, safeMsgId, _safeReplace, renderPollHtml, _applyPollVoteModule } = D;\n' +
     slice('function repaintPoll(', 'function renderPollHtml(') +
     slice("if (msg.type === 'poll_vote') {", '// v3 Peer Relay'));
   return { D, vote: (extra = {}) => run(D, { type: 'poll_vote', pollId: 'poll-1', optionIndex: 1, userId: 'forged', ...extra }, peer) };

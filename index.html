@@ -1509,6 +1509,7 @@ window.__breezeLocationUI = { createLocationShare };
 import { CAPS_SAFETY as _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload } from './src/app/safety-checkin.js';
 window.__breezeSafety = { CAPS_SAFETY: _CAPS_SAFETY_STR, createSafetyCheckin, buildSafetyPayload, parseSafetyPayload };
 import * as groupPolls from './src/app/group-polls.js'; window.__breezeGroupPolls = groupPolls;
+import { applyPollVote as _applyPollVoteModule } from './src/app/poll-vote.js';
 import { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX } from './src/app/group-file.js'; window.__breezeGroupFile = { sanitizeGroupFile, groupTextForFile, parseGroupFileText, sendGroupFile, GROUP_FILE_RAW_MAX, GROUP_FILE_DATA_MAX, GROUP_FILE_TEXT_MAX };
 import { planLiveTargets, createGroupLive } from './src/app/group-live.js?cancel=2'; window.__breezeGroupLive = { planLiveTargets, createGroupLive };
 import { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields } from './src/app/group-author.js'; window.__breezeGroupAuthor = { createGroupAuthor, commitGroupAcceptance, readGroupAuthorRecord, forwardedGroupFields };
@@ -9823,8 +9824,9 @@ async function initMessenger(dbName) {
       stored.text = JSON.stringify(poll);
       if (!await dbPut('messages', stored)) return;
       repaintPoll(contact.id, poll, msgId);
-      const peer = peers[contact.pubB64];
-      if (peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(JSON.stringify({ type: 'poll_vote', pollId: poll.pollId, optionIndex, userId: myId }));
+      // Deliver via the encrypted signal path (sendSignal): live DataChannel
+      // when connected, encrypted relay otherwise — DC-only lost offline votes.
+      await sendSignal({ type: 'poll_vote', pollId: poll.pollId, optionIndex }, contact);
     } catch(e) { _dbg(e, 'votePoll'); }
   };
 
@@ -9834,6 +9836,7 @@ async function initMessenger(dbName) {
     const card = bubble?.querySelector('.poll-card');
     if (card) { _safeReplace(card, renderPollHtml(poll, msgId)); globalThis.__breezeGroupPolls?.sizePollBars(bubble); }
   }
+  const _applyPollVote = (contact, pollId, optionIndex, signal) => _applyPollVoteModule({ dbGetAll, dbPut, repaintPoll }, contact, pollId, optionIndex, signal);
   function renderPollHtml(poll, msgId) {
     return globalThis.__breezeGroupPolls?.renderPollHtml(poll, msgId, activeContact?.isGroup && _myAcctRoot ? _myAcctRoot.slice(0, 12) : myId, esc, t) || '';
   }
@@ -10171,13 +10174,14 @@ async function initMessenger(dbName) {
 
   const _mutationAck = globalThis.__breezeDirectAck?.createDirectAckWaiter({ timeoutMs: 2 * MS.SEC });
   async function sendSignal(data, contact = activeContact, bootstrap, editId) {
-    if (!contact || contact.blocked || !['edit', 'delete', 'reaction'].includes(data.type)) return false;
+    if (!contact || contact.blocked || !['edit', 'delete', 'reaction', 'poll_vote'].includes(data.type)) return false;
+    if (data.type === 'poll_vote' && contact.isGroup) return false; // group votes use the group-polls module path
     const current = _retryStore.guard(contact.id);
     const stored = contact.isGroup ? contact : await dbGet('contacts', contact.id).catch(() => null);
     if (!stored || stored.blocked || stored.pubB64 !== contact.pubB64 || !await _contactVerify.permit(stored) || !current()) return false;
     const signalPayload = JSON.stringify(data);
     const reaction = data.type === 'reaction';
-    const mutation = reaction ? undefined : { msgId: data.msgId, contactId: contact.id, ...(data.type === 'delete' ? { type: 'delete' } : { editId }) };
+    const mutation = (reaction || data.type === 'poll_vote') ? undefined : { msgId: data.msgId, contactId: contact.id, ...(data.type === 'delete' ? { type: 'delete' } : { editId }) };
     // Keep the original timestamp inside the edit, not on the new delivery envelope.
     const ts = Math.max(correctedNow(), _lastSendTs + 1);
     _lastSendTs = ts;
@@ -10198,13 +10202,13 @@ async function initMessenger(dbName) {
       return confirmed;
     }
     const pub = contact.pubB64, peer = peers[pub];
-    if (reaction && peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(signalPayload);
+    if ((reaction || data.type === 'poll_vote') && peer?.connected && peer.dc?.readyState === 'open') peer.dc.send(signalPayload);
     let payload = await encryptFor(signalPayload, pub);
     if (bootstrap) payload = globalThis.__breezeOutbox.carryBootstrap(bootstrap, payload);
     if (!payload || !current()) return false;
     let confirmed = false;
     // An edit and its original share a message ID. Only a receipt for this operation counts.
-    if (!reaction && _mutationAck && crypto.randomUUID && peer?.connected && peer.dc?.readyState === 'open') {
+    if (!reaction && data.type !== 'poll_vote' && _mutationAck && crypto.randomUUID && peer?.connected && peer.dc?.readyState === 'open') {
       const id = crypto.randomUUID();
       const receipt = _mutationAck.expect(pub, id);
       try { peer.dc.send(JSON.stringify({ type: 'mutation', id, payload, ts })); }
@@ -12160,6 +12164,13 @@ async function initMessenger(dbName) {
         const signalJson = await decryptFrom(msg.payload, _peerPub);
         if (!signalJson) return;
         const signal = JSON.parse(signalJson);
+        // Poll vote: carries a pollId, not a msgId (each side stores the poll
+        // under a different message id), so it is applied before the msgId gate.
+        if (signal.type === 'poll_vote') {
+          if (typeof signal.pollId !== 'string' || !signal.pollId || !Number.isInteger(signal.optionIndex) || signal.optionIndex < 0) return;
+          if (await _applyPollVote(contact, signal.pollId, signal.optionIndex, _ac.signal) && ackOut) ackOut.mutated = true;
+          return;
+        }
         // Sanitize peer-supplied msgId before querySelector (CSS selector injection guard).
         const _smId = safeMsgId(signal.msgId || '');
         if (!_smId || _smId !== signal.msgId) return;
@@ -12210,7 +12221,8 @@ async function initMessenger(dbName) {
     // P2P DataChannel routes them inline, so these handlers had no legitimate relay sender:
     // current clients send edit/delete/reaction via the ENCRYPTED isSignal path (handled
     // above, gated by a successful decryptFrom that proves session-key possession) and
-    // poll_vote over the authenticated P2P DataChannel only. Removed outright — the
+    // poll_vote over the authenticated P2P DataChannel or the encrypted signal
+    // path above. Removed outright — the
     // encrypted path is the sole authority for mutating an existing message.
 
     // New message (text or file)
@@ -12638,22 +12650,9 @@ async function initMessenger(dbName) {
             const voter = await dbGet('contacts', contact.id);
             if (!voter || voter.blocked || voter.pubB64 !== contact.pubB64) return;
             if (typeof msg.pollId !== 'string' || !msg.pollId || !Number.isInteger(msg.optionIndex) || msg.optionIndex < 0) return;
-            const allMsgs = await dbGetAll('messages');
-            for (const pollMsg of allMsgs) {
-              if (!pollMsg.isPoll || pollMsg.deleted || pollMsg.contactId !== contact.id) continue;
-              let poll;
-              try { poll = JSON.parse(pollMsg.text); } catch { continue; }
-              if (poll?.pollId !== msg.pollId || !Array.isArray(poll.options) || !poll.options[msg.optionIndex] || !poll.options.every(o => o && Array.isArray(o.votes))) continue;
-              // Use contact.id (authenticated sender) — not msg.userId (peer-claimed, unverified)
-              const voterId = contact.id;
-              for (const opt of poll.options) opt.votes = opt.votes.filter(v => v !== voterId);
-              // Validate optionIndex: must be a non-negative integer (guards non-integer/symbol keys that could access array properties)
-              if (Number.isInteger(msg.optionIndex) && msg.optionIndex >= 0 && poll.options[msg.optionIndex]) poll.options[msg.optionIndex].votes.push(voterId);
-              pollMsg.text = JSON.stringify(poll);
-              if (!await dbPut('messages', pollMsg)) return;
-              repaintPoll(contact.id, poll, pollMsg.msgId);
-              return;
-            }
+            // _applyPollVote attributes the vote to contact.id (authenticated
+            // sender) — not msg.userId (peer-claimed, unverified).
+            await _applyPollVote(contact, msg.pollId, msg.optionIndex);
             return;
           }
           // v3 Peer Relay: request to hold message for offline peer
